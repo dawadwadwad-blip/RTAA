@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "status": "provisional_procedural_defaults",
+  "note": "Starting numbers for deterministic bay fitting, derived from the qualitative façade rules in docs/Richmond_Open_World_Architecture.md section 4. They are tuning defaults, not surveyed measurements, and must be replaced per district once local reference imagery is available.",
+  "districts": {
+    "Church Hill": {
+      "rule_version": "1",
+      "target_bay_width_m": 2.6,
+      "min_bay_width_m": 1.9,
+      "max_bay_width_m": 3.4,
+      "window_width_m": 0.95,
+      "window_height_m": 1.75,
+      "ground_floor_height_m": 3.6,
+      "upper_floor_height_m": 3.1,
+      "floors": [2, 3],
+      "roof_forms": ["flat_parapet", "pitched_slate"],
+      "supports_chamfer": true
+    },
+    "Shockoe Bottom": {
+      "rule_version": "1",
+      "target_bay_width_m": 3.4,
+      "min_bay_width_m": 2.4,
+      "max_bay_width_m": 4.6,
+      "window_width_m": 1.25,
+      "window_height_m": 2.2,
+      "ground_floor_height_m": 4.4,
+      "upper_floor_height_m": 3.8,
+      "floors": [2, 4],
+      "roof_forms": ["flat_parapet", "stepped_industrial"],
+      "supports_chamfer": false
+    },
+    "The Fan": {
+      "rule_version": "1",
+      "target_bay_width_m": 2.9,
+      "min_bay_width_m": 2.1,
+      "max_bay_width_m": 3.7,
+      "window_width_m": 1.05,
+      "window_height_m": 1.85,
+      "ground_floor_height_m": 3.8,
+      "upper_floor_height_m": 3.3,
+      "floors": [2, 3],
+      "roof_forms": ["flat_parapet", "pitched_slate"],
+      "supports_chamfer": false
+    },
+    "Monument Avenue": {
+      "rule_version": "1",
+      "target_bay_width_m": 3.6,
+      "min_bay_width_m": 2.7,
+      "max_bay_width_m": 4.8,
+      "window_width_m": 1.2,
+      "window_height_m": 2.1,
+      "ground_floor_height_m": 4.2,
+      "upper_floor_height_m": 3.7,
+      "floors": [2, 4],
+      "roof_forms": ["flat_parapet", "pitched_slate"],
+      "supports_chamfer": true
+    },
+    "Belle Isle": {
+      "rule_version": "1",
+      "target_bay_width_m": 2.2,
+      "min_bay_width_m": 1.6,
+      "max_bay_width_m": 3.0,
+      "window_width_m": 0.8,
+      "window_height_m": 1.5,
+      "ground_floor_height_m": 3.2,
+      "upper_floor_height_m": 2.9,
+      "floors": [1, 2],
+      "roof_forms": ["stepped_industrial", "flat_parapet"],
+      "supports_chamfer": false
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "bay_count": 4,
+  "bays": [
+    {
+      "index": 0,
+      "party_wall": false,
+      "role": "end_left",
+      "side_windows": true,
+      "width_m": 3.0,
+      "window_count": 3
+    },
+    {
+      "index": 1,
+      "party_wall": false,
+      "role": "interior",
+      "side_windows": true,
+      "width_m": 2.6,
+      "window_count": 3
+    },
+    {
+      "index": 2,
+      "party_wall": false,
+      "role": "interior",
+      "side_windows": true,
+      "width_m": 2.6,
+      "window_count": 3
+    },
+    {
+      "index": 3,
+      "party_wall": false,
+      "role": "end_right",
+      "side_windows": true,
+      "width_m": 3.0,
+      "window_count": 3
+    }
+  ],
+  "building_id": "127-0192-0042",
+  "chamfered_entry": false,
+  "cornice_offset_mm": 147,
+  "district": "Church Hill",
+  "entrance_bay": 1,
+  "floor_heights_m": {
+    "ground": 3.6,
+    "upper": 3.1
+  },
+  "floors": 3,
+  "provenance": {
+    "inputs": {
+      "building_id": "127-0192-0042",
+      "district": "Church Hill",
+      "rule_version": "1",
+      "width_m": 11.2
+    },
+    "seed": 5056587538305132547,
+    "source": "procedural"
+  },
+  "roof_form": "pitched_slate",
+  "rule_version": "1",
+  "schema_version": 1,
+  "warnings": [],
+  "width_m": 11.2
+}

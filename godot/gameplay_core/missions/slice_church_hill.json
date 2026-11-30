@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "slice_id": "church_hill_v1",
+  "jobs": ["M01"],
+  "note": "The shipped vertical slice. Hill Climb (deliver) and Survey Stakes (swap) join this list once their verb parameters and approved outcome values are authored; they stay in docs/RVA_Mission_Beats.md until then."
+}

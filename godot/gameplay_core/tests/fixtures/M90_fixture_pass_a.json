@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "fixture": true,
+  "label": "SYNTHETIC TEST FIXTURE — not a campaign mission. Used only by res://tests/run_systems.gd.",
+  "mission_id": "M90",
+  "title": "Fixture pass A",
+  "district": "Church Hill",
+  "verb": "stripe",
+  "offered_methods": ["Kind", "Hard"],
+  "depends_on": [],
+  "zone": {
+    "id": "fixture_zone_a",
+    "center_along_m": 5.0,
+    "center_lateral_m": 0.0,
+    "radius_m": 8.0,
+    "degraded_radius_m": 4.0,
+    "requires_vest": true,
+    "requires_cones": true
+  },
+  "objectives": [{"id": "fixture_span_a", "kind": "paint_span", "length_m": 10.0}],
+  "verb_config": {
+    "direction": "descending_along",
+    "spawn_along_m": 12.0,
+    "start_along_m": 10.0,
+    "finish_along_m": 0.0,
+    "lane_offset_m": 0.0,
+    "lane_tolerance_m": 0.95,
+    "heading_alignment_min": 0.74,
+    "stroke_length_m": 0.5,
+    "stripe_width_m": 0.15,
+    "reset_on_stall": true
+  },
+  "tuning_status": "illustrative_fixture",
+  "outcomes": null
+}

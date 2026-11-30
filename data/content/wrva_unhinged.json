@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "status": "proposal_for_review",
+  "note": "Fictional in-world radio and street barks written for the established Richmond civic-satire tone. All businesses, stations and callers are invented. Nothing here creates a character, faction or plot beat; creator approval is required before broadcast content is treated as canon.",
+  "station": {
+    "callsign": "WRVA-UNHINGED",
+    "fictional": true,
+    "tagline": "Richmond's only station that answers the phone at three in the morning."
+  },
+  "segments": [
+    {
+      "id": "wrva_station_id_01",
+      "kind": "station_id",
+      "faction": null,
+      "duration_s": 12,
+      "localisation_key": "wrva.station_id.01",
+      "script": "WRVA-UNHINGED. Richmond's only station that answers the phone at three in the morning, and regrets it."
+    },
+    {
+      "id": "wrva_ad_hitch_01",
+      "kind": "advertisement",
+      "faction": "asphalt",
+      "duration_s": 28,
+      "localisation_key": "wrva.ad.hitch.01",
+      "script": "Truck-Nutz Hitch and Tow. If it rolls, we can drag it. If it does not roll, we will drag it anyway, and that is between you and your insurer."
+    },
+    {
+      "id": "wrva_ad_pod_01",
+      "kind": "advertisement",
+      "faction": "pod",
+      "duration_s": 30,
+      "localisation_key": "wrva.ad.pod.01",
+      "script": "Pod Prime Builders does not build neighborhoods. Pod Prime Builders optimizes them. Ask about our density bonus program, then ask yourself why you asked."
+    },
+    {
+      "id": "wrva_ad_hardware_01",
+      "kind": "advertisement",
+      "faction": "independents",
+      "duration_s": 24,
+      "localisation_key": "wrva.ad.hardware.01",
+      "script": "Carytown Hardware. Yes, we have it. No, we will not tell you which aisle. Forty years of customer service, one suspicious glance at a time."
+    },
+    {
+      "id": "wrva_bit_pothole_01",
+      "kind": "radio_bit",
+      "faction": null,
+      "duration_s": 35,
+      "localisation_key": "wrva.bit.pothole.01",
+      "script": "City Hall reminds residents that the pothole hotline is still accepting calls. It has been accepting calls since 1998. Hold times may be described as heritage."
+    },
+    {
+      "id": "wrva_traffic_east_main_01",
+      "kind": "traffic",
+      "faction": "transit",
+      "duration_s": 20,
+      "localisation_key": "wrva.traffic.east_main.01",
+      "script": "East Main is down to one lane because a traffic cone has apparently established residency. We are legally required to respect its tenure."
+    }
+  ],
+  "ambient": [
+    {
+      "id": "bark_church_hill_stoop_01",
+      "kind": "street_bark",
+      "district": "Church Hill",
+      "faction": "independents",
+      "localisation_key": "bark.church_hill.stoop.01",
+      "line": "That stoop is older than your truck. Show it some respect."
+    },
+    {
+      "id": "bark_church_hill_board_01",
+      "kind": "street_bark",
+      "district": "Church Hill",
+      "faction": "albanico",
+      "localisation_key": "bark.church_hill.board.01",
+      "line": "The Review Board meets Thursdays. Bring a form and an appetite for argument."
+    },
+    {
+      "id": "bark_shockoe_clock_01",
+      "kind": "street_bark",
+      "district": "Shockoe Bottom",
+      "faction": "asphalt",
+      "localisation_key": "bark.shockoe.clock.01",
+      "line": "Station clock runs four minutes fast. Been four minutes fast since I was a kid."
+    },
+    {
+      "id": "bark_shockoe_trail_01",
+      "kind": "street_bark",
+      "district": "Shockoe Bottom",
+      "faction": "transit",
+      "localisation_key": "bark.shockoe.trail.01",
+      "line": "Ride the trail, not the sidewalk. The sidewalk has opinions."
+    },
+    {
+      "id": "bark_fan_tower_01",
+      "kind": "street_bark",
+      "district": "The Fan",
+      "faction": "pod",
+      "localisation_key": "bark.fan.tower.01",
+      "line": "Glass tower has a name now. Nobody on this block can pronounce it."
+    },
+    {
+      "id": "bark_monument_median_01",
+      "kind": "street_bark",
+      "district": "Monument Avenue",
+      "faction": "albanico",
+      "localisation_key": "bark.monument.median.01",
+      "line": "Median is planted. The argument about it is still growing."
+    },
+    {
+      "id": "bark_belle_isle_bridge_01",
+      "kind": "street_bark",
+      "district": "Belle Isle",
+      "faction": "transit",
+      "localisation_key": "bark.belle_isle.bridge.01",
+      "line": "Bridge is foot traffic only. Bikes push. That is the whole rule."
+    },
+    {
+      "id": "bark_downtown_committee_01",
+      "kind": "street_bark",
+      "district": "Downtown",
+      "faction": "independents",
+      "localisation_key": "bark.downtown.committee.01",
+      "line": "Committee has not adjourned in eleven years. Coffee is still warm, though."
+    }
+  ]
+}

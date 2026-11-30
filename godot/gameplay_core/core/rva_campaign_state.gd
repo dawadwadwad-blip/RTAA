@@ -61,9 +61,10 @@ func apply_outcome(mission_id: String, district: String, outcome: Dictionary) ->
 		return false
 	if completed_work_orders >= MAX_TOTAL:
 		return false
-	var helped = whole_number(outcome.get("helped_households"))
-	var harmed = whole_number(outcome.get("harmed_households"))
-	var damage = whole_number(outcome.get("collateral"))
+	# Fields default to zero exactly like FCivicWorkOrderOutcome in the plugin.
+	var helped = whole_number(outcome.get("helped_households", 0))
+	var harmed = whole_number(outcome.get("harmed_households", 0))
+	var damage = whole_number(outcome.get("collateral", 0))
 	var compliance_delta = whole_number(outcome.get("compliance_tier_delta", 0))
 	var strain_delta = whole_number(outcome.get("district_strain_delta", 0))
 	if helped == null or harmed == null or damage == null:

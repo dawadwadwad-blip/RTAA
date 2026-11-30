@@ -139,8 +139,10 @@ func file(campaign, outcome: Dictionary) -> bool:
 	return true
 
 
+## Dismisses the order object. A filed outcome stays in the ledger, so this is
+## safe for a director handing the next job to a reused order instance.
 func abandon() -> bool:
-	if phase == Phase.IDLE or phase == Phase.FILED:
+	if phase == Phase.IDLE:
 		return false
 	mission = {}
 	phase = Phase.IDLE
