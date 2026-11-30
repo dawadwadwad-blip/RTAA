@@ -62,9 +62,15 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 	var objectives: Array = mission["objectives"]
 	if objectives.is_empty():
 		problems.append("no objectives")
+	var objective_ids := PackedStringArray()
 	for objective in objectives:
-		if String(objective.get("id", "")).is_empty():
+		var objective_id := String(objective.get("id", ""))
+		if objective_id.is_empty():
 			problems.append("objective without an id")
+		elif objective_ids.has(objective_id):
+			problems.append("duplicate objective id " + objective_id)
+		else:
+			objective_ids.append(objective_id)
 		var kind := String(objective.get("kind", ""))
 		if not objective_kinds.has(kind):
 			problems.append("objective kind %s is not valid for %s" % [kind, mission["verb"]])
@@ -192,6 +198,12 @@ static func _patch_problems(config: Dictionary, objectives: Array) -> PackedStri
 	filled.sort()
 	if filled != hole_ids:
 		problems.append("every configured pothole needs exactly one fill_pothole objective")
+	var reopened := 0
+	for objective in objectives:
+		if String(objective.get("kind", "")) == "reopen_approach":
+			reopened += 1
+	if reopened != 1:
+		problems.append("a patch mission needs exactly one reopen_approach objective")
 	var approach: Dictionary = config.get("approach", {})
 	if float(approach.get("radius_m", 0.0)) <= 0.0:
 		problems.append("approach radius must be positive")

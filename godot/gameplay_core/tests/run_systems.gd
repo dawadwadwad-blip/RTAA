@@ -86,6 +86,20 @@ func catalog_tests() -> void:
 	check("catalog: a fill_pothole objective naming an unknown pothole is rejected",
 		has_problem(Catalog.validate(stray_hole), "exactly one fill_pothole objective"))
 
+	var no_reopen = missions["M02"].duplicate(true)
+	no_reopen["objectives"].pop_back()
+	check("catalog: a patch mission without a reopen_approach objective is rejected",
+		has_problem(Catalog.validate(no_reopen), "exactly one reopen_approach objective"))
+	var double_reopen = missions["M02"].duplicate(true)
+	double_reopen["objectives"].append({"id": "reopen_the_approach_again", "kind": "reopen_approach"})
+	check("catalog: a patch mission with two reopen_approach objectives is rejected",
+		has_problem(Catalog.validate(double_reopen), "exactly one reopen_approach objective"))
+
+	var duplicate_id = missions["M02"].duplicate(true)
+	duplicate_id["objectives"][2]["id"] = "fill_pothole_a"
+	check("catalog: duplicate objective ids are rejected",
+		has_problem(Catalog.validate(duplicate_id), "duplicate objective id fill_pothole_a"))
+
 
 func slice_tests() -> void:
 	var missions := Catalog.load_missions(FIXTURES)
