@@ -34,7 +34,7 @@ Configuration: the slice file is data. Production is `missions/slice_church_hill
 
 Integration: the caller owns the `RVAWorkOrder` and `RVACampaignState`; the director never touches objectives or totals. Do not let objects call `order.begin()` directly outside `begin_current()`, or the gating is bypassed.
 
-## 2 · `RVAWorkOrder` — one order, four verb drivers
+## 2 · `RVAWorkOrder` — one order, five verb drivers
 
 `godot/gameplay_core/core/rva_work_order.gd`
 
@@ -54,6 +54,9 @@ Phases: `IDLE → OFFERED → (LOADED) → ARMED/WORKING → (STOP_TO_SECURE) �
 | `delivery_diverted()` | True only for a completed Hard survey — the authored loading-access consequence. |
 | `fill_pothole(hole_id, along_m, lateral_m, speed_mps)` | Cold Patch: fills one authored pothole from a stopped truck. |
 | `reopen_approach(along_m, lateral_m, speed_mps)` | Cold Patch: reopens the loading approach once every pothole is filled. |
+| `attach_tow(target_id, along_m, lateral_m, speed_mps)` | Overtime: hooks the authored stranded vehicle from a stop inside its hitch zone. |
+| `advance_tow(along_m, lateral_m, speed_mps)` | Overtime: samples the towed pair; overspeed or a gatepost outside the opening pops the hitch. |
+| `sign_receipt(along_m, lateral_m, speed_mps)` | Overtime: signs the return receipt stopped in the yard zone after the gate, completing the order. |
 | `file(campaign, outcome)` | Files the outcome exactly once; the ledger owns the totals. |
 | `abandon()` | Dismisses the order object; a filed outcome stays in the ledger, so a director can reuse the instance. |
 | `zone_check(...)` / `effective_radius(strain)` | Hi-Vis authorization: active order, vest, cones, inside the work zone, radius shrinking with district Strain. |
@@ -97,6 +100,19 @@ No engine-side patch implementation exists to port, so this verb is authored fro
 - **Objectives are the record.** One `fill_pothole` per configured hole plus exactly one `reopen_approach`; the contract rejects a mission where the two disagree.
 
 Patch mission fields: `stop_speed_mps`, `holes` (`id`, `along_m`, `lateral_m`, `radius_m`), `approach` (`along_m`, `lateral_m`, `radius_m`).
+
+### The Overtime model, authored
+
+No engine-side tow implementation exists either, so this verb is authored from the M06 beat ("Tow the truck through the narrow gate and get a signed return receipt") with the same vocabulary. `missions/M06_overtime.json` carries provisional numbers.
+
+- **One lawful method.** Overtime offers only Kind; the beat gives one route, so no invented method trade-off ships.
+- **The hook needs a stop.** `attach_tow` refuses a moving truck, an unknown target and a pose outside `hitch_radius_m` of the authored target, and a second hitch on the same run.
+- **The gate is narrow.** `advance_tow` passes the pair through when the truck reaches `gate.along_m` inside `gate.half_width_m` of the opening. Meeting a gatepost outside it pops the hitch.
+- **Towing has a cap.** Above `max_tow_speed_mps` the hitch pops as well; either failure increments `tow_failures` and the tow must be reattached.
+- **The receipt ends the job.** `sign_receipt` needs the gate already passed, the tow still attached and a stop inside the receipt zone.
+- **Objectives are the record.** Exactly one `hitch` (naming the target), one `tow_through_gate` and one `sign_receipt`; the contract rejects a mission missing any stage.
+
+Tow mission fields: `direction: ascending_along`, `spawn_along_m`, `stop_speed_mps`, `max_tow_speed_mps`, `hitch_radius_m`, `target` (`id`, `along_m`, `lateral_m`), `gate` (`along_m`, `lateral_m`, `half_width_m`), `receipt` (`along_m`, `lateral_m`, `radius_m`).
 
 ## 3 · `RVARoadState` — authored Line-Striper states
 
@@ -150,8 +166,8 @@ Warnings: `narrow_frontage` (below the district minimum — reported, never fake
 
 | Fixture (never shipped content) | Production |
 | --- | --- |
-| `godot/gameplay_core/tests/fixtures/M90_*.json`, `M91_*.json` — synthetic stripe jobs, `"fixture": true` | `missions/M01_night_shift.json` (stripe), `missions/M02_cold_patch.json` (patch), `missions/M13_hill_climb.json` (deliver) and `missions/M04_survey_stakes.json` (swap) |
-| `tests/fixtures/slice_fixture.json` — two synthetic jobs in sequence | `missions/slice_church_hill.json` — the shipped four-job slice |
+| `godot/gameplay_core/tests/fixtures/M90_*.json`, `M91_*.json` — synthetic stripe jobs, `"fixture": true` | `missions/M01_night_shift.json` (stripe), `missions/M02_cold_patch.json` (patch), `missions/M06_overtime.json` (tow), `missions/M13_hill_climb.json` (deliver) and `missions/M04_survey_stakes.json` (swap) |
+| `tests/fixtures/slice_fixture.json` — two synthetic jobs in sequence | `missions/slice_church_hill.json` — the shipped five-job slice |
 | `tests/fixtures/road_segments.json` — three synthetic segments | *none yet*; wire to the pilot street graph locally |
 | `data/facades/district_rules.json` numbers — provisional | real façade rules await local reference data |
 

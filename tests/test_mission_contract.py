@@ -213,6 +213,42 @@ class MissionContractTest(unittest.TestCase):
         mission["verb_config"]["holes"][1]["id"] = "pothole_a"
         self.assertTrue(any("duplicate pothole" in problem for problem in self.problems(mission)))
 
+    def tow(self):
+        return copy.deepcopy(self.missions["M06"])
+
+    def test_overtime_uses_the_tow_objectives(self):
+        kinds = sorted(objective["kind"] for objective in self.missions["M06"]["objectives"])
+        self.assertEqual(kinds, ["hitch", "sign_receipt", "tow_through_gate"])
+
+    def test_tow_objective_must_name_its_target(self):
+        mission = self.tow()
+        del mission["objectives"][0]["target"]
+        self.assertTrue(any("needs the authored tow target id" in problem
+                            for problem in self.problems(mission)))
+
+    def test_tow_needs_every_stage_once(self):
+        mission = self.tow()
+        mission["objectives"].pop(1)
+        self.assertTrue(any("exactly one tow_through_gate objective" in problem
+                            for problem in self.problems(mission)))
+
+    def test_tow_target_must_be_the_hitched_vehicle(self):
+        mission = self.tow()
+        mission["objectives"][0]["target"] = "flatbed"
+        self.assertTrue(any("must name the configured tow target" in problem
+                            for problem in self.problems(mission)))
+
+    def test_tow_landmarks_must_ascend(self):
+        mission = self.tow()
+        mission["verb_config"]["receipt"]["along_m"] = 2.0
+        self.assertTrue(any("landmarks must ascend" in problem for problem in self.problems(mission)))
+
+    def test_tow_needs_a_stop_speed_under_the_tow_cap(self):
+        mission = self.tow()
+        mission["verb_config"]["max_tow_speed_mps"] = 0.5
+        self.assertTrue(any("max_tow_speed_mps must exceed" in problem
+                            for problem in self.problems(mission)))
+
     def test_cases_reference_known_missions(self):
         cases = copy.deepcopy(self.cases)
         cases["cases"][0]["steps"][0]["mission"] = "M99"

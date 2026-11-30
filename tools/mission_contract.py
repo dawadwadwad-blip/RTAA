@@ -52,6 +52,7 @@ VERB_OBJECTIVES = {
     "deliver": {"reach_warning", "deliver"},
     "swap": {"mark_site"},
     "patch": {"fill_pothole", "reopen_approach"},
+    "tow": {"hitch", "tow_through_gate", "sign_receipt"},
 }
 
 
@@ -113,6 +114,9 @@ def validate_mission(mission, verbs, methods, design):
             if kind == "fill_pothole":
                 require(isinstance(objective.get("hole"), str) and bool(objective["hole"]),
                         "a fill_pothole objective needs the authored hole id")
+            if kind == "hitch":
+                require(isinstance(objective.get("target"), str) and bool(objective["target"]),
+                        "a hitch objective needs the authored tow target id")
 
     zone = mission.get("zone")
     require(isinstance(zone, dict), "zone is required")
@@ -141,6 +145,8 @@ def validate_mission(mission, verbs, methods, design):
             _check_swap_config(problems, config, offered_methods, objectives)
         elif mission.get("verb") == "patch":
             _check_patch_config(problems, config, objectives)
+        elif mission.get("verb") == "tow":
+            _check_tow_config(problems, config, objectives)
 
     reference = mission.get("campaign_ref")
     require(isinstance(reference, dict), "campaign_ref is required")
@@ -338,6 +344,69 @@ def _check_patch_config(problems, config, objectives):
         reopened = [objective for objective in objectives
                     if isinstance(objective, dict) and objective.get("kind") == "reopen_approach"]
         require(len(reopened) == 1, "a patch mission needs exactly one reopen_approach objective")
+
+
+def _check_tow_config(problems, config, objectives):
+    """Hook a stranded vehicle, tow it through a narrow gate, sign the receipt."""
+
+    def require(condition, message):
+        if not condition:
+            problems.append(message)
+
+    require(config.get("direction") == "ascending_along",
+            "a tow run must ascend to the yard gate")
+    fields = ("spawn_along_m", "stop_speed_mps", "max_tow_speed_mps", "hitch_radius_m")
+    for field in fields:
+        require(number(config.get(field)), f"verb_config.{field} must be a number")
+    target = config.get("target")
+    require(isinstance(target, dict), "verb_config.target is required")
+    if isinstance(target, dict):
+        require(isinstance(target.get("id"), str) and bool(target["id"]),
+                "the tow target needs a non-empty id")
+        for field in ("along_m", "lateral_m"):
+            require(number(target.get(field)), f"target.{field} must be a number")
+    gate = config.get("gate")
+    require(isinstance(gate, dict), "verb_config.gate is required")
+    if isinstance(gate, dict):
+        for field in ("along_m", "lateral_m"):
+            require(number(gate.get(field)), f"gate.{field} must be a number")
+        require(number(gate.get("half_width_m")) and gate["half_width_m"] > 0,
+                "gate.half_width_m must be positive")
+    receipt = config.get("receipt")
+    require(isinstance(receipt, dict), "verb_config.receipt is required")
+    if isinstance(receipt, dict):
+        for field in ("along_m", "lateral_m"):
+            require(number(receipt.get(field)), f"receipt.{field} must be a number")
+        require(number(receipt.get("radius_m")) and receipt["radius_m"] > 0,
+                "receipt.radius_m must be positive")
+
+    numeric = all(number(config.get(field)) for field in fields)
+    if numeric:
+        require(0 < config["stop_speed_mps"] <= 5,
+                "stop_speed_mps must be a small positive speed")
+        require(config["max_tow_speed_mps"] > config["stop_speed_mps"],
+                "max_tow_speed_mps must exceed the stop speed")
+        require(config["hitch_radius_m"] > 0, "hitch_radius_m must be positive")
+    if isinstance(target, dict) and isinstance(gate, dict) and isinstance(receipt, dict):
+        landmarks = (config.get("spawn_along_m"), target.get("along_m"),
+                     gate.get("along_m"), receipt.get("along_m"))
+        if all(number(value) for value in landmarks):
+            require(landmarks[0] < landmarks[1] < landmarks[2] < landmarks[3],
+                    "landmarks must ascend: spawn < target < gate < receipt")
+
+    if isinstance(objectives, list):
+        kinds = [objective.get("kind") for objective in objectives if isinstance(objective, dict)]
+        for kind, message in (
+            ("hitch", "a tow mission needs exactly one hitch objective"),
+            ("tow_through_gate", "a tow mission needs exactly one tow_through_gate objective"),
+            ("sign_receipt", "a tow mission needs exactly one sign_receipt objective"),
+        ):
+            require(kinds.count(kind) == 1, message)
+        configured = target.get("id") if isinstance(target, dict) else None
+        for objective in objectives:
+            if isinstance(objective, dict) and objective.get("kind") == "hitch":
+                require(objective.get("target") == configured,
+                        "the hitch objective must name the configured tow target")
 
 
 def trial_corridor(path=TRIAL):

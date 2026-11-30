@@ -15,6 +15,7 @@ const OBJECTIVE_KINDS := {
 	"deliver": ["reach_warning", "deliver"],
 	"swap": ["mark_site"],
 	"patch": ["fill_pothole", "reopen_approach"],
+	"tow": ["hitch", "tow_through_gate", "sign_receipt"],
 }
 
 
@@ -80,6 +81,8 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 			problems.append("mark_site objective needs its site id")
 		if kind == "fill_pothole" and String(objective.get("hole", "")).is_empty():
 			problems.append("fill_pothole objective needs its hole id")
+		if kind == "hitch" and String(objective.get("target", "")).is_empty():
+			problems.append("hitch objective needs its target id")
 	var zone: Dictionary = mission["zone"]
 	if String(zone.get("id", "")).is_empty():
 		problems.append("zone without an id")
@@ -99,6 +102,8 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 		problems.append_array(_swap_problems(config, methods, objectives))
 	elif mission_verb == "patch":
 		problems.append_array(_patch_problems(config, objectives))
+	elif mission_verb == "tow":
+		problems.append_array(_tow_problems(config, objectives))
 	return problems
 
 
@@ -207,4 +212,53 @@ static func _patch_problems(config: Dictionary, objectives: Array) -> PackedStri
 	var approach: Dictionary = config.get("approach", {})
 	if float(approach.get("radius_m", 0.0)) <= 0.0:
 		problems.append("approach radius must be positive")
+	return problems
+
+
+static func _tow_problems(config: Dictionary, objectives: Array) -> PackedStringArray:
+	var problems := PackedStringArray()
+	if String(config.get("direction", "")) != "ascending_along":
+		problems.append("a tow run must ascend to the yard gate")
+	var stop_speed := float(config.get("stop_speed_mps", 0.0))
+	var tow_speed := float(config.get("max_tow_speed_mps", 0.0))
+	if stop_speed <= 0.0:
+		problems.append("tow stop speed must be positive")
+	if tow_speed <= stop_speed:
+		problems.append("max tow speed must exceed the stop speed")
+	var target: Dictionary = config.get("target", {})
+	var gate: Dictionary = config.get("gate", {})
+	var receipt: Dictionary = config.get("receipt", {})
+	if String(target.get("id", "")).is_empty():
+		problems.append("tow target without an id")
+	if float(config.get("hitch_radius_m", 0.0)) <= 0.0:
+		problems.append("hitch radius must be positive")
+	if float(gate.get("half_width_m", 0.0)) <= 0.0:
+		problems.append("gate half width must be positive")
+	if float(receipt.get("radius_m", 0.0)) <= 0.0:
+		problems.append("receipt radius must be positive")
+	var spawn := float(config.get("spawn_along_m", 0.0))
+	var target_along := float(target.get("along_m", 0.0))
+	var gate_along := float(gate.get("along_m", 0.0))
+	var receipt_along := float(receipt.get("along_m", 0.0))
+	if not (spawn < target_along and target_along < gate_along and gate_along < receipt_along):
+		problems.append("landmarks must ascend: spawn < target < gate < receipt")
+	var hitched := 0
+	var through := 0
+	var signed := 0
+	for objective in objectives:
+		match String(objective.get("kind", "")):
+			"hitch":
+				hitched += 1
+				if String(objective.get("target", "")) != String(target.get("id", "")):
+					problems.append("the hitch objective must name the configured tow target")
+			"tow_through_gate":
+				through += 1
+			"sign_receipt":
+				signed += 1
+	if hitched != 1:
+		problems.append("a tow mission needs exactly one hitch objective")
+	if through != 1:
+		problems.append("a tow mission needs exactly one tow_through_gate objective")
+	if signed != 1:
+		problems.append("a tow mission needs exactly one sign_receipt objective")
 	return problems

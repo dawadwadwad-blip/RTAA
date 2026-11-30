@@ -4,16 +4,18 @@ extends RefCounted
 ## One v2 Work Order: begin, load or choose, work the authored objectives, file
 ## the outcome once.
 ##
-## Two verb drivers are ported from the local builds:
+## Three verb drivers are ported from the local builds:
 ##   stripe  - the shipped East Main pass (godot/station_trial)
 ##   deliver - Hill Climb hauling, ported from ChurchHillJobProgress.h
-## Other verbs keep their definition in design/v2_campaign.json until authored.
+##   swap    - Survey Stakes marking, ported from SurveyStakesProgress
+## patch and tow are authored from their mission beats. block and tail keep
+## their definition in design/v2_campaign.json until authored.
 
 enum Phase { IDLE, OFFERED, LOADED, ARMED, WORKING, STOP_TO_SECURE, COMPLETE, FILED }
 
 const VERBS := ["stripe", "patch", "tow", "deliver", "swap", "block", "tail"]
 const METHODS := ["Kind", "Pointed", "Hard"]
-const SUPPORTED_VERBS := ["stripe", "patch", "deliver", "swap"]
+const SUPPORTED_VERBS := ["stripe", "patch", "tow", "deliver", "swap"]
 ## A larger jump between stripe samples is treated as a teleport, not a move.
 const MAX_ALONG_STEP := 0.002
 
@@ -35,6 +37,11 @@ var _marked_sites: Array = []
 var _seconds_left := 0.0
 var _filled_holes: Array = []
 var _approach_reopened := false
+var _hitch_done := false
+var _hitched := false
+var _through_gate := false
+var _receipt_signed := false
+var _tow_failures := 0
 
 
 func phase_name() -> String:
@@ -101,7 +108,8 @@ func select_method(method: String) -> bool:
 		chosen_method = method
 		phase = Phase.WORKING
 		return true
-	if verb() == "patch":
+	if verb() == "patch" or verb() == "tow":
+		# Patching and towing both start at the order, not at a route gate.
 		if phase != Phase.OFFERED:
 			return false
 		chosen_method = method
@@ -314,6 +322,71 @@ func reopen_approach(along_m: float, lateral_m: float, speed_mps: float) -> bool
 	return true
 
 
+## Hooks the authored stranded vehicle. Requires the truck stopped inside the
+## hitch zone and the target named by the mission, exactly like the other
+## verb drivers refuse an unknown object.
+func attach_tow(target_id: String, along_m: float, lateral_m: float, speed_mps: float) -> bool:
+	if mission.is_empty() or verb() != "tow" or phase != Phase.WORKING:
+		return false
+	if _hitched or not _stopped(speed_mps):
+		return false
+	var config: Dictionary = mission["verb_config"]
+	var target: Dictionary = config.get("target", {})
+	if target_id != String(target.get("id", "")):
+		return false
+	var center := Vector2(float(target.get("along_m", 0.0)), float(target.get("lateral_m", 0.0)))
+	if Vector2(along_m, lateral_m).distance_to(center) > float(config.get("hitch_radius_m", 0.0)) + 0.000001:
+		return false
+	_hitched = true
+	_hitch_done = true
+	return true
+
+
+## Samples the towed pair. Too much speed, or a gatepost met outside the narrow
+## opening, pops the hitch: the tow has to be reattached before the run can
+## pass the gate or reach the receipt.
+func advance_tow(along_m: float, lateral_m: float, speed_mps: float) -> Dictionary:
+	if mission.is_empty() or verb() != "tow" or phase != Phase.WORKING:
+		return snapshot()
+	if not _hitched:
+		return snapshot()
+	if not is_finite(along_m) or not is_finite(lateral_m) or not is_finite(speed_mps):
+		return snapshot()
+	var config: Dictionary = mission["verb_config"]
+	if speed_mps > float(config.get("max_tow_speed_mps", 0.0)):
+		_detach_tow()
+		return snapshot()
+	var gate: Dictionary = config.get("gate", {})
+	var gate_along := float(gate.get("along_m", 0.0))
+	if not _through_gate and along_m >= gate_along:
+		var gate_offset := absf(lateral_m - float(gate.get("lateral_m", 0.0)))
+		if gate_offset > float(gate.get("half_width_m", 0.0)) + 0.000001:
+			_detach_tow()
+			return snapshot()
+		_through_gate = true
+	last_along_m = along_m
+	last_lateral_m = lateral_m
+	return snapshot()
+
+
+## Signs the return receipt at the yard office: the towed truck must have passed
+## the gate and be stopped inside the receipt zone.
+func sign_receipt(along_m: float, lateral_m: float, speed_mps: float) -> bool:
+	if mission.is_empty() or verb() != "tow" or phase != Phase.WORKING:
+		return false
+	if not _hitched or not _through_gate or not _stopped(speed_mps):
+		return false
+	var config: Dictionary = mission["verb_config"]
+	var receipt: Dictionary = config.get("receipt", {})
+	var center := Vector2(float(receipt.get("along_m", 0.0)), float(receipt.get("lateral_m", 0.0)))
+	if Vector2(along_m, lateral_m).distance_to(center) > float(receipt.get("radius_m", 0.0)) + 0.000001:
+		return false
+	_receipt_signed = true
+	if objectives_met():
+		phase = Phase.COMPLETE
+	return true
+
+
 ## Files the authored outcome. Requires a completed order, a chosen method and an
 ## unresolved mission ID; the campaign records it exactly once.
 func file(campaign, outcome: Dictionary) -> bool:
@@ -398,6 +471,10 @@ func snapshot() -> Dictionary:
 		"delivery_diverted": delivery_diverted(),
 		"holes_filled": _filled_holes.size(),
 		"approach_reopened": _approach_reopened,
+		"hitched": _hitched,
+		"through_gate": _through_gate,
+		"receipt_signed": _receipt_signed,
+		"tow_failures": _tow_failures,
 	}
 
 
@@ -416,6 +493,11 @@ func to_dict() -> Dictionary:
 		"seconds_left": _seconds_left,
 		"filled_holes": _filled_holes.duplicate(),
 		"approach_reopened": _approach_reopened,
+		"hitch_done": _hitch_done,
+		"hitched": _hitched,
+		"through_gate": _through_gate,
+		"receipt_signed": _receipt_signed,
+		"tow_failures": _tow_failures,
 	}
 
 
@@ -487,6 +569,26 @@ func restore(data: Dictionary) -> bool:
 				return false
 			filled.append(hole_id)
 		reopened = bool(data.get("approach_reopened", false))
+	var hitched := false
+	var hitch_done := false
+	var through_gate := false
+	var receipt_signed := false
+	var tow_failures := 0
+	if verb() == "tow":
+		var failures = _number(data.get("tow_failures", 0))
+		if failures == null or failures < 0.0:
+			return false
+		hitched = bool(data.get("hitched", false))
+		hitch_done = bool(data.get("hitch_done", false))
+		through_gate = bool(data.get("through_gate", false))
+		receipt_signed = bool(data.get("receipt_signed", false))
+		# The stages only make sense in order: a gate needs the hook, a receipt
+		# needs the gate. A save claiming otherwise is rejected whole.
+		if (hitched or through_gate or receipt_signed) and not hitch_done:
+			return false
+		if receipt_signed and not through_gate:
+			return false
+		tow_failures = int(failures)
 
 	# Everything validated: apply in one step so a rejected save changes nothing.
 	phase = phase_index
@@ -505,6 +607,12 @@ func restore(data: Dictionary) -> bool:
 	if verb() == "patch":
 		_filled_holes = filled
 		_approach_reopened = reopened
+	if verb() == "tow":
+		_hitched = hitched
+		_hitch_done = hitch_done
+		_through_gate = through_gate
+		_receipt_signed = receipt_signed
+		_tow_failures = tow_failures
 	return true
 
 
@@ -523,6 +631,11 @@ func _row(list_key: String, row_id: String) -> Dictionary:
 		if String(row.get("id", "")) == row_id:
 			return row
 	return {}
+
+
+func _detach_tow() -> void:
+	_hitched = false
+	_tow_failures += 1
 
 
 func _stopped(speed_mps: float) -> bool:
@@ -545,6 +658,12 @@ func _objective_met(objective: Dictionary) -> bool:
 			return _filled_holes.has(String(objective.get("hole", "")))
 		"reopen_approach":
 			return _approach_reopened
+		"hitch":
+			return _hitch_done
+		"tow_through_gate":
+			return _through_gate
+		"sign_receipt":
+			return _receipt_signed
 	return false
 
 
@@ -563,6 +682,11 @@ func _reset_state() -> void:
 	_seconds_left = 0.0
 	_filled_holes.clear()
 	_approach_reopened = false
+	_hitch_done = false
+	_hitched = false
+	_through_gate = false
+	_receipt_signed = false
+	_tow_failures = 0
 
 
 static func _number(value: Variant) -> Variant:

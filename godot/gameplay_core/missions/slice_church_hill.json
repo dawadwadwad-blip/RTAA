@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
   "slice_id": "church_hill_v1",
-  "jobs": ["M01", "M13", "M04", "M02"],
-  "note": "Night Shift files first, then Hill Climb and Survey Stakes in the practiced order, then Cold Patch. Cold Patch needs only Night Shift, so it can follow the practiced three. No patch graybox exists on the practice road, so a scene built from the current rig stops after Survey Stakes until one is placed."
+  "jobs": ["M01", "M13", "M04", "M02", "M06"],
+  "note": "Night Shift files first, then Hill Climb and Survey Stakes in the practiced order, then Cold Patch, then Overtime. Cold Patch needs only Night Shift; Overtime needs Cold Patch, so the unauthored M05 between them is skipped. No patch or yard-gate graybox exists on the practice road, so a scene built from the current rig stops after Survey Stakes until one is placed."
 }

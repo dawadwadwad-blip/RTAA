@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "mission_id": "M06",
+  "title": "Overtime",
+  "act": "I",
+  "district": "Shockoe Bottom",
+  "campaign_ref": {
+    "mission_id": "M06",
+    "design_district": null,
+    "note": "design/v2_campaign.json gives M06 no district; the beat places the job at the maintenance yard, so the simulated district is Shockoe Bottom beside the Night Shift block. Revisit when the beat gets a district."
+  },
+  "verb": "tow",
+  "offered_methods": ["Kind"],
+  "depends_on": ["M02"],
+  "location": {
+    "street": "maintenance yard service road",
+    "neighbourhood": "Shockoe Bottom",
+    "landmark": "yard gate beside the shift office",
+    "note": "The beat offers one route, so only Kind is offered. The yard distances and gate width are authored for the practice rig; no local tow graybox exists to match, and M02 stands in for the unauthored M05 that precedes Overtime in story order."
+  },
+  "zone": {
+    "id": "yard_gate_approach",
+    "center_along_m": 17.0,
+    "center_lateral_m": 0.0,
+    "radius_m": 20.0,
+    "degraded_radius_m": 8.0,
+    "requires_vest": true,
+    "requires_cones": true
+  },
+  "objectives": [
+    {"id": "hook_the_service_truck", "kind": "hitch", "target": "service_truck"},
+    {"id": "tow_through_the_gate", "kind": "tow_through_gate"},
+    {"id": "sign_the_return_receipt", "kind": "sign_receipt"}
+  ],
+  "verb_config": {
+    "direction": "ascending_along",
+    "spawn_along_m": 4.0,
+    "stop_speed_mps": 0.8,
+    "max_tow_speed_mps": 4.5,
+    "target": {"id": "service_truck", "along_m": 9.0, "lateral_m": 0.0},
+    "hitch_radius_m": 2.5,
+    "gate": {"along_m": 20.0, "lateral_m": 0.0, "half_width_m": 1.2},
+    "receipt": {"along_m": 30.0, "lateral_m": 0.0, "radius_m": 2.5}
+  },
+  "tuning_status": "outcome_values_unauthored",
+  "outcomes": null,
+  "sources": [
+    {"kind": "local_file", "ref": "docs/RVA_Mission_Beats.md"},
+    {"kind": "local_file", "ref": "docs/RVA_V2_GAMEPLAY.md"},
+    {"kind": "local_file", "ref": "design/v2_campaign.json"}
+  ]
+}

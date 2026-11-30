@@ -27,6 +27,7 @@ func _initialize() -> void:
 	deliver_tests()
 	swap_tests()
 	patch_tests()
+	tow_tests()
 	road_tests()
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
@@ -64,7 +65,31 @@ func prerequisite_campaign():
 
 func catalog_tests() -> void:
 	var missions = Catalog.load_missions("res://missions")
-	check("catalog: the shipped missions pass the guard", missions.size() == 4)
+	check("catalog: the shipped missions pass the guard", missions.size() == 5)
+	if not missions.has("M06"):
+		return
+
+	var unhitched = missions["M06"].duplicate(true)
+	unhitched["objectives"].pop_front()
+	check("catalog: a tow mission without a hitch objective is rejected",
+		has_problem(Catalog.validate(unhitched), "exactly one hitch objective"))
+	var no_gate = missions["M06"].duplicate(true)
+	no_gate["objectives"].pop_at(1)
+	check("catalog: a tow mission without a gate objective is rejected",
+		has_problem(Catalog.validate(no_gate), "exactly one tow_through_gate objective"))
+	var stray_target = missions["M06"].duplicate(true)
+	stray_target["objectives"][0]["target"] = "flatbed"
+	check("catalog: a hitch objective naming another vehicle is rejected",
+		has_problem(Catalog.validate(stray_target), "must name the configured tow target"))
+	var late_gate = missions["M06"].duplicate(true)
+	late_gate["verb_config"]["gate"]["along_m"] = 40.0
+	check("catalog: tow landmarks out of order are rejected",
+		has_problem(Catalog.validate(late_gate), "landmarks must ascend"))
+	var slow_tow = missions["M06"].duplicate(true)
+	slow_tow["verb_config"]["max_tow_speed_mps"] = 0.5
+	check("catalog: a tow cap under the stop speed is rejected",
+		has_problem(Catalog.validate(slow_tow), "max tow speed must exceed the stop speed"))
+
 	if not missions.has("M04") or not missions.has("M02"):
 		return
 
@@ -178,8 +203,8 @@ func production_slice_tests() -> void:
 	var director = SliceDirector.new()
 	var campaign = CampaignState.new()
 	var order = WorkOrder.new()
-	check("slice: the shipped slice lists four jobs",
-		director.configure(slice_definition, missions) and director.job_ids().size() == 4)
+	check("slice: the shipped slice lists five jobs",
+		director.configure(slice_definition, missions) and director.job_ids().size() == 5)
 	check("slice: Hill Climb is locked behind Night Shift", not director.can_begin("M13", campaign))
 	check("slice: Survey Stakes is locked too", not director.can_begin("M04", campaign))
 	check("slice: Cold Patch is locked too", not director.can_begin("M02", campaign))
@@ -202,6 +227,12 @@ func production_slice_tests() -> void:
 	var patcher = WorkOrder.new()
 	check("slice: Cold Patch begins after Night Shift",
 		director.begin_current(patcher, campaign) and patcher.verb() == "patch")
+	check("slice: four jobs done leaves Overtime",
+		campaign.apply_outcome("M02", "Shockoe Bottom", {})
+			and director.note_filed("M02", campaign) and director.current_mission_id() == "M06")
+	var tower = WorkOrder.new()
+	check("slice: Overtime begins after Cold Patch",
+		director.begin_current(tower, campaign) and tower.verb() == "tow")
 	check("slice: the slice is not complete yet", not director.is_complete())
 
 
@@ -378,6 +409,81 @@ func patch_tests() -> void:
 		not resumed.restore({"mission_id": "M02", "phase": "WORKING", "chosen_method": "Kind",
 			"progress_m": 0.0, "pieces": 0, "last_along_m": 0.0,
 			"filled_holes": ["pothole_z"]}) and resumed.phase_name() == "COMPLETE")
+
+
+func tow_tests() -> void:
+	var missions = Catalog.load_missions("res://missions")
+	if not missions.has("M06"):
+		check("tow: Overtime mission loads", false)
+		return
+	check("tow: Overtime is a tow mission",
+		missions["M06"]["verb"] == "tow" and missions["M06"]["depends_on"] == ["M02"])
+	check("tow: Overtime offers only the lawful method",
+		missions["M06"]["offered_methods"] == ["Kind"])
+
+	var campaign = CampaignState.new()
+	campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	campaign.apply_outcome("M02", "Shockoe Bottom", {})
+	var order = WorkOrder.new()
+	check("tow: begins after Cold Patch", order.begin(missions["M06"], campaign))
+	check("tow: hitching before the method is chosen is refused",
+		not order.attach_tow("service_truck", 9.0, 0.0, 0.0))
+	check("tow: choosing Kind starts the work",
+		order.select_method("Kind") and order.phase_name() == "WORKING")
+	check("tow: a moving truck cannot hitch", not order.attach_tow("service_truck", 9.0, 0.0, 3.0))
+	check("tow: an unknown vehicle is refused", not order.attach_tow("other_truck", 9.0, 0.0, 0.0))
+	check("tow: a hitch needs its target", not order.attach_tow("service_truck", 20.0, 0.0, 0.0))
+	check("tow: the stranded truck hitches", order.attach_tow("service_truck", 9.0, 0.0, 0.2))
+	check("tow: a hitch is not doubled", not order.attach_tow("service_truck", 9.0, 0.0, 0.0))
+	check("tow: a receipt cannot be signed before the gate", not order.sign_receipt(30.0, 0.0, 0.0))
+	var towed: Dictionary = order.advance_tow(20.0, 0.0, 3.0)
+	check("tow: the towed pair passes the open gate", bool(towed["through_gate"]))
+	check("tow: the receipt needs its yard zone", not order.sign_receipt(24.0, 0.0, 0.0))
+	check("tow: the receipt needs a stop", not order.sign_receipt(30.0, 0.0, 2.0))
+	check("tow: signing in the yard zone completes the order",
+		order.sign_receipt(30.0, 0.0, 0.0) and order.phase_name() == "COMPLETE"
+			and order.objectives_met())
+	var saved: Dictionary = order.to_dict()
+
+	var restore_campaign = CampaignState.new()
+	restore_campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	restore_campaign.apply_outcome("M02", "Shockoe Bottom", {})
+	var resumed = WorkOrder.new()
+	resumed.begin(missions["M06"], restore_campaign)
+	check("tow: a run restores from a save",
+		resumed.restore(saved) and resumed.phase_name() == "COMPLETE"
+			and bool(resumed.snapshot()["receipt_signed"]))
+	check("tow: a receipt without a gate crossing is rejected",
+		not resumed.restore({"mission_id": "M06", "phase": "WORKING", "chosen_method": "Kind",
+			"progress_m": 0.0, "pieces": 0, "last_along_m": 0.0,
+			"hitch_done": true, "receipt_signed": true}) and resumed.phase_name() == "COMPLETE")
+	check("tow: a gate signal without the hook is rejected",
+		not resumed.restore({"mission_id": "M06", "phase": "WORKING", "chosen_method": "Kind",
+			"progress_m": 0.0, "pieces": 0, "last_along_m": 0.0, "through_gate": true}))
+
+	check("tow: the honest outcome files",
+		order.file(campaign, {"helped_households": 1}) and campaign.is_resolved("M06"))
+	check("tow: a filed run files once", not order.file(campaign, {"helped_households": 1}))
+
+	var clipped_campaign = CampaignState.new()
+	clipped_campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	clipped_campaign.apply_outcome("M02", "Shockoe Bottom", {})
+	var clipped_order = WorkOrder.new()
+	check("tow: a retry begins fresh",
+		clipped_order.begin(missions["M06"], clipped_campaign)
+			and clipped_order.select_method("Kind")
+			and clipped_order.attach_tow("service_truck", 9.0, 0.0, 0.0))
+	var clipped: Dictionary = clipped_order.advance_tow(21.0, 2.0, 2.0)
+	check("tow: a gatepost outside the opening pops the hitch",
+		not bool(clipped["hitched"]) and int(clipped["tow_failures"]) == 1
+			and not bool(clipped["through_gate"]))
+	check("tow: no receipt after clipping the gate",
+		not clipped_order.sign_receipt(30.0, 0.0, 0.0))
+	check("tow: the pair re-hitches after a pop",
+		clipped_order.attach_tow("service_truck", 9.0, 0.0, 0.0))
+	var over: Dictionary = clipped_order.advance_tow(10.0, 0.0, 9.0)
+	check("tow: speeding pops the hitch",
+		not bool(over["hitched"]) and int(over["tow_failures"]) == 2)
 
 
 func road_tests() -> void:

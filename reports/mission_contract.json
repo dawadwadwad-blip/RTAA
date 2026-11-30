@@ -16,6 +16,7 @@
     "M01",
     "M02",
     "M04",
+    "M06",
     "M13"
   ],
   "stripe_spans_m": {
@@ -25,6 +26,7 @@
     "M01": "Night Shift",
     "M02": "Cold Patch",
     "M04": "Survey Stakes",
+    "M06": "Overtime",
     "M13": "Hill Climb"
   },
   "trial_corridor": {
