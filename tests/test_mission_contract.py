@@ -1,0 +1,121 @@
+import copy
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import mission_contract as contract
+
+
+class MissionContractTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.design = contract.load_json(contract.DESIGN)
+        cls.verbs = set(cls.design["gameplay"]["work_order_verbs"])
+        cls.methods = set(cls.design["gameplay"]["method_dial"])
+        cls.missions = contract.audit()["missions"]
+        cls.mission_id = sorted(cls.missions)[0]
+        cls.mission = cls.missions[cls.mission_id]
+        cls.cases = contract.load_json(contract.CASES)
+
+    def problems(self, mission):
+        return contract.validate_mission(mission, self.verbs, self.methods, self.design)
+
+    def mutated(self):
+        return copy.deepcopy(self.mission)
+
+    def test_checked_in_data_satisfies_the_contract(self):
+        self.assertEqual(contract.audit()["problems"], [])
+
+    def test_checked_in_mission_keeps_the_expected_corridor(self):
+        config = self.mission["verb_config"]
+        self.assertEqual(
+            (config["start_along_m"], config["finish_along_m"], config["stroke_length_m"]),
+            (27.0, 5.0, 0.5),
+        )
+        strokes = (config["start_along_m"] - config["finish_along_m"]) / config["stroke_length_m"]
+        self.assertEqual(round(strokes), 44)
+
+    def test_span_must_be_a_whole_number_of_strokes(self):
+        mission = self.mutated()
+        mission["verb_config"]["stroke_length_m"] = 0.7
+        self.assertTrue(any("whole number of" in problem for problem in self.problems(mission)))
+
+    def test_span_must_finish_below_its_start(self):
+        mission = self.mutated()
+        mission["verb_config"]["finish_along_m"] = 30.0
+        self.assertTrue(any("finish below its start" in problem for problem in self.problems(mission)))
+
+    def test_driver_must_spawn_above_the_start_cone(self):
+        mission = self.mutated()
+        mission["verb_config"]["spawn_along_m"] = 20.0
+        self.assertTrue(any("spawn above the start cone" in problem for problem in self.problems(mission)))
+
+    def test_unknown_verb_is_rejected(self):
+        mission = self.mutated()
+        mission["verb"] = "demolish"
+        self.assertTrue(any("not a v2 Work Order verb" in problem for problem in self.problems(mission)))
+
+    def test_method_must_come_from_the_method_dial(self):
+        mission = self.mutated()
+        mission["offered_methods"] = ["Extreme"]
+        self.assertTrue(any("Method Dial" in problem for problem in self.problems(mission)))
+
+    def test_work_zone_radius_must_shrink_with_strain(self):
+        mission = self.mutated()
+        mission["zone"]["degraded_radius_m"] = mission["zone"]["radius_m"] + 1
+        self.assertTrue(any("degraded_radius_m" in problem for problem in self.problems(mission)))
+
+    def test_campaign_district_drift_is_rejected(self):
+        mission = self.mutated()
+        mission["campaign_ref"]["design_district"] = "Shockoe Bottom"
+        self.assertTrue(any("design_district" in problem for problem in self.problems(mission)))
+
+    def test_unapproved_outcome_values_must_stay_null(self):
+        mission = self.mutated()
+        mission["outcomes"] = {"Kind": {"helped_households": 4}}
+        self.assertTrue(any("must stay null" in problem for problem in self.problems(mission)))
+
+    def test_missing_local_source_is_rejected(self):
+        mission = self.mutated()
+        mission["sources"].append({"kind": "local_file", "ref": "docs/No_Such_Design.md"})
+        self.assertTrue(any("source file is missing" in problem for problem in self.problems(mission)))
+
+    def test_trial_drift_is_detected(self):
+        corridor = contract.trial_corridor()
+        corridor["ROAD_START"] = corridor["ROAD_START"] + 1.0
+        problems = contract.trial_agreement(self.mission, corridor, contract.trial_expectations())
+        self.assertTrue(any("ROAD_START" in problem for problem in problems))
+
+    def test_trial_piece_expectation_is_guarded(self):
+        expectations = contract.trial_expectations()
+        expectations["pieces"] = expectations["pieces"] + 1
+        problems = contract.trial_agreement(self.mission, contract.trial_corridor(), expectations)
+        self.assertTrue(any("pieces" in problem for problem in problems))
+
+    def test_cases_reference_known_missions(self):
+        cases = copy.deepcopy(self.cases)
+        cases["cases"][0]["steps"][0]["mission"] = "M99"
+        problems = contract.validate_cases(cases, self.missions)
+        self.assertTrue(any("unknown mission" in problem for problem in problems))
+
+    def test_every_boolean_step_needs_an_expected_result(self):
+        cases = copy.deepcopy(self.cases)
+        del cases["cases"][0]["expect_results"]
+        problems = contract.validate_cases(cases, self.missions)
+        self.assertTrue(any("need expect_results" in problem for problem in problems))
+
+    def test_cases_must_start_by_beginning_a_mission(self):
+        cases = copy.deepcopy(self.cases)
+        cases["cases"][0]["steps"].pop(0)
+        problems = contract.validate_cases(cases, self.missions)
+        self.assertTrue(any("first step must begin" in problem for problem in problems))
+
+    def test_case_suite_is_not_a_stub(self):
+        self.assertGreaterEqual(len(self.cases["cases"]), 8)
+        self.assertEqual(len({case["id"] for case in self.cases["cases"]}), len(self.cases["cases"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

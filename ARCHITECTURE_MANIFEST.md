@@ -1,5 +1,7 @@
 # RVA: Aggressive Altruism
 
+> **Engine target (November 30, 2026): Godot 4 with GDScript.** The Unreal Engine 5 systems and the `RVACivic` plugin below are historical reference from the earlier phase and are not developed further. Current gameplay code and its checks are in the [Godot work-order core](docs/Godot_Work_Order_Core.md). The graphical target is late PS2 to early PS3, with authentic Richmond geography and individual building façades.
+
 ## Project contract
 
 RVA is an original Richmond open-world civic sandbox. Competing groups agree on a few goals and fight over who pays, who benefits, who gets displaced and who runs the meeting. Play takes place at street level and on a physical city map. Decisions change traffic, storefronts, permits and the people who show up in the next neighborhood. Crude humor, profanity, fictional talk radio and cartoon physics make these consequences visible. Factions and characters belong to the game world.

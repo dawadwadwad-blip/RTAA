@@ -1,0 +1,35 @@
+{
+  "case_count": 10,
+  "case_ids": [
+    "kind_pass_files_once",
+    "stripe_waits_for_the_start_cone",
+    "wrong_way_does_not_paint",
+    "leaving_the_lane_stalls_the_pass",
+    "reversing_past_the_cone_retries_the_pass",
+    "work_zone_needs_a_chosen_method",
+    "work_zone_needs_vest_cones_and_radius",
+    "restricted_endings_stay_locked_until_thresholds_are_approved",
+    "saved_ledger_rejects_tampering",
+    "in_progress_order_survives_a_save_and_restore"
+  ],
+  "missions": [
+    "M01"
+  ],
+  "stripe_spans_m": {
+    "M01": 22.0
+  },
+  "titles": {
+    "M01": "Night Shift"
+  },
+  "trial_corridor": {
+    "ROAD_FINISH": 5.0,
+    "ROAD_START": 27.0,
+    "START_AT": 37.0,
+    "STRIPE_LANE": -3.15,
+    "STRIPE_WIDTH": 0.15
+  },
+  "trial_expectations": {
+    "pieces": 44,
+    "progress_m": 22.0
+  }
+}

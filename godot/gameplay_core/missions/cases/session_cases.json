@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "note": "Boolean results are compared in step order. Outcome counts are illustrative: the playtest fixture documents a 4 helped / 0 harmed / 0 Collateral Kind total across three jobs, and this file splits that total only to exercise the ledger arithmetic. Per-mission tuning is unauthored.",
+  "cases": [
+    {
+      "id": "kind_pass_files_once",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "select_method", "method": "Kind"},
+        {"op": "drive", "from_along": 27.5, "to_along": 5.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "file", "outcome": {"helped_households": 2, "harmed_households": 0, "collateral": 0, "compliance_tier_delta": 0, "district_strain_delta": 0}},
+        {"op": "begin", "mission": "M01"},
+        {"op": "file", "outcome": {"helped_households": 2, "harmed_households": 0, "collateral": 0, "compliance_tier_delta": 0, "district_strain_delta": 0}}
+      ],
+      "expect_results": [true, true, true, false, false],
+      "expect": {
+        "phase": "FILED",
+        "progress_m": 22.0,
+        "pieces": 44,
+        "objectives_met": true,
+        "method": "Kind",
+        "campaign": {
+          "helped_households": 2,
+          "harmed_households": 0,
+          "collateral": 0,
+          "compliance_tier": 0,
+          "completed_work_orders": 1,
+          "strain": {"Shockoe Bottom": 0},
+          "resolved": ["M01"]
+        }
+      }
+    },
+    {
+      "id": "stripe_waits_for_the_start_cone",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "select_method", "method": "Kind"},
+        {"op": "drive", "from_along": 37.0, "to_along": 30.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "expect", "phase": "ARMED", "progress_m": 0.0, "pieces": 0},
+        {"op": "file", "outcome": {"helped_households": 1, "harmed_households": 0, "collateral": 0}}
+      ],
+      "expect_results": [true, true, false],
+      "expect": {"phase": "ARMED", "progress_m": 0.0, "pieces": 0, "objectives_met": false}
+    },
+    {
+      "id": "wrong_way_does_not_paint",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "select_method", "method": "Kind"},
+        {"op": "drive", "from_along": 30.0, "to_along": 20.0, "step": 0.5, "lateral": -3.15, "west_dot": -1.0}
+      ],
+      "expect_results": [true, true],
+      "expect": {"phase": "ARMED", "progress_m": 0.0, "pieces": 0}
+    },
+    {
+      "id": "leaving_the_lane_stalls_the_pass",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "select_method", "method": "Kind"},
+        {"op": "drive", "from_along": 27.5, "to_along": 25.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "expect", "phase": "WORKING", "progress_m": 2.0, "pieces": 4},
+        {"op": "sample", "along": 24.5, "lateral": 0.0, "west_dot": 1.0},
+        {"op": "expect", "phase": "ARMED", "progress_m": 0.0, "pieces": 0},
+        {"op": "drive", "from_along": 24.5, "to_along": 5.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "file", "outcome": {"helped_households": 1, "harmed_households": 0, "collateral": 0}}
+      ],
+      "expect_results": [true, true, false],
+      "expect": {"phase": "ARMED", "progress_m": 0.0, "pieces": 0, "objectives_met": false}
+    },
+    {
+      "id": "reversing_past_the_cone_retries_the_pass",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "select_method", "method": "Kind"},
+        {"op": "drive", "from_along": 27.5, "to_along": 25.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "sample", "along": 24.5, "lateral": 0.0, "west_dot": 1.0},
+        {"op": "drive", "from_along": 24.5, "to_along": 28.5, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "drive", "from_along": 28.5, "to_along": 5.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "file", "outcome": {"helped_households": 2, "harmed_households": 0, "collateral": 0}}
+      ],
+      "expect_results": [true, true, true],
+      "expect": {
+        "phase": "FILED",
+        "progress_m": 22.0,
+        "pieces": 44,
+        "campaign": {"helped_households": 2, "completed_work_orders": 1, "resolved": ["M01"]}
+      }
+    },
+    {
+      "id": "work_zone_needs_a_chosen_method",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "zone", "zone": "east_main_station_block", "vest": true, "cones": true, "along": 16.0, "lateral": -3.15, "strain": 0}
+      ],
+      "expect_results": [true, false]
+    },
+    {
+      "id": "work_zone_needs_vest_cones_and_radius",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "select_method", "method": "Kind"},
+        {"op": "zone", "zone": "east_main_station_block", "vest": true, "cones": true, "along": 16.0, "lateral": -3.15, "strain": 0},
+        {"op": "zone", "zone": "east_main_station_block", "vest": false, "cones": true, "along": 16.0, "lateral": -3.15, "strain": 0},
+        {"op": "zone", "zone": "east_main_station_block", "vest": true, "cones": false, "along": 16.0, "lateral": -3.15, "strain": 0},
+        {"op": "zone", "zone": "east_main_station_block", "vest": true, "cones": true, "along": 41.0, "lateral": -3.15, "strain": 0},
+        {"op": "zone", "zone": "east_main_station_block", "vest": true, "cones": true, "along": 26.0, "lateral": -3.15, "strain": 3},
+        {"op": "zone", "zone": "east_main_station_block", "vest": true, "cones": true, "along": 16.0, "lateral": -3.15, "strain": 3},
+        {"op": "zone", "zone": "elsewhere", "vest": true, "cones": true, "along": 16.0, "lateral": -3.15, "strain": 0}
+      ],
+      "expect_results": [true, true, true, false, false, false, false, true, false]
+    },
+    {
+      "id": "restricted_endings_stay_locked_until_thresholds_are_approved",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "committee"},
+        {"op": "ending", "ending": "Frozen"},
+        {"op": "ending", "ending": "Third Alignment", "thresholds": {}},
+        {"op": "contact", "id": "albanico_review_board", "means": false},
+        {"op": "ending", "ending": "Third Alignment", "thresholds": {}},
+        {"op": "ending", "ending": "Third Alignment", "thresholds": {"third_alignment_max_collateral": 5}},
+        {"op": "ending", "ending": "The Fixer", "thresholds": {"fixer_min_collateral": 0}},
+        {"op": "contact", "id": "pod_closers", "means": true},
+        {"op": "ending", "ending": "The Fixer", "thresholds": {"fixer_min_collateral": 0}},
+        {"op": "ending", "ending": "The Fixer", "thresholds": {"fixer_min_collateral": 1}},
+        {"op": "ending", "ending": "The Fixer", "thresholds": {"fixer_min_collateral": -1}}
+      ],
+      "expect_results": [true, true, true, false, true, false, true, false, true, true, false, false]
+    },
+    {
+      "id": "saved_ledger_rejects_tampering",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "select_method", "method": "Kind"},
+        {"op": "drive", "from_along": 27.5, "to_along": 5.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "file", "outcome": {"helped_households": 2, "harmed_households": 0, "collateral": 0}},
+        {"op": "restore", "payload": {"helped_households": -2, "harmed_households": 0, "collateral": 0, "compliance_tier": 0, "completed_work_orders": 1, "strain": {}, "resolved": ["M01"], "believers": [], "means": [], "committee_procedure": false}},
+        {"op": "roundtrip"}
+      ],
+      "expect_results": [true, true, true, false, true],
+      "expect": {
+        "phase": "FILED",
+        "campaign": {"helped_households": 2, "completed_work_orders": 1, "resolved": ["M01"]}
+      }
+    },
+    {
+      "id": "in_progress_order_survives_a_save_and_restore",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "select_method", "method": "Kind"},
+        {"op": "drive", "from_along": 27.5, "to_along": 25.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "order_roundtrip"},
+        {"op": "expect", "phase": "WORKING", "progress_m": 2.0, "pieces": 4},
+        {"op": "order_restore", "payload": {"mission_id": "M99", "phase": "NOPE", "chosen_method": "Kind", "progress_m": 99.0, "pieces": 9, "last_along_m": 0.0}},
+        {"op": "expect", "phase": "WORKING", "progress_m": 2.0, "pieces": 4}
+      ],
+      "expect_results": [true, true, true, false]
+    }
+  ]
+}

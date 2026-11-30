@@ -1,18 +1,44 @@
-# Richmond Open World
+# Richmond Open World · RVA: Aggressive Altruism
 
-RVA: Aggressive Altruism is an offline Unreal civic sandbox set in Richmond. The [architecture manifest](ARCHITECTURE_MANIFEST.md) defines its civic tools and street gameplay. The [campaign plan](docs/RVA_Campaign.md) and [mission beats](docs/RVA_Mission_Beats.md) cover the story and first playable slice. The [architecture](docs/Richmond_Open_World_Architecture.md) tracks scope, GIS sources, façade rules and the five-sprint plan. [DEV_STATE.md](DEV_STATE.md) records the work completed and links to the checks from each run.
+An offline open-world civic sandbox set in real Richmond, Virginia. **The project targets Godot 4 with GDScript.** The Unreal Engine material in this repository is historical reference from an earlier phase and is not developed further; no Unreal C++, Blueprints or Unreal assets are added here. The graphical target is late PS2 to early PS3, with authentic Richmond geography and individual building façades.
 
-The [v2 design handoff](docs/RVA_Project_Plan_and_Design_Handoff_v2.md) records the campaign's source design. The [Church Hill driving playtest](docs/RVA_Church_Hill_Playtest.md) shows how to generate a test level in Unreal and drive three connected jobs through the shared Work Order ledger.
+## Start here
+
+- **[Godot work-order core](docs/Godot_Work_Order_Core.md)** — the engine-free Work Order lifecycle, campaign ledger, Hi-Vis work zone and mission data, with a headless engine test suite. This is the current gameplay code.
+- **[Architecture manifest](ARCHITECTURE_MANIFEST.md)** — civic tools, street play and the engine contract.
+- **[Campaign plan](docs/RVA_Campaign.md)** and **[mission beats](docs/RVA_Mission_Beats.md)** — story and the first playable slice. The [v2 design handoff](docs/RVA_Project_Plan_and_Design_Handoff_v2.md) is the source design; the [gameplay contract](docs/RVA_V2_GAMEPLAY.md) states intended systems.
+- **[Pilot data contract](docs/Pilot_Data_Contract.md)** — east-side coverage, source licences, projection grids and three street controls. GIS, terrain and façade content applies to either engine.
+- **[DEV_STATE.md](DEV_STATE.md)** — work completed and the evidence for each run.
+
+## Check the gameplay core
+
+Use Python 3.11+. The mission-data audit and its tests always run; the engine cases run when a Godot 4 binary is configured and skip otherwise.
+
+```shell
+python tools/mission_contract.py
+python -m unittest tests.test_mission_contract -v
+GODOT=/path/to/godot python -m unittest tests.test_godot_work_order -v
+```
+
+The engine runner reads its expectations from mission data, so a new case needs no GDScript:
+
+```shell
+godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd
+```
+
+Mission definitions live beside the Godot project in `godot/gameplay_core/missions/`; the contract is described in [the core document](docs/Godot_Work_Order_Core.md).
 
 ## Run the first-drive audit
 
-Use Python 3.11+ from the project root. Place the existing `Richmond_Unreal_First_Drive.zip` and optional `Richmond_Driving_Test.html` in `inputs/`. Keep the original download notices with both files.
+The original Unreal prototype audit remains as a historical record. Place `Richmond_Unreal_First_Drive.zip` and optional `Richmond_Driving_Test.html` in `inputs/`, keeping the original download notices with both files.
 
 ```shell
 python tools/run_task.py S0-01 -- python -m unittest discover -s tests -v
 python tools/run_task.py S0-01 -- python tools/baseline_inventory.py --bundle inputs/Richmond_Unreal_First_Drive.zip --html inputs/Richmond_Driving_Test.html
 ```
 
-`reports/baseline.json` gives the exact bundle hash, member list, route length and data counts. Repeating the audit gives the same inventory for the same input bytes. Attempts and their logs accumulate in `reports/runs/` and the runner refreshes `DEV_STATE.md` automatically.
+`reports/baseline.json` gives the exact bundle hash, member list, route length and data counts. Attempts and their logs accumulate in `reports/runs/` and the runner refreshes `DEV_STATE.md` automatically.
 
-The [pilot data contract](docs/Pilot_Data_Contract.md) records east-side coverage, source licenses, projection grids and three street controls. **S1-01** begins with two adjacent terrain tiles. **S0-03** is the separate Unreal smoke test on the target PC.
+## Historical Unreal material
+
+[Richmond Open World Architecture](docs/Richmond_Open_World_Architecture.md), [the Sol execution manifest schema](docs/Sol_Execution_Manifest.schema.json), the [S0-01 prompt](docs/Sprint_0_Task_1_Sol_Prompt.md), the `RVACivic` plugin and the `S1-1x` Unreal cards record how the project was prototyped. Keep their engine-independent geography, campaign and gameplay content; do not build on their engine code.

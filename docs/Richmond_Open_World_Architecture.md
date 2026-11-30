@@ -1,6 +1,8 @@
 # Richmond Open World
 ## Unreal architecture and Sol build plan · Revision 1
 
+> **Historical.** This plan was written for Unreal Engine 5. The project now targets Godot 4 and GDScript, and the engine-specific sections are reference only. The GIS sources, datum work, terrain and façade rules and campaign content in this document remain authoritative and engine-independent.
+
 **Build the east-side drive first.** Start at street level in Shockoe Bottom, where Main Street Station’s clock tower and train shed establish the location, then climb into Church Hill past St. John’s and end at the Libby Hill overlook. Use the existing checkpoint course as a separate fixed regression drive. Once both routes work on the same ground, road and building system, extend west to The Fan and Monument Avenue. Reach Belle Isle by parking on the north bank and crossing the pedestrian bridge on foot. The bridge below the Lee Bridge and the island’s granite and wooded trails make it a distinctly Richmond destination. [Belle Isle access and geography](https://jamesriverpark.org/explore-the-park-belle-isle/)
 
 **Release goal.** A single-player, offline desktop vertical slice with a car, on-foot movement, a connected road network, light traffic and one complete delivery. “San Andreas-level” is an art direction target. Turn it into tests for recognizable places, detail visible from a moving car, collision and frame pacing. GTA V fidelity has no defensible estimate until one finished block has been timed and profiled on the target PC. These five sprints define dependencies and review gates. They carry no assumption about sprint length or staffing.

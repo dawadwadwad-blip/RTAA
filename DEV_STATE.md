@@ -195,3 +195,12 @@
 ### Next usage window prompt
 
 > Play the Godot East Main trial at 720p on the weakest intended device. Record FPS in standard and Low modes plus a short assessment of steering and the station from the driver camera. If the trial meets the agreed visual and 30 FPS goal, complete Night Shift on this block. If it misses, compare the existing browser prototype for the first mission before expanding the map.
+
+## Godot work-order core (remote gauntlet)
+
+- **Built** `godot/gameplay_core/`, a standalone asset-free Godot 4 project that carries the v2 gameplay rules out of the Unreal C++ plugin: the once-only Net Good ledger with 0–3 district Strain and 0–4 Compliance, the Begin → select method → file-once Work Order lifecycle, the Strain-degraded Hi-Vis work zone, locked ending thresholds, and save/restore that rejects tampered data without half-applying it.
+- **Data** `missions/M01_night_shift.json` describes the East Main block the Godot trial hard-codes (27 m → 5 m westbound, −3.15 m lane, 0.5 m strokes) as engine-independent JSON. Outcome values stay `null` because per-mission tuning is unapproved.
+- **Verification** 109 headless engine checks across 10 acceptance cases pass on Godot 4.7.2; 17 Python contract tests pass; the mission audit cross-checks the data against the constants in `station_trial.gd` and the 44-segment/22 m assertions in `verify_trial.gd`, so the shipped trial and the shared data cannot drift. A deliberately wrong expectation makes the runner exit non-zero (checked). Changed files contain no placeholders.
+- **Not done** the trial scene still uses its own constants; rewiring it needs the exported `shockoe.glb` and `route.json`, which are not in the repository. Hill Climb (`deliver`) and Survey Stakes (`swap`) keep their design in `docs/RVA_Mission_Beats.md` until their verb parameters and creator-approved outcome values are authored. Driving feel, frame pacing and the late-PS2 / early-PS3 art target remain local verification.
+- **Pre-existing failure** `tests/test_pilot_station.py` errors because `tools/plan_pilot_station.py` imports `scale` and `shape` from `build_pilot_mesh_preview.py`, which defines neither. It predates this change and belongs to the historical pilot pipeline; it was left untouched.
+- **Next** wire `godot/gameplay_core` into the trial scene on a machine with the exported assets, then author the `deliver` and `swap` drivers against the same mission contract.

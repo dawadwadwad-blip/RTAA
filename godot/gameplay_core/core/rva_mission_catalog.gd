@@ -1,0 +1,83 @@
+class_name RVAMissionCatalog
+extends RefCounted
+
+## Loads engine-independent mission definitions. The thorough contract audit
+## lives in tools/mission_contract.py; this guard exists so an invalid definition
+## fails loudly at runtime instead of producing a half-configured order.
+
+const WorkOrderSchema := preload("res://core/rva_work_order.gd")
+
+const MISSION_DIR := "res://missions"
+const REQUIRED := ["schema_version", "mission_id", "title", "district", "verb",
+	"offered_methods", "objectives", "zone", "verb_config"]
+
+
+static func load_json(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+
+static func load_missions(directory: String = MISSION_DIR) -> Dictionary:
+	var missions := {}
+	for file in DirAccess.get_files_at(directory):
+		if not file.begins_with("M") or not file.ends_with(".json"):
+			continue
+		var mission = load_json(directory.path_join(file))
+		if not (mission is Dictionary):
+			push_error("Mission file is not a JSON object: " + file)
+			continue
+		var problems := validate(mission)
+		if not problems.is_empty():
+			push_error("%s: %s" % [file, ", ".join(problems)])
+			continue
+		missions[String(mission["mission_id"])] = mission
+	return missions
+
+
+static func validate(mission: Dictionary) -> PackedStringArray:
+	var problems := PackedStringArray()
+	for key in REQUIRED:
+		if not mission.has(key):
+			problems.append("missing " + key)
+	if not problems.is_empty():
+		return problems
+	if int(mission["schema_version"]) != 1:
+		problems.append("unsupported schema_version")
+	if not WorkOrderSchema.VERBS.has(String(mission["verb"])):
+		problems.append("unknown verb " + String(mission["verb"]))
+	var methods: Array = mission["offered_methods"]
+	if methods.is_empty():
+		problems.append("no offered methods")
+	for method in methods:
+		if not WorkOrderSchema.METHODS.has(String(method)):
+			problems.append("unknown method " + String(method))
+	var objectives: Array = mission["objectives"]
+	if objectives.is_empty():
+		problems.append("no objectives")
+	for objective in objectives:
+		if String(objective.get("id", "")).is_empty():
+			problems.append("objective without an id")
+		if not is_finite(float(objective.get("length_m", 0.0))) \
+				or float(objective.get("length_m", 0.0)) <= 0.0:
+			problems.append("objective length must be positive")
+	var zone: Dictionary = mission["zone"]
+	if String(zone.get("id", "")).is_empty():
+		problems.append("zone without an id")
+	var radius := float(zone.get("radius_m", 0.0))
+	var degraded := float(zone.get("degraded_radius_m", 0.0))
+	if not is_finite(radius) or radius <= 0.0:
+		problems.append("zone radius must be positive")
+	if not is_finite(degraded) or degraded <= 0.0 or degraded > radius:
+		problems.append("degraded zone radius must be positive and at most the full radius")
+	var config: Dictionary = mission["verb_config"]
+	var start_along := float(config.get("start_along_m", 0.0))
+	var finish_along := float(config.get("finish_along_m", 0.0))
+	var stroke := float(config.get("stroke_length_m", 0.0))
+	if not (finish_along < start_along):
+		problems.append("stripe span must finish below its start")
+	if not is_finite(stroke) or stroke <= 0.0:
+		problems.append("stroke length must be positive")
+	if float(config.get("lane_tolerance_m", 0.0)) <= 0.0:
+		problems.append("lane tolerance must be positive")
+	return problems
