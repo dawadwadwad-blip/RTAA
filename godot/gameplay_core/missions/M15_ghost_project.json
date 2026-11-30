@@ -20,10 +20,12 @@
   },
   "zone": {
     "id": "ghost_project_escort",
-    "center_along_m": 48.0,
+    "shape": "corridor",
+    "from_along_m": 0.0,
+    "to_along_m": 96.0,
     "center_lateral_m": 0.0,
-    "radius_m": 50.0,
-    "degraded_radius_m": 20.0,
+    "half_width_m": 5.0,
+    "degraded_half_width_m": 2.5,
     "requires_vest": true,
     "requires_cones": true
   },

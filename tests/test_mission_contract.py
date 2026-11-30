@@ -67,6 +67,24 @@ class MissionContractTest(unittest.TestCase):
         mission["zone"]["degraded_radius_m"] = mission["zone"]["radius_m"] + 1
         self.assertTrue(any("degraded_radius_m" in problem for problem in self.problems(mission)))
 
+    def test_corridor_zone_must_ascend(self):
+        mission = self.tail()
+        mission["zone"]["to_along_m"] = 0.0
+        self.assertTrue(any("zone corridor must run" in problem
+                            for problem in self.problems(mission)))
+
+    def test_corridor_zone_width_must_shrink_with_strain(self):
+        mission = self.tail()
+        mission["zone"]["degraded_half_width_m"] = mission["zone"]["half_width_m"] + 1
+        self.assertTrue(any("degraded_half_width_m" in problem
+                            for problem in self.problems(mission)))
+
+    def test_unknown_zone_shape_is_rejected(self):
+        mission = self.tail()
+        mission["zone"]["shape"] = "star"
+        self.assertTrue(any("not circle or corridor" in problem
+                            for problem in self.problems(mission)))
+
     def test_campaign_district_drift_is_rejected(self):
         mission = self.mutated()
         mission["campaign_ref"]["design_district"] = "Shockoe Bottom"

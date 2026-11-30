@@ -97,12 +97,29 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 	var zone: Dictionary = mission["zone"]
 	if String(zone.get("id", "")).is_empty():
 		problems.append("zone without an id")
-	var radius := float(zone.get("radius_m", 0.0))
-	var degraded := float(zone.get("degraded_radius_m", 0.0))
-	if not is_finite(radius) or radius <= 0.0:
-		problems.append("zone radius must be positive")
-	if not is_finite(degraded) or degraded <= 0.0 or degraded > radius:
-		problems.append("degraded zone radius must be positive and at most the full radius")
+	var shape := String(zone.get("shape", "circle"))
+	if shape == "corridor":
+		var from_along := float(zone.get("from_along_m", 0.0))
+		var to_along := float(zone.get("to_along_m", 0.0))
+		if not is_finite(from_along) or not is_finite(to_along) or to_along <= from_along:
+			problems.append("corridor zone must run from a lower to a higher along")
+		if not is_finite(float(zone.get("center_lateral_m", 0.0))):
+			problems.append("corridor zone needs a numeric lateral centre")
+		var half_width := float(zone.get("half_width_m", 0.0))
+		var degraded_width := float(zone.get("degraded_half_width_m", 0.0))
+		if not is_finite(half_width) or half_width <= 0.0:
+			problems.append("corridor half width must be positive")
+		if not is_finite(degraded_width) or degraded_width <= 0.0 or degraded_width > half_width:
+			problems.append("degraded corridor half width must be positive and at most the full width")
+	elif shape == "circle":
+		var radius := float(zone.get("radius_m", 0.0))
+		var degraded := float(zone.get("degraded_radius_m", 0.0))
+		if not is_finite(radius) or radius <= 0.0:
+			problems.append("zone radius must be positive")
+		if not is_finite(degraded) or degraded <= 0.0 or degraded > radius:
+			problems.append("degraded zone radius must be positive and at most the full radius")
+	else:
+		problems.append("unknown zone shape " + shape)
 	var config: Dictionary = mission["verb_config"]
 	var mission_verb := String(mission["verb"])
 	if mission_verb == "stripe":

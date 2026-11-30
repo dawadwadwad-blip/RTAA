@@ -63,7 +63,7 @@ Phases: `IDLE → OFFERED → (LOADED) → ARMED/WORKING → (STOP_TO_SECURE) �
 | `advance_tail(along_m, lateral_m, speed_mps, delta_s)` | Ghost Project: moves the load on its own beat, observes a gate only on the sample the load crosses it in the band, drops the escort when crowded, out of sight or over the cap, and lets a dropped load resume unescorted after `lost_wait_s`. |
 | `file(campaign, outcome)` | Files the outcome exactly once; the ledger owns the totals. |
 | `abandon()` | Dismisses the order object; a filed outcome stays in the ledger, so a director can reuse the instance. |
-| `zone_check(...)` / `effective_radius(strain)` | Hi-Vis authorization: active order, vest, cones, inside the work zone, radius shrinking with district Strain. |
+| `zone_check(...)` / `effective_radius(strain)` / `effective_half_width(strain)` | Hi-Vis authorization: active order, vest, cones, inside the work zone. A circle zone shrinks its radius with district Strain; an escort corridor shrinks its half width. |
 | `snapshot()` / `to_dict()` / `restore(data)` | Progress plus haul diagnostics; restore rejects a foreign mission, unknown phase, out-of-span progress or slip outside `[0, 1]`. |
 
 Stripe mission fields: `spawn_along_m`, `start_along_m`, `finish_along_m`, `lane_offset_m`, `lane_tolerance_m`, `heading_alignment_min`, `stroke_length_m`, `stripe_width_m`, `reset_on_stall`, `direction: descending_along`. Objectives use `paint_span` with `length_m`.
@@ -138,6 +138,7 @@ Block mission fields: `stop_speed_mps`, `junction` (`id`, `along_m`, `lateral_m`
 - **Sight is a gap band.** The escort holds while the gap stays inside `min_gap_m`–`max_gap_m`. Crowding the load, falling out of sight or exceeding `max_tail_speed_mps` drops it. A dropped load holds for `lost_wait_s`, then resumes at `convoy_speed_mps` unescorted; it is reacquired from a stop inside the band and lane, but the stretch it drove alone is not replayed.
 - **Gates are the observations.** A gate clears only on the sample where the load crosses it with the escort in the band — the beat's "as she reaches each gate". A gate crossed while the escort is dropped lands in `gates_missed` and never clears later, so the order stays unfinished until it is abandoned or restarted.
 - **Arrival ends the job**, once every gate is cleared and the pickup was made. Arrival itself only counts on an in-band sample; a load that reaches the trailer alone parks there without completing the order. Catching back up at the trailer still counts as arrival, but missed gates keep the order open.
+- **The work zone is a corridor.** `zone_check` bounds the escort from 0 m to the 96 m trailer with a 5 m half width (2.5 m at Strain 3), so hi-vis permission follows the route instead of a 50 m circle that covered it without bounding anything.
 - **Objectives are the record.** Exactly one `acquire_tail` naming the load, one `tail_gate` per configured gate and one `tail_destination`; the contract rejects a mission where any disagree.
 
 Tail mission fields: `direction: ascending_along`, `spawn_along_m`, `stop_speed_mps`, `convoy_speed_mps`, `max_tail_speed_mps`, `lost_wait_s`, `min_gap_m`, `max_gap_m`, `acquire_lateral_m`, `target` (`id`, `along_m`, `lateral_m`), `gates` (`id`, `along_m`), `destination` (`along_m`). Objectives use `acquire_tail` (with `target`), `tail_gate` (with `gate`) and `tail_destination`.

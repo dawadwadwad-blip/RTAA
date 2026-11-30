@@ -37,7 +37,7 @@ The engine runner reads every expectation from `missions/cases/session_cases.jso
 | `verb` | One of the seven v2 Work Order verbs. `stripe`, `deliver`, `swap`, `patch`, `tow`, `block` and `tail` each have an objective driver. |
 | `offered_methods` | Non-empty subset of `Kind`, `Pointed`, `Hard`. |
 | `depends_on` | Mission IDs that must already be resolved. |
-| `zone` | Work-zone centre in corridor metres, full radius, Strain-3 radius, vest and cone requirements. |
+| `zone` | Work-zone shape: a circle (centre in corridor metres, full radius, Strain-3 radius) or a corridor (from/to along, lateral centre, full half width, Strain-3 half width), plus vest and cone requirements. `shape` defaults to `circle`. |
 | `objectives` | `paint_span` objectives, each with a positive `length_m` inside the span. |
 | `verb_config` | Spawn, start, finish, lane offset and tolerance, heading dot, stroke length and width. The span must be a whole number of strokes. |
 | `campaign_ref` | Links to `design/v2_campaign.json`; the district and title there must match. |

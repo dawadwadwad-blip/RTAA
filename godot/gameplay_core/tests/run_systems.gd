@@ -191,6 +191,20 @@ func catalog_tests() -> void:
 	stalled_wait["verb_config"]["lost_wait_s"] = 0.0
 	check("catalog: a non-positive lost-escort wait is rejected",
 		has_problem(Catalog.validate(stalled_wait), "lost escort wait must be positive"))
+	var squeezed_corridor = missions["M15"].duplicate(true)
+	squeezed_corridor["zone"]["to_along_m"] = 0.0
+	check("catalog: a corridor that ends before it starts is rejected",
+		has_problem(Catalog.validate(squeezed_corridor),
+			"corridor zone must run from a lower to a higher along"))
+	var wide_corridor = missions["M15"].duplicate(true)
+	wide_corridor["zone"]["degraded_half_width_m"] = 6.0
+	check("catalog: a degraded corridor wider than the full width is rejected",
+		has_problem(Catalog.validate(wide_corridor),
+			"degraded corridor half width must be positive and at most the full width"))
+	var unknown_shape = missions["M15"].duplicate(true)
+	unknown_shape["zone"]["shape"] = "star"
+	check("catalog: an unknown zone shape is rejected",
+		has_problem(Catalog.validate(unknown_shape), "unknown zone shape star"))
 
 	var duplicate_id = missions["M02"].duplicate(true)
 	duplicate_id["objectives"][2]["id"] = "fill_pothole_a"
@@ -684,6 +698,17 @@ func tail_tests() -> void:
 		not order.acquire_tail("ghost_project_load", 6.0, 0.0, 0.0))
 	check("tail: the Kind brief starts the work",
 		order.select_method("Kind") and order.phase_name() == "WORKING")
+	check("tail: hi-vis covers the escort corridor from its start",
+		order.zone_check("ghost_project_escort", true, true, Vector2(6.0, 0.0), 0))
+	check("tail: hi-vis stops at the corridor's lateral edge",
+		not order.zone_check("ghost_project_escort", true, true, Vector2(48.0, 6.0), 0))
+	check("tail: hi-vis stops past the corridor end",
+		not order.zone_check("ghost_project_escort", true, true, Vector2(97.0, 0.0), 0))
+	check("tail: Strain narrows the escort corridor",
+		order.zone_check("ghost_project_escort", true, true, Vector2(48.0, 3.0), 0)
+			and not order.zone_check("ghost_project_escort", true, true, Vector2(48.0, 3.0), 3))
+	check("tail: the escort corridor still needs the vest",
+		not order.zone_check("ghost_project_escort", false, true, Vector2(48.0, 0.0), 0))
 	check("tail: a moving truck cannot pick up the load",
 		not order.acquire_tail("ghost_project_load", 6.0, 0.0, 3.0))
 	check("tail: an unknown load is refused",

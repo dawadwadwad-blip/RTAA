@@ -606,8 +606,9 @@ func abandon() -> bool:
 
 
 ## Hi-Vis permission: an active work order with a chosen method, the vest, the
-## cones and a point inside this mission's work zone. The radius shrinks with
-## district Strain, so the same pose stops being authorized as an area degrades.
+## cones and a point inside this mission's work zone. A circle zone shrinks its
+## radius with district Strain; a corridor zone shrinks its half width, so the
+## same pose stops being authorized as an area degrades.
 func zone_check(zone_id: String, wearing_vest: bool, cones_deployed: bool,
 		point: Vector2, district_strain: int) -> bool:
 	if mission.is_empty() or chosen_method.is_empty():
@@ -621,7 +622,14 @@ func zone_check(zone_id: String, wearing_vest: bool, cones_deployed: bool,
 		return false
 	if bool(zone.get("requires_cones", true)) and not cones_deployed:
 		return false
-	var center := Vector2(float(zone["center_along_m"]), float(zone["center_lateral_m"]))
+	if String(zone.get("shape", "circle")) == "corridor":
+		var from_along := float(zone.get("from_along_m", 0.0))
+		var to_along := float(zone.get("to_along_m", 0.0))
+		var lateral := absf(point.y - float(zone.get("center_lateral_m", 0.0)))
+		return point.x >= from_along - 0.000001 and point.x <= to_along + 0.000001 \
+			and lateral <= effective_half_width(district_strain) + 0.000001
+	var center := Vector2(float(zone.get("center_along_m", 0.0)),
+		float(zone.get("center_lateral_m", 0.0)))
 	return point.distance_to(center) <= effective_radius(district_strain) + 0.000001
 
 
@@ -629,8 +637,18 @@ func effective_radius(district_strain: int) -> float:
 	if mission.is_empty():
 		return 0.0
 	var zone: Dictionary = mission["zone"]
-	var full := float(zone["radius_m"])
-	var reduced := float(zone["degraded_radius_m"])
+	var full := float(zone.get("radius_m", 0.0))
+	var reduced := float(zone.get("degraded_radius_m", 0.0))
+	var share := float(clampi(district_strain, 0, 3)) / 3.0
+	return lerpf(full, reduced, share)
+
+
+func effective_half_width(district_strain: int) -> float:
+	if mission.is_empty():
+		return 0.0
+	var zone: Dictionary = mission["zone"]
+	var full := float(zone.get("half_width_m", 0.0))
+	var reduced := float(zone.get("degraded_half_width_m", 0.0))
 	var share := float(clampi(district_strain, 0, 3)) / 3.0
 	return lerpf(full, reduced, share)
 

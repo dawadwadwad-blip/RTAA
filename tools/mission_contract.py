@@ -138,13 +138,27 @@ def validate_mission(mission, verbs, methods, design):
     require(isinstance(zone, dict), "zone is required")
     if isinstance(zone, dict):
         require(isinstance(zone.get("id"), str) and bool(zone.get("id")), "zone.id is required")
-        require(number(zone.get("center_along_m")) and number(zone.get("center_lateral_m")),
-                "zone centre must be numeric")
-        full = zone.get("radius_m")
-        degraded = zone.get("degraded_radius_m")
-        require(number(full) and full > 0, "zone.radius_m must be positive")
-        require(number(degraded) and number(full) and 0 < degraded <= full,
-                "zone.degraded_radius_m must be positive and no larger than radius_m")
+        shape = zone.get("shape", "circle")
+        if shape == "corridor":
+            require(number(zone.get("from_along_m")) and number(zone.get("to_along_m"))
+                    and zone["to_along_m"] > zone["from_along_m"],
+                    "zone corridor must run from a lower to a higher along")
+            require(number(zone.get("center_lateral_m")), "zone centre must be numeric")
+            full = zone.get("half_width_m")
+            degraded = zone.get("degraded_half_width_m")
+            require(number(full) and full > 0, "zone.half_width_m must be positive")
+            require(number(degraded) and number(full) and 0 < degraded <= full,
+                    "zone.degraded_half_width_m must be positive and no larger than half_width_m")
+        elif shape == "circle":
+            require(number(zone.get("center_along_m")) and number(zone.get("center_lateral_m")),
+                    "zone centre must be numeric")
+            full = zone.get("radius_m")
+            degraded = zone.get("degraded_radius_m")
+            require(number(full) and full > 0, "zone.radius_m must be positive")
+            require(number(degraded) and number(full) and 0 < degraded <= full,
+                    "zone.degraded_radius_m must be positive and no larger than radius_m")
+        else:
+            problems.append(f"zone.shape {shape!r} is not circle or corridor")
         require(isinstance(zone.get("requires_vest"), bool)
                 and isinstance(zone.get("requires_cones"), bool),
                 "zone vest and cone requirements must be booleans")

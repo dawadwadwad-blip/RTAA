@@ -12,7 +12,8 @@
 | Iteration 2 | `freebuff/gauntlet-gameplay-systems` @ `c2458f7` — systems |
 | Iteration 3 | `freebuff/gauntlet-gameplay-systems` — review cuts + `deliver` driver |
 | Iteration 8 | `freebuff/gauntlet-gameplay-systems` — `tail` driver (Ghost Project); every v2 verb has one |
-| Iteration 9 (this work) | `freebuff/gauntlet-gameplay-systems` — `tail` gate/arrival grading and a bounded lost-sight window |
+| Iteration 9 | `freebuff/gauntlet-gameplay-systems` — `tail` gate/arrival grading and a bounded lost-sight window |
+| Iteration 10 (this work) | `freebuff/gauntlet-gameplay-systems` — the Ghost Project work zone is a corridor |
 | No coordination files existed | No `AGENTS.md`, no `ai_coordination/`, no task queue on any branch; this file establishes the convention |
 
 `freebuff/gauntlet-gameplay-systems` contains iteration 1 as its first commit, so it is the superset branch. `codex/godot-remote-gauntlet` is superseded but was left in place (no branch deletions).
@@ -123,12 +124,19 @@ Obvious integration consequence: **no escort route or Manchester graybox exists*
 - **Guards.** Both `_tail_problems` and `tools/mission_contract.py` reject a missing or non-positive `lost_wait_s`.
 - **Tests.** 259 systems checks and 64 mission-contract tests pass; the new headless checks cover a gate crossed out of band, the bounded wait and unescorted resume, an unescorted load parking at the trailer, a missed gate keeping the order open, and arrival out of band not completing.
 
+### Changed — the Ghost Project work zone is a corridor (iteration 10)
+
+- `zone` accepts `shape: "corridor"` with `from_along_m`, `to_along_m`, `center_lateral_m`, `half_width_m` and `degraded_half_width_m`; a missing `shape` stays `circle`, so every other mission keeps its centre/radius fields.
+- M15's 50 m circle, which covered the whole 96 m escort without bounding it, becomes a 0–96 m corridor with a 5 m half width, 2.5 m at Strain 3.
+- `zone_check` branches on shape and `effective_half_width` interpolates the corridor width with Strain. `effective_radius` now reads circle fields with `get`, so a corridor mission returns 0 instead of throwing.
+- The runtime catalog and `tools/mission_contract.py` both validate corridor bounds and widths and reject an unknown shape; systems and contract tests cover the boundaries and Strain narrowing.
+
 ### Contract and guards generalised per verb
 
 - `tools/mission_contract.py`: per-verb objective kinds and configuration checks. Stripe keeps the span/stroke/trial-drift audit; delivery checks ascending landmarks, positive radii, stop/max speeds, `route_grades` covering exactly the offered methods, and that the threshold sits between the gentlest and steepest route so Kind cannot slip while Hard can. Trial-drift comparison runs only for stripe missions.
 - `core/rva_mission_catalog.gd`: the runtime guard was stripe-only; it now validates objectives and configuration per verb, so an invalid delivery mission fails loudly instead of loading.
 
-## Files changed across iterations 3–9
+## Files changed across iterations 3–10
 
 ```
 godot/gameplay_core/core/rva_work_order.gd             deliver, swap, patch, tow and block drivers; review cuts

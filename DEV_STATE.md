@@ -286,3 +286,12 @@
 - **Verification** 259 headless engine checks pass on Godot 4.7.2 (109 order cases, 259 systems), with 7 missions, 64 mission-contract tests and 144 discovered tests (25 skips). The new systems checks cover a gate crossed out of band, the bounded wait and unescorted resume, an unescorted load parking at the trailer, a missed gate keeping the order open, and arrival out of band not completing.
 - **Unchanged** no production scene, asset, plugin or Unreal file was modified. The escort still has no authored route or Manchester graybox, so these are core rules, not play.
 - **Next** author the escort route and place it beside the bridge block, then wire the three production slices into the trial scene.
+
+## Remote Gauntlet iteration 10 · Escort work zone as a corridor
+
+- **Zone shape** `zone` gains `shape: "corridor"` with `from_along_m`, `to_along_m`, `center_lateral_m`, `half_width_m` and `degraded_half_width_m`. A missing `shape` stays `circle`, so every other mission keeps its centre/radius fields unchanged.
+- **Ghost Project** M15's 50 m circle becomes a corridor from 0 m to the 96 m trailer with a 5 m half width (2.5 m at Strain 3, lateral centre 0), so hi-vis permission follows the route instead of a bubble that covered all of it.
+- **Driver** `zone_check` branches on shape; `effective_half_width` interpolates the corridor width from Strain 0 to 3, matching `effective_radius`. `effective_radius` now reads circle fields with `get`, so asking a corridor mission for a radius returns 0 instead of failing.
+- **Guards and tests** the runtime catalog and `tools/mission_contract.py` validate corridor bounds and widths and reject an unknown shape; systems checks cover the corridor's along bounds, lateral edge, Strain narrowing and vest requirement, and contract tests cover ascending bounds, degraded width and unknown shape.
+- **Verification** 267 headless engine checks pass on Godot 4.7.2 (109 order cases, 267 systems), with 7 missions, 67 mission-contract tests and 144 discovered tests (25 skips).
+- **Unchanged** no production scene, asset, plugin or Unreal file was modified. The corridor distances are authored against the practice rig; no escort route exists to test against.
