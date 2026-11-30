@@ -1,219 +1,187 @@
-# RVA: Aggressive Altruism mission beats
+# RVA: The Pilot — mission beats
 
-The [campaign plan](RVA_Campaign.md) defines the v2 story and roster. Missions are numbered by story order. Side favors can change help, shortcuts and epilogue details. Main missions carry the evidence required to finish. Decide methods during play where the route, setup or job target can show the trade-off before the player commits.
+The [campaign plan](RVA_Campaign.md) carries the seasons and systems; the [story contract](RVA_V2_STORY.md) carries the cast and neighborhoods. Missions are numbered by story order. Each is a set piece with a choice, not a fetch quest. Side activities fill the calendar and change Trust, Scandal and epilogue details.
 
-## Act I · Work Orders
+## Autumn · Act I
 
-### 01. Night Shift
+### 01. Day One, Kei Truck
 
-- Dell gives Mara the keys to a maintenance truck and an overnight striping order for Church Hill. A late dispatch correction has her report to one block below the usual work limit. The printed copy and her truck's instructions share the same order number.
-- Take the truck uphill, set the work zone and mark its two assigned segments. The vest keeps routine scrutiny low inside the zone. Crossing the cones with the order active shows a clear boundary warning. A scaffold fire starts offscreen and the worksite signal changes to a request to clear the block.
-- Drive the crew out along a marked detour. Someone photographs the city truck while it leaves. Back at the yard, Mara checks in the order and pockets a copy of its dispatch stub. The debrief shows the Night Shift Log entry beside the photo.
+- Ren arrives to run the Pilot with a lanyard, a clipboard and a charter nobody has read. June, Marcus and Dee are the staff; Gladys is the tiny secondhand kei truck.
+- Gladys will not start on a steep Church Hill street. Miss Birdie Haskell jump-starts her and points out which porch to knock on.
+- Choice: whose porch you knock on first. It sets the first neighborhood's read on Ren and the tone for the season.
 
-### 02. Cold Patch
+### 02. The Skeleton on Hanover
 
-- The photograph circulates while Dell sends Mara to fill two potholes near Shockoe Bottom. The first job reads as ordinary maintenance. A delivery driver offers to vouch for the truck's arrival time if Mara finishes the blocked loading approach.
-- Patch the approach and reopen it to the delivery truck. The work terminal offers a routine diagnostic export. Mara saves a read-only copy and a timestamped receipt before the overnight data rolls off the truck's display.
-- A news segment misstates the departure time. The driver can corroborate one part of Mara's timeline. The export becomes available to the player in the crew's tool chest.
+- In the Fan, Ren meets the Standing Committee for the first time: giant yard skeletons whose poses and costumes change with the civic calendar.
+- Ren learns the skeletons are signaling something. The clue is odd enough to ignore.
+- Choice: whether to take the odd clue seriously. Taking it starts the optional skeleton hunt and the Committee's three-tier reveal.
 
-### 03. Notice of Public Interest
+### 03. Listening Tour
 
-- Mara drives home to Church Hill and finds the lien notice on the rowhouse. Cal is trying to make payroll and offers to cover a small amount. The filing sketch treats their plot as vacant.
-- Walk the block, compare the notice with the corner stakes and bring both to Pike's permit window. The clerk accepts Mara's correction to the occupancy record. Pike can buy a review window and tells her who sponsored the preferred alignment.
-- Mara and Cal have time to act. The posted lien amount determines the first consulting offer and the sketch's date becomes part of the story evidence.
+- Ren visits three neighborhoods and hears each one's Wish and Fear. This sets the first Trust levels.
+- Choice: which neighborhood you visit last. The last visit lands with less time and more suspicion, and the first Trust picture is uneven by design.
 
-### 04. Survey Stakes
+### 04. Block Party Permit
 
-- An Albanico Review Board member hires Mara to mark occupied stoops before a survey crew arrives. The Mortar Circle offers more if she also removes the contractor's flags. Both routes use the same steep block and approved boundary.
-- A Kind route adds a clearly marked occupied-house overlay and leaves access to the block intact. The Hard route swaps the modeled survey markers on a timer. It delays the contractor and forces a local delivery to divert.
-- The Review Board provides a contact or the Mortar Circle provides a favor, according to the job done. The survey poles or the occupied-house boards linger when Mara returns. Use this as the slice's Kind-versus-Hard job.
+- In Carytown, a permit mess introduces the public-comment minigame: neighbors, a rule and a room that has to be survived.
+- Choice: approve the block party or protect the noise rule. Either answer helps someone and irritates someone else.
 
-### 05. Density Bonus
+### 05. Folk Festival Fixer
 
-- A Pod crew in Scott's Addition offers paid overtime on a demonstration block. Its model shows affordable units inside a footprint that hides the existing rear-stair access. A resident has the keys to the service yard.
-- Move the display pallets and use the forklift to position the sample module. A Kind placement keeps the rear route clear. A Hard placement wins the timed inspection by taking the resident route out of use for the day.
-- The Pod pays Mara and offers a wing contact. A site trailer carries a sponsor stamp familiar from the first work order. The player sees who benefited from the convenient placement.
+- Downtown festival logistics become a set piece of routes, deliveries and crowds.
+- Tate appears at the donor reception, charming and generous, and offers the Pilot real money.
+- Choice: take Tate's money or refuse it. The money buys capacity now and a line in his ledger later.
 
-### 06. Overtime
+## Winter · Act II
 
-- Dell is ordered to produce Mara's original copy. At closing time the maintenance yard displays a new roster and Mara's hours are missing. A local shop network offers a paid job if she gets a stranded service truck back before the yard shuts.
-- Tow the truck through the narrow gate and get a signed return receipt. Use the normal work-order boundary to pass the shift supervisor. At the terminal, compare the job number with a duplicate issued inside the office after Dell signed the roster.
-- The forged order originated inside municipal dispatch. The receipt clears today's work but leaves the night shift unresolved. Mara accepts her first regular off-the-books overtime contact.
+### 06. Ice on the Hill
 
-## Act II · Clients
+- An ice storm hits Church Hill. Ren hauls salt and supplies up the steep streets while the neighborhood watches.
+- Choice: plow the main street or the side streets first. The main street serves the most people; the side streets serve the people who cannot get out.
 
-### 07. Bike Lane
+### 07. Public Comment
 
-- Dispatch asks Mara to test a route through the VCU and Broad corridor. The Spoke Cell wants an entire turn closed during rush hour. The route map shows which deliveries depend on it.
-- A Kind stripe gives traffic a turn pocket and sends riders through a safe marked segment. A Hard closure clears the rider route immediately and diverts the next group of drivers. Watch the response at the next junction before opening the final segment.
-- Riders complete the run. Dispatch or the Spoke Cell becomes an active contact. A blocked shop asks Mara to come back later, making the trade-off visible beyond the payout.
+- A hearing in front of Pike's board. Pike believes predictable rules protect ordinary people, and the room tests whether Ren can work inside them.
+- Choice: fight the rule or work within it. This unlocks The Craving side mission.
 
-### 08. Parking Minimum
+### 08. The Bike Lane Behind the Parking Lane
 
-- A Southside crossing opens for a timed freight convoy. Asphalt Samaritans ask Mara to recover a stranded pickup. The Hitch will pay her to clear the approach for a private convoy at the same time.
-- Tow the pickup into a shoulder bay or use the game's marked closure at the intersection to give the convoy a clear lane. The second route leaves waiting drivers outside a clinic lot.
-- The first trip opens the Southside route for this act. Truck-Nutz contacts respond to the choice and Pike's office tests the tow response if Mara earned a citation.
+- In the VCU and Broad corridor, transit and car culture collide over a bike lane that has to go somewhere.
+- The resolution is a ridiculous compromise: the bike lane behind the parking lane.
+- Choice: whose complaint to honor first. June knows the landlords and bike lanes; the student activist's landlord is a family LLC.
 
-### 09. Closing Time
+### 09. The Parking Rally
 
-- Two Carytown shops need the last afternoon delivery. One has a paid loading slot and the other holds an old receipt Mara needs. The Landlord Club offers to reserve the shared bay exclusively.
-- Run the delivery loop. A Kind split uses a short carry from the side street to serve both customers. A Hard reservation is a faster single-slot unload that sends the second shop's truck away.
-- A dated receipt shows Tate's foundation covering the lease deposit for one shop. The skipped customer leaves a note at the door and alters the next local favor.
+- On the Southside approach, a pickup convoy blocks a road over parking rules. Both sides think they are the victim.
+- Choice: negotiate, wait them out or call Pike. Calling Pike turns a neighborhood argument into an enforcement story.
 
-### 10. Paper Trail
+### 10. Rezoning at Scott's Addition
 
-- The lien review file is about to be archived downtown. A clerk can release a narrow copy, while an outside intermediary wants Mara to bring out the entire review packet.
-- Follow the work-room route in daylight and collect the authorized printout or take the after-hours service route for the broader packet. Use site permissions and scheduled access as the play rules. Unrelated residents' pages create a marked Collateral cost on the broader route.
-- Both routes yield the same required order-revision record and the sponsor's sign-off. The larger packet provides extra leverage at a price. Neither packet establishes the identity of the person at the terminal.
+- Density meets the taprooms. The first Robert's Rules sequence: a meeting where a motion to table can kill the thing everyone came for.
+- Choice: waive the height limit or hold it. The brewery owner petitions for housing and fights the taproom ordinance.
 
-### 11. First Skeleton
+### 11. The Ledger
 
-- The delivery receipt lists an address in The Fan that has a bare plastic skeleton and, tonight, a folding chair. If Mara returned the hand truck earlier, she knows where to knock. Otherwise the shopkeeper points out the chair.
-- Walk the block and bring a marked bundle of retired case files down to the meeting. A resident offers a courtyard shortcut if Mara already helped with the cart.
-- A retired clerk recognizes the Connector's duplicate case number. Mara learns that the council's Standing Committee never formally adjourned and hears the title of the plat she will seek later. The clerk offers a mundane favor before trusting her with records.
+- Downtown, Ren finds Tate's ledger and learns the Pilot was designed to fail: the mayor's office wanted a visible effort it could cancel, and Tate wanted a clean excuse to take over.
+- The ledger is auditable; the people in the "harmed" column can be met.
+- Choice: expose it now or use it. Using it is the strongest temptation in the game and the road to The Showpiece.
 
-### 12. Double Booked
+## Spring · Act III
 
-- On one Fan block, Albanico wants old survey markers cleared and the Pod wants new markers installed before morning. Each contact believes Mara is working solely for them.
-- The Kind route preserves both boundaries and stages a shared review board at the correct intersection. The Hard route times sign swaps while both crews make rounds. Whichever route is chosen, Mara has to read the block and finish within the same watch.
-- The leads show up and thank Mara for different reasons. Both recognize a sponsor's stamp that Tate presented to them as private support. The chosen setup affects which contact will answer a later call.
+### 12. Miss Birdie's House
 
-### 13. Hill Climb
+- Miss Birdie helped Ren on day one. Her house now stands on the alignment for a faster rail connection between Main Street Station and Staples Mill, and the charter gives Ren the final sign-off.
+- A consultant's slide says the current alignment will cause ten deaths over thirty years, with a margin of error so wide the number is almost meaningless. The identifiable victim has been baking Ren cookies.
+- When Ren announces the condemnation, Miss Birdie becomes a monstrous NIMBY boss who fires environmental-review lawsuits from a shotgun; attacks are named after real filings and phases grow from a short assessment to a many-thousand-page impact statement.
+- Choice: condemn the house, refuse the project, or pursue the third path: move the entire house on a flatbed. Full detail under [signature set pieces](#signature-set-pieces).
 
-- A cast-iron cornice from a Scott's Addition demolition is due in Church Hill before dawn. The restoration crew paid for a longer, gentler route. A Means contact offers a bonus for meeting the flatbed on the direct grade.
-- Secure the cargo and drive uphill. Use the gentler route or accept the faster route and manage a steep switchback and an inspection. A scripted strap warning on the last climb sends Mara to a safe pull-off to re-secure the load.
-- Deliver the cornice. Its eventual display follows which crew received it. The shorter vertical slice uses the same loading and hill controls from Shockoe Bottom across one authored climb.
+### 13. Jackson Ward Listening Walk
 
-### 14. The Listening Tour
+- A slow, earnest on-foot mission with residents and oral histories. No chase, no timer; the neighborhood's history carries the weight.
+- Choice: which stories shape the plan. The mission is handled sincerely and should be reviewed with local historians before release.
 
-- Pike asks Mara to prep a moving inspection route. The bus will visit a delivery bay, a bus stop and a safer crossing. One crew and the travel time can cover only two stops unless an earned contact volunteers.
-- Scout the bus schedule, finish the selected fixes and watch the convoy pass. A skipped stop is still visibly unfinished. Tate arrives as a consulting sponsor and names the faction leaders he has already met.
-- Tate pays the original lien through a consulting advance and Mara accepts. The release is dated and shown to Cal. The Connector keeps its preferred alignment and Tate now has a reason to keep calling Mara.
+### 14. The Donor Retreat
 
-## Act III · Escalation
+- A corporate donor is whitewater rafting the James for a team retreat when a thousand-year flood surges down the river. Ren is on the raft as guest facilitator.
+- Ride the surge to the Manchester floodgates and press the button. The wave is behind the raft the whole time; staying ahead is the challenge, not outrunning a clock.
+- Coworkers have gags, a synergy meter tracks morale, and grabbing a drifting coworker costs seconds. Every rescue is a small trolley problem that foreshadows Miss Birdie's House.
+- Choice: rescue coworkers or beat the surge. A late button press leaves Shockoe Bottom flooded for the rest of the game, and flooded districts change their Wishes and Fears. Full detail under [signature set pieces](#signature-set-pieces).
 
-### 15. Ghost Project
+### 15. After the Water
 
-- Mara escorts a load of site materials to a Manchester trailer. The funded alignment onscreen changes as she reaches each gate, while the same cleared parcel and contract numbers keep appearing.
-- Carry the stamped work orders to the display board and match the repeated contract identifiers. Then take a simple supply delivery to a property Tate's fund actually rehabilitated and hear from people who use it.
-- Reveal the ghost project and the lien trail. Tate's ledger shows 412 helped and 38 harmed in his own accounting. Mara's Net Good ledger appears and backfills previously recorded job outcomes.
+- Citywide recovery after the flood. The districts that flooded change their Wishes and Fears, and the calendar does not stop.
+- Choice: whom to help first. Trust moves in every neighborhood Ren does not visit as well as the one they do.
 
-### 16. Dead Weight
+### 16. Point of Order
 
-- Dell starts clearing the tool cage before a budget inspection. The crew needs the remaining gear for service calls, and a crate bears a parcel number Mara knows.
-- Help load the equipment into the truck, then take the crate marked for the pension office to a pull-off. At the stop, match the pension receipt, the parcel request and the source stamps.
-- Dell admits flagging the rowhouse while moving contract money toward pensions. She confirms who could issue the revision and when. The record distinguishes her role from who started the scaffold fire. Mara can hold the confession privately or share it with Cal.
+- The Fan hosts a major Standing Committee meeting and the truth about the Pilot's charter comes out.
+- The Committee's old ordinance gives Ren a one-time procedural power.
+- Choice: use the veto or keep it secret. It sets up The Unadjourned ending.
 
-### 17. Bridge Count
+## Summer · Act IV
 
-- A Truck-Nutz convoy and a Militia ride meet at opposite approaches to an authored river crossing. A disabled service vehicle leaves one usable route. Both groups need the span open to get home.
-- Set segment states at the approaches. A Kind route alternates turns and clears the stranded vehicle. A Hard closure sends one group to the thin alternate route and lets the other finish immediately. Loading and emergency access remain a visible priority in the briefing.
-- A closure reroutes existing vehicles after the next decision point. The side that had to wait either answers a later favor or refuses it. Record the result on the bridge's event board.
+### 17. The Compromise Map
 
-### 18. Annexation Day
+- Ren pitches the neighborhoods one by one, turning promises into signatures. At least eight neighborhoods have to sign for The Annoyed Utopia.
+- Choice: which promises to make, and which neighborhood to leave for last. Every promise kept raises Trust somewhere and costs something elsewhere.
 
-- Mara takes a disputed load to an address near the city–county line. Two fictional authorities claim the stop and issue incompatible directions. The higher city tier makes a straight return to the yard costly.
-- Follow the marked county route and see the current tier fall by one at the handoff. Read the new responder's behavior and finish the delivery before crossing back on an eligible route.
-- The mechanic sticks for later jobs. The city and county each claim credit for the public work. The disputed boundary remains a pressure rule for any patron.
+### 18. Tate's Offer
 
-### 19. Public Comment
+- Downtown. Tate offers a clean showpiece win: one polished neighborhood now, at the cost of the rest. His ledger looks excellent in the pitch.
+- Choice: accept, bargain or refuse. Accepting leads to The Showpiece; bargaining keeps a door open; refusing protects the map and loses the money.
 
-- Pike gives Mara a short hearing slot to show a viable route correction. Tenants, shopkeepers and bus riders each bring a different constraint. Committee members can offer a spectacle and extra hands if Mara knows them.
-- Haul the model and exhibits to the hearing. An optional supporter can bring the giant skeleton as a witness prop. On the shared floor map, place the three groups' exhibits and protect enough of their time for testimony before the clerk closes the record.
-- The clerk accepts a route alternative into the record. The podium stunt can secure an early vote while witnesses secure stronger later backing. The procedural freeze still needs the original plat and a recognized session.
+### 19. Charter Day
 
-### 20. Freight Delay
+- The final hearing and vote. The ending is calculated from neighborhood Trust and the choices above, not from one late branch.
+- Choice: the final statement. Each ending comes with a short epilogue per neighborhood.
 
-- Two patrons want the same cargo moved across the Shockoe rail edge during a timed, authored freight sequence. The route board shows an open crane transfer and a faster detour that will briefly constrain another loading yard.
-- A Kind route moves the load with the crane and waits for the safe crossing phase. A Hard route claims the detour first and leaves a competing local delivery queued. Train motion and crossing states are scripted for the set piece.
-- The winner gets the handling contract. A delayed operator shows up at the hearing or refuses a later favor. The result stays within the shared hauling and crossing systems.
+## Signature set pieces
 
-### 21. Skeleton Crew
+### The Donor Retreat (flood raft)
 
-- The clerk takes Mara to the Committee basement in The Fan. The assembled households know the original alignment and disagree over using the Files. The meeting needs a quorum and a correct objection.
-- Bring the surviving members into the room, put the case sheets in docket order and cite the ordinance that lets the clerk recognize the original plat. Early favors save time. A required hearing notice gives the route and clue to any player.
-- Mara leaves with the original plat and a case citation. The plat identifies the holdout parcel and an older public easement. The Committee's powers have a narrow practical use.
+Goal: ride the surge to the Manchester floodgates and press the button that closes them. The wave is behind the raft the whole time, like a boulder in a platformer. Staying ahead is the challenge, not outrunning a clock.
 
-### 22. Closing Costs
+The crew: each coworker has a gag, such as the trust-fall enthusiast or the colleague asking for LinkedIn endorsements mid-rapid. A synergy meter tracks morale.
 
-- Cal has an afternoon deadline to make payroll. He asks Mara to help move his crew's gear out of a yard. During the work a closing courier appears with title papers covering Cal's share of the house.
-- Load the last cart with Cal and decide whether to hear his explanation before or after delivery. Mara can repair the relationship or walk off after the job. The workers get a final run to their new site either way.
-- Cal sells his share. Tate's company becomes a co-owner and posts a forced-sale notice in the fiction. The posted date and the earlier lien release both remain in the record.
+Rescue or time: grabbing a drifting coworker costs seconds, so every rescue is a small trolley problem that foreshadows the eminent-domain mission.
 
-### 23. Rock Bottom
+Persistent result: a late button press leaves Shockoe Bottom flooded for the rest of the game, and flooded districts change their Wishes and Fears.
 
-- Mara is suspended and told to turn in her truck. A visible warning names the endangered building if she committed to the Mortar Circle's high-risk protection pact. Its earlier brief spelled out the cost and offered a chance to get the occupants out of the threatened block.
-- Return the truck, then fetch the family tool chest from a designated pickup. In the warning branch the fire occurs offscreen and all occupants are accounted for in the regroup scene. Otherwise the sale notice and sealed access take the home out of Mara's hands.
-- Mara loses the job and control of the house. Record the site condition and whether Cal or Dell showed up. The Act IV public-use outcome must respect that condition.
+Cheap implementation: an authored river spline, a wave shader and buoyancy points on the raft. No fluid simulation.
 
-## Act IV · Richmond's Future
+### Miss Birdie's House (eminent domain trolley problem)
 
-### 24. Coalition of the Unwilling
+Miss Birdie helped Ren on day one. Now her house stands on the alignment for a faster rail connection between Main Street Station downtown and the Staples Mill station. Ren holds the final sign-off because the charter says so.
 
-- Pike brings Mara the records that were about to be filed away and points out that Tate needs a clean groundbreaking. Three former clients control a crew, an exhibit and access to the first route. Mara needs two supports to start.
-- The Kind plan calls in help from people who can vouch for her methods. The Hard plan spends a Files favor to win support under time pressure. If optional allies are scarce, a basic assigned delivery can earn one required crew.
-- Pick up the borrowed truck and put the two supports on the rehearsal board. Active contacts and the pressure used carry into the podium eligibility readout.
+The statistic: a consultant's slide says the current alignment will cause ten deaths over thirty years, with a margin of error so wide the number is almost meaningless. The identifiable victim: she has been baking Ren cookies. The comedy and the philosophy both come from the gap between the abstract ten and the person at the door.
 
-### 25. Motion to Adjourn
+The boss fight: when Ren announces the condemnation, she transforms into a monstrous NIMBY who fires environmental-review lawsuits from a shotgun. Attacks are named after real filings, such as notices of intent to sue. Each phase grows, from a short assessment to a many-thousand-page impact statement.
 
-- The retired clerk will revive the old session if Mara brings the original plat and correct docket slip to the municipal floor map. Other attendees push to move the hearing before the last witness arrives.
-- Take the materials from the records office to the lectern. Keep an authorized witness on the floor until the clerk calls the item. The Files can shorten one step, while the regular clerk sequence remains available.
-- Secure the procedural freeze and cite the older public easement. The Frozen choice becomes available. The team now has a route to a smaller agreement if support and Collateral allow it.
+She is not purely a villain. Her house has a history, and the alignment has a better alternative if Ren will spend time on it. Three options: condemn the house, refuse the project or pursue a third path: a driving mission to move the entire house on a flatbed, with its own costs and delays. The derailment, if it happens, is never shown. It appears as a news ticker.
 
-### 26. Gridlock
+### The Craving (vending-machine side mission)
 
-- A rehearsal convoy jams both routes into the ceremony. The team must get the board, the witness van and Mara's truck to three separate arrival bays.
-- The Kind plan opens gaps in sequence and shares one arrival with local deliveries. The Hard plan closes a marked through route to win time at the cost of the public queue. State updates go through the same lane markers used in Bike Lane.
-- Save the cleared route and the consequences to the city state. Live queues, a refused favor or a witness arriving early change the next sequence.
+Ren catches a cartoon curse called Gluttony, and the only cure is a free GLP-1-style dose from a vending machine that Citizens for Personal Responsibility keep removing. It unlocks after Public Comment (Mission 7). Ren's Waiver let the machines go up, and the Citizens have started unbolting them.
 
-### 27. Dell's Last Shift
+Goal: reach a working machine before the Craving meter fills. The nearest machines are gone, and the last reliable one stands outside the hospital across the city. When the meter runs high, aroma tractor beams from trendy restaurants drag Gladys toward the door. Small-plates waitlists, a butter flight and a chef's counter are hazards, not enemies.
 
-- Dell is ready to leave the yard. Mara needs the final corroborating statement and the maintenance truck's original record before it changes hands. Dell also promised one last repair to a former crew member.
-- Use the borrowed truck to tow the crew member home and deliver the receipts. At the gate, Dell gives Mara a physical return copy and testifies to the dispatch revision. She and Mara confirm which facts the log alone never established.
-- The evidence package is complete for every route. Dell agrees to attend, to leave a statement or to go home depending on how Mara treated the crew.
+Failure: "You have been seated." It is a bloodless cartoon ending. Ren respawns at the last machine, and Dee reads the restaurant's review aloud.
 
-### 28. River Days
+Blockers: Citizens volunteers block streets with signs. Some are later seen sneaking to the hospital machine at night.
 
-- On the waterfront, the speakers rehearse the ribbon-cutting. One resident from Tate's program and one household displaced by it wait at different stops. Mara can bring both to the public plaza.
-- Drive the opening-day route and stop for both riders. At the staging bay, the board shows the benefits and costs of the available arrangements. Let the player visit one changed block on the way without spending a mission timer.
-- Queue the witnesses and show ending eligibility before the finale. Tate asks Mara to wait until after the cameras turn off to raise the evidence.
+Payoff: at the machine, Ren can restock and guard it with a Waiver, or negotiate with the group. Trust shifts by neighborhood, with access-minded areas rising and "dependency"-minded areas falling.
 
-### 29. Groundbreaking
+Implementation: a few machine slots per neighborhood, each with a removed flag. The mission picks the nearest machine still standing, and the hospital machine is guaranteed.
 
-- A short convoy chase delivers the evidence truck to the riverfront staging approach. Mara's assigned route and Hi-Vis work order let her through the final pedestrian gate. Tate offers a private deal before she steps onto the podium.
-- Put the Night Shift Log beside the dispatch record, Dell's corroboration, the plat and the ledger. Choose one available disposition in front of the audience. The locked options explain exactly which contacts or Collateral condition they lack.
-- Resolve the project terms, the fund and control of the parcel. Save the choice before leaving the podium so replaying the next scene preserves it.
+Tone safeguards: "Gluttony" is the world's word. The machines carry a cheerful "Gluttony: Treated Here" label, and the protest signs use the same word as an accusation. The Craving is a curse, not a description of the people using the machines. NPCs who use them are shown with dignity. The machines look identical to naloxone machines, and the Citizens' slogan echoes the familiar "you're just enabling them" argument. No overdose is depicted. The punchlines land on the moralizers and on tasting-menu culture.
 
-### 30. Open House
+The flyer at every removed machine is a collectible:
 
-- Mara takes her mother's tool chest to the surviving porch, a temporary workshop or the agreed public-use site, according to mission 23 and the finale. Cal or Dell is there if the relationship supports it.
-- Unload the tools, hear one short exchange and walk to the nearest changed block. See who uses the crossing, what the lot became and which promised public work got built.
-- Return control in free roam. Relocations, closed sites, supporter props and brief epilogue cards reflect the ending and Collateral. The plot's closure comes from this one playable visit.
+> **Have you tried willpower?**
+> 1. Willpower is free, unlike your treatment.
+> 2. Drink a coffee and smoke a cig. Breakfast of champions.
+> 3. Try not eating.
+> 4. Our grandparents walked uphill both ways to the grocery store.
+> 5. Count to ten. Then count to ten thousand.
+>
+> Paid for by Citizens for Personal Responsibility. Not medical advice. Not responsible for anything.
 
-## Ending rules
+If the player tries the advice, it backfires. Coffee makes the Craving meter jitter faster, and "not eating" makes it spike. The game never endorses a tip, and the advice stays obviously absurd.
 
-These are production defaults for tuning. Any numerical ranges belong in mission data once the first slice has playtest evidence.
+## Side missions and activities
 
-| Outcome | Availability at the podium | Visible result |
-| --- | --- | --- |
-| **Built** | Available through the story | Tate builds his preferred version and keeps the fund operating. Mara takes the offered cut. The route and selected storefronts show what the arrangement displaced. |
-| **Frozen** | Earned through required mission 25 | The Committee stops the project and Tate's linked fund freezes. The house site keeps its prior physical state while the stalled alignment and closed offices show the cost. |
-| **The Third Alignment** | Low Collateral and active Believer support from at least two groups | Use the easement for a smaller public use and preserve a smaller, independently reported fund. The surviving house can be repaired with consent. A burned site uses the parcel itself and a separate place for the family. |
-| **The Fixer** | High Collateral and active Means support from at least two groups | Mara takes Tate's seat. The signboard, contracts and short epilogue show who she funds and which costs she accepts. |
+- **Skeleton hunt:** find the Committee's calendar clues and unlock Points of Order.
+- **Cargo-bike courier runs:** short deliveries for VCU and Carytown businesses.
+- **Belle Isle rescues:** pull stranded tourists off rocks, with escalating absurdity.
+- **Tow-truck mediation:** a parking dispute where both sides think they are the victim.
+- **Neighbor visits:** short conversations that raise or lower a neighborhood's Trust.
+- **Thrash-band permit:** a theatrical metal band needs a stage-blood permit for a street show.
+- **The Craving:** the vending-machine dash above.
 
-Authored Method Dial alternatives are budgeted for missions 04, 05, 07, 08, 09, 10, 12, 13, 17, 20, 24 and 26. The hearing, audit and finale have their own choices. The other main missions use the same tools and a shorter authored route. Test Strain swaps and routing before committing to additional versions.
+## Tone and research notes
 
-## Night Shift first build
-
-The [Church Hill slice checks](RVA_Church_Hill_Slice.md) cover the native Night Shift test, short Hill Climb and Survey Stakes grayboxes.
-
-The [Night Shift graybox](RVA_Night_Shift_Graybox.md) implements the work order, striping and checkpoint flow. Build one walkable Church Hill block around it with an uphill vehicle approach, two striping segments, a fallback exit and a yard return marker. Use the approved pilot heights and existing vehicle setup when available. A graybox scene can test the flow before the streamed city is ready. Reuse the Standing Committee actor on the block as an optional free-roam stop.
-
-| Beat | Player input and world feedback | Complete when |
-| --- | --- | --- |
-| Briefing | Read or acknowledge the work order. Highlight the truck and the first work-zone boundary. | Mara has the order and boards the truck. |
-| Striping | Drive into the marked zone. Activate the Line-Striper along segment A and segment B. Distinguish cosmetic paint from a completed segment in the UI. | Both authored segments acknowledge completion once. |
-| Worksite closes | The distant fire beat plays through lighting, radio and a site closure. The first exit sign changes and the detour is marked. | Mara clears the site by the detour or its recovery route. |
-| Debrief | Park inside the yard zone. Inspect the dispatch stub and the first Night Shift Log entry. | The objective completes once and the two records are available for Cold Patch. |
-
-Before building the next slice jobs, time one clean run and one retry. Verify that crossing the edge with the order equipped changes the work-zone indicator, duplicate stripe events leave completion unchanged, the scripted closure fires once, and reloading the checkpoint recovers the objective and log entries without an extra reward. Keep the alternate exit readable from the truck cab. Aim for 5–8 minutes for this graybox and 20–30 minutes across the three slice jobs and optional skeleton payoff.
+- Every group has a real grievance; the joke is on its method, never its existence.
+- Jackson Ward and Shockoe Bottom stay sincere and on the main path, with local historians consulted before release.
+- Real organizations and brands get fictional names. Neighborhoods, streets and landmarks keep their real names.
+- The derailment in Miss Birdie's House is never shown; it appears as a news ticker.
+- Trust thresholds, Waiver counts, Scandal rates and ending conditions remain tuning data until the creator approves values.

@@ -1,6 +1,8 @@
 # Church Hill vertical slice checks
 
-The slice tests three jobs from the [v2 mission outline](RVA_Mission_Beats.md). The [driving playtest](RVA_Church_Hill_Playtest.md) gives all three jobs one repeatable level. For manual placement, keep their start and interaction zones apart and provide a walkable or drivable surface.
+> **Legacy (November 18 direction).** These checks describe the Mara Bell slice. The active story and first slice are in [The Pilot](RVA_V2_STORY.md) and the [campaign plan](RVA_Campaign.md).
+
+The slice tested three jobs from the previous mission outline. The [driving playtest](RVA_Church_Hill_Playtest.md) gives all three jobs one repeatable level. For manual placement, keep their start and interaction zones apart and provide a walkable or drivable surface.
 
 ## Night Shift verification
 

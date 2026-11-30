@@ -1,5 +1,7 @@
 # RVA: Aggressive Altruism — Project Plan & Design Handoff (v2)
 
+> **Superseded (November 25, 2026).** The story, factions and Method Dial in this document are replaced by [The Pilot](RVA_V2_STORY.md), the [campaign plan](RVA_Campaign.md) and the [gameplay contract](RVA_V2_GAMEPLAY.md). Keep this file for the map, GIS, Godot and production constraints, and for the two set pieces it originated.
+
 Nov 18, 2026 · @Dank
 
 This document consolidates the final recommendations from the creative direction review into one plan. It replaces the provisional premise, factions and mechanics in the original handoff wherever they differ. Companion document: the Creative Direction Review, which holds the critique and the reasoning behind each change.

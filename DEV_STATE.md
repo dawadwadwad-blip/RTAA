@@ -295,3 +295,10 @@
 - **Guards and tests** the runtime catalog and `tools/mission_contract.py` validate corridor bounds and widths and reject an unknown shape; systems checks cover the corridor's along bounds, lateral edge, Strain narrowing and vest requirement, and contract tests cover ascending bounds, degraded width and unknown shape.
 - **Verification** 267 headless engine checks pass on Godot 4.7.2 (109 order cases, 267 systems), with 7 missions, 67 mission-contract tests and 144 discovered tests (25 skips).
 - **Unchanged** no production scene, asset, plugin or Unreal file was modified. The corridor distances are authored against the practice rig; no escort route exists to test against.
+
+## Direction change · The Pilot (Nov 25, 2026)
+
+- **Story replaced.** The creator's *The Pilot: An Alternative Direction for RVA* replaces the Mara Bell plot. The story, campaign, mission beats and gameplay contracts now describe Ren Marlowe's twelve-month Utopia Pilot, nineteen missions, four seasons, neighborhood Trust, Waivers, Scandal and the Bichmond joke.
+- **Docs** `docs/RVA_V2_STORY.md`, `docs/RVA_Campaign.md`, `docs/RVA_Mission_Beats.md` and `docs/RVA_V2_GAMEPLAY.md` were rewritten. The Nov 18 handoff, the v2 migration page, the Night Shift graybox, the Church Hill slice and the Church Hill playtest carry superseded banners. README and the architecture manifest now describe The Pilot.
+- **Retained** the Richmond map and GIS pipeline, the Godot 4 errand and movement core with its headless suites, the campaign ledger and district state, and both set pieces (flood raft, eminent-domain trolley problem).
+- **Not done** no gameplay code, mission data, scene, asset or Unreal file was changed. The seven core missions remain Mara-era prototypes and still pass their contract; re-authoring them under the Pilot slate is a separate change.

@@ -2,6 +2,8 @@
 
 Modules built from the GitHub repository alone, without the developer's laptop, local datasets or generated assets. Everything here is additive: no existing production scene, asset or Unreal C++ file was modified.
 
+> **Direction note (November 25, 2026).** These modules are retained under [The Pilot](RVA_V2_STORY.md) as the errand and movement layer; the mission data they test is a prototype from the previous direction.
+
 **Engine:** Godot 4.7.2 (GDScript tests pass on 4.7.2; the project declares `4.7`). Python 3.11+ for tools; standard library only.
 
 ```sh

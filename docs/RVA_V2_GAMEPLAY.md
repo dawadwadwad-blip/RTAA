@@ -1,108 +1,103 @@
-# RVA: Aggressive Altruism — Gameplay & Production Contract (v2)
+# RVA: The Pilot — Gameplay & Production Contract
 
-**Design authority:** Creator's Nov 18, 2026 Project Plan & Design Handoff (v2). Read [the story contract](RVA_V2_STORY.md) for cast, factions, geography, mission order and endings. This document states intended systems; **do not treat the table as an implemented-feature list**.
+**Design authority:** the creator's Nov 25, 2026 document *The Pilot: An Alternative Direction for RVA*. Read [the story contract](RVA_V2_STORY.md) for cast, neighborhoods, mission order and endings, and the [campaign plan](RVA_Campaign.md) for the production phases. This document states intended systems; **do not treat it as an implemented-feature list**.
 
 ## Game identity and player loop
 
-Drive a heavy city vehicle through real, hilly Richmond while using the legitimacy of a vest, cones and a work order to belong anywhere. Choose how far to go on behalf of groups you believe are helping.
+Drive and walk a real-scale, hilly Richmond with a lanyard, a clipboard and a charter nobody has read. Hear what each neighborhood wants and fears, broker a compromise, and survive the public meeting that follows.
 
-**Work Order loop:** receive job → scout → select **Method Dial** → execute → resolve heat, Net Good and collateral → update limited neighborhood state.
+**Loop:** receive a Wish and a Fear → scout the block and the people → choose what to promise, waive or refuse → execute the errand, event or conversation → survive the hearing → update Trust, Scandal and the world state → carry the compromise into the next neighborhood.
 
-A shared Work Order grammar supplies **seven verbs**: `stripe`, `patch`, `tow`, `deliver`, `swap`, `block`, `tail`. Mission-specific set pieces combine and configure these verbs; they are not seven independent minigames.
+The Pilot replaces the previous plan's crime ladder with cheaper, funnier verbs: listening, brokering, running events, driving errands and surviving hearings. Action comes from authored chases and two flagship set pieces, not from a combat or stealth system.
 
 ## Must-have for the first vertical slice
 
-| System | Intended contract | Approx. v2 difficulty |
+The first build is Church Hill only: Gladys, Miss Birdie, one neighborhood Wish and Fear, and one hearing minigame. The exit test is that a stranger plays twenty minutes and laughs twice. Do not expand the map or the mission count before that test passes.
+
+| System | Intended contract | Why it is cheap |
 | --- | --- | --- |
-| **Heavy vehicle driving** | City truck, weight and load mass, hills, limited brake and cargo grip, surface friction. Eventually six classes: city truck, flatbed, cargo bike, pickup, sedan, bus. Actual distance/speed must match GIS street measurements. | High |
-| **Work Order template** | Work order data: verb, location, objective, timer and cargo, work-zone bounds, restrictions, outcomes. Build shared mission state and completion callbacks. | Medium |
-| **Method Dial** | `Kind`, `Pointed` or `Hard` per offered job. Hard gives greater immediate pay but creates heat/Collateral and may grow district Strain. Author tailored alternatives on only ~12 key missions; others use risk/guard/collateral modifiers. | Medium |
-| **Hi-Vis immunity** | Valid vest + cones + active signed Work Order allows Mara to stand in sight within a bounded work zone. The protection is reduced in high-Strain areas and expires with mission or zone exit. This is a readable rules-based suspicion mechanic, **not** full stealth AI. | Low–Medium |
-| **Line-Striper** | Mark *authored road segment states*: normal, bike lane, closed, reversed. AI navigation/traffic chooses behavior at **next junction after a delay**. Keep segment states limited, reversible and auditable. The earlier physical 'speed-bump launcher' implementation is a prototype, **not the v2 final road mechanic**. | Medium |
-| **Compliance** | Progressive response: citation → tow → code enforcement → police → county sheriff behavior after city boundary. Hard method may begin at tier 2; Believer contact may reduce a tier once per act. Reuse traffic/navigation actors; author rules, do not claim county agencies actually behave this way. | Medium |
-| **Net Good ledger** | For each resolved Work Order, track integer **households helped** and **households harmed**, not a single moral score. Show accumulated totals. Tate's in-story 412/38 is narrative reference, not the player's starting ledger. | Low |
+| **Heavy-ish driving** | Gladys is slow, sturdy and narrow, with a flatbed that is always the right size. Ice, hills, cobbles and flood edges are route inputs. | A few arcade controllers, not fine-grained vehicle physics |
+| **Neighborhood Trust** | One 0–100 score per neighborhood. Wishes raise it, Fears lower it. It gates missions, dialogue and endings. | One number per district plus authored branches |
+| **Waivers** | A few per season. Each suspends one local rule in one neighborhood for a limited time, helping one group and irritating another. | Authored rule toggles, not a rules engine |
+| **Scandal** | Rises with shortcuts and lies. High Scandal brings reporters, FOIA requests and process servers who chase Ren. Dee lowers it. | Chase logic without violence or a wanted-level system |
+| **Calendar** | Twelve months, four seasons. Festivals, weather and skeleton clues change by date. | Authored events keyed to a date counter |
+| **Hearing minigame** | Public comment, points of order and the "motion to table" sequence. The room, the clock and the record create pressure. | Dialogue and a small state machine, not a debate simulator |
+| **Lanyard access** | Ren enters offices and sites without a fight; some doors need a Point of Order. | Door flags on existing buildings |
 
-## High-value optional after core slice
+## Districts and ordinances
 
-- **Collateral + district Strain:** Each district has 0–3 Strain levels caused by Hard methods and negative collateral outcomes. A *capped* set of 12–16 World Partition Data Layer swaps across the world (boarded shops, banners, scaffolding) expresses state. Do not simulate a fully dynamic city.
-- **Wing contacts:** Each of five groups has a Believer and a Means contact. Believers offer safe access, discounts, Strain/Collateral help; Means offer targeted mission tools. No unbounded faction reputation simulation is required.
-- **Honest Work:** Lawful striping, pothole repair and tow-outs earn positive Net Good and reduce Strain. Essential tonal contrast; low-cost uses same Work Order verbs.
-- **Patch Gun:** Reinterpret old Pothole Cannon as a **limited-charge** bump/ramp/grip-patch prop for chases. Do not make it a full urban excavation mechanic. Prior `PotholeCannon` code can be adapted instead of deleted before UE verification.
-- **Standing Committee hunt:** Skeleton pattern side content, using existing exploration and story unlock interactions.
+Each neighborhood has its own ordinance that changes the rules of play: noise limits in the Fan, a heavy-truck curfew in Church Hill, and equivalents elsewhere. Whoever enforces the ordinance (inspectors, neighbors or Pike's board) gives the player a reason to learn the map. This replaces the old city–county enforcement handoff.
 
-### Authored Means and Believer contact effects
+**Do not** turn this into a rules engine. Ordinance effects are authored toggles with named enforcers, not simulated law.
 
-| Contact | Means-wing reward |
-| --- | --- |
-| Pod Closers | Forged permit: one gate or citation per job |
-| Albanico Mortar Circle | Scripted non-lethal scaffold-fire objective tool (mission-only) |
-| Militia Spoke Cell | Hold authored traffic light state for 30 sec |
-| Truck-Nutz Hitch | Tow hook pulling a vehicle out of pursuit |
-| Independent Landlord Club | Keys to a rival shop back room |
-| Compliance Procedure Office | Backdated stamp to skip one procedural step |
-| Committee Files | Leverage chip to bypass one procedural minigame |
+## Movement and vehicles
 
-Believer rewards: Albanico Review Board support letter reduces heat; Pod Prime Builders give crane/forklift access; Militia Dispatch grants alleys and trail shortcuts; Asphalt Samaritans supply a free tow-out; Pike's clerks dismiss one citation per act. All effects are game-fiction abstractions.
+Gladys the kei truck is the base vehicle. Other verbs appear only where they pay off: a cargo bike in VCU and Carytown, a pickup in Southside, a raft on the river, a flatbed for the house move and plain walking in Jackson Ward.
 
-## Explicit de-scopes
+Three upgrades unlock in Winter and Spring, each through a relationship and each changing how neighborhoods read Ren:
 
-- **No firearm combat or cover shooting.** Use slapstick object contact, cones, bumper nudges, vehicle mishaps, non-lethal consequences.
-- **No full stealth AI.** Work-zone Hi-Vis permissions plus narrow authored detection suffice.
-- **No continuous world-wide traffic/economy/politics simulation.**
-- **No mission-specific driving models per faction.**
-- **No major branching mission trees.** One final choice + a small number of conditioned ending/epilogue states.
-- **No mandatory large interior set:** prioritize hearing room, records office and Committee basement.
-- Legacy `CompostLauncher`, fiscal tax-gauge and blanket reputation rivalries are older graybox concepts. Preserve working source initially, but do **not** treat them as essential v2 pillars.
+| Vehicle | Inspiration | Unlock | Perks | Trade-off |
+| --- | --- | --- | --- | --- |
+| Gladys | Kei truck | Start | Narrow, beloved, always the right bed | Slow, small |
+| Pickup | 2006 Subaru Outback-based | Marcus's old truck after his Winter beat | Ice and flood-edge roads; medium bed; small Trust bonus | Wet-dog smell; slow to impress Downtown |
+| Hybrid hatchback | Prius | June's uncle's car after her Spring beat | Silent porch approach; carries the staff; Trust in VCU and transit | Truck-Nutz scorn; no hauling |
+| Electric luxury truck | Rivian-style | Tate's gift after the Ledger | Large bed, fast, quiet; Trust Downtown and Museum District | Scandal rises faster; Tate's ledger line; charging stops |
 
-## Readable state model (recommended for implementation)
+Each vehicle is a reskin of the same driving model with different cargo, speed and noise numbers plus a small set of Trust modifiers. In-game names are fictional parodies; placeholder names can be finalized later. Accepting the electric truck is a story consequence: it makes Tate's Summer offer harder to refuse.
 
-Per active Work Order:
-- `missionId`, `verb`, `district`, `contractWing`, `offeredMethods`, `chosenMethod`, `zoneId`, `objectives`, `outcome`.
-- `helpedHouseholds`, `harmedHouseholds` are **non-negative whole counts** recorded **once** per job.
-- `collateral` is a separate consequence count; this is not interchangeable with harmed-household count.
-- `heatTier` is clamped to an authored tier range; `Strain` per district is clamped 0–3.
-- Do not expose `Third Alignment` when Collateral is above the threshold or needed Believer contacts are absent; do not expose `Fixer` when Collateral / Means conditions are missing. **Threshold values are tuning data, not yet approved.**
-- Plot milestones (15,16,22,23,25,29,30) are explicit script gates. The mission-23 fire/auction branch is visibly foreshadowed from prior choice state.
+## Trust, promises and endings
 
-For any save/load implementation, serialize once-resolved job IDs so mission rewards cannot be farmed by retry/reloading.
+- Trust is per neighborhood, 0–100. Thresholds are tuning data, not approved numbers.
+- Granting a Wish raises Trust in that neighborhood and may trigger a Fear elsewhere.
+- Promises made in The Compromise Map are kept as flags; breaking one lowers Trust and raises Scandal.
+- At least eight neighborhoods signing the map unlocks **The Annoyed Utopia**. **The Showpiece** comes from accepting Tate's offer. **The Expiration** is the lapse. **The Unadjourned** needs the Committee's ordinance and veto.
+- Every ending carries a short epilogue per neighborhood, so different Trust choices produce a different city.
 
-## Geography and route constraints
+## Scandal and chases
 
-- Geographic truth comes from OSM + municipal elevation/building data and existing GIS contract; **do not replace it with decorative fake grids**.
-- Fictional names in dialogues should not change physical bridge locations, street distances or GIS road routing.
-- **River crossings:** small number of bridge options, with scripted closures/reroutes. Don't implement cross-map closure until traffic can repath at next junction.
-- **Rail crossing:** scripted timing and visible safety rules, not uncontrolled physical train collisions.
-- **City–county edge:** fictional enforcement handoff upon polygon boundary crossing.
-- **Terrain:** prototype load grip and braking on actual Church Hill slopes before tuning dramatic chases.
+Scandal is a meter, not a wanted level. It rises when Ren takes shortcuts or lies, and high Scandal brings named pressures: reporters asking questions, FOIA requests and process servers. Dee Fairweather can lower it faster by spinning failures into headlines, at the cost of her own arc about telling the truth on air.
 
-## Production priority and validation
+Chases are non-violent: vehicles, foot pursuit and paperwork, never firearms. Keep the escalation readable and avoid trapping the player in an unwinnable loop.
 
-### Vertical slice (20–30 minutes intended, not yet built)
+## Set-piece implementation limits
 
-1. **Area:** connected Church Hill → Shockoe Bottom → short downtown strip, preserving World Partition, elevation and OSM geometry.
-2. **Missions:** `Night Shift` (forged order, hi-vis and striping); abbreviated `Hill Climb` (grades and cargo); one faction job with **Kind** and **Hard** method alternatives.
-3. **Mechanics:** scalable truck physics, Work Orders, Hi-Vis immunity, road-segment state updates, Compliance tiers 1–3, Method Dial, Net Good totals.
-4. **Drama:** scaffolding fire framed as sabotage, lien notice, Dell mentorship and first Tate contact.
-5. **Discovery:** one giant skeleton with a short optional payoff.
+**The Donor Retreat:** an authored river spline, a wave shader and buoyancy points on the raft. The wave stays behind the raft; staying ahead is the challenge. No fluid simulation. A failed button press sets a persistent flooded-Shockoe flag that changes Wishes, Fears and routes.
 
-### Go/no-go checklist
+**Miss Birdie's House:** an authored boss sequence with named filing attacks and growing phases, plus a flatbed driving mission for the third path. No procedural litigation. The derailment is never shown; it appears as a news ticker.
 
-- [ ] Two adjacent terrain tiles, OSM roads and physical grade align and vehicle speed is world-scaled.
-- [ ] The same mission can complete with Kind or Hard methods and produce **different observable** consequences.
-- [ ] Hi-Vis permission works only with an active valid work zone.
-- [ ] Line-Striper updates exactly the targeted road segment; traffic reacts at a junction without teleporting or choosing invalid paths.
-- [ ] Citation/tow/code response feels readable; escalation does not trap player in an unwinnable loop.
-- [ ] Net Good records exactly once; no negative helped/harmed numbers.
-- [ ] The skeleton clue is discoverable without a lore dump.
-- [ ] Gameplay is fun without 27 more missions or many city swaps.
-- [ ] UnrealBuildTool + UnrealHeaderTool build and PIE tests pass on the target UE5 installation; standalone unit tests are **not** a substitute.
+**The Craving:** a few machine slots per neighborhood with a removed flag; the mission picks the nearest machine still standing, and the hospital machine is guaranteed. No combat; restaurants are hazards, not enemies. The curse and the moralizers are the joke, never the people using the machines.
 
-### Phased delivery
+## State model
 
-1. Vertical slice and playtest; gate further work on feel of driving and Method Dial.
-2. Harden six shared vehicle classes, Work Orders, Compliance, Strain and authored segment navigation.
-3. Acts I–II + bridge unlock, supported by data-driven mission catalog.
-4. Act III set pieces (bridges, rail, house consequence).
-5. Act IV and endings, then balance and polish.
+Per campaign, at minimum:
 
-**Known risks:** traffic repathing for Line-Striper; asset authoring for 12 method variants; runtime data-layer interactions with World Partition; preserving source-accurate elevation (existing DEM vs LiDAR discrepancy); tone of arson/blackmail; local-history research. These are gates, not solved features.
+- `date` (month/season) and the current act.
+- `trust[neighborhood]` (0–100), `promises[neighborhood]`, `fears_triggered[]`.
+- `scandal` and its named thresholds.
+- `waivers[]`: neighborhood, rule, expiry, helped group, irritated group.
+- `vehicles` unlocked and the active one.
+- `flags`: flooded districts, ledger exposed/used, Committee tier, veto available/used, Tate deal state.
+- `staff_beats[]` and staff arc state.
+
+Values and thresholds remain unapproved until the creator sets them. Do not ship inferred numbers as canon.
+
+## De-scopes
+
+- **No firearms or cover shooting.** Non-violent comedy and vehicle mishaps only.
+- **No full stealth or infiltration system.** Lanyard access and authored door flags replace it.
+- **No city-builder, building placement or resource simulation.** Trust is one number per district.
+- **No fluid simulation.** The flood is an authored spline and shader.
+- **No rules engine.** Waivers and ordinances are authored toggles.
+- **No multiple vehicle controllers.** Vehicles reskin one arcade model.
+- **No long crime-mission ladder.** Nineteen authored set pieces.
+- **No voice acting.** Text with distinct portraits and sound effects for the first release.
+
+## Retained development: the Godot Work Order core
+
+The previous direction's engine-free Godot core remains verified and is kept as the **errand and movement layer**, not as the story layer. Its `deliver`, `tow`, `block`, `stripe`, `patch`, `swap` and `tail` drivers map to market-day deliveries, parking disputes, rallies, bike-lane markings, ice and flood recovery, event staging and the flatbed house move. Its campaign ledger, district Strain and compliance tier are reusable state containers, but their names and consequences belong to the old plot.
+
+The seven mission files in `godot/gameplay_core/missions/` are **prototypes from the Mara Bell direction** until the Pilot mission catalog is authored. The mission contract and its tests still pass because they describe that prototype; do not present them as Pilot content. Re-authoring mission data and the surface vocabulary is a separate change with its own guards and tests.
+
+## Open approvals
+
+Carried from the source: institutional authority for the protagonist; the Standing Committee's role; the mission count; four endings versus Trust-only epilogues; and who has final say on Jackson Ward and Shockoe Bottom. Trust thresholds, Waiver counts, Scandal rates, vehicle stats and ending conditions are tuning data until approved.

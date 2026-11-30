@@ -1,6 +1,8 @@
 # Church Hill driving playtest
 
-Mara takes a forged striping job, hauls a cornice uphill, then chooses how to handle the stakes at two occupied homes. This test puts the three shortened jobs on one practice road. Its order is Night Shift (`M01`), Hill Climb (`M13`), then Survey Stakes (`M04`). The campaign order remains in the [mission outline](RVA_Mission_Beats.md).
+> **Legacy (November 18 direction).** This playtest follows Mara Bell. The active first slice is Church Hill under [The Pilot](RVA_V2_STORY.md).
+
+Mara took a forged striping job, hauled a cornice uphill, then chose how to handle the stakes at two occupied homes. This test puts the three shortened jobs on one practice road. Its order is Night Shift (`M01`), Hill Climb (`M13`), then Survey Stakes (`M04`). The campaign order is described in the superseded [Nov 18 handoff](RVA_Project_Plan_and_Design_Handoff_v2.md).
 
 ## Make the level
 

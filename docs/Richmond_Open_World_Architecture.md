@@ -1,7 +1,7 @@
 # Richmond Open World
 ## Unreal architecture and Sol build plan · Revision 1
 
-> **Historical.** This plan was written for Unreal Engine 5. The project now targets Godot 4 and GDScript, and the engine-specific sections are reference only. The GIS sources, datum work, terrain and façade rules and campaign content in this document remain authoritative and engine-independent.
+> **Historical.** This plan was written for Unreal Engine 5. The project now targets Godot 4 and GDScript, and the engine-specific sections are reference only. The GIS sources, datum work, terrain and façade rules remain authoritative and engine-independent. Any campaign or story references are historical: the active story is [The Pilot](RVA_V2_STORY.md).
 
 **Build the east-side drive first.** Start at street level in Shockoe Bottom, where Main Street Station’s clock tower and train shed establish the location, then climb into Church Hill past St. John’s and end at the Libby Hill overlook. Use the existing checkpoint course as a separate fixed regression drive. Once both routes work on the same ground, road and building system, extend west to The Fan and Monument Avenue. Reach Belle Isle by parking on the north bank and crossing the pedestrian bridge on foot. The bridge below the Lee Bridge and the island’s granite and wooded trails make it a distinctly Richmond destination. [Belle Isle access and geography](https://jamesriverpark.org/explore-the-park-belle-isle/)
 

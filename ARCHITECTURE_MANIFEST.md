@@ -1,24 +1,26 @@
-# RVA: Aggressive Altruism
+# RVA: The Pilot
 
+> **Story direction (November 25, 2026): *The Pilot*.** The [story contract](docs/RVA_V2_STORY.md) replaces the Mara Bell plot; the map, GIS and Godot pipeline carry over.
+>
 > **Engine target (November 30, 2026): Godot 4 with GDScript.** The Unreal Engine 5 systems and the `RVACivic` plugin below are historical reference from the earlier phase and are not developed further. Current gameplay code and its checks are in the [Godot work-order core](docs/Godot_Work_Order_Core.md). The graphical target is late PS2 to early PS3, with authentic Richmond geography and individual building façades.
 
 ## Project contract
 
-RVA is an original Richmond open-world civic sandbox. Competing groups agree on a few goals and fight over who pays, who benefits, who gets displaced and who runs the meeting. Play takes place at street level and on a physical city map. Decisions change traffic, storefronts, permits and the people who show up in the next neighborhood. Crude humor, profanity, fictional talk radio and cartoon physics make these consequences visible. Factions and characters belong to the game world.
+RVA is an original Richmond open-world comedy about a year-long civic pilot, the neighborhoods it has to satisfy, and the public meetings that follow. Competing groups agree on a few goals and fight over who pays, who benefits, who gets displaced and who runs the meeting. Play takes place at street level and on a physical city map. Decisions change traffic, storefronts, permits and the people who show up in the next neighborhood. Crude humor, profanity, fictional talk radio and cartoon physics make these consequences visible. Factions and characters belong to the game world.
 
 The technical plan remains in [Richmond Open World Architecture](docs/Richmond_Open_World_Architecture.md). Spend **$0 beyond the existing subscription and hardware**. Use free Blender, QGIS, PDAL, Python, Git and civic code with built-in Unreal Engine 5 systems. Keep 2025 Richmond LiDAR and native DEM, OSM and Virginia Road Centerlines, measured building heights with source confidence, procedural Blender façades, World Partition, PCG, Nanite, Lumen, Substrate, Chaos and MassEntity. Existing GIS locks and the civic runtime have separate inputs and verification. The current project area still begins with Church Hill and Shockoe Bottom, then grows through The Fan, Monument Avenue and Belle Isle. Scott's Addition, Manchester, Oregon Hill and the county edges enter with connectivity and asset coverage.
 
 ## Campaign and local stories
 
-The [campaign plan](docs/RVA_Campaign.md) follows Mara Bell, a temporary city maintenance worker who shares her late mother's Church Hill rowhouse with her brother Cal. A forged overnight job puts her truck at a scaffold fire. The threatened parcel and the truck's movement log tie her to the ghost Connector project and to Winslow Tate's housing fund. The [mission outline](docs/RVA_Mission_Beats.md) sets out 30 main jobs, four acts and four conditional outcomes.
+The [campaign plan](docs/RVA_Campaign.md) follows Ren Marlowe, a laid-off management consultant who returns home to run a twelve-month Utopia Pilot with a kei truck, a one-dollar budget and a charter nobody has read. Every neighborhood defines utopia differently. The [mission outline](docs/RVA_Mission_Beats.md) sets out 19 main missions across four seasons, four endings, and the Compromise Map that decides the Charter Day vote. The Pilot was designed to fail; Tate's ledger and the Standing Committee's old ordinance are the two ways to break that script.
 
-The Standing Committee uses giant yard skeletons as an early clue. The hand-truck favor remains an optional street encounter. The campaign reveals a long-unadjourned council committee whose records and procedural leverage matter in Acts III and IV.
+The Standing Committee marks its homes with giant yard skeletons whose poses follow the civic calendar. The three-tier reveal runs from skeletons in Act 1 through the ordinance in Act 2 to the old survey and the truth about the charter in Act 3.
 
-## Factions and policy
+## Neighborhoods and institutions
 
-The playable roster is The Albanico Association, The Pod, Transit & Cargo-Bike Militia, Asphalt & Truck-Nutz Coalition, and Small Independents. The [campaign territory map](docs/RVA_Campaign.md#playable-factions-and-territories) lists their bases and opposing wings. Outside Capital acts through Tate's patronage, Compliance runs permits and enforcement, and the city–county boundary changes who responds. The Standing Committee runs across neighborhoods and factions.
+The playable geography is the ten neighborhoods plus Belle Isle and the James, each with a Wish, a Fear, a Hypocrite and a signature verb. The [story contract](docs/RVA_V2_STORY.md#neighborhoods-wish-fear-hypocrite) lists them. Winslow Tate's fund, Lenora Pike's Red-Tape Commission, the mayor's office through Garrett Ames, Citizens for Personal Responsibility and the Standing Committee are the recurring institutions, not playable factions.
 
-The [creator's v2 handoff](docs/RVA_Project_Plan_and_Design_Handoff_v2.md) defines the Work Order and faction direction. The [gameplay contract](docs/RVA_V2_GAMEPLAY.md) describes the intended Method Dial, Hi-Vis rules, Net Good ledger and district Strain swaps. The [Church Hill driving playtest](docs/RVA_Church_Hill_Playtest.md) connects three native jobs to one session ledger. A successful job records its authored outcome before access to the next job. The first slice prototypes the work-zone boundary and authored lane-state changes. Longer-lived visual changes can use World Partition Runtime Data Layers.
+The old Nov 18 [v2 handoff](docs/RVA_Project_Plan_and_Design_Handoff_v2.md) remains as the source of the map, GIS and engine work, but its Mara Bell plot, five playable factions and Method Dial are superseded. The [gameplay contract](docs/RVA_V2_GAMEPLAY.md) states the current Trust, Waivers, Scandal, calendar and hearing systems. The retained [Godot work-order core](docs/Godot_Work_Order_Core.md) is the errand and movement layer; its mission data is a prototype from the previous direction.
 
 ### Current civic prototype
 

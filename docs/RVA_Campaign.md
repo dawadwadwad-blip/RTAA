@@ -1,78 +1,144 @@
-# RVA: Aggressive Altruism campaign
+# RVA: The Pilot — campaign plan
 
-Working direction from the November 18 design handoff v2. The [30-mission beat outline](RVA_Mission_Beats.md) carries the story through to the four endings and defines the first Unreal slice. The [architecture manifest](../ARCHITECTURE_MANIFEST.md) describes the relationship to the existing runtime and GIS work.
+Working direction from the creator's Nov 25, 2026 *The Pilot: An Alternative Direction for RVA*. The [story contract](RVA_V2_STORY.md) carries the cast, neighborhoods and tone; the [mission beats](RVA_Mission_Beats.md) carry all nineteen missions and the side activities; the [gameplay contract](RVA_V2_GAMEPLAY.md) states the intended systems. See the [architecture manifest](../ARCHITECTURE_MANIFEST.md) for the map and engine plan.
 
 ## Premise
 
-Mara Bell is a returning Richmond native and a temporary municipal street-maintenance worker. She and her brother Cal co-own their late mother's Church Hill rowhouse. A forged overnight work order puts Mara's truck beside a scaffold fire. A tax lien arrives that week. Her house sits on the Connector's preferred route, and her truck's Night Shift Log can establish the vehicle's movements. Mara takes off-the-books faction jobs to buy time.
+Ren Marlowe returns to Richmond after a "synergy realignment" layoff and is handed the Utopia Pilot Program: a twelve-month charter to prove the city can be improved without anyone losing their home, parking spot or porch. Ren has a lanyard, a clipboard, a charter nobody has read, a one-dollar budget and a borrowed kei truck named Gladys. Every neighborhood wants a different utopia. At Charter Day, City Council votes on whether to make the Pilot permanent, and the player's Compromise Map decides what they are voting on.
 
-Winslow Tate engineered the lien and helped keep the Connector perpetually in planning. A moving alignment keeps studies, contracts and land acquisitions flowing. Tate's housing and small-business fund also helps real people in the story. At the midpoint Mara learns both things. Dell admits she helped flag the parcel to divert money toward her crew's lost pensions. Cal eventually sells his own stake to keep his employees afloat. Mara reaches the groundbreaking holding the log and has to decide what she will trade for a result she believes in.
+At the midpoint Ren learns the Pilot was designed to fail: the mayor's office wanted a visible effort it could cancel, and funder Winslow Tate wanted a clean excuse to take over. The player can accept that script or break it.
 
-| Character | What they are protecting | Where they cross the line |
+## The loop
+
+Receive a neighborhood's Wish and Fear → scout the block and the people → choose what to promise, waive or refuse → execute the errand, event or conversation → survive the public meeting → update Trust, Scandal and the world state → carry the compromise into the next neighborhood.
+
+The Pilot deliberately swaps the previous plan's expensive verbs for cheaper, funnier ones: listening, brokering, running events, driving errands and surviving hearings, with authored chases and set pieces supplying the action.
+
+## Five systems
+
+None of them is a city-builder or a resource simulation. Each is a number or a toggle with authored consequences.
+
+| System | What it does | Why it is cheap |
 | --- | --- | --- |
-| **Mara Bell** | The family house, then the people affected by the work she takes | The player chooses when to use leverage and who pays for it. |
-| **Cal Bell** | His repair business and its employees | He sells his share of the family house in mission 22. |
-| **Dell Okafor** | The maintenance crew and its lost pensions | She skims from contracts and helps flag Mara's parcel. |
-| **Winslow Tate** | A housing and small-business fund he can point to with pride | He pressures holdouts with liens and considers his own tally of harm acceptable. |
-| **Lenora Pike** | The value of predictable rules | She bends them for people she trusts and later helps Mara get a vote. |
-| **The retired clerk** | The city's institutional memory | The clerk lets the Standing Committee use its files for favors and leverage. |
+| **Neighborhood Trust** | A 0–100 score per neighborhood, raised by granting Wishes and lowered by triggering Fears; sets which missions and endings are open | One number per district plus authored dialogue branches |
+| **Waivers** | A few per season; each suspends one local rule in one neighborhood for a limited time, helping one group and irritating another | A small set of authored rule toggles, not a rules engine |
+| **Scandal meter** | Rises with shortcuts and lies; high levels bring reporters, FOIA requests and process servers who chase Ren; the press aide lowers it | Reuses chase logic without violence or a wanted-level system |
+| **Calendar** | Twelve months, four seasons; festivals, weather and skeleton clues change by date | Authored events keyed to a date counter |
+| **Movement variety** | Gladys is the base vehicle; other verbs appear only where they pay off | A few arcade controllers and authored routes |
 
-## Campaign structure
+Supporting rules:
 
-| Act | Main missions | Map access | Story movement |
+- **Districts replace the city–county boundary.** Each neighborhood has its own ordinance that changes the rules of play, such as noise limits in the Fan or a heavy-truck curfew in Church Hill. Whoever enforces that ordinance (inspectors, neighbors or Pike's board) gives the player a reason to learn the map.
+- **Lanyard access.** Ren walks into offices and sites without a fight; certain doors need a Point of Order. Door flags on existing buildings, not a stealth system.
+- **Staff perks.** June reveals dialogue options, Marcus warns before set pieces and Dee lowers Scandal. Staff beats are authored conversations, not a management sim.
+
+## Calendar and acts
+
+| Season | Act | Missions | Gate that changes the world |
 | --- | --- | --- | --- |
-| **I. Work Orders** | 1–6 | North-bank core | A forged order, the fire and the lien push Mara into overtime jobs. |
-| **II. Clients** | 7–14 | First Southside crossing opens | Mara meets both wings of the groups that hire her and takes Tate's offer to clear the initial lien. |
-| **III. Escalation** | 15–23 | Remaining crossings and county edges open | The ghost project and the fund come into focus. Dell confesses, Cal sells and Mara loses her job and effective control of the house. |
-| **IV. Richmond's Future** | 24–30 | Connected world | Pike and an uneasy coalition get Mara to the groundbreaking. One podium choice sets up the final outcome. |
+| **Autumn** | I | 1–5 | The Pilot is staffed, first Trust levels exist, Tate makes contact |
+| **Winter** | II | 6–11 | The Ledger reveal: the Pilot was designed to fail |
+| **Spring** | III | 12–16 | The flood and the Committee's Point of Order change the world state |
+| **Summer** | IV | 17–19 | Compromise Map, Tate's Offer and the Charter Day vote |
 
-The target is 30 authored main missions over roughly 9–12 hours. Closures and permits explain the staged access in the story. Neighborhood plans use real Richmond geography and fictional agencies, companies and bridge names. Geographic details in a beat stay provisional until the pilot route is checked against the GIS plan.
+Spring holds both flagship set pieces: Miss Birdie's House and the Donor Retreat. The Charter Day vote closes Summer.
 
-## Playable factions and territories
+## Neighborhoods
 
-Mara can work for a faction's **Believers**, who pursue its stated goal under agreed limits, or its **Means** contacts, who accept collateral costs to get it done. A wing is a contact and a set of job options. It uses the same driving, towing, marking and placement systems as the rest of the campaign.
+Every neighborhood has a Wish, a Fear and a Hypocrite, and the player cannot satisfy every Wish without setting off someone's Fear. The full table is in the [story contract](RVA_V2_STORY.md#neighborhoods-wish-fear-hypocrite). Ten neighborhoods plus Belle Isle and the James:
 
-| Playable group | Believers and Means | Home territory and overlap |
+Church Hill, Shockoe Bottom, Downtown, Jackson Ward, VCU and Monroe Park, The Fan, Museum District, Carytown, Scott's Addition, Manchester, and Belle Isle and the James.
+
+Each has one signature verb, so the map plays differently rather than reskinning the same street:
+
+- **Church Hill:** steep-street driving, stoop conversations.
+- **Shockoe Bottom:** rail crossings, market-day deliveries.
+- **Downtown:** hearings, lobbying, building access.
+- **Jackson Ward:** listening walks, oral histories.
+- **VCU and Monroe Park:** crowd events, scooter and bike chases.
+- **The Fan:** porch diplomacy, disguise and bluff.
+- **Museum District:** galas, art-handling errands.
+- **Carytown:** delivery relays, crowd navigation.
+- **Scott's Addition:** forklifts, construction sites.
+- **Manchester:** floodgates, bridges, river crossings.
+- **Belle Isle and the James:** rafting, rock hopping.
+
+## Staff and recurring characters
+
+June Castellanos, Marcus Thibodeaux and Dee Fairweather are the staff, each with a perk and a personal arc. Winslow Tate, Lenora Pike, Miss Birdie Haskell, Garrett Ames, the Standing Committee and Citizens for Personal Responsibility carry the institutions. Roles and arcs are in the [story contract](RVA_V2_STORY.md#protagonist-and-staff).
+
+## Mission slate
+
+Nineteen main missions target about six to eight hours, with side missions and the skeleton hunt filling the rest. The count is smaller than the original thirty on purpose: each mission is a set piece with a choice, not a fetch quest.
+
+The sequence, season by season:
+
+| Season | Missions |
+| --- | --- |
+| Autumn | 1 Day One, Kei Truck · 2 The Skeleton on Hanover · 3 Listening Tour · 4 Block Party Permit · 5 Folk Festival Fixer |
+| Winter | 6 Ice on the Hill · 7 Public Comment · 8 The Bike Lane Behind the Parking Lane · 9 The Parking Rally · 10 Rezoning at Scott's Addition · 11 The Ledger |
+| Spring | 12 Miss Birdie's House · 13 Jackson Ward Listening Walk · 14 The Donor Retreat · 15 After the Water · 16 Point of Order |
+| Summer | 17 The Compromise Map · 18 Tate's Offer · 19 Charter Day |
+
+Side activities: the skeleton hunt, cargo-bike courier runs, Belle Isle rescues, tow-truck mediation, neighbor visits, the thrash-band permit and The Craving. Full beats are in the [mission outline](RVA_Mission_Beats.md).
+
+## Movement and vehicles
+
+Gladys the kei truck is the base vehicle: slow, sturdy, beloved, with a flatbed that is somehow always the right size. Each upgrade unlocks through a relationship and changes how neighborhoods read Ren.
+
+| Vehicle | Inspiration | Unlock | Perks | Trade-off |
+| --- | --- | --- | --- | --- |
+| **Gladys**, kei truck | Tiny secondhand import | Start | Fits narrow streets, always the right bed, beloved | Slow, small |
+| **Pickup** | 2006 Subaru Outback-based | Marcus's old truck, after his personal beat in Winter | Handles ice and flood-edge roads; medium bed; Subaru drivers wave and give a small Trust bonus | Smells like wet dog; slow to impress Downtown |
+| **Hybrid hatchback** | Prius | June's uncle's car, after her arc beat in Spring | Silent approach for porch diplomacy; carries the whole staff; raises Trust in VCU and the transit crowd | Truck-Nutz scorn; tiny cargo space, so no hauling |
+| **Electric luxury truck** | Rivian-style pickup | Tate's gift after the Ledger reveal | Large bed, fast, quiet; raises Trust Downtown and in the Museum District | Scandal rises faster, Tate adds a line to his ledger about Ren, charging stops interrupt the route |
+
+Each vehicle is a reskin of the same driving model with different cargo, speed and noise numbers plus a small set of Trust modifiers. The Rivian-style gift carries a story consequence, not just a stat: accepting it makes Tate's offer in Summer harder to refuse. In-game names are fictional parodies of the real brands. The truck jokes land best at the garage, where each vehicle gets a short customer review from the staff.
+
+## Set pieces and side missions
+
+- **The Donor Retreat (flood raft):** ride the surge to the Manchester floodgates with the wave behind the raft; rescuing a drifting coworker costs seconds; a late button press leaves Shockoe Bottom flooded for the rest of the game.
+- **Miss Birdie's House (eminent domain):** condemn, refuse or move the entire house on a flatbed; the lawsuit boss fight grows from a short assessment to a many-thousand-page impact statement.
+- **The Craving:** a vending-machine dash across Bichmond after Public Comment, with Gluttony as a cartoon curse and the Citizens as the obstacle.
+- **Side missions:** skeleton hunt, courier runs, Belle Isle rescues, tow-truck mediation, neighbor visits, the thrash-band permit.
+
+## Endings
+
+The ending is computed from neighborhood Trust and the Charter Day choice: **The Annoyed Utopia** (at least eight neighborhoods sign, nobody displaced), **The Showpiece** (accept Tate's offer), **The Expiration** (the Pilot lapses) and **The Unadjourned** (use the Committee's old ordinance and veto). Each comes with a short epilogue per neighborhood. Conditions are in the [story contract](RVA_V2_STORY.md#endings).
+
+## Production plan
+
+| Phase | Build | Exit test |
 | --- | --- | --- |
-| **The Albanico Association** | Review Board and Mortar Circle | Church Hill is the radical base. The Fan is the moderate base and overlaps the Committee. |
-| **The Pod** | Prime Builders and the Closers | Scott's Addition flagship. Manchester is contested and hosts the patron's site trailer. |
-| **Transit & Cargo-Bike Militia** | Dispatch and the Spoke Cell | VCU and Broad Street. Riverfront trail access brings it into Shockoe Bottom and bridge disputes. |
-| **Asphalt & Truck-Nutz Coalition** | Asphalt Samaritans and the Hitch | Southside along Hull Street and Midlothian Turnpike, with influence toward Chippenham and the Chesterfield edge. |
-| **Small Independents** | Local owners and the Landlord Club | A client network concentrated in Carytown and Shockoe Bottom. The contacts can disagree with each other. |
+| 1 | Vertical slice: Church Hill only — Gladys, Miss Birdie, one Wish and Fear, one hearing minigame | A stranger plays twenty minutes and laughs twice |
+| 2 | Systems: Trust, Waivers, Scandal meter, calendar and staff | Two neighborhoods play differently from one another |
+| 3 | Autumn and Winter: missions 1–11 and the first Committee sequences | Playable from Day One to the Ledger reveal |
+| 4 | Spring set pieces: Miss Birdie's House, Jackson Ward walk, Donor Retreat, After the Water | Flood changes the world state correctly |
+| 5 | Summer and endings: Compromise Map, Tate's Offer, Charter Day, epilogues | All four endings reachable |
+| 6 | World expansion: remaining neighborhoods and side missions | Each neighborhood has a Wish, Fear, Hypocrite and one verb |
 
-**Outside Capital** is Tate's patronage network inside the Pod story. **Compliance**, led by Pike from the downtown municipal district, supplies permit, citation, tow and pursuit pressure. **City–county rivalry** appears as a jurisdiction change. Enforcement drops one tier at the county handoff and the responding behavior changes. The existing civic subsystem still exposes its broader prototype keys for developer testing.
+Engine and content constraints are unchanged: Godot 4 with GDScript, procedural Richmond world generation, real OpenStreetMap and LiDAR terrain, free and open-source assets, a late-PS2 to early-PS3 graphical target, and a $0 budget beyond the existing subscription and hardware.
 
-## The Standing Committee
+## What this plan does not need
 
-The Standing Committee is a decades-old council standing committee that was never formally adjourned. Retired clerks and homeowners kept its records, and the decoration swaps grew into a mutual-aid network around it. Surviving ordinances and easements give the Committee narrow procedural leverage. Its Means wing, **the Files**, is willing to use old secrets to persuade people. The society has no central faction territory. Its densest cluster is in The Fan, with other homes in Church Hill and historic districts. All member households are authored for the story.
+Fine-grained vehicle physics beyond a few arcade controllers. A fluid simulation, a rules engine or building placement. Combat beyond the two authored boss and chase sequences. Voice acting: text with distinct portraits and sound effects is enough for a first release. Multiple vehicle controllers: the vehicles are reskins. Stealth and infiltration systems: the lanyard and the Waiver replace them. A long crime-mission ladder.
 
-Giant plastic skeletons show up in the first hour. A bare skeleton marks a member's place, a vest can signal a favor and a folding chair can mark a meeting. Other outfits can follow the civic calendar or the owner's taste. The existing **Under the Safety Vest** hand-truck favor gives curious players an early clue and an optional courtyard route. Mission 11 introduces the former clerk on the story path. Mission 21 obtains the original parcel plat and mission 25 earns the procedure that can freeze the Connector. Early favors can make those jobs easier. The story supplies its own required evidence.
+## Retained development: the Godot Work Order core
 
-## Mechanics and production limits
+The previous direction's engine-free Godot core still verifies headlessly and is kept as the **errand and movement layer** under the new systems. It is not the campaign's story layer, and its seven mission files are prototypes from the Mara Bell plot until the Pilot mission catalog is authored.
 
-- **Work Orders and the Method Dial.** Reuse stripe, patch, tow, deliver, swap, block and tail. Use Kind, Pointed and Hard for jobs with room for a real method choice. Author full alternates for about 12 key jobs. A hard method can pay more or be faster and leave a visible bill in Collateral or Compliance.
-- **Heavy driving and the Line-Striper.** Use weight, slope, slick streets and grades as routing inputs. Prototype authored road segment changes first. Drivers should react to a marked or closed segment at the next decision point. Expand to real traffic once that delay reads well on one block.
-- **Hi-Vis and Compliance.** Show the work-order boundary and the effect of acting outside it. Prototype citation, tow and code enforcement. Add the later police tier and county handoff when pursuit behavior is ready.
-- **Net Good, Collateral and Strain.** Reveal the helped and harmed household totals in mission 15. Track Collateral when actions have a confirmed cost and show it before the player commits. Four district Strain states drive a campaign-wide cap of 12–16 authored visual swaps. Favor contacts, heat and the ending flags are small state changes.
-- **Hearing and city access.** Reuse one hearing floor map, a records office and the Committee basement. Keep physical bridge or permit gates for staged access. Use real geography to guide routes, with each set piece verified before placement.
-- **First slice.** Budget 20–30 minutes for Night Shift, a shortened Hill Climb and one Kind-versus-Hard faction job. Keep a skeleton payoff on the same walkable block. Prove driving and the Method Dial there before expanding. The [Night Shift build card](RVA_Mission_Beats.md#night-shift-first-build) defines the first pass.
+| Built verb | Reuse under The Pilot |
+| --- | --- |
+| `deliver` | Market-day deliveries in Shockoe, courier relays in Carytown, ice-storm supplies in Church Hill, festival logistics Downtown |
+| `tow` | Parking disputes and the Parking Rally, stranded vehicles, the flatbed house move |
+| `block` | Street events, the parking rally, festival routes, flood closures |
+| `stripe` | Bike-lane and parking markings, event routes, road rules the hearings argue about |
+| `patch` | Marcus's street project, ice damage and post-flood recovery |
+| `swap` | Event staging, sign and marker changes for hearings |
+| `tail` | Escorting the flatbed house move, convoys and tour routes |
 
-### Decisions carried forward as working defaults
+The campaign ledger, district Strain and compliance tier in that core are reusable state containers, but their names and consequences come from the old plot. Re-authoring missions and the surface vocabulary is a separate, deliberate change; do not rename the built code by search-and-replace.
 
-The Connector is a ghost project, Mara shares the Church Hill house with Cal, and the Standing Committee is a recurring procedural ally. The current beats also assume returning-native Mara, offscreen non-lethal harm, slapstick vehicle-and-prop combat, staged map access, fictional bridges and an advance warning for a conditional loss in mission 23. The proposed earnest Jackson Ward sequence stays in research until local review. Exact bridge staging and ending thresholds stay tunable.
+## Open approvals
 
-### Continuity decisions in the beat outline
-
-Tate's Act II bridge payment clears the original lien. Cal later sells only his share. The threat of a forced sale in the non-fire branch comes from the resulting ownership dispute, giving both plot beats a distinct consequence. The Night Shift Log establishes the truck's movements. The dispatch evidence and Dell's account connect that timeline to the forged order. The Standing Committee can stop the project through procedure without replacing Tate as the main antagonist.
-
-## First favor graybox
-
-Enable the local `RVACivic` runtime plugin and place one `StandingCommitteeFavor` actor into a walkable test block. The actor owns both sites and preview skeletons. Place the Loan Site and Return Site on walkable ground, then adjust the child skeleton offsets and rotations for the front yards. The default sites are 28 m apart. Move the overlap zones onto the actual sidewalk and aim the world-space prompts toward the approach. Both the player capsule and each trigger need overlap events. In a World Partition test, keep this graybox actor loaded for the route. [Unreal actor attachment](https://dev.epicgames.com/documentation/en-us/unreal-engine/BlueprintAPI/Transformation/AttachActorToComponent) · [Instanced static meshes](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/Components/UInstancedStaticMeshComponent/AddInstance?application_version=5.5)
-
-1. Visit the safety-vest skeleton first. The return should remain inactive.
-2. Walk up to the bare skeleton. The hand truck should attach to the character and the loan label should point you toward the vest.
-3. Walk to the vest in the same character. The truck should park and the return label should confirm success. An assigned courtyard gate should open.
-4. Reenter both sites after delivery. The completed favor should remain complete.
-5. Restart PIE, borrow the cart and destroy the borrower. The cart should return to the loan site so the respawned character can finish.
-
-Use `OnFavorChanged` for a HUD objective and `CourtyardGate` for the optional shortcut. The first favor keeps its state for that level session. The standalone transition tests are automated. The editor smoke test verifies overlap events, prop attachment and the gate in the actual level.
+Carried from the source document: institutional authority for the protagonist, the Standing Committee's role, the final mission count, whether four endings or Trust-only epilogues, and who has final say on Jackson Ward and Shockoe Bottom. Trust thresholds, Waiver counts, Scandal rates and ending conditions remain tuning data until the creator approves values. The [gameplay contract](RVA_V2_GAMEPLAY.md) records which values are placeholders.

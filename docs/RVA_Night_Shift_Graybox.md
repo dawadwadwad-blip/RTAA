@@ -1,6 +1,8 @@
 # Night Shift graybox
 
-Night Shift is the first mission from the [mission beats](RVA_Mission_Beats.md#night-shift-first-build). This pass provides one placeable `NightShiftWorkOrder` actor with a yard, two road segments, a site closure, two exits and checkpoint recovery. The default placement makes a small flat driving rig. It can also be placed on a Church Hill map once the approach, paint height and checkpoint anchors are authored for the actual grade.
+> **Legacy (November 18 direction).** Night Shift is a Mara Bell mission. The active story is [The Pilot](RVA_V2_STORY.md); this graybox is kept as a historical prototype.
+
+Night Shift was the first mission from the previous mission beats. This pass provides one placeable `NightShiftWorkOrder` actor with a yard, two road segments, a site closure, two exits and checkpoint recovery. The default placement makes a small flat driving rig. It can also be placed on a Church Hill map once the approach, paint height and checkpoint anchors are authored for the actual grade.
 
 ## Setup in Unreal
 

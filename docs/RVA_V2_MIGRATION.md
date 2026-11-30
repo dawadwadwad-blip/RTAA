@@ -1,5 +1,7 @@
 # RVA v2 — implementation migration and next engineering handoff
 
+> **Superseded (November 25, 2026).** The active direction is [The Pilot](RVA_V2_STORY.md). This page is kept as the record of the Nov 18 Unreal migration; its story and faction content no longer applies.
+
 **Canonical creator plan:** [v2 Project Plan & Design Handoff](RVA_Project_Plan_and_Design_Handoff_v2.md). The [v2 story contract](RVA_V2_STORY.md) and [v2 gameplay contract](RVA_V2_GAMEPLAY.md) are implementation-focused extractions. This page distinguishes actual code from planned gameplay.
 
 ## Completed in this branch

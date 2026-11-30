@@ -2,6 +2,8 @@
 
 **Engine target: Godot 4 (GDScript).** The Unreal material in this repository is historical; nothing here adds or extends Unreal C++, Blueprints or Unreal assets.
 
+> **Direction note (November 25, 2026).** The core is retained as the errand and movement layer for [The Pilot](RVA_V2_STORY.md). The seven mission files are prototypes from the previous plot until the Pilot mission catalog is authored; the contract and tests describe that prototype.
+
 `godot/gameplay_core/` is a standalone, asset-free Godot 4 project. It holds the campaign rules that previously existed only inside the Unreal `RVACivic` plugin, rewritten as engine-free GDScript plus mission data. It loads headless, so gameplay logic can be verified on any machine without an editor, GPU or target PC.
 
 ## What moved, and why

@@ -1,5 +1,7 @@
 # Godot station trial
 
+> **Legacy prototype (November 18 direction).** This trial adapts Night Shift, a Mara Bell mission. The active story is [The Pilot](RVA_V2_STORY.md); the driving, export and verification work is retained.
+
 The trial puts a maintenance truck on East Main Street with the textured Main Street Station, the actual street grade from the station preview, and the elevated freeway and railway. `E` arms the striper. Drive through the amber cones and follow the lane to the green cones. `R` clears the strip and restarts the work order. `F2` toggles lower scene resolution and disables real-time shadows in Low mode. The HUD shows live FPS.
 
 The driving model samples the imported road elevation as the truck moves. It uses arcade steering and stays within the short street corridor. This is a single objective adapted from *Night Shift*. The other jobs, traffic, pedestrian controls, and city streaming remain outside this trial.

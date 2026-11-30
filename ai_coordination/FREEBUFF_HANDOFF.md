@@ -2,6 +2,9 @@
 
 **Agent:** Freebuff (Codebuff agent harness), cloud worktree without laptop access.
 **Godot available remotely:** 4.7.2 stable, downloaded to `/tmp` (not committed). Set `GODOT=/path/to/godot` to enable engine tests.
+**Story direction:** *The Pilot* (Nov 25, 2026) replaces the Mara Bell plot. See [the story contract](../docs/RVA_V2_STORY.md). Gameplay code and mission data are unchanged; the core is retained as the errand and movement layer.
+
+> **Legacy scope (November 18 direction).** Everything below describes the retained Godot core and its Mara-era mission prototypes. The mission list is not the current campaign; the active slate is in [the mission beats](../docs/RVA_Mission_Beats.md).
 
 ## Checkpoints
 
