@@ -14,6 +14,7 @@ const OBJECTIVE_KINDS := {
 	"stripe": ["paint_span"],
 	"deliver": ["reach_warning", "deliver"],
 	"swap": ["mark_site"],
+	"patch": ["fill_pothole", "reopen_approach"],
 }
 
 
@@ -71,6 +72,8 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 			problems.append("paint_span objective length must be positive")
 		if kind == "mark_site" and String(objective.get("site", "")).is_empty():
 			problems.append("mark_site objective needs its site id")
+		if kind == "fill_pothole" and String(objective.get("hole", "")).is_empty():
+			problems.append("fill_pothole objective needs its hole id")
 	var zone: Dictionary = mission["zone"]
 	if String(zone.get("id", "")).is_empty():
 		problems.append("zone without an id")
@@ -88,6 +91,8 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 		problems.append_array(_deliver_problems(config, methods))
 	elif mission_verb == "swap":
 		problems.append_array(_swap_problems(config, methods))
+	elif mission_verb == "patch":
+		problems.append_array(_patch_problems(config))
 	return problems
 
 
@@ -149,4 +154,23 @@ static func _swap_problems(config: Dictionary, methods: Array) -> PackedStringAr
 			problems.append("survey site without an id")
 		if float(site.get("radius_m", 0.0)) <= 0.0:
 			problems.append("survey site radius must be positive")
+	return problems
+
+
+static func _patch_problems(config: Dictionary) -> PackedStringArray:
+	var problems := PackedStringArray()
+	var stop_speed := float(config.get("stop_speed_mps", 0.0))
+	if stop_speed <= 0.0:
+		problems.append("patch stop speed must be positive")
+	var holes: Array = config.get("holes", [])
+	if holes.is_empty():
+		problems.append("no potholes")
+	for hole in holes:
+		if String(hole.get("id", "")).is_empty():
+			problems.append("pothole without an id")
+		if float(hole.get("radius_m", 0.0)) <= 0.0:
+			problems.append("pothole radius must be positive")
+	var approach: Dictionary = config.get("approach", {})
+	if float(approach.get("radius_m", 0.0)) <= 0.0:
+		problems.append("approach radius must be positive")
 	return problems

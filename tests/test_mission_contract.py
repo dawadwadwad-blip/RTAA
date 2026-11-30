@@ -172,6 +172,47 @@ class MissionContractTest(unittest.TestCase):
         mission["verb_config"]["sites"][1]["id"] = "stoop_a"
         self.assertTrue(any("duplicate survey site" in problem for problem in self.problems(mission)))
 
+    def patch(self):
+        return copy.deepcopy(self.missions["M02"])
+
+    def test_cold_patch_uses_the_patch_objectives(self):
+        kinds = sorted(objective["kind"] for objective in self.missions["M02"]["objectives"])
+        self.assertEqual(kinds, ["fill_pothole", "fill_pothole", "reopen_approach"])
+
+    def test_patch_objective_must_name_its_hole(self):
+        mission = self.patch()
+        del mission["objectives"][0]["hole"]
+        self.assertTrue(any("needs the authored hole id" in problem
+                            for problem in self.problems(mission)))
+
+    def test_patch_holes_must_match_the_objectives(self):
+        mission = self.patch()
+        mission["objectives"].pop(0)
+        self.assertTrue(any("exactly one fill_pothole objective" in problem
+                            for problem in self.problems(mission)))
+
+    def test_patch_needs_exactly_one_reopen_objective(self):
+        mission = self.patch()
+        mission["objectives"].pop()
+        self.assertTrue(any("exactly one reopen_approach" in problem
+                            for problem in self.problems(mission)))
+
+    def test_patch_needs_a_stop_speed(self):
+        mission = self.patch()
+        mission["verb_config"]["stop_speed_mps"] = 0
+        self.assertTrue(any("small positive speed" in problem for problem in self.problems(mission)))
+
+    def test_patch_approach_needs_a_positive_radius(self):
+        mission = self.patch()
+        mission["verb_config"]["approach"]["radius_m"] = 0
+        self.assertTrue(any("approach.radius_m must be positive" in problem
+                            for problem in self.problems(mission)))
+
+    def test_duplicate_potholes_are_rejected(self):
+        mission = self.patch()
+        mission["verb_config"]["holes"][1]["id"] = "pothole_a"
+        self.assertTrue(any("duplicate pothole" in problem for problem in self.problems(mission)))
+
     def test_cases_reference_known_missions(self):
         cases = copy.deepcopy(self.cases)
         cases["cases"][0]["steps"][0]["mission"] = "M99"

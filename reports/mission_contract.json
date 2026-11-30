@@ -14,6 +14,7 @@
   ],
   "missions": [
     "M01",
+    "M02",
     "M04",
     "M13"
   ],
@@ -22,6 +23,7 @@
   },
   "titles": {
     "M01": "Night Shift",
+    "M02": "Cold Patch",
     "M04": "Survey Stakes",
     "M13": "Hill Climb"
   },

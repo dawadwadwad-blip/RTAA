@@ -51,6 +51,7 @@ VERB_OBJECTIVES = {
     "stripe": {"paint_span"},
     "deliver": {"reach_warning", "deliver"},
     "swap": {"mark_site"},
+    "patch": {"fill_pothole", "reopen_approach"},
 }
 
 
@@ -109,6 +110,9 @@ def validate_mission(mission, verbs, methods, design):
             if kind == "mark_site":
                 require(isinstance(objective.get("site"), str) and bool(objective["site"]),
                         "a mark_site objective needs the authored site id")
+            if kind == "fill_pothole":
+                require(isinstance(objective.get("hole"), str) and bool(objective["hole"]),
+                        "a fill_pothole objective needs the authored hole id")
 
     zone = mission.get("zone")
     require(isinstance(zone, dict), "zone is required")
@@ -135,6 +139,8 @@ def validate_mission(mission, verbs, methods, design):
             _check_deliver_config(problems, config, offered_methods)
         elif mission.get("verb") == "swap":
             _check_swap_config(problems, config, offered_methods, objectives)
+        elif mission.get("verb") == "patch":
+            _check_patch_config(problems, config, objectives)
 
     reference = mission.get("campaign_ref")
     require(isinstance(reference, dict), "campaign_ref is required")
@@ -289,6 +295,49 @@ def _check_swap_config(problems, config, offered, objectives):
                   if isinstance(objective, dict) and objective.get("kind") == "mark_site"]
         require(sorted(value for value in marked if isinstance(value, str)) == sorted(site_ids),
                 "every configured survey site needs exactly one mark_site objective")
+
+
+def _check_patch_config(problems, config, objectives):
+    """Potholes filled from a stopped truck, then the approach reopened."""
+
+    def require(condition, message):
+        if not condition:
+            problems.append(message)
+
+    stop = config.get("stop_speed_mps")
+    require(number(stop) and 0 < stop <= 5, "stop_speed_mps must be a small positive speed")
+    holes = config.get("holes")
+    require(isinstance(holes, list) and bool(holes), "verb_config.holes must be a non-empty list")
+    hole_ids = []
+    if isinstance(holes, list):
+        for hole in holes:
+            if not isinstance(hole, dict):
+                problems.append("each pothole must be an object")
+                continue
+            hole_id = hole.get("id")
+            require(isinstance(hole_id, str) and bool(hole_id), "a pothole needs a non-empty id")
+            if isinstance(hole_id, str) and hole_id:
+                require(hole_id not in hole_ids, f"duplicate pothole {hole_id!r}")
+                hole_ids.append(hole_id)
+            for field in ("along_m", "lateral_m"):
+                require(number(hole.get(field)), f"pothole {hole_id!r}.{field} must be a number")
+            require(number(hole.get("radius_m")) and hole["radius_m"] > 0,
+                    f"pothole {hole_id!r}.radius_m must be positive")
+    approach = config.get("approach")
+    require(isinstance(approach, dict), "verb_config.approach is required")
+    if isinstance(approach, dict):
+        for field in ("along_m", "lateral_m"):
+            require(number(approach.get(field)), f"approach.{field} must be a number")
+        require(number(approach.get("radius_m")) and approach["radius_m"] > 0,
+                "approach.radius_m must be positive")
+    if isinstance(objectives, list):
+        filled = [objective.get("hole") for objective in objectives
+                  if isinstance(objective, dict) and objective.get("kind") == "fill_pothole"]
+        require(sorted(value for value in filled if isinstance(value, str)) == sorted(hole_ids),
+                "every configured pothole needs exactly one fill_pothole objective")
+        reopened = [objective for objective in objectives
+                    if isinstance(objective, dict) and objective.get("kind") == "reopen_approach"]
+        require(len(reopened) == 1, "a patch mission needs exactly one reopen_approach objective")
 
 
 def trial_corridor(path=TRIAL):

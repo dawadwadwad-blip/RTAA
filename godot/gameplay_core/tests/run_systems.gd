@@ -25,6 +25,7 @@ func _initialize() -> void:
 	production_slice_tests()
 	deliver_tests()
 	swap_tests()
+	patch_tests()
 	road_tests()
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
@@ -130,10 +131,11 @@ func production_slice_tests() -> void:
 	var director = SliceDirector.new()
 	var campaign = CampaignState.new()
 	var order = WorkOrder.new()
-	check("slice: the shipped slice lists three jobs",
-		director.configure(slice_definition, missions) and director.job_ids().size() == 3)
+	check("slice: the shipped slice lists four jobs",
+		director.configure(slice_definition, missions) and director.job_ids().size() == 4)
 	check("slice: Hill Climb is locked behind Night Shift", not director.can_begin("M13", campaign))
 	check("slice: Survey Stakes is locked too", not director.can_begin("M04", campaign))
+	check("slice: Cold Patch is locked too", not director.can_begin("M02", campaign))
 	check("slice: Night Shift is current first", director.current_mission_id() == "M01")
 	campaign.apply_outcome("M01", "Shockoe Bottom", {})
 	check("slice: filing Night Shift unlocks Hill Climb",
@@ -147,6 +149,12 @@ func production_slice_tests() -> void:
 	var survey = WorkOrder.new()
 	check("slice: Survey Stakes begins with both prerequisites filed",
 		director.begin_current(survey, campaign) and survey.verb() == "swap")
+	check("slice: three jobs done leaves Cold Patch",
+		campaign.apply_outcome("M04", "Church Hill", {})
+			and director.note_filed("M04", campaign) and director.current_mission_id() == "M02")
+	var patcher = WorkOrder.new()
+	check("slice: Cold Patch begins after Night Shift",
+		director.begin_current(patcher, campaign) and patcher.verb() == "patch")
 	check("slice: the slice is not complete yet", not director.is_complete())
 
 
@@ -272,6 +280,57 @@ func swap_tests() -> void:
 	check("swap: a countdown above its limit is rejected",
 		not resumed.restore({"mission_id": "M04", "phase": "WORKING", "chosen_method": "Hard",
 			"seconds_left": 90.0}))
+
+
+func patch_tests() -> void:
+	var missions = Catalog.load_missions("res://missions")
+	if not missions.has("M02"):
+		check("patch: Cold Patch mission loads", false)
+		return
+	check("patch: Cold Patch is a patch mission",
+		missions["M02"]["verb"] == "patch" and missions["M02"]["depends_on"] == ["M01"])
+	check("patch: Cold Patch offers only the lawful method",
+		missions["M02"]["offered_methods"] == ["Kind"])
+
+	var campaign = CampaignState.new()
+	campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	var order = WorkOrder.new()
+	check("patch: begins after Night Shift", order.begin(missions["M02"], campaign))
+	check("patch: filling before the method is chosen is refused",
+		not order.fill_pothole("pothole_a", 6.0, 0.0, 0.0))
+	check("patch: choosing Kind starts the work",
+		order.select_method("Kind") and order.phase_name() == "WORKING")
+	check("patch: a moving truck cannot fill", not order.fill_pothole("pothole_a", 6.0, 0.0, 2.0))
+	check("patch: a fill needs its pothole", not order.fill_pothole("pothole_a", 12.0, 0.0, 0.0))
+	check("patch: an unknown pothole is refused", not order.fill_pothole("pothole_z", 6.0, 0.0, 0.0))
+	check("patch: the first pothole fills", order.fill_pothole("pothole_a", 6.0, 0.0, 0.2))
+	check("patch: a pothole fills once", not order.fill_pothole("pothole_a", 6.0, 0.0, 0.2))
+	check("patch: the approach stays shut until both are filled",
+		not order.reopen_approach(22.0, 0.0, 0.0) and order.phase_name() == "WORKING")
+	check("patch: the second pothole fills", order.fill_pothole("pothole_b", 14.0, 0.0, 0.0))
+	check("patch: reopening needs its approach", not order.reopen_approach(30.0, 0.0, 0.0))
+	check("patch: reopening needs a stop", not order.reopen_approach(22.0, 0.0, 3.0))
+	check("patch: reopening completes the order",
+		order.reopen_approach(22.0, 0.0, 0.0) and order.phase_name() == "COMPLETE"
+			and order.snapshot()["approach_reopened"])
+	check("patch: the honest outcome files",
+		order.file(campaign, {"helped_households": 1}) and campaign.is_resolved("M02"))
+
+	var resume_campaign = CampaignState.new()
+	resume_campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	var resumed = WorkOrder.new()
+	resumed.begin(missions["M02"], resume_campaign)
+	check("patch: a half-done order restores", resumed.restore({
+		"mission_id": "M02", "phase": "WORKING", "chosen_method": "Kind", "progress_m": 0.0,
+		"pieces": 0, "last_along_m": 0.0, "filled_holes": ["pothole_a"],
+		"approach_reopened": false}))
+	check("patch: the restored order keeps the filled pothole",
+		not resumed.objectives_met() and resumed.fill_pothole("pothole_b", 14.0, 0.0, 0.0)
+			and resumed.reopen_approach(22.0, 0.0, 0.0))
+	check("patch: an unknown pothole in a save is rejected whole",
+		not resumed.restore({"mission_id": "M02", "phase": "WORKING", "chosen_method": "Kind",
+			"progress_m": 0.0, "pieces": 0, "last_along_m": 0.0,
+			"filled_holes": ["pothole_z"]}) and resumed.phase_name() == "COMPLETE")
 
 
 func road_tests() -> void:

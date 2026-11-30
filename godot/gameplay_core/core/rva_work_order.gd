@@ -13,7 +13,7 @@ enum Phase { IDLE, OFFERED, LOADED, ARMED, WORKING, STOP_TO_SECURE, COMPLETE, FI
 
 const VERBS := ["stripe", "patch", "tow", "deliver", "swap", "block", "tail"]
 const METHODS := ["Kind", "Pointed", "Hard"]
-const SUPPORTED_VERBS := ["stripe", "deliver", "swap"]
+const SUPPORTED_VERBS := ["stripe", "patch", "deliver", "swap"]
 ## A larger jump between stripe samples is treated as a teleport, not a move.
 const MAX_ALONG_STEP := 0.002
 
@@ -33,6 +33,8 @@ var _delivered := false
 var _route_grade := 0.0
 var _marked_sites: Array = []
 var _seconds_left := 0.0
+var _filled_holes: Array = []
+var _approach_reopened := false
 
 
 func phase_name() -> String:
@@ -96,6 +98,12 @@ func select_method(method: String) -> bool:
 		if phase != Phase.LOADED:
 			return false
 		_route_grade = float(mission["verb_config"]["route_grades"][method])
+		chosen_method = method
+		phase = Phase.WORKING
+		return true
+	if verb() == "patch":
+		if phase != Phase.OFFERED:
+			return false
 		chosen_method = method
 		phase = Phase.WORKING
 		return true
@@ -234,7 +242,7 @@ func mark_site(site_id: String, along_m: float, lateral_m: float, speed_mps: flo
 		return false
 	if _marked_sites.has(site_id):
 		return false
-	var site := _site(site_id)
+	var site := _row("sites", site_id)
 	if site.is_empty():
 		return false
 	var center := Vector2(float(site["along_m"]), float(site["lateral_m"]))
@@ -266,6 +274,44 @@ func tick_swap(delta_s: float) -> bool:
 ## The authored Hard consequence: the moved stakes keep the loading approach shut.
 func delivery_diverted() -> bool:
 	return verb() == "swap" and phase == Phase.COMPLETE and chosen_method == "Hard"
+
+
+## Fills one authored pothole. A stopped truck is required, reusing the shared
+## stop threshold from ChurchHillJobProgress::IsStopped.
+func fill_pothole(hole_id: String, along_m: float, lateral_m: float, speed_mps: float) -> bool:
+	if mission.is_empty() or verb() != "patch" or phase != Phase.WORKING:
+		return false
+	if not _stopped(speed_mps) or _filled_holes.has(hole_id):
+		return false
+	var hole := _row("holes", hole_id)
+	if hole.is_empty():
+		return false
+	var center := Vector2(float(hole["along_m"]), float(hole["lateral_m"]))
+	if Vector2(along_m, lateral_m).distance_to(center) > float(hole["radius_m"]) + 0.000001:
+		return false
+	_filled_holes.append(hole_id)
+	return true
+
+
+## Reopens the loading approach once every pothole is filled and the truck is
+## stopped inside it. The objectives decide whether that completes the order.
+func reopen_approach(along_m: float, lateral_m: float, speed_mps: float) -> bool:
+	if mission.is_empty() or verb() != "patch" or phase != Phase.WORKING:
+		return false
+	if not _stopped(speed_mps):
+		return false
+	var config: Dictionary = mission["verb_config"]
+	var approach: Dictionary = config.get("approach", {})
+	var center := Vector2(float(approach.get("along_m", 0.0)), float(approach.get("lateral_m", 0.0)))
+	if Vector2(along_m, lateral_m).distance_to(center) > float(approach.get("radius_m", 0.0)) + 0.000001:
+		return false
+	for hole in config.get("holes", []):
+		if not _filled_holes.has(String(hole["id"])):
+			return false
+	_approach_reopened = true
+	if objectives_met():
+		phase = Phase.COMPLETE
+	return true
 
 
 ## Files the authored outcome. Requires a completed order, a chosen method and an
@@ -350,6 +396,8 @@ func snapshot() -> Dictionary:
 		"sites_marked": _marked_sites.size(),
 		"seconds_left": _seconds_left,
 		"delivery_diverted": delivery_diverted(),
+		"holes_filled": _filled_holes.size(),
+		"approach_reopened": _approach_reopened,
 	}
 
 
@@ -366,6 +414,8 @@ func to_dict() -> Dictionary:
 		"delivered": _delivered,
 		"marked_sites": _marked_sites.duplicate(),
 		"seconds_left": _seconds_left,
+		"filled_holes": _filled_holes.duplicate(),
+		"approach_reopened": _approach_reopened,
 	}
 
 
@@ -391,11 +441,54 @@ func restore(data: Dictionary) -> bool:
 	if progress < 0.0 or piece_count < 0.0 or slip < 0.0 or slip > 1.0:
 		return false
 	if verb() == "stripe":
-		var config: Dictionary = mission["verb_config"]
-		var span := float(config["start_along_m"]) - float(config["finish_along_m"])
+		var stripe_config: Dictionary = mission["verb_config"]
+		var span := float(stripe_config["start_along_m"]) - float(stripe_config["finish_along_m"])
 		if progress > span + 0.000001:
 			return false
+	var warning_seen := bool(data.get("warning_seen", false))
+	var delivered := bool(data.get("delivered", false))
+	var route_grade := 0.0
+	if verb() == "deliver" and not method.is_empty():
+		var grades: Dictionary = mission["verb_config"]["route_grades"]
+		if not grades.has(method):
+			return false
+		route_grade = float(grades[method])
+	var seconds_left := 0.0
+	var marked := []
+	if verb() == "swap":
+		var sites = data.get("marked_sites", [])
+		var seconds = _number(data.get("seconds_left", 0.0))
+		if typeof(sites) != TYPE_ARRAY or seconds == null or seconds < 0.0:
+			return false
+		var swap_config: Dictionary = mission["verb_config"]
+		if method == "Hard" and seconds > float(swap_config["hard_time_limit_s"]) + 0.000001:
+			return false
+		var known := []
+		for row in swap_config["sites"]:
+			known.append(String(row["id"]))
+		for value in sites:
+			var site_id := String(value)
+			if not known.has(site_id) or marked.has(site_id):
+				return false
+			marked.append(site_id)
+		seconds_left = seconds
+	var filled := []
+	var reopened := false
+	if verb() == "patch":
+		var holes = data.get("filled_holes", [])
+		if typeof(holes) != TYPE_ARRAY:
+			return false
+		var known_holes := []
+		for row in mission["verb_config"].get("holes", []):
+			known_holes.append(String(row["id"]))
+		for value in holes:
+			var hole_id := String(value)
+			if not known_holes.has(hole_id) or filled.has(hole_id):
+				return false
+			filled.append(hole_id)
+		reopened = bool(data.get("approach_reopened", false))
 
+	# Everything validated: apply in one step so a rejected save changes nothing.
 	phase = phase_index
 	chosen_method = method
 	progress_m = progress
@@ -403,29 +496,15 @@ func restore(data: Dictionary) -> bool:
 	last_along_m = along
 	_slip = slip
 	if verb() == "deliver":
-		_warning_seen = bool(data.get("warning_seen", false))
-		_delivered = bool(data.get("delivered", false))
-		if not chosen_method.is_empty():
-			_route_grade = float(mission["verb_config"]["route_grades"][chosen_method])
+		_warning_seen = warning_seen
+		_delivered = delivered
+		_route_grade = route_grade
 	if verb() == "swap":
-		var sites = data.get("marked_sites", [])
-		var seconds = _number(data.get("seconds_left", 0.0))
-		if typeof(sites) != TYPE_ARRAY or seconds == null or seconds < 0.0:
-			return false
-		var config: Dictionary = mission["verb_config"]
-		if chosen_method == "Hard" and seconds > float(config["hard_time_limit_s"]) + 0.000001:
-			return false
-		var known := []
-		for row in config["sites"]:
-			known.append(String(row["id"]))
-		var marked := []
-		for value in sites:
-			var site_id := String(value)
-			if not known.has(site_id) or marked.has(site_id):
-				return false
-			marked.append(site_id)
 		_marked_sites = marked
-		_seconds_left = seconds
+		_seconds_left = seconds_left
+	if verb() == "patch":
+		_filled_holes = filled
+		_approach_reopened = reopened
 	return true
 
 
@@ -436,14 +515,20 @@ func _in_zone(config: Dictionary, prefix: String, along_m: float, lateral_m: flo
 	return extent <= float(config.get(prefix + "_radius_m", 0.0)) + 0.000001
 
 
-func _site(site_id: String) -> Dictionary:
+func _row(list_key: String, row_id: String) -> Dictionary:
 	if mission.is_empty():
 		return {}
 	var config: Dictionary = mission["verb_config"]
-	for row in config.get("sites", []):
-		if String(row.get("id", "")) == site_id:
+	for row in config.get(list_key, []):
+		if String(row.get("id", "")) == row_id:
 			return row
 	return {}
+
+
+func _stopped(speed_mps: float) -> bool:
+	if not is_finite(speed_mps) or speed_mps < 0.0:
+		return false
+	return speed_mps <= float(mission["verb_config"]["stop_speed_mps"])
 
 
 func _objective_met(objective: Dictionary) -> bool:
@@ -456,6 +541,10 @@ func _objective_met(objective: Dictionary) -> bool:
 			return _delivered
 		"mark_site":
 			return _marked_sites.has(String(objective.get("site", "")))
+		"fill_pothole":
+			return _filled_holes.has(String(objective.get("hole", "")))
+		"reopen_approach":
+			return _approach_reopened
 	return false
 
 
@@ -472,6 +561,8 @@ func _reset_state() -> void:
 	_route_grade = 0.0
 	_marked_sites.clear()
 	_seconds_left = 0.0
+	_filled_holes.clear()
+	_approach_reopened = false
 
 
 static func _number(value: Variant) -> Variant:

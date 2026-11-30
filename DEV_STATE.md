@@ -236,3 +236,13 @@
 - **Verification** 221 headless engine checks pass on Godot 4.7.2 (109 order cases, 112 systems), with 3 missions and 31 mission-contract tests; the systems suite covers both methods, the moving-vehicle refusal, expiry-and-retry in reverse order, Hard diversion, save restore and the three-job slice. Full discovery is green: 111 tests OK, 25 skips.
 - **Unchanged** no production scene, asset, plugin or Unreal file was modified; the trial still uses its own constants pending local assets. Timings and stoop geometry are ported, not played.
 - **Next** wire the three-job slice into the trial scene on a machine with `shockoe.glb` and `route.json`; `patch`, `tow`, `block` and `tail` still have no driver.
+
+## Remote Gauntlet iteration 5 · Cold Patch (`patch`)
+
+- **Driver** `core/rva_work_order.gd` gains the fourth verb. No engine-side patch implementation existed to port, so it is authored from the M02 beat with the vocabulary the other drivers define: accepting the order, filling each authored pothole from a stopped truck (the shared 0.8 m/s threshold), then reopening the loading approach once every hole is filled. Cold Patch offers only Kind — the honest-work baseline — so no invented method trade-off ships.
+- **Data** `missions/M02_cold_patch.json` puts two potholes and the approach on the East Main corridor Night Shift already uses, depends on M01 and keeps `outcomes: null`; distances are authored because no local patch graybox exists. The slice is now `M01 → M13 → M04 → M02`.
+- **Restore hardened** order restore now validates a swap or patch payload fully before touching state, so a bad save no longer half-applies (the deliver/swap paths previously assigned phase first).
+- **Contract** `patch` objectives are one `fill_pothole` per configured hole plus exactly one `reopen_approach`, with unique positive-radius holes and a positive stop speed; a mission whose objectives and holes disagree fails the audit and the runtime guard.
+- **Verification** 243 headless engine checks pass on Godot 4.7.2 (109 order cases, 134 systems), with 4 missions and 38 mission-contract tests; the systems suite covers fill-while-moving, out-of-range and repeated fills, the approach staying shut until both holes are filled, the stop requirement for reopening, save restore and the four-job slice. Full discovery is green: 118 tests OK, 25 skips.
+- **Unchanged** no production scene, asset, plugin or Unreal file was modified. The practice rig has no patch graybox, so a scene built from it stops after Survey Stakes.
+- **Next** place a patch graybox on the authored Church Hill block, then wire the four-job slice into the trial scene; `tow`, `block` and `tail` still have no driver.
