@@ -80,9 +80,9 @@ func apply_step(name: String, step: Dictionary, missions: Dictionary,
 			var samples := maxi(1, int(ceil(absf(to_along - from_along) / stride)))
 			for index in range(samples + 1):
 				var share := float(index) / float(samples)
-				order.advance(lerpf(from_along, to_along, share), lateral, west_dot)
+				order.advance_stripe(lerpf(from_along, to_along, share), lateral, west_dot)
 		"sample":
-			order.advance(float(step.get("along", 0.0)), float(step.get("lateral", 0.0)),
+			order.advance_stripe(float(step.get("along", 0.0)), float(step.get("lateral", 0.0)),
 				float(step.get("west_dot", 1.0)))
 		"file":
 			results.append(order.file(campaign, step.get("outcome", {})))

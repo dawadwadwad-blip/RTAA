@@ -7,8 +7,6 @@ extends RefCounted
 ## traffic reaches that segment's downstream junction, so a marking and the AI
 ## route choice that reads it change at a junction instead of mid-block.
 
-signal segment_state_changed(segment_id: String, state: String)
-
 const STATES := ["normal", "bike_lane", "closed", "reversed"]
 const MODES := ["car", "bike", "foot"]
 
@@ -84,7 +82,6 @@ func commit(junction_id: String) -> int:
 		_pending.erase(segment_id)
 		_history.append({"segment": segment_id, "junction": junction_id, "state": next_state})
 		applied += 1
-		segment_state_changed.emit(segment_id, next_state)
 	return applied
 
 
@@ -116,11 +113,12 @@ func history() -> Array:
 	return _history.duplicate(true)
 
 
+## Authored state only: the audit trail is session diagnostics, not save data.
 func snapshot() -> Dictionary:
 	var states := {}
 	for segment_id in _segments:
 		states[segment_id] = String(_segments[segment_id]["state"])
-	return {"states": states, "pending": _pending.duplicate(true), "history": _history.duplicate(true)}
+	return {"states": states, "pending": _pending.duplicate(true)}
 
 
 ## Restores authored state. Unknown segments, unknown states or an incomplete
@@ -145,8 +143,4 @@ func restore(data: Dictionary) -> bool:
 	for segment_id in states:
 		_segments[segment_id]["state"] = String(states[segment_id])
 	_pending = pending.duplicate(true)
-	_history = []
-	var saved = data.get("history", [])
-	if typeof(saved) == TYPE_ARRAY:
-		_history = saved.duplicate(true)
 	return true

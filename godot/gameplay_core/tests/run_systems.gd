@@ -1,11 +1,12 @@
 extends SceneTree
 
-## Headless tests for slice sequencing and authored road-segment states.
+## Headless tests for slice sequencing, Hill Climb hauling and authored road
+## states.
 ##
 ##   godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd
 ##
-## All missions here are synthetic fixtures under res://tests/fixtures, never
-## campaign content.
+## Multi-job sequencing uses synthetic fixtures under res://tests/fixtures. The
+## Hill Climb and slice checks read the shipped mission data.
 
 const CampaignState := preload("res://core/rva_campaign_state.gd")
 const WorkOrder := preload("res://core/rva_work_order.gd")
@@ -21,10 +22,12 @@ var failures := 0
 
 func _initialize() -> void:
 	slice_tests()
+	production_slice_tests()
+	deliver_tests()
 	road_tests()
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
-		print("PASS: slice sequencing and authored road-state systems.")
+		print("PASS: slice sequencing, Hill Climb hauling and authored road states.")
 	quit(0 if failures == 0 else 1)
 
 
@@ -40,7 +43,13 @@ func check(label: String, condition: bool) -> void:
 func drive(order, from_along: float, to_along: float, lateral: float = 0.0) -> void:
 	var samples := maxi(1, int(ceil(absf(to_along - from_along) / 0.5)))
 	for index in range(samples + 1):
-		order.advance(lerpf(from_along, to_along, float(index) / float(samples)), lateral, 1.0)
+		order.advance_stripe(lerpf(from_along, to_along, float(index) / float(samples)), lateral, 1.0)
+
+
+func prerequisite_campaign():
+	var campaign = CampaignState.new()
+	campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	return campaign
 
 
 func slice_tests() -> void:
@@ -114,6 +123,88 @@ func slice_tests() -> void:
 			and fresh.current_mission_id() == "M91")
 
 
+func production_slice_tests() -> void:
+	var missions = Catalog.load_missions("res://missions")
+	var slice_definition = Catalog.load_json("res://missions/slice_church_hill.json")
+	var director = SliceDirector.new()
+	var campaign = CampaignState.new()
+	var order = WorkOrder.new()
+	check("slice: the shipped slice lists two jobs",
+		director.configure(slice_definition, missions) and director.job_ids().size() == 2)
+	check("slice: Hill Climb is locked behind Night Shift", not director.can_begin("M13", campaign))
+	check("slice: Night Shift is current first", director.current_mission_id() == "M01")
+	campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	check("slice: filing Night Shift unlocks Hill Climb",
+		director.note_filed("M01", campaign) and director.current_mission_id() == "M13")
+	check("slice: Hill Climb begins with its prerequisite filed",
+		director.begin_current(order, campaign) and order.verb() == "deliver")
+	check("slice: the order reports its verb", order.snapshot()["verb"] == "deliver")
+	check("slice: the slice is not complete yet", not director.is_complete())
+
+
+func deliver_tests() -> void:
+	var missions = Catalog.load_missions("res://missions")
+	if not missions.has("M13"):
+		check("deliver: Hill Climb mission loads", false)
+		return
+	check("deliver: Hill Climb is a deliver mission",
+		missions["M13"]["verb"] == "deliver" and missions["M13"]["depends_on"] == ["M01"])
+
+	var campaign = prerequisite_campaign()
+	var order = WorkOrder.new()
+	check("deliver: begins once its prerequisite is filed", order.begin(missions["M13"], campaign))
+	check("deliver: a route cannot be chosen before loading", not order.select_method("Kind"))
+	check("deliver: nothing hauls before loading",
+		order.advance_delivery(5.0, 0.0, 10.0, 0.25)["phase"] == "OFFERED")
+	check("deliver: loading moves to LOADED", order.load_cargo() and order.phase_name() == "LOADED")
+	check("deliver: the Kind method is the gentle route",
+		order.select_method("Kind") and order.phase_name() == "WORKING")
+
+	for step in 12:
+		order.advance_delivery(2.0 * step, 0.0, 6.0, 0.25)
+	check("deliver: the gentle grade never slips", absf(float(order.snapshot()["slip"])) < 0.000001)
+	check("deliver: reaching the warning needs a stop",
+		order.advance_delivery(24.5, 0.0, 6.0, 0.1)["phase"] == "STOP_TO_SECURE")
+	check("deliver: securing while moving is refused", not order.secure_load(31.4, 0.0, 3.0))
+	check("deliver: securing away from the pull-off is refused",
+		not order.secure_load(20.0, 0.0, 0.2))
+	check("deliver: securing stopped at the pull-off works",
+		order.secure_load(31.4, 0.0, 0.2) and order.phase_name() == "WORKING")
+	check("deliver: delivery needs its drop-off zone", not order.deliver_cargo(30.0, 0.0, 0.2))
+	check("deliver: delivery needs a stop", not order.deliver_cargo(39.9, 0.0, 4.0))
+	check("deliver: delivery completes the order",
+		order.deliver_cargo(39.9, 0.0, 0.5) and order.phase_name() == "COMPLETE"
+			and order.objectives_met())
+	check("deliver: the outcome files once",
+		order.file(campaign, {"helped_households": 2})
+			and not order.file(campaign, {"helped_households": 2}))
+	check("deliver: the ledger keeps it", campaign.is_resolved("M13"))
+
+	var hauler = WorkOrder.new()
+	check("deliver: the Hard route is the direct grade",
+		hauler.begin(missions["M13"], prerequisite_campaign()) and hauler.load_cargo()
+			and hauler.select_method("Hard"))
+	for tick in 6:
+		hauler.advance_delivery(4.0, 0.0, 12.0, 0.25)
+	check("deliver: the direct grade sheds the load before the warning",
+		hauler.phase_name() == "STOP_TO_SECURE" and hauler.snapshot()["warning_seen"] == false)
+	check("deliver: resecuring restores the haul",
+		hauler.secure_load(31.4, 0.0, 0.0) and hauler.phase_name() == "WORKING")
+	check("deliver: delivery stays gated by the warning", not hauler.deliver_cargo(39.9, 0.0, 0.0))
+	hauler.advance_delivery(24.5, 0.0, 2.0, 0.1)
+	check("deliver: the warning stops the haul again",
+		hauler.phase_name() == "STOP_TO_SECURE" and hauler.snapshot()["warning_seen"] == true)
+	check("deliver: recovery finishes the delivery",
+		hauler.secure_load(31.4, 0.0, 0.0) and hauler.deliver_cargo(39.9, 0.0, 0.0))
+
+	var saved = hauler.to_dict()
+	var resumed = WorkOrder.new()
+	resumed.begin(missions["M13"], prerequisite_campaign())
+	check("deliver: a haul restores from a save", resumed.restore(saved) and resumed.phase_name() == "COMPLETE")
+	check("deliver: a corrupt haul is rejected",
+		not resumed.restore({"mission_id": "M13", "phase": "COMPLETE", "slip": 4.0}))
+
+
 func road_tests() -> void:
 	var graph = Catalog.load_json(FIXTURES + "/road_segments.json")
 	var road = RoadState.new()
@@ -151,11 +242,11 @@ func road_tests() -> void:
 	var saved = road.snapshot()
 	var restored = RoadState.new()
 	restored.configure(graph)
-	check("road: restores authored states", restored.restore(saved) and restored.state("seg_main_east_1") == "closed")
-	check("road: restores the audit trail", restored.history().size() == 2)
+	check("road: restores authored states",
+		restored.restore(saved) and restored.state("seg_main_east_1") == "closed"
+			and restored.state("seg_main_east_2") == "reversed")
 	check("road: rejects an unknown segment in a save",
 		not restored.restore({"states": {"ghost": "normal"}, "pending": {}}))
 	check("road: rejects an unknown state in a save",
 		not restored.restore({"states": {"seg_main_east_1": "party_time"}, "pending": {}}))
-	check("road: a rejected save keeps the graph",
-		restored.state("seg_main_east_1") == "closed")
+	check("road: a rejected save keeps the graph", restored.state("seg_main_east_1") == "closed")

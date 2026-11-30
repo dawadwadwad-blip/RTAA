@@ -1,26 +1,20 @@
 class_name RVAWorkOrder
 extends RefCounted
 
-## One v2 Work Order: begin, choose a method, work the authored objectives,
-## file the outcome once.
+## One v2 Work Order: begin, load or choose, work the authored objectives, file
+## the outcome once.
 ##
-## The lifecycle mirrors UCivicWorkOrderSubsystem (begin -> select method ->
-## complete, one resolution per mission ID). The objective driver is the
-## line-striper pass that the shipped Godot trial implemented with constants;
-## here every measurement comes from the mission definition instead.
+## Two verb drivers are ported from the local builds:
+##   stripe  - the shipped East Main pass (godot/station_trial)
+##   deliver - Hill Climb hauling, ported from ChurchHillJobProgress.h
+## Other verbs keep their definition in design/v2_campaign.json until authored.
 
-signal objective_completed(objective_id: String)
-signal stripe_stalled()
-signal work_order_filed(mission_id: String)
-
-enum Phase { IDLE, OFFERED, ARMED, WORKING, COMPLETE, FILED }
+enum Phase { IDLE, OFFERED, LOADED, ARMED, WORKING, STOP_TO_SECURE, COMPLETE, FILED }
 
 const VERBS := ["stripe", "patch", "tow", "deliver", "swap", "block", "tail"]
 const METHODS := ["Kind", "Pointed", "Hard"]
-## Verbs with an objective driver in this module. Other verbs keep their
-## definition data in design/v2_campaign.json until their parameters are authored.
-const SUPPORTED_VERBS := ["stripe"]
-## A larger jump between samples is treated as a teleport, not a driven move.
+const SUPPORTED_VERBS := ["stripe", "deliver"]
+## A larger jump between stripe samples is treated as a teleport, not a move.
 const MAX_ALONG_STEP := 0.002
 
 var mission: Dictionary = {}
@@ -31,12 +25,20 @@ var progress_m := 0.0
 ## Fixed-length road segments the striper has laid.
 var pieces := 0
 var last_along_m := 0.0
+var last_lateral_m := 0.0
 
-var _met_objectives := PackedStringArray()
+var _slip := 0.0
+var _warning_seen := false
+var _delivered := false
+var _route_grade := 0.0
 
 
 func phase_name() -> String:
 	return String(Phase.keys()[phase])
+
+
+func verb() -> String:
+	return String(mission.get("verb", ""))
 
 
 ## Activates a mission definition. Refuses a second active order, an already
@@ -46,11 +48,11 @@ func begin(definition: Dictionary, campaign) -> bool:
 		return false
 	var mission_id := String(definition.get("mission_id", ""))
 	var district := String(definition.get("district", ""))
-	var verb := String(definition.get("verb", ""))
+	var mission_verb := String(definition.get("verb", ""))
 	var methods: Array = definition.get("offered_methods", [])
 	if mission_id.is_empty() or district.is_empty():
 		return false
-	if not VERBS.has(verb) or not SUPPORTED_VERBS.has(verb):
+	if not VERBS.has(mission_verb) or not SUPPORTED_VERBS.has(mission_verb):
 		return false
 	if methods.is_empty():
 		return false
@@ -67,28 +69,48 @@ func begin(definition: Dictionary, campaign) -> bool:
 	mission = definition.duplicate(true)
 	phase = Phase.OFFERED
 	chosen_method = ""
-	_reset_progress()
+	_reset_state()
 	var config: Dictionary = mission["verb_config"]
-	last_along_m = float(config.get("spawn_along_m", config["start_along_m"]))
+	last_along_m = float(config.get("spawn_along_m", config.get("start_along_m", 0.0)))
+	return true
+
+
+## Attaches the cargo. Hill Climb only; a stripe pass has nothing to load.
+func load_cargo() -> bool:
+	if phase != Phase.OFFERED or verb() != "deliver":
+		return false
+	phase = Phase.LOADED
 	return true
 
 
 func select_method(method: String) -> bool:
-	if phase != Phase.OFFERED or not METHODS.has(method):
+	if mission.is_empty() or not METHODS.has(method):
 		return false
 	var offered: Array = mission["offered_methods"]
 	if not offered.has(method):
+		return false
+	if verb() == "deliver":
+		# The route gate is the Method Dial for Hill Climb.
+		if phase != Phase.LOADED:
+			return false
+		_route_grade = float(mission["verb_config"]["route_grades"][method])
+		chosen_method = method
+		phase = Phase.WORKING
+		return true
+	if phase != Phase.OFFERED:
 		return false
 	chosen_method = method
 	phase = Phase.ARMED
 	return true
 
 
-## Drives the line-striper objective from one sampled vehicle pose. `along_m` and
-## `lateral_m` are corridor coordinates; `west_dot` is the heading alignment with
-## the required travel direction.
-func advance(along_m: float, lateral_m: float, west_dot: float) -> Dictionary:
-	if mission.is_empty() or (phase != Phase.ARMED and phase != Phase.WORKING):
+## Drives the line-striper from one sampled vehicle pose. `along_m` and
+## `lateral_m` are corridor coordinates; `west_dot` is the heading alignment
+## with the required travel direction.
+func advance_stripe(along_m: float, lateral_m: float, west_dot: float) -> Dictionary:
+	if mission.is_empty() or verb() != "stripe":
+		return snapshot()
+	if phase != Phase.ARMED and phase != Phase.WORKING:
 		return snapshot()
 	if not is_finite(along_m) or not is_finite(lateral_m) or not is_finite(west_dot):
 		return snapshot()
@@ -99,7 +121,6 @@ func advance(along_m: float, lateral_m: float, west_dot: float) -> Dictionary:
 	var tolerance := float(config["lane_tolerance_m"])
 	var heading_min := float(config["heading_alignment_min"])
 	var stroke := float(config["stroke_length_m"])
-	var span := start_along - finish_along
 
 	var previous := last_along_m
 	var on_line := absf(lateral_m - lane) <= tolerance and west_dot >= heading_min
@@ -111,17 +132,83 @@ func advance(along_m: float, lateral_m: float, west_dot: float) -> Dictionary:
 		if not on_line or along_m > previous + MAX_ALONG_STEP:
 			_reset_progress()
 			phase = Phase.ARMED
-			stripe_stalled.emit()
 		else:
+			var span := start_along - finish_along
 			var distance := clampf(start_along - along_m, 0.0, span)
 			while progress_m + stroke <= distance + 0.000001:
 				progress_m += stroke
 				pieces += 1
-			if along_m <= finish_along:
-				_mark_met_objectives()
+			if along_m <= finish_along and objectives_met():
+				phase = Phase.COMPLETE
 
 	last_along_m = along_m
 	return snapshot()
+
+
+## Advances the Hill Climb haul. Slip grows only on grade steeper than the
+## authored threshold, exactly like ChurchHillJobProgress::RecordDrive.
+func advance_delivery(along_m: float, lateral_m: float, speed_mps: float,
+		delta_s: float) -> Dictionary:
+	if mission.is_empty() or verb() != "deliver":
+		return snapshot()
+	if phase != Phase.WORKING and phase != Phase.STOP_TO_SECURE:
+		return snapshot()
+	if not is_finite(along_m) or not is_finite(lateral_m) \
+			or not is_finite(speed_mps) or not is_finite(delta_s):
+		return snapshot()
+	if delta_s <= 0.0:
+		return snapshot()
+	var config: Dictionary = mission["verb_config"]
+	last_along_m = along_m
+	last_lateral_m = lateral_m
+
+	if phase == Phase.WORKING:
+		var excess := maxf(0.0, absf(_route_grade) - float(config["grade_threshold"]))
+		var speed := clampf(speed_mps, 0.0, float(config["max_speed_mps"]))
+		var step := minf(delta_s, float(config["slip_step_s"]))
+		_slip = clampf(_slip + excess * speed * float(config["slip_gain"]) * step, 0.0, 1.0)
+		if along_m >= float(config["warning_along_m"]) and not _warning_seen:
+			_warning_seen = true
+			phase = Phase.STOP_TO_SECURE
+		elif _slip >= 1.0:
+			phase = Phase.STOP_TO_SECURE
+	return snapshot()
+
+
+## Re-secures the load at the pull-off. Requires the truck to be stopped inside
+## the pull-off, exactly like HillClimbProgress::Secure.
+func secure_load(along_m: float, lateral_m: float, speed_mps: float) -> bool:
+	if mission.is_empty() or verb() != "deliver" or phase != Phase.STOP_TO_SECURE:
+		return false
+	if not is_finite(speed_mps) or speed_mps < 0.0:
+		return false
+	var config: Dictionary = mission["verb_config"]
+	if speed_mps > float(config["stop_speed_mps"]):
+		return false
+	if not _in_zone(config, "pull_off", along_m, lateral_m):
+		return false
+	_slip = 0.0
+	phase = Phase.WORKING
+	return true
+
+
+## Delivers the cargo, stopped inside the delivery zone, after the final warning.
+func deliver_cargo(along_m: float, lateral_m: float, speed_mps: float) -> bool:
+	if mission.is_empty() or verb() != "deliver" or phase != Phase.WORKING:
+		return false
+	if not _warning_seen or not is_finite(speed_mps) or speed_mps < 0.0:
+		return false
+	var config: Dictionary = mission["verb_config"]
+	if speed_mps > float(config["stop_speed_mps"]):
+		return false
+	if not _in_zone(config, "delivery", along_m, lateral_m):
+		return false
+	_delivered = true
+	if not objectives_met():
+		_delivered = false
+		return false
+	phase = Phase.COMPLETE
+	return true
 
 
 ## Files the authored outcome. Requires a completed order, a chosen method and an
@@ -135,7 +222,6 @@ func file(campaign, outcome: Dictionary) -> bool:
 	if not campaign.apply_outcome(mission_id, String(mission["district"]), outcome):
 		return false
 	phase = Phase.FILED
-	work_order_filed.emit(mission_id)
 	return true
 
 
@@ -147,8 +233,9 @@ func abandon() -> bool:
 	mission = {}
 	phase = Phase.IDLE
 	chosen_method = ""
-	_reset_progress()
 	last_along_m = 0.0
+	last_lateral_m = 0.0
+	_reset_state()
 	return true
 
 
@@ -191,23 +278,18 @@ func objectives_met() -> bool:
 	return true
 
 
-func objective_ids() -> PackedStringArray:
-	var ids := PackedStringArray()
-	if mission.is_empty():
-		return ids
-	for objective in mission["objectives"]:
-		ids.append(String(objective.get("id", "")))
-	return ids
-
-
 func snapshot() -> Dictionary:
 	return {
 		"mission_id": String(mission.get("mission_id", "")),
+		"verb": verb(),
 		"phase": phase_name(),
 		"chosen_method": chosen_method,
 		"progress_m": progress_m,
 		"pieces": pieces,
 		"objectives_met": objectives_met(),
+		"slip": _slip,
+		"warning_seen": _warning_seen,
+		"needs_resecure": phase == Phase.STOP_TO_SECURE,
 	}
 
 
@@ -219,6 +301,9 @@ func to_dict() -> Dictionary:
 		"progress_m": progress_m,
 		"pieces": pieces,
 		"last_along_m": last_along_m,
+		"slip": _slip,
+		"warning_seen": _warning_seen,
+		"delivered": _delivered,
 	}
 
 
@@ -235,55 +320,68 @@ func restore(data: Dictionary) -> bool:
 	var method := String(data.get("chosen_method", ""))
 	if not method.is_empty() and not METHODS.has(method):
 		return false
-	var config: Dictionary = mission["verb_config"]
-	var span := float(config["start_along_m"]) - float(config["finish_along_m"])
-	var progress = _whole(data.get("progress_m"))
-	var piece_count = _whole(data.get("pieces"))
-	var along = _whole(data.get("last_along_m"))
-	if progress == null or piece_count == null or along == null:
+	var progress = _number(data.get("progress_m"))
+	var piece_count = _number(data.get("pieces"))
+	var along = _number(data.get("last_along_m"))
+	var slip = _number(data.get("slip", 0.0))
+	if progress == null or piece_count == null or along == null or slip == null:
 		return false
-	if progress < 0.0 or progress > span + 0.000001 or piece_count < 0:
+	if progress < 0.0 or piece_count < 0.0 or slip < 0.0 or slip > 1.0:
 		return false
+	if verb() == "stripe":
+		var config: Dictionary = mission["verb_config"]
+		var span := float(config["start_along_m"]) - float(config["finish_along_m"])
+		if progress > span + 0.000001:
+			return false
 
 	phase = phase_index
 	chosen_method = method
 	progress_m = progress
 	pieces = int(piece_count)
 	last_along_m = along
-	_met_objectives = PackedStringArray()
-	if objectives_met():
-		for objective_id in objective_ids():
-			_met_objectives.append(objective_id)
+	_slip = slip
+	if verb() == "deliver":
+		_warning_seen = bool(data.get("warning_seen", false))
+		_delivered = bool(data.get("delivered", false))
+		if not chosen_method.is_empty():
+			_route_grade = float(mission["verb_config"]["route_grades"][chosen_method])
 	return true
 
 
-static func _whole(value: Variant) -> Variant:
-	if typeof(value) == TYPE_INT:
-		return float(value)
-	if typeof(value) == TYPE_FLOAT and is_finite(value):
-		return value
-	return null
+func _in_zone(config: Dictionary, prefix: String, along_m: float, lateral_m: float) -> bool:
+	var center := Vector2(float(config.get(prefix + "_along_m", 0.0)),
+		float(config.get(prefix + "_lateral_m", 0.0)))
+	var extent := Vector2(along_m, lateral_m).distance_to(center)
+	return extent <= float(config.get(prefix + "_radius_m", 0.0)) + 0.000001
 
 
 func _objective_met(objective: Dictionary) -> bool:
-	var kind := String(objective.get("kind", ""))
-	if kind != "paint_span":
-		return false
-	return progress_m + 0.000001 >= float(objective.get("length_m", 0.0))
-
-
-func _mark_met_objectives() -> void:
-	for objective in mission["objectives"]:
-		var objective_id := String(objective.get("id", ""))
-		if _met_objectives.has(objective_id) or not _objective_met(objective):
-			continue
-		_met_objectives.append(objective_id)
-		objective_completed.emit(objective_id)
-	if objectives_met():
-		phase = Phase.COMPLETE
+	match String(objective.get("kind", "")):
+		"paint_span":
+			return progress_m + 0.000001 >= float(objective.get("length_m", 0.0))
+		"reach_warning":
+			return _warning_seen
+		"deliver":
+			return _delivered
+	return false
 
 
 func _reset_progress() -> void:
 	progress_m = 0.0
 	pieces = 0
-	_met_objectives = PackedStringArray()
+
+
+func _reset_state() -> void:
+	_reset_progress()
+	_slip = 0.0
+	_warning_seen = false
+	_delivered = false
+	_route_grade = 0.0
+
+
+static func _number(value: Variant) -> Variant:
+	if typeof(value) == TYPE_INT:
+		return float(value)
+	if typeof(value) == TYPE_FLOAT and is_finite(value):
+		return value
+	return null

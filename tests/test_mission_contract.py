@@ -94,6 +94,45 @@ class MissionContractTest(unittest.TestCase):
         problems = contract.trial_agreement(self.mission, contract.trial_corridor(), expectations)
         self.assertTrue(any("pieces" in problem for problem in problems))
 
+    def deliver(self):
+        return copy.deepcopy(self.missions["M13"])
+
+    def test_hill_climb_uses_the_deliver_objectives(self):
+        kinds = sorted(objective["kind"] for objective in self.missions["M13"]["objectives"])
+        self.assertEqual(kinds, ["deliver", "reach_warning"])
+
+    def test_objective_kinds_are_per_verb(self):
+        mission = self.deliver()
+        mission["objectives"][0]["kind"] = "paint_span"
+        mission["objectives"][0]["length_m"] = 10.0
+        self.assertTrue(any("not valid for the deliver verb" in problem
+                            for problem in self.problems(mission)))
+
+    def test_deliver_landmarks_must_ascend(self):
+        mission = self.deliver()
+        mission["verb_config"]["pull_off_along_m"] = 50.0
+        self.assertTrue(any("landmarks must ascend" in problem for problem in self.problems(mission)))
+
+    def test_deliver_route_grades_must_cover_the_offered_methods(self):
+        mission = self.deliver()
+        del mission["verb_config"]["route_grades"]["Hard"]
+        self.assertTrue(any("exactly the offered methods" in problem for problem in self.problems(mission)))
+
+    def test_gentle_route_must_stay_under_the_slip_threshold(self):
+        mission = self.deliver()
+        mission["verb_config"]["grade_threshold"] = 0.05
+        self.assertTrue(any("cannot slip" in problem for problem in self.problems(mission)))
+
+    def test_direct_route_must_exceed_the_slip_threshold(self):
+        mission = self.deliver()
+        mission["verb_config"]["route_grades"]["Hard"] = 0.06
+        self.assertTrue(any("so Hard can slip" in problem for problem in self.problems(mission)))
+
+    def test_deliver_slip_step_must_cap_a_fraction_of_a_second(self):
+        mission = self.deliver()
+        mission["verb_config"]["slip_step_s"] = 3.0
+        self.assertTrue(any("slip_step_s" in problem for problem in self.problems(mission)))
+
     def test_cases_reference_known_missions(self):
         cases = copy.deepcopy(self.cases)
         cases["cases"][0]["steps"][0]["mission"] = "M99"

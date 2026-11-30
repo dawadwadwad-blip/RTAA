@@ -9,10 +9,9 @@ Modules built from the GitHub repository alone, without the developer's laptop, 
 godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd
 godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd
 
-# Data, reference and content audits
+# Data and reference audits
 python tools/mission_contract.py
 python tools/godot_project_check.py
-python tools/content_check.py
 python tools/facade_layout.py --width 11.2 --building-id 127-0192-0042
 ```
 
@@ -24,18 +23,54 @@ python tools/facade_layout.py --width 11.2 --building-id 127-0192-0042
 | --- | --- |
 | `configure(definition, missions)` | Loads a slice (`{"schema_version":1,"slice_id","jobs":[...]}`). Rejects unknown jobs, an empty list or a wrong schema version. |
 | `current_mission_id()`, `current_mission()` | The job that may accept objectives now; `""` once complete. |
-| `can_begin(mission_id, campaign)` | True only for the current, unresolved job whose `depends_on` are all in the ledger. |
+| `can_begin(mission_id, campaign)` | True only for the current, unresolved job. `depends_on` is enforced by `RVAWorkOrder.begin`, not duplicated here. |
 | `begin_current(order, campaign)` | Begins the configured order for the current job. |
-| `note_filed(mission_id, campaign)` | Advances **only** when the ledger already recorded that exact current job. Emits `job_filed`, then `job_unlocked` or `slice_completed`. |
+| `note_filed(mission_id, campaign)` | Advances **only** when the ledger already recorded that exact current job; emits `job_unlocked` or `slice_completed`. |
 | `restart_current(order, campaign)` | In-session retry: abandons the attempt and reoffers the same job without advancing or re-earning rewards. |
 | `skip_resolved(campaign)` | Steps over jobs a loaded save already contains. |
 | `snapshot()` / `restore(data, campaign)` | Session save. A filed entry must be resolved in the campaign it claims; a foreign slice, out-of-range index or unresolved filing is rejected without mutation. |
 
-Configuration: the slice file is data. Production uses `missions/slice_church_hill.json`; tests use `tests/fixtures/slice_fixture.json`.
+Configuration: the slice file is data. Production is `missions/slice_church_hill.json` — Night Shift, then Hill Climb. Tests use `tests/fixtures/slice_fixture.json`.
 
 Integration: the caller owns the `RVAWorkOrder` and `RVACampaignState`; the director never touches objectives or totals. Do not let objects call `order.begin()` directly outside `begin_current()`, or the gating is bypassed.
 
-## 2 · `RVARoadState` — authored Line-Striper states
+## 2 · `RVAWorkOrder` — one order, two verb drivers
+
+`godot/gameplay_core/core/rva_work_order.gd`
+
+Phases: `IDLE → OFFERED → (LOADED) → ARMED/WORKING → (STOP_TO_SECURE) → COMPLETE → FILED`. `LOADED` and `STOP_TO_SECURE` belong to delivery only.
+
+| Public API | Behaviour |
+| --- | --- |
+| `begin(definition, campaign)` | Activates a mission. Refuses an already-resolved mission, an unsupported verb, an unknown method or an unmet `depends_on`. |
+| `select_method(method)` | The Method Dial. Stripe: `OFFERED → ARMED`. Delivery: the signed route gate, `LOADED → WORKING`, and it fixes the route grade. |
+| `load_cargo()` | Delivery only: `OFFERED → LOADED`. |
+| `advance_stripe(along_m, lateral_m, west_dot)` | Line-striper sampling. Leaves the lane or jumps → the pass resets and stalls in `ARMED`. |
+| `advance_delivery(along_m, lateral_m, speed_mps, delta_s)` | Hill Climb sampling: slip, the final warning and the forced stop, below. |
+| `secure_load(along_m, lateral_m, speed_mps)` | Re-secures the load, stopped inside the pull-off; clears slip and resumes the haul. |
+| `deliver_cargo(along_m, lateral_m, speed_mps)` | Delivers, stopped inside the drop-off, after the warning; completes the order. |
+| `file(campaign, outcome)` | Files the outcome exactly once; the ledger owns the totals. |
+| `abandon()` | Dismisses the order object; a filed outcome stays in the ledger, so a director can reuse the instance. |
+| `zone_check(...)` / `effective_radius(strain)` | Hi-Vis authorization: active order, vest, cones, inside the work zone, radius shrinking with district Strain. |
+| `snapshot()` / `to_dict()` / `restore(data)` | Progress plus haul diagnostics; restore rejects a foreign mission, unknown phase, out-of-span progress or slip outside `[0, 1]`. |
+
+Stripe mission fields: `spawn_along_m`, `start_along_m`, `finish_along_m`, `lane_offset_m`, `lane_tolerance_m`, `heading_alignment_min`, `stroke_length_m`, `stripe_width_m`, `reset_on_stall`, `direction: descending_along`. Objectives use `paint_span` with `length_m`.
+
+Delivery mission fields (`direction: ascending_along`): `spawn_along_m`, `warning_along_m`, `pull_off_along_m/lateral_m/radius_m`, `delivery_along_m/lateral_m/radius_m`, `stop_speed_mps`, `max_speed_mps`, `grade_threshold`, `slip_gain`, `slip_step_s`, `route_grades` keyed by the offered methods. Objectives use `reach_warning` and `deliver`.
+
+### The Hill Climb model, ported
+
+`Plugins/RVACivic/Source/RVACivic/Public/ChurchHillJobProgress.h` is the authority; the defaults in `missions/M13_hill_climb.json` are its numbers.
+
+- **Slip** grows only on grade above `grade_threshold` (0.065): `slip += (|grade| − threshold) · min(speed, 26) · 0.72 · min(delta_s, 0.25)`, clamped to `[0, 1]`. The gentle route (5.7%) sits below the threshold and never slips; the direct route (16.5%) sheds the load unless driven slowly.
+- **The warning** at `warning_along_m` forces a stop (`STOP_TO_SECURE`) whatever the slip.
+- **Re-securing** requires a stop (≤ 0.8 m/s) inside the pull-off and clears slip. Skip it and the cargo stays unsafe.
+- **Delivery** requires the warning seen and a stop inside the drop-off; both authored objectives must be met.
+- The truck keeps its speed: nothing here applies physics. The scene samples the pose and speed; the driver judges it.
+
+Integration: read `snapshot()` for HUD state (`slip`, `warning_seen`, `needs_resecure`) rather than inventing a parallel state machine.
+
+## 3 · `RVARoadState` — authored Line-Striper states
 
 `godot/gameplay_core/core/rva_road_state.gd`
 
@@ -47,23 +82,23 @@ Integration: the caller owns the `RVAWorkOrder` and `RVACampaignState`; the dire
 | `state()` / `pending_state()` | Authoritative vs armed value. |
 | `allows(segment_id, mode)` | `closed` refuses every mode; `bike_lane` refuses cars; `normal`/`reversed` allow all modes. |
 | `traversable(segment_id, forward)` | `closed` blocks both directions; `reversed` allows only the reverse. |
-| `history()` / `snapshot()` / `restore()` | Audit trail and session save; a save naming an unknown segment or state is rejected whole. |
+| `history()` / `snapshot()` / `restore()` | Session audit trail; saves carry authored state only. A save naming an unknown segment or state is rejected whole. |
 
 States are the four from the v2 gameplay contract: `normal`, `bike_lane`, `closed`, `reversed`.
 
 Integration: feed the graph from the pilot street export (`tools/pilot_street_graph.py` output on the developer's machine) instead of the fixture. Traffic AI should read `state()` only, never `pending_state()`.
 
-## 3 · `tools/godot_project_check.py` — static reference validation
+## 4 · `tools/godot_project_check.py` — static reference validation
 
 Parses `project.godot`, every committed `.tscn`/`.tres` `ext_resource path=` and every `res://` literal in `.gd` files, then resolves each path.
 
 - **Defect** → exit 1: a committed file references something that is not in the repository.
 - **Expected absence** → warning: paths under `godot/station_trial/assets/` (exports, `.glb`, `route.json`) plus `assets/`, which are produced locally and gitignored.
-- Library projects with no scenes and no `run/main_scene` are noted, not failed.
+- A logic project with no scenes legitimately has no `run/main_scene`; that is not a defect.
 
 Report: `reports/godot_project_check.json`. Options: `--project DIR` (repeatable), `--local-prefix PREFIX`.
 
-## 4 · `tools/facade_layout.py` — deterministic façade bay fitting
+## 5 · `tools/facade_layout.py` — deterministic façade bay fitting
 
 Implements the architecture document's façade rule: choose an integer number of bays for a street-facing edge, keep interior bays at the district target width, and let only the end bays absorb the remainder; party walls suppress side windows; a corner frontage may take a chamfered entry.
 
@@ -75,31 +110,22 @@ Implements the architecture document's façade rule: choose an integer number of
 | `--shared-left` / `--shared-right` | Party walls; side windows are suppressed on that end. |
 | `--corner` | Allows a second frontage and a chamfered entry where the district allows it. |
 
-Output (`reports/facade_layout.json`, or `--report`): bays with width, role and window counts, floor count, roof form, cornice offset, entrance bay, warnings, and a provenance record carrying the seed and rule version.
+Output (to `--report`): bays with width, role and window counts, floor count, roof form, cornice offset, entrance bay, warnings, and a provenance record carrying the seed and rule version.
 
 Determinism: the seed is `sha256(district | building_id | rule_version)`. Same inputs give byte-identical output; different buildings vary roof/floors/cornice but **not** bay geometry, so neighbouring row houses keep a shared rhythm.
 
-Warnings: `narrow_frontage` (below the district minimum — reported, never faked), `single_bay_frontage`, `end_bay_out_of_band`.
+Warnings: `narrow_frontage` (below the district minimum — reported, never faked), `single_bay_frontage`, `end_bay_out_of_band`. Warnings are reported, never silently "corrected" by reshaping the plan.
 
 `data/facades/district_rules.json` is **provisional tuning**, not surveyed measurements. Replace per district when reference imagery is available.
-
-## 5 · `data/content/wrva_unhinged.json` + `tools/content_check.py`
-
-Fictional radio segments and street barks in the established tone. Status is `proposal_for_review`: nothing here creates a character, faction or plot beat, and creator approval is required before it is canon.
-
-`tools/content_check.py` enforces: schema version, proposal/approved status, a fictional station, faction codes that exist in `design/v2_campaign.json`, known districts, unique IDs and localisation keys, advertisement sponsorship, 5–90 s slots, line-length limits, and no placeholder prose.
-
-Report: `reports/content_check.json`.
 
 ## Fixtures versus production
 
 | Fixture (never shipped content) | Production |
 | --- | --- |
-| `godot/gameplay_core/tests/fixtures/M90_*.json`, `M91_*.json` — synthetic jobs, `"fixture": true` | `godot/gameplay_core/missions/M01_night_shift.json` — the shipped East Main block |
-| `tests/fixtures/slice_fixture.json` — two synthetic jobs in sequence | `missions/slice_church_hill.json` — the shipped one-job slice |
+| `godot/gameplay_core/tests/fixtures/M90_*.json`, `M91_*.json` — synthetic stripe jobs, `"fixture": true` | `missions/M01_night_shift.json` — the shipped East Main block and `missions/M13_hill_climb.json` — the Church Hill climb |
+| `tests/fixtures/slice_fixture.json` — two synthetic jobs in sequence | `missions/slice_church_hill.json` — the shipped two-job slice |
 | `tests/fixtures/road_segments.json` — three synthetic segments | *none yet*; wire to the pilot street graph locally |
 | `data/facades/district_rules.json` numbers — provisional | real façade rules await local reference data |
-| `data/content/wrva_unhinged.json` — proposal | approved broadcast script |
 
 ## Not verified here
 

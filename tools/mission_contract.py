@@ -47,6 +47,10 @@ BOOLEAN_OPS = {
     "committee", "restore", "roundtrip", "order_restore", "order_roundtrip",
 }
 TUNING_STATES = {"authored", "outcome_values_unauthored", "illustrative_fixture"}
+VERB_OBJECTIVES = {
+    "stripe": {"paint_span"},
+    "deliver": {"reach_warning", "deliver"},
+}
 
 
 def load_json(path):
@@ -89,9 +93,18 @@ def validate_mission(mission, verbs, methods, design):
         require(len(ids) == len(objectives) == len(set(ids))
                 and all(isinstance(item, str) and item for item in ids),
                 "objective IDs must be unique and non-empty")
-        require(all(isinstance(objective, dict) and objective.get("kind") == "paint_span"
-                    for objective in objectives),
-                "only the paint_span objective kind is authored")
+        allowed_kinds = VERB_OBJECTIVES.get(mission.get("verb"), set())
+        for objective in objectives:
+            if not isinstance(objective, dict):
+                problems.append("each objective must be an object")
+                continue
+            kind = objective.get("kind")
+            require(kind in allowed_kinds,
+                    f"objective {objective.get('id')!r} kind {kind!r} is not valid for "
+                    f"the {mission.get('verb')} verb")
+            if kind == "paint_span":
+                require(number(objective.get("length_m")) and objective["length_m"] > 0,
+                        "a paint_span objective needs a positive length_m")
 
     zone = mission.get("zone")
     require(isinstance(zone, dict), "zone is required")
@@ -110,34 +123,12 @@ def validate_mission(mission, verbs, methods, design):
 
     config = mission.get("verb_config")
     require(isinstance(config, dict), "verb_config is required")
-    fields = ("spawn_along_m", "start_along_m", "finish_along_m", "lane_offset_m",
-              "lane_tolerance_m", "heading_alignment_min", "stroke_length_m", "stripe_width_m")
     if isinstance(config, dict):
-        require(config.get("direction") == "descending_along",
-                "the stripe driver only authors a descending_along span")
-        for field in fields:
-            require(number(config.get(field)), f"verb_config.{field} must be a number")
-        require(isinstance(config.get("reset_on_stall"), bool), "verb_config.reset_on_stall must be a boolean")
-        if all(number(config.get(field)) for field in fields):
-            start = config["start_along_m"]
-            finish = config["finish_along_m"]
-            stroke = config["stroke_length_m"]
-            require(finish < start, "the stripe span must finish below its start")
-            require(stroke > 0, "stroke_length_m must be positive")
-            require(config["spawn_along_m"] > start, "the driver must spawn above the start cone")
-            require(config["lane_tolerance_m"] > 0, "lane_tolerance_m must be positive")
-            require(0 < config["heading_alignment_min"] <= 1,
-                    "heading_alignment_min must be a unit-vector dot product")
-            require(config["stripe_width_m"] > 0, "stripe_width_m must be positive")
-            span = start - finish
-            strokes = span / stroke
-            require(abs(strokes - round(strokes)) < 1e-9,
-                    f"the {span} m span must be a whole number of {stroke} m strokes")
-            if isinstance(objectives, list):
-                for objective in objectives:
-                    if isinstance(objective, dict) and number(objective.get("length_m")):
-                        require(0 < objective["length_m"] <= span + 1e-9,
-                                "an objective cannot need more stripe than the span offers")
+        offered_methods = offered if isinstance(offered, list) else []
+        if mission.get("verb") == "stripe":
+            _check_stripe_config(problems, config, objectives)
+        elif mission.get("verb") == "deliver":
+            _check_deliver_config(problems, config, offered_methods)
 
     reference = mission.get("campaign_ref")
     require(isinstance(reference, dict), "campaign_ref is required")
@@ -176,6 +167,85 @@ def validate_mission(mission, verbs, methods, design):
             else:
                 require((ROOT / ref).is_file(), f"source file is missing: {ref}")
     return problems
+
+
+def _check_stripe_config(problems, config, objectives):
+    """One descending painted span, sampled by the stripe driver."""
+
+    def require(condition, message):
+        if not condition:
+            problems.append(message)
+
+    fields = ("spawn_along_m", "start_along_m", "finish_along_m", "lane_offset_m",
+              "lane_tolerance_m", "heading_alignment_min", "stroke_length_m", "stripe_width_m")
+    require(config.get("direction") == "descending_along",
+            "a stripe span must descend along its corridor")
+    for field in fields:
+        require(number(config.get(field)), f"verb_config.{field} must be a number")
+    require(isinstance(config.get("reset_on_stall"), bool), "verb_config.reset_on_stall must be a boolean")
+    if not all(number(config.get(field)) for field in fields):
+        return
+    start = config["start_along_m"]
+    finish = config["finish_along_m"]
+    stroke = config["stroke_length_m"]
+    require(finish < start, "the stripe span must finish below its start")
+    require(stroke > 0, "stroke_length_m must be positive")
+    require(config["spawn_along_m"] > start, "the driver must spawn above the start cone")
+    require(config["lane_tolerance_m"] > 0, "lane_tolerance_m must be positive")
+    require(0 < config["heading_alignment_min"] <= 1,
+            "heading_alignment_min must be a unit-vector dot product")
+    require(config["stripe_width_m"] > 0, "stripe_width_m must be positive")
+    span = start - finish
+    strokes = span / stroke
+    require(abs(strokes - round(strokes)) < 1e-9,
+            f"the {span} m span must be a whole number of {stroke} m strokes")
+    if isinstance(objectives, list):
+        for objective in objectives:
+            if isinstance(objective, dict) and number(objective.get("length_m")):
+                require(0 < objective["length_m"] <= span + 1e-9,
+                        "an objective cannot need more stripe than the span offers")
+
+
+def _check_deliver_config(problems, config, offered):
+    """One ascending climb with a warning, a pull-off and a drop-off."""
+
+    def require(condition, message):
+        if not condition:
+            problems.append(message)
+
+    fields = ("spawn_along_m", "warning_along_m", "pull_off_along_m", "pull_off_lateral_m",
+              "pull_off_radius_m", "delivery_along_m", "delivery_lateral_m", "delivery_radius_m",
+              "stop_speed_mps", "max_speed_mps", "grade_threshold", "slip_gain", "slip_step_s")
+    require(config.get("direction") == "ascending_along",
+            "a delivery climb must ascend along its corridor")
+    for field in fields:
+        require(number(config.get(field)), f"verb_config.{field} must be a number")
+    grades = config.get("route_grades")
+    require(isinstance(grades, dict) and bool(grades), "verb_config.route_grades is required")
+    if isinstance(grades, dict):
+        require(set(grades) == set(offered), "route_grades must name exactly the offered methods")
+        require(all(number(value) and value > 0 for value in grades.values()),
+                "every route grade must be a positive number")
+    if not all(number(config.get(field)) for field in fields):
+        return
+    require(config["spawn_along_m"] < config["warning_along_m"] < config["pull_off_along_m"]
+            < config["delivery_along_m"],
+            "landmarks must ascend: spawn < warning < pull-off < delivery")
+    for prefix in ("pull_off", "delivery"):
+        require(config[f"{prefix}_radius_m"] > 0, f"{prefix}_radius_m must be positive")
+    require(0 < config["stop_speed_mps"] <= 5, "stop_speed_mps must be a small positive speed")
+    require(config["max_speed_mps"] > config["stop_speed_mps"],
+            "max_speed_mps must exceed the stop speed")
+    require(0 < config["grade_threshold"] < 1, "grade_threshold must be a unitless grade")
+    require(config["slip_gain"] > 0, "slip_gain must be positive")
+    require(0 < config["slip_step_s"] <= 1, "slip_step_s must cap one integration step")
+    if isinstance(grades, dict) and grades and all(number(value) and value > 0 for value in grades.values()):
+        low, high = min(grades.values()), max(grades.values())
+        require(low < config["grade_threshold"],
+                "the gentlest route must stay below grade_threshold so it cannot slip")
+        if high > low:
+            require(config["grade_threshold"] < high,
+                    "grade_threshold must sit below the direct route so Hard can slip")
 
 
 def trial_corridor(path=TRIAL):
@@ -310,11 +380,14 @@ def audit():
     corridor = trial_corridor()
     expectations = trial_expectations()
     for mission in missions.values():
-        problems.extend(trial_agreement(mission, corridor, expectations))
+        if mission.get("verb") == "stripe":
+            problems.extend(trial_agreement(mission, corridor, expectations))
     cases = load_json(CASES)
     problems.extend(validate_cases(cases, missions))
     spans = {}
     for mission_id, mission in missions.items():
+        if mission.get("verb") != "stripe":
+            continue
         config = mission["verb_config"]
         spans[mission_id] = round(config["start_along_m"] - config["finish_along_m"], 3)
     return {"missions": missions, "cases": cases, "corridor": corridor,

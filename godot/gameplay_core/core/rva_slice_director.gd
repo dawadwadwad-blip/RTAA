@@ -9,7 +9,6 @@ extends RefCounted
 ## once-only totals.
 
 signal job_unlocked(mission_id: String)
-signal job_filed(mission_id: String)
 signal slice_completed()
 
 var slice: Dictionary = {}
@@ -71,19 +70,12 @@ func is_filed(mission_id: String) -> bool:
 	return _filed.has(mission_id)
 
 
-## True only for the current, unresolved job whose dependencies are recorded.
+## True only for the current, unresolved job. Prerequisites stay with
+## RVAWorkOrder.begin, which is the single authority for them.
 func can_begin(mission_id: String, campaign) -> bool:
 	if campaign == null or mission_id.is_empty():
 		return false
-	if mission_id != current_mission_id():
-		return false
-	if campaign.is_resolved(mission_id):
-		return false
-	var mission: Dictionary = _missions.get(mission_id, {})
-	for dependency in mission.get("depends_on", []):
-		if not campaign.is_resolved(String(dependency)):
-			return false
-	return true
+	return mission_id == current_mission_id() and not campaign.is_resolved(mission_id)
 
 
 func begin_current(order, campaign) -> bool:
@@ -106,7 +98,6 @@ func note_filed(mission_id: String, campaign) -> bool:
 		return false
 	_filed.append(mission_id)
 	index += 1
-	job_filed.emit(mission_id)
 	skip_resolved(campaign)
 	if is_complete():
 		slice_completed.emit()

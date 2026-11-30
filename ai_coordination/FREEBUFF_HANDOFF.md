@@ -1,60 +1,73 @@
 # Freebuff handoff
 
-**Agent:** Freebuff (Buffo / Codebuff agent harness), cloud worktree without laptop access.
+**Agent:** Freebuff (Codebuff agent harness), cloud worktree without laptop access.
 **Godot available remotely:** 4.7.2 stable, downloaded to `/tmp` (not committed). Set `GODOT=/path/to/godot` to enable engine tests.
 
 ## Checkpoints
 
 | Item | Value |
 | --- | --- |
-| GitHub starting checkpoint | `codex/godot-station-trial` @ `f6829d9` (most advanced branch; `main` is `1c2e448`) |
-| Branch for iteration 1 | `codex/godot-remote-gauntlet` @ `edf755e` — work-order core |
-| Branch for iteration 2 (this work) | `freebuff/gauntlet-gameplay-systems` — branched from `edf755e` |
+| GitHub starting checkpoint | `codex/godot-station-trial` @ `f6829d9` (most advanced branch at the time; `main` is `1c2e448`) |
+| Iteration 1 | `codex/godot-remote-gauntlet` @ `edf755e` — work-order core |
+| Iteration 2 | `freebuff/gauntlet-gameplay-systems` @ `c2458f7` — systems |
+| Iteration 3 (this work) | `freebuff/gauntlet-gameplay-systems` — review cuts + `deliver` driver |
 | No coordination files existed | No `AGENTS.md`, no `ai_coordination/`, no task queue on any branch; this file establishes the convention |
 
 `freebuff/gauntlet-gameplay-systems` contains iteration 1 as its first commit, so it is the superset branch. `codex/godot-remote-gauntlet` is superseded but was left in place (no branch deletions).
 
-## Completed this iteration
+## Iteration 3
 
-### 1. Mission sequencing — `godot/gameplay_core/core/rva_slice_director.gd`
-Job order, prerequisites, current-job gating, filing-driven advancement, in-session retry that never re-earns a reward, save/restore that rejects a filing missing from the ledger. Production slice `missions/slice_church_hill.json`; two synthetic fixture jobs prove multi-job sequencing.
+### Review cuts — removed rather than grown
 
-### 2. Authored road states — `godot/gameplay_core/core/rva_road_state.gd`
-Line-Striper segment states `normal`/`bike_lane`/`closed`/`reversed`, one segment per stroke, deferred application at the downstream junction, access by mode, audit history, validating save/restore.
+| Removed | Why |
+| --- | --- |
+| `data/content/wrva_unhinged.json`, `tools/content_check.py`, `tests/test_content_check.py`, `reports/content_check.json` | Invented broadcast copy with no consumer, behind a validator almost as large as the pack. Nothing in the slice reads it. |
+| `RVAWorkOrder.objective_completed` signal, `_met_objectives`, `objective_ids()`, order-level `work_order_filed` | Duplicated the ledger's filing event and cached state the objective check can derive. |
+| `RVASliceDirector.job_filed` signal | Redundant with `current_mission_id()` changing; nothing consumed it. |
+| Duplicate `depends_on` loop in `can_begin` and `_ready` | `RVAWorkOrder.begin` is the single authority; the director checked the same thing twice. |
+| `RVARoadState.segment_state_changed` signal | No consumer; `state()` and `history()` cover it. |
+| Road-state `history` in `snapshot()`/`restore()` | Session diagnostics were being persisted as save data. |
+| `facade_layout.make_report()` + its test + `reports/facade_layout.json` | Demo sampler; the CLI already prints/writes one plan. |
+| Two auto-correct `while` loops in `fit_bays` | They reshaped plans to satisfy a band the bay rule cannot violate for real widths. End bays outside the band are now reported (`end_bay_out_of_band`), never faked. |
+| `notes` array in `tools/godot_project_check.py` | Existed only to excuse this repository's own headless project; a scene-less logic project is now simply valid. |
 
-### 3. Static project verification — `tools/godot_project_check.py`
-Resolves `project.godot`, `.tscn`/`.tres` `ext_resource` paths and every `res://` literal in `.gd` files. Separates a real broken reference (fails) from a gitignored local export (warning). Report at `reports/godot_project_check.json`.
+### Added — `deliver` verb driver (Hill Climb, M13)
 
-### 4. Façade bay fitting — `tools/facade_layout.py` + `data/facades/district_rules.json`
-Integer bay counts, interior bays at district target width, remainder only in end bays, party-wall window suppression, corner chamfer per district, deterministic seed from district + building ID + rule version, provenance record.
+`core/rva_work_order.gd` now carries a second driver ported from `ChurchHillJobProgress.h` and `tests/church_hill_jobs_test.cpp`:
 
-### 5. Content pack + validator — `data/content/wrva_unhinged.json` + `tools/content_check.py`
-Six fictional radio segments and eight barks tied to existing factions and districts, status `proposal_for_review`, validated against the campaign catalog.
+- `load_cargo()` (`OFFERED → LOADED`), `select_method()` at the signed route gate (`LOADED → WORKING`, fixes the route grade), `advance_delivery(along, lateral, speed, dt)` for slip/warning, `secure_load()` at the pull-off, `deliver_cargo()` at the drop-off.
+- Slip: `(max(|grade| − 0.065, 0)) · min(speed, 26) · 0.72 · min(dt, 0.25)`, clamped `[0, 1]`; reaching 1 forces a stop. The final warning forces a stop too.
+- Kind route = 5.7% (below the threshold, never slips), Hard route = 16.5% (slips unless driven slowly), matching the playtest document.
+- `missions/M13_hill_climb.json`: landmarks from the local graybox zones (0 / 24.5 / 31.4 / 39.9 m), `depends_on: ["M01"]`, `outcomes: null`. Zone radii are provisional.
+- `missions/slice_church_hill.json` is now `["M01", "M13"]`, so the director has two real jobs with different verbs.
 
-Plus: `RVACampaignState` outcome fields now default to zero like `FCivicWorkOrderOutcome`; `RVAWorkOrder.abandon()` no longer refuses a filed order so a director can reuse the instance (the ledger keeps the filing).
+### Contract and guards generalised per verb
 
-## Files changed
+- `tools/mission_contract.py`: per-verb objective kinds and configuration checks. Stripe keeps the span/stroke/trial-drift audit; delivery checks ascending landmarks, positive radii, stop/max speeds, `route_grades` covering exactly the offered methods, and that the threshold sits between the gentlest and steepest route so Kind cannot slip while Hard can. Trial-drift comparison runs only for stripe missions.
+- `core/rva_mission_catalog.gd`: the runtime guard was stripe-only; it now validates objectives and configuration per verb, so an invalid delivery mission fails loudly instead of loading.
+
+## Files changed this iteration
 
 ```
-godot/gameplay_core/core/rva_slice_director.gd        new
-godot/gameplay_core/core/rva_road_state.gd            new
-godot/gameplay_core/core/rva_campaign_state.gd        outcome defaults to zero
-godot/gameplay_core/core/rva_work_order.gd            abandon() allows a filed order
-godot/gameplay_core/missions/slice_church_hill.json   new
-godot/gameplay_core/tests/run_systems.gd              new
-godot/gameplay_core/tests/fixtures/*.json             new (synthetic, never shipped)
-tools/godot_project_check.py                          new
-tools/facade_layout.py                                new
-tools/content_check.py                                new
-data/facades/district_rules.json                      new (provisional numbers)
-data/content/wrva_unhinged.json                        new (proposal)
-tests/test_godot_project_check.py                     new
-tests/test_facade_layout.py                           new
-tests/test_content_check.py                           new
-tests/test_godot_work_order.py                        now runs both engine suites
-docs/Remote_Gauntlet_Modules.md                       new
-reports/godot_project_check.json, reports/content_check.json, reports/facade_layout.json  generated evidence
+godot/gameplay_core/core/rva_work_order.gd             deliver driver; dropped duplicate objective cache/signals
+godot/gameplay_core/core/rva_slice_director.gd         dropped job_filed and the duplicated dependency check
+godot/gameplay_core/core/rva_road_state.gd             dropped signal and persisted history
+godot/gameplay_core/core/rva_mission_catalog.gd        per-verb runtime validation
+godot/gameplay_core/missions/M13_hill_climb.json       new — deliver mission
+godot/gameplay_core/missions/slice_church_hill.json    two jobs
+godot/gameplay_core/tests/run_systems.gd               delivery, production slice, trimmed road save
+godot/gameplay_core/tests/run_cases.gd                 advance() → advance_stripe()
+tools/mission_contract.py                              per-verb contract, deliver checks
+tools/godot_project_check.py                           dropped the notes field
+tools/facade_layout.py                                 warnings instead of auto-correction; make_report removed
+tests/test_mission_contract.py                         7 deliver contract tests
+tests/test_facade_layout.py                            out-of-band warning test
+data/content/wrva_unhinged.json, tools/content_check.py, tests/test_content_check.py,
+reports/content_check.json, reports/facade_layout.json  deleted
+docs/Remote_Gauntlet_Modules.md, README.md, DEV_STATE.md, this file  updated
 ```
+
+`tests/test_godot_work_order.py` is unchanged and still runs both engine suites.
 
 ## Verification — actual results
 
@@ -63,27 +76,24 @@ reports/godot_project_check.json, reports/content_check.json, reports/facade_lay
 | Check | Result |
 | --- | --- |
 | `godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd` | exit 0 — **109 checks, 0 failures** |
-| `godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd` | exit 0 — **57 checks, 0 failures** |
-| `python tools/mission_contract.py` | PASS — 1 mission, corridor agreement, 10 cases |
-| `python tools/godot_project_check.py` | PASS — 2 projects, 17 references; only the two expected local assets absent |
-| `python tools/content_check.py` | PASS — 6 radio segments, 8 barks |
-| `python tools/facade_layout.py --width 11.2 --building-id 127-0192-0042` | PASS — 4 bays, 11.2 m, 0 warnings |
-| `python -m unittest tests.test_mission_contract` | 17 tests OK |
-| `python -m unittest tests.test_facade_layout` | 14 tests OK |
-| `python -m unittest tests.test_content_check` | 13 tests OK |
-| `python -m unittest tests.test_godot_project_check` | 9 tests OK |
-| `python -m unittest discover -s tests` (with `GODOT` set) | 110 tests, **1 pre-existing error**, 25 skipped |
+| `godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd` | exit 0 — **87 checks, 0 failures** (was 57) |
+| `python tools/mission_contract.py` | PASS — 2 missions, corridor agreement, 10 cases |
+| `python tools/godot_project_check.py` | PASS — 2 projects, 15 references; only the two expected local assets absent |
+| `python tools/facade_layout.py --width 9.0` | PASS — 3 bays, 9.0 m, 0 warnings |
+| `python -m unittest test_mission_contract` | 24 tests OK (was 17) |
+| `python -m unittest test_facade_layout` | 14 tests OK |
+| `python -m unittest test_godot_project_check` | 9 tests OK |
+| `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | 104 tests, **1 pre-existing error**, 25 skipped |
 
 The pre-existing error is `tests/test_pilot_station.py`: `tools/plan_pilot_station.py` imports `scale` and `shape` from `build_pilot_mesh_preview.py`, which defines neither. Unchanged by this work; left alone deliberately.
-
-Negative controls were run: a deliberately wrong case expectation makes `run_cases.gd` exit 1 with a FAIL line, and mutation tests prove each validator rule rejects bad data.
 
 **REQUIRES LOCAL VERIFICATION**
 
 - Wiring `RVASliceDirector` + `RVAWorkOrder` into the actual trial scene (`godot/station_trial/`). Needs the exported `shockoe.glb` and `route.json`.
+- Hill Climb geometry: the 24.5 / 31.4 / 39.9 m landmarks come from the local graybox, not the authored climb; zone radii are provisional. The authored block replaces all of it.
 - Feeding the real pilot street graph into `RVARoadState` and having traffic AI read `state()`.
 - Consuming façade plans in Blender and checking the result against reference imagery — the district rule numbers are provisional.
-- Any performance claim, driving feel, or frame pacing. None exists here.
+- Any performance claim, driving feel, slip feel or frame pacing. None exists here.
 - Godot 4.7.2 was used; 4.6 or earlier may differ (no version-gated API is used, but unproven).
 
 **BLOCKED BY MISSING LOCAL RESOURCES**
@@ -95,12 +105,13 @@ Negative controls were run: a deliberately wrong case expectation makes `run_cas
 ## Assumptions about unavailable files
 
 - `godot/station_trial/assets/*` are expected to be generated locally and are gitignored; the checker treats them as warnings.
-- Campaign districts differ from the modelled block for M01 (campaign says Church Hill, the block is East Main/Shockoe Bottom). Recorded in the mission file; Strain keys to the simulated district.
+- Campaign districts differ from the modelled block for M01 (campaign says Church Hill, the block is East Main/Shockoe Bottom). Recorded in the mission file; Strain keys to the simulated district. M13 keys to Church Hill, as its campaign leg ends there.
 - Per-mission outcome values are unauthored, so all missions keep `outcomes: null` and the case file supplies clearly labelled illustrative numbers.
 
 ## Potential conflicts with newer local development
 
 - Another agent may already have a director, road-state or facade implementation in an unmerged branch (`codex/church-hill-slice-jobs` has Unreal-side equivalents). Prefer these modules only where the Godot side has none.
+- The C++ `HillClimbProgress` remains the authority for delivery tuning. If it changes locally, update `verb_config` in `M13_hill_climb.json` and the expected values in `run_systems.gd`.
 - `ai_coordination/` is new; if a local agent already uses another path, move this file rather than duplicating conventions.
 - `data/facades/district_rules.json` numbers may be superseded by local survey tuning — treat as defaults, not truth.
 
@@ -108,17 +119,17 @@ Negative controls were run: a deliberately wrong case expectation makes `run_cas
 
 1. `git fetch origin freebuff/gauntlet-gameplay-systems` and review the diff; nothing in `godot/station_trial/` or `Plugins/` changed.
 2. Copy `godot/gameplay_core/core/*.gd` into the local Godot project (or add the folder as an autoload source). No addons or plugins required.
-3. Load `missions/slice_church_hill.json` and `missions/M01_night_shift.json`, `configure()` the director with `RVAMissionCatalog.load_missions()`, and route objective events through `director.begin_current()` / `order.advance()` / `order.file()` / `director.note_filed()`.
-4. Add the second and third slice jobs once their verb drivers exist; the director needs no code change for that.
-5. Run the four shell commands at the top of `docs/Remote_Gauntlet_Modules.md` after integrating.
+3. Load `missions/slice_church_hill.json` with `RVAMissionCatalog.load_missions()`, `configure()` the director, then route input through `director.begin_current()` / `order.advance_stripe()` or `order.load_cargo()` + `order.select_method()` + `order.advance_delivery()` + `order.secure_load()` + `order.deliver_cargo()`, then `order.file()` / `director.note_filed()`.
+4. Add the third slice job (`swap`, Survey Stakes) once its driver and creator-approved outcome values are authored; the director needs no code change for that.
+5. Run the shell commands at the top of `docs/Remote_Gauntlet_Modules.md` after integrating.
 
 ## Remaining deficiencies
 
-- `deliver` and `swap` verb drivers do not exist; `RVAWorkOrder.SUPPORTED_VERBS` still only lists `stripe`.
+- `swap` (and `patch`, `tow`, `block`, `tail`) have no driver; `RVAWorkOrder.SUPPORTED_VERBS` lists `stripe` and `deliver` only.
 - No session-save envelope combining ledger + order + director + road state; each has its own validated `to_dict()`/`restore()`.
+- Delivery slip is ported but unplayed: the numbers are right, the feel is not tested.
 - Road-state changes are not yet published to any traffic or navigation consumer.
 - Façade plans do not generate geometry, materials or LODs.
-- Content pack is a proposal; nothing is wired to an audio system.
 
 ## Exact recommended next action
 

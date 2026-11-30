@@ -82,10 +82,6 @@ def fit_bays(width_m, rules):
     if width_m < minimum:
         return [round(width_m, 6)], ["narrow_frontage"]
     count = max(1, round(width_m / target))
-    while count > 1 and width_m - (count - 2) * target > 2 * maximum:
-        count += 1
-    while count > 2 and (width_m - (count - 2) * target) / 2 < minimum:
-        count -= 1
     if count == 1:
         return [round(width_m, 6)], ["single_bay_frontage"]
     if count == 2:
@@ -94,12 +90,9 @@ def fit_bays(width_m, rules):
         return [round(half, 6), round(half, 6)], warnings
     end_total = width_m - (count - 2) * target
     widths = [target] * count
-    warnings = []
-    if end_total / 2 > maximum:
-        warnings.append("end_bay_out_of_band")
     widths[0] = round(end_total / 2, 6)
-    widths[-1] = round(end_total / 2, 6)
     widths[-1] = round(width_m - sum(widths[:-1]), 6)
+    warnings = [] if end_total / 2 <= maximum else ["end_bay_out_of_band"]
     return widths, warnings
 
 
@@ -179,17 +172,6 @@ def validate_layout(plan, width_m, rules):
     if plan.get("provenance", {}).get("source") != "procedural":
         problems.append("provenance.source must record procedural generation")
     return problems
-
-
-def make_report(catalog):
-    rules = catalog["districts"]["Church Hill"]
-    rows = []
-    for width in (4.5, 6.0, 7.8, 9.0, 11.2, 14.5):
-        plan = layout(width, rules, f"synthetic_{width}", "Church Hill")
-        rows.append({"width_m": width, "bay_count": plan["bay_count"],
-                     "widths": [bay["width_m"] for bay in plan["bays"]],
-                     "roof_form": plan["roof_form"], "warnings": plan["warnings"]})
-    return {"district": "Church Hill", "rule_version": rules["rule_version"], "samples": rows}
 
 
 def main():

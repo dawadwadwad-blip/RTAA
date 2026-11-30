@@ -61,7 +61,6 @@ def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
         "references_checked": 0,
         "missing_local_assets": [],
         "problems": [],
-        "notes": [],
     }
     if not project_file.is_file():
         result["problems"].append("project.godot is missing")
@@ -71,11 +70,10 @@ def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
     result["main_scene"] = settings["main_scene"]
     result["features"] = settings["features"]
     has_scenes = any(path.suffix in (".tscn", ".tres") for path in project_sources(project_directory))
+    # A headless logic project has no scenes and legitimately has no main scene.
     if settings["main_scene"] is None:
         if has_scenes:
             result["problems"].append("project.godot declares no run/main_scene")
-        else:
-            result["notes"].append("library project: no scenes and no main scene")
     elif not (project_directory / settings["main_scene"][len("res://"):]).is_file():
         result["problems"].append(f"main scene is missing: {settings['main_scene']}")
     if not any(feature.startswith("4.") for feature in settings["features"]):

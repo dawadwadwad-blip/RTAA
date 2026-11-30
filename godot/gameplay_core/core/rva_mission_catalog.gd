@@ -10,6 +10,10 @@ const WorkOrderSchema := preload("res://core/rva_work_order.gd")
 const MISSION_DIR := "res://missions"
 const REQUIRED := ["schema_version", "mission_id", "title", "district", "verb",
 	"offered_methods", "objectives", "zone", "verb_config"]
+const OBJECTIVE_KINDS := {
+	"stripe": ["paint_span"],
+	"deliver": ["reach_warning", "deliver"],
+}
 
 
 static func load_json(path: String) -> Variant:
@@ -52,15 +56,18 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 	for method in methods:
 		if not WorkOrderSchema.METHODS.has(String(method)):
 			problems.append("unknown method " + String(method))
+	var objective_kinds: Array = OBJECTIVE_KINDS.get(String(mission["verb"]), [])
 	var objectives: Array = mission["objectives"]
 	if objectives.is_empty():
 		problems.append("no objectives")
 	for objective in objectives:
 		if String(objective.get("id", "")).is_empty():
 			problems.append("objective without an id")
-		if not is_finite(float(objective.get("length_m", 0.0))) \
-				or float(objective.get("length_m", 0.0)) <= 0.0:
-			problems.append("objective length must be positive")
+		var kind := String(objective.get("kind", ""))
+		if not objective_kinds.has(kind):
+			problems.append("objective kind %s is not valid for %s" % [kind, mission["verb"]])
+		if kind == "paint_span" and float(objective.get("length_m", 0.0)) <= 0.0:
+			problems.append("paint_span objective length must be positive")
 	var zone: Dictionary = mission["zone"]
 	if String(zone.get("id", "")).is_empty():
 		problems.append("zone without an id")
@@ -71,6 +78,16 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 	if not is_finite(degraded) or degraded <= 0.0 or degraded > radius:
 		problems.append("degraded zone radius must be positive and at most the full radius")
 	var config: Dictionary = mission["verb_config"]
+	var mission_verb := String(mission["verb"])
+	if mission_verb == "stripe":
+		problems.append_array(_stripe_problems(config))
+	elif mission_verb == "deliver":
+		problems.append_array(_deliver_problems(config, methods))
+	return problems
+
+
+static func _stripe_problems(config: Dictionary) -> PackedStringArray:
+	var problems := PackedStringArray()
 	var start_along := float(config.get("start_along_m", 0.0))
 	var finish_along := float(config.get("finish_along_m", 0.0))
 	var stroke := float(config.get("stroke_length_m", 0.0))
@@ -80,4 +97,31 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 		problems.append("stroke length must be positive")
 	if float(config.get("lane_tolerance_m", 0.0)) <= 0.0:
 		problems.append("lane tolerance must be positive")
+	return problems
+
+
+static func _deliver_problems(config: Dictionary, methods: Array) -> PackedStringArray:
+	var problems := PackedStringArray()
+	if String(config.get("direction", "")) != "ascending_along":
+		problems.append("a delivery climb must ascend")
+	var spawn := float(config.get("spawn_along_m", 0.0))
+	var warning := float(config.get("warning_along_m", 0.0))
+	var pull_off := float(config.get("pull_off_along_m", 0.0))
+	var delivery := float(config.get("delivery_along_m", 0.0))
+	if not (spawn < warning and warning < pull_off and pull_off < delivery):
+		problems.append("landmarks must ascend: spawn < warning < pull-off < delivery")
+	for prefix in ["pull_off", "delivery"]:
+		if float(config.get(prefix + "_radius_m", 0.0)) <= 0.0:
+			problems.append(prefix + " radius must be positive")
+	var stop_speed := float(config.get("stop_speed_mps", 0.0))
+	if stop_speed <= 0.0:
+		problems.append("stop speed must be positive")
+	if float(config.get("max_speed_mps", 0.0)) <= stop_speed:
+		problems.append("max speed must exceed the stop speed")
+	var grades: Dictionary = config.get("route_grades", {})
+	if grades.size() != methods.size():
+		problems.append("route grades must name exactly the offered methods")
+	for method in methods:
+		if not grades.has(String(method)):
+			problems.append("missing route grade for " + String(method))
 	return problems

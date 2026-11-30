@@ -10,12 +10,9 @@
       "files_checked": 7,
       "main_scene": null,
       "missing_local_assets": [],
-      "notes": [
-        "library project: no scenes and no main scene"
-      ],
       "problems": [],
       "project": "gameplay_core",
-      "references_checked": 13
+      "references_checked": 15
     },
     {
       "features": [
@@ -28,7 +25,6 @@
         "godot/station_trial/assets/route.json",
         "godot/station_trial/assets/shockoe.glb"
       ],
-      "notes": [],
       "problems": [],
       "project": "station_trial",
       "references_checked": 4

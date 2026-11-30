@@ -94,12 +94,12 @@ class FacadeLayoutTest(unittest.TestCase):
         self.assertTrue(any("sum to" in problem
                             for problem in facade.validate_layout(plan, 11.2, self.rules)))
 
-    def test_report_samples_fit(self):
-        report = facade.make_report(self.catalog)
-        self.assertEqual(len(report["samples"]), 6)
-        for sample in report["samples"]:
-            self.assertEqual(len(sample["widths"]), sample["bay_count"])
-            self.assertAlmostEqual(sum(sample["widths"]), sample["width_m"], places=6)
+    def test_end_bays_outside_the_band_are_flagged_not_faked(self):
+        rules = dict(self.rules)
+        rules["max_bay_width_m"] = 2.7
+        plan = facade.layout(9.0, rules, "narrow-band", "Church Hill")
+        self.assertIn("end_bay_out_of_band", plan["warnings"])
+        self.assertAlmostEqual(sum(bay["width_m"] for bay in plan["bays"]), 9.0, places=6)
 
 
 if __name__ == "__main__":

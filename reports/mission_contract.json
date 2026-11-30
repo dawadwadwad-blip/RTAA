@@ -13,13 +13,15 @@
     "in_progress_order_survives_a_save_and_restore"
   ],
   "missions": [
-    "M01"
+    "M01",
+    "M13"
   ],
   "stripe_spans_m": {
     "M01": 22.0
   },
   "titles": {
-    "M01": "Night Shift"
+    "M01": "Night Shift",
+    "M13": "Hill Climb"
   },
   "trial_corridor": {
     "ROAD_FINISH": 5.0,
