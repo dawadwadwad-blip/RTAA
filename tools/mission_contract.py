@@ -53,7 +53,10 @@ VERB_OBJECTIVES = {
     "swap": {"mark_site"},
     "patch": {"fill_pothole", "reopen_approach"},
     "tow": {"hitch", "tow_through_gate", "sign_receipt"},
+    "block": {"block_segment", "commit_junction"},
 }
+# Mirrors design/v2_campaign.json gameplay.road_segment_states and RVARoadState.STATES.
+ROAD_STATES = {"normal", "bike_lane", "closed", "reversed"}
 
 
 def load_json(path):
@@ -117,6 +120,12 @@ def validate_mission(mission, verbs, methods, design):
             if kind == "hitch":
                 require(isinstance(objective.get("target"), str) and bool(objective["target"]),
                         "a hitch objective needs the authored tow target id")
+            if kind == "block_segment":
+                require(isinstance(objective.get("segment"), str) and bool(objective["segment"]),
+                        "a block_segment objective needs the authored segment id")
+            if kind == "commit_junction":
+                require(isinstance(objective.get("junction"), str) and bool(objective["junction"]),
+                        "a commit_junction objective needs the authored junction id")
 
     zone = mission.get("zone")
     require(isinstance(zone, dict), "zone is required")
@@ -147,6 +156,8 @@ def validate_mission(mission, verbs, methods, design):
             _check_patch_config(problems, config, objectives)
         elif mission.get("verb") == "tow":
             _check_tow_config(problems, config, objectives)
+        elif mission.get("verb") == "block":
+            _check_block_config(problems, config, offered_methods, objectives)
 
     reference = mission.get("campaign_ref")
     require(isinstance(reference, dict), "campaign_ref is required")
@@ -407,6 +418,68 @@ def _check_tow_config(problems, config, objectives):
             if isinstance(objective, dict) and objective.get("kind") == "hitch":
                 require(objective.get("target") == configured,
                         "the hitch objective must name the configured tow target")
+
+
+def _check_block_config(problems, config, offered, objectives):
+    """Close and reroute bridge approaches through authored segment states."""
+
+    def require(condition, message):
+        if not condition:
+            problems.append(message)
+
+    stop = config.get("stop_speed_mps")
+    require(number(stop) and 0 < stop <= 5, "stop_speed_mps must be a small positive speed")
+    junction = config.get("junction")
+    require(isinstance(junction, dict), "verb_config.junction is required")
+    if isinstance(junction, dict):
+        require(isinstance(junction.get("id"), str) and bool(junction["id"]),
+                "the decision junction needs a non-empty id")
+        for field in ("along_m", "lateral_m"):
+            require(number(junction.get(field)), f"junction.{field} must be a number")
+        require(number(junction.get("radius_m")) and junction["radius_m"] > 0,
+                "junction.radius_m must be positive")
+    segments = config.get("segments")
+    require(isinstance(segments, list) and bool(segments),
+            "verb_config.segments must be a non-empty list")
+    segment_ids = []
+    if isinstance(segments, list):
+        for segment in segments:
+            if not isinstance(segment, dict):
+                problems.append("each approach segment must be an object")
+                continue
+            segment_id = segment.get("id")
+            require(isinstance(segment_id, str) and bool(segment_id),
+                    "an approach segment needs a non-empty id")
+            if isinstance(segment_id, str) and segment_id:
+                require(segment_id not in segment_ids,
+                        f"duplicate approach segment {segment_id!r}")
+                segment_ids.append(segment_id)
+            for field in ("along_m", "lateral_m"):
+                require(number(segment.get(field)), f"segment {segment_id!r}.{field} must be a number")
+            require(number(segment.get("radius_m")) and segment["radius_m"] > 0,
+                    f"segment {segment_id!r}.radius_m must be positive")
+            states = segment.get("states")
+            require(isinstance(states, dict) and set(states) == set(offered),
+                    "approach segment states must name exactly the offered methods")
+            if isinstance(states, dict):
+                for state in states.values():
+                    require(state in ROAD_STATES, f"unknown road state {state!r} for {segment_id!r}")
+            if isinstance(junction, dict) and number(junction.get("along_m")) \
+                    and number(segment.get("along_m")):
+                require(segment["along_m"] < junction["along_m"],
+                        "approach segments must sit before the decision junction")
+    if isinstance(objectives, list):
+        blocked = [objective.get("segment") for objective in objectives
+                   if isinstance(objective, dict) and objective.get("kind") == "block_segment"]
+        require(sorted(value for value in blocked if isinstance(value, str)) == sorted(segment_ids),
+                "every configured approach segment needs exactly one block_segment objective")
+        commits = [objective for objective in objectives
+                   if isinstance(objective, dict) and objective.get("kind") == "commit_junction"]
+        require(len(commits) == 1, "a block mission needs exactly one commit_junction objective")
+        configured = junction.get("id") if isinstance(junction, dict) else None
+        for objective in commits:
+            require(objective.get("junction") == configured,
+                    "the commit_junction objective must name the configured junction")
 
 
 def trial_corridor(path=TRIAL):

@@ -17,7 +17,8 @@
     "M02",
     "M04",
     "M06",
-    "M13"
+    "M13",
+    "M17"
   ],
   "stripe_spans_m": {
     "M01": 22.0
@@ -27,7 +28,8 @@
     "M02": "Cold Patch",
     "M04": "Survey Stakes",
     "M06": "Overtime",
-    "M13": "Hill Climb"
+    "M13": "Hill Climb",
+    "M17": "Bridge Count"
   },
   "trial_corridor": {
     "ROAD_FINISH": 5.0,

@@ -249,6 +249,54 @@ class MissionContractTest(unittest.TestCase):
         self.assertTrue(any("max_tow_speed_mps must exceed" in problem
                             for problem in self.problems(mission)))
 
+    def block(self):
+        return copy.deepcopy(self.missions["M17"])
+
+    def test_bridge_count_uses_the_block_objectives(self):
+        kinds = sorted(objective["kind"] for objective in self.missions["M17"]["objectives"])
+        self.assertEqual(kinds, ["block_segment", "block_segment", "commit_junction"])
+
+    def test_block_objective_must_name_its_segment(self):
+        mission = self.block()
+        del mission["objectives"][0]["segment"]
+        self.assertTrue(any("needs the authored segment id" in problem
+                            for problem in self.problems(mission)))
+
+    def test_block_segments_must_match_the_objectives(self):
+        mission = self.block()
+        mission["objectives"].pop(0)
+        self.assertTrue(any("exactly one block_segment objective" in problem
+                            for problem in self.problems(mission)))
+
+    def test_block_needs_a_commit_junction(self):
+        mission = self.block()
+        mission["objectives"].pop()
+        self.assertTrue(any("exactly one commit_junction" in problem
+                            for problem in self.problems(mission)))
+
+    def test_block_commit_must_name_the_configured_junction(self):
+        mission = self.block()
+        mission["objectives"][2]["junction"] = "j_elsewhere"
+        self.assertTrue(any("must name the configured junction" in problem
+                            for problem in self.problems(mission)))
+
+    def test_block_states_must_use_the_road_states(self):
+        mission = self.block()
+        mission["verb_config"]["segments"][0]["states"]["Kind"] = "party_time"
+        self.assertTrue(any("unknown road state" in problem for problem in self.problems(mission)))
+
+    def test_block_states_must_cover_the_offered_methods(self):
+        mission = self.block()
+        del mission["verb_config"]["segments"][1]["states"]["Hard"]
+        self.assertTrue(any("exactly the offered methods" in problem
+                            for problem in self.problems(mission)))
+
+    def test_block_approaches_must_sit_before_the_junction(self):
+        mission = self.block()
+        mission["verb_config"]["junction"]["along_m"] = 8.0
+        self.assertTrue(any("must sit before the decision junction" in problem
+                            for problem in self.problems(mission)))
+
     def test_cases_reference_known_missions(self):
         cases = copy.deepcopy(self.cases)
         cases["cases"][0]["steps"][0]["mission"] = "M99"

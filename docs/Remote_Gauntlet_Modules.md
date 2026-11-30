@@ -34,7 +34,7 @@ Configuration: the slice file is data. Production is `missions/slice_church_hill
 
 Integration: the caller owns the `RVAWorkOrder` and `RVACampaignState`; the director never touches objectives or totals. Do not let objects call `order.begin()` directly outside `begin_current()`, or the gating is bypassed.
 
-## 2 · `RVAWorkOrder` — one order, five verb drivers
+## 2 · `RVAWorkOrder` — one order, six verb drivers
 
 `godot/gameplay_core/core/rva_work_order.gd`
 
@@ -57,6 +57,8 @@ Phases: `IDLE → OFFERED → (LOADED) → ARMED/WORKING → (STOP_TO_SECURE) �
 | `attach_tow(target_id, along_m, lateral_m, speed_mps)` | Overtime: hooks the authored stranded vehicle from a stop inside its hitch zone. |
 | `advance_tow(along_m, lateral_m, speed_mps)` | Overtime: samples the towed pair; overspeed or a gatepost outside the opening pops the hitch. |
 | `sign_receipt(along_m, lateral_m, speed_mps)` | Overtime: signs the return receipt stopped in the yard zone after the gate, completing the order. |
+| `set_block(road, segment_id, along_m, lateral_m, speed_mps)` | Bridge Count: arms the method's authored road-segment state from a stop at that approach; `RVARoadState` owns the one-stroke rule. |
+| `commit_block(road, junction_id, along_m, lateral_m, speed_mps)` | Bridge Count: applies the armed states at the decision junction, records them and completes the order. |
 | `file(campaign, outcome)` | Files the outcome exactly once; the ledger owns the totals. |
 | `abandon()` | Dismisses the order object; a filed outcome stays in the ledger, so a director can reuse the instance. |
 | `zone_check(...)` / `effective_radius(strain)` | Hi-Vis authorization: active order, vest, cones, inside the work zone, radius shrinking with district Strain. |
@@ -114,6 +116,18 @@ No engine-side tow implementation exists either, so this verb is authored from t
 
 Tow mission fields: `direction: ascending_along`, `spawn_along_m`, `stop_speed_mps`, `max_tow_speed_mps`, `hitch_radius_m`, `target` (`id`, `along_m`, `lateral_m`), `gate` (`along_m`, `lateral_m`, `half_width_m`), `receipt` (`along_m`, `lateral_m`, `radius_m`).
 
+### The Bridge Count model, composed
+
+M17's design mechanics are `line_striper` and `bridge_closure`, and its beat reroutes traffic through segment states. So `block` does not reimplement those rules: it drives `RVARoadState` and keeps only the Work Order's own record. `missions/M17_bridge_count.json` carries provisional numbers.
+
+- **The method picks the closure.** Each approach segment authors one state per offered method. Kind closes the east approach and reverses the west one, so the span still carries cars; Hard closes both, sending both groups to the thin alternate. Only `set_block` reads that table, so both methods share one objective set.
+- **Setting needs a stop.** `set_block` refuses a moving truck, an unknown segment, a pose outside that approach's radius, and a segment already armed or applied.
+- **Nothing changes mid-block.** The state stays pending until `commit_block` at the authored decision junction — the existing road-state contract, not a new one.
+- **A junction that applies none of the authored segments is refused**, so a scene whose graph places them elsewhere fails loudly instead of completing.
+- **Objectives are the record.** One `block_segment` per configured segment plus exactly one `commit_junction`; the contract rejects a mission where the two disagree.
+
+Block mission fields: `stop_speed_mps`, `junction` (`id`, `along_m`, `lateral_m`, `radius_m`), `segments` (`id`, `along_m`, `lateral_m`, `radius_m`, `states` keyed by the offered methods, with values from `normal`, `bike_lane`, `closed`, `reversed`).
+
 ## 3 · `RVARoadState` — authored Line-Striper states
 
 `godot/gameplay_core/core/rva_road_state.gd`
@@ -166,8 +180,8 @@ Warnings: `narrow_frontage` (below the district minimum — reported, never fake
 
 | Fixture (never shipped content) | Production |
 | --- | --- |
-| `godot/gameplay_core/tests/fixtures/M90_*.json`, `M91_*.json` — synthetic stripe jobs, `"fixture": true` | `missions/M01_night_shift.json` (stripe), `missions/M02_cold_patch.json` (patch), `missions/M06_overtime.json` (tow), `missions/M13_hill_climb.json` (deliver) and `missions/M04_survey_stakes.json` (swap) |
-| `tests/fixtures/slice_fixture.json` — two synthetic jobs in sequence | `missions/slice_church_hill.json` — the shipped five-job slice |
+| `godot/gameplay_core/tests/fixtures/M90_*.json`, `M91_*.json` — synthetic stripe jobs, `"fixture": true` | `missions/M01_night_shift.json` (stripe), `missions/M02_cold_patch.json` (patch), `missions/M06_overtime.json` (tow), `missions/M17_bridge_count.json` (block), `missions/M13_hill_climb.json` (deliver) and `missions/M04_survey_stakes.json` (swap) |
+| `tests/fixtures/slice_fixture.json` — two synthetic jobs in sequence | `missions/slice_church_hill.json` — the shipped five-job Church Hill slice; `missions/slice_bridge_count.json` — the one-job Bridge Count slice |
 | `tests/fixtures/road_segments.json` — three synthetic segments | *none yet*; wire to the pilot street graph locally |
 | `data/facades/district_rules.json` numbers — provisional | real façade rules await local reference data |
 

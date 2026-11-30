@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "slice_id": "bridge_count_v1",
+  "jobs": ["M17"],
+  "note": "The river-crossing set piece stands on its own: M07 to M16 have no mission data, M17 depends on M06, and no Church Hill block job belongs behind a Downtown crossing. Load it with its own director when the bridge block is authored."
+}

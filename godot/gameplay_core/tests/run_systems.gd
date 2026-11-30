@@ -28,6 +28,7 @@ func _initialize() -> void:
 	swap_tests()
 	patch_tests()
 	tow_tests()
+	block_tests()
 	road_tests()
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
@@ -65,7 +66,7 @@ func prerequisite_campaign():
 
 func catalog_tests() -> void:
 	var missions = Catalog.load_missions("res://missions")
-	check("catalog: the shipped missions pass the guard", missions.size() == 5)
+	check("catalog: the shipped missions pass the guard", missions.size() == 6)
 	if not missions.has("M06"):
 		return
 
@@ -89,6 +90,35 @@ func catalog_tests() -> void:
 	slow_tow["verb_config"]["max_tow_speed_mps"] = 0.5
 	check("catalog: a tow cap under the stop speed is rejected",
 		has_problem(Catalog.validate(slow_tow), "max tow speed must exceed the stop speed"))
+
+	var unblocked = missions["M17"].duplicate(true)
+	unblocked["objectives"].pop_front()
+	check("catalog: an approach without a block_segment objective is rejected",
+		has_problem(Catalog.validate(unblocked), "exactly one block_segment objective"))
+	var stray_segment = missions["M17"].duplicate(true)
+	stray_segment["objectives"][0]["segment"] = "seg_elsewhere"
+	check("catalog: a block_segment objective naming an unknown segment is rejected",
+		has_problem(Catalog.validate(stray_segment), "exactly one block_segment objective"))
+	var uncommitted = missions["M17"].duplicate(true)
+	uncommitted["objectives"].pop_back()
+	check("catalog: a block mission without a commit_junction objective is rejected",
+		has_problem(Catalog.validate(uncommitted), "exactly one commit_junction objective"))
+	var stray_junction = missions["M17"].duplicate(true)
+	stray_junction["objectives"][2]["junction"] = "j_elsewhere"
+	check("catalog: a commit_junction objective naming an unknown junction is rejected",
+		has_problem(Catalog.validate(stray_junction), "must name the configured junction"))
+	var unknown_state = missions["M17"].duplicate(true)
+	unknown_state["verb_config"]["segments"][0]["states"]["Kind"] = "party_time"
+	check("catalog: an unknown road state is rejected",
+		has_problem(Catalog.validate(unknown_state), "unknown road state party_time"))
+	var unlisted_method = missions["M17"].duplicate(true)
+	unlisted_method["verb_config"]["segments"][0]["states"].erase("Hard")
+	check("catalog: segment states must cover the offered methods",
+		has_problem(Catalog.validate(unlisted_method), "missing Hard state for seg_bridge_east"))
+	var behind = missions["M17"].duplicate(true)
+	behind["verb_config"]["junction"]["along_m"] = 8.0
+	check("catalog: a junction before its approaches is rejected",
+		has_problem(Catalog.validate(behind), "must sit before the decision junction"))
 
 	if not missions.has("M04") or not missions.has("M02"):
 		return
@@ -484,6 +514,113 @@ func tow_tests() -> void:
 	var over: Dictionary = clipped_order.advance_tow(10.0, 0.0, 9.0)
 	check("tow: speeding pops the hitch",
 		not bool(over["hitched"]) and int(over["tow_failures"]) == 2)
+
+
+func block_tests() -> void:
+	var missions = Catalog.load_missions("res://missions")
+	if not missions.has("M17"):
+		check("block: Bridge Count mission loads", false)
+		return
+	check("block: Bridge Count is a block mission",
+		missions["M17"]["verb"] == "block" and missions["M17"]["depends_on"] == ["M06"])
+	check("block: Bridge Count offers both routes",
+		missions["M17"]["offered_methods"] == ["Kind", "Hard"])
+
+	var graph := {"segments": [
+		{"id": "seg_bridge_east", "junction": "j_bridge_split"},
+		{"id": "seg_bridge_west", "junction": "j_bridge_split"},
+	]}
+	var campaign = CampaignState.new()
+	campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	campaign.apply_outcome("M02", "Shockoe Bottom", {})
+	campaign.apply_outcome("M06", "Shockoe Bottom", {})
+	var road = RoadState.new()
+	check("block: the bridge graph configures", road.configure(graph))
+	var order = WorkOrder.new()
+	check("block: begins after Overtime", order.begin(missions["M17"], campaign))
+	check("block: marking before the method is chosen is refused",
+		not order.set_block(road, "seg_bridge_east", 10.0, 0.0, 0.0))
+	check("block: the Kind brief starts the work",
+		order.select_method("Kind") and order.phase_name() == "WORKING")
+	check("block: a moving truck cannot set a segment",
+		not order.set_block(road, "seg_bridge_east", 10.0, 0.0, 3.0))
+	check("block: an unknown segment is refused",
+		not order.set_block(road, "seg_main_east_1", 10.0, 0.0, 0.0))
+	check("block: a marking needs its approach zone",
+		not order.set_block(road, "seg_bridge_east", 20.0, 0.0, 0.0))
+	check("block: the east approach closes",
+		order.set_block(road, "seg_bridge_east", 10.0, 0.0, 0.0))
+	check("block: a segment arms once",
+		not order.set_block(road, "seg_bridge_east", 10.0, 0.0, 0.0))
+	check("block: the change waits for the junction",
+		road.state("seg_bridge_east") == "normal"
+			and road.pending_state("seg_bridge_east") == "closed")
+	check("block: the west approach reverses",
+		order.set_block(road, "seg_bridge_west", 16.0, 0.0, 0.0))
+	check("block: a foreign junction commits nothing",
+		not order.commit_block(road, "j_main_17th", 22.0, 0.0, 0.0))
+	check("block: a commit needs its junction zone",
+		not order.commit_block(road, "j_bridge_split", 5.0, 0.0, 0.0))
+	check("block: a commit needs a stop",
+		not order.commit_block(road, "j_bridge_split", 22.0, 0.0, 3.0))
+	check("block: the split applies both approaches",
+		order.commit_block(road, "j_bridge_split", 22.0, 0.0, 0.0)
+			and road.state("seg_bridge_east") == "closed"
+			and road.state("seg_bridge_west") == "reversed"
+			and order.phase_name() == "COMPLETE")
+	check("block: Kind keeps the span open to cars", road.allows("seg_bridge_west", "car"))
+	var saved: Dictionary = order.to_dict()
+
+	var resume_campaign = CampaignState.new()
+	resume_campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	resume_campaign.apply_outcome("M02", "Shockoe Bottom", {})
+	resume_campaign.apply_outcome("M06", "Shockoe Bottom", {})
+	var resumed = WorkOrder.new()
+	resumed.begin(missions["M17"], resume_campaign)
+	check("block: a run restores from a save",
+		resumed.restore(saved) and resumed.phase_name() == "COMPLETE"
+			and int(resumed.snapshot()["segments_blocked"]) == 2)
+	check("block: an unknown segment in a save is rejected",
+		not resumed.restore({"mission_id": "M17", "phase": "WORKING", "chosen_method": "Kind",
+			"progress_m": 0.0, "pieces": 0, "last_along_m": 0.0,
+			"armed_segments": ["seg_main_east_1"]}) and resumed.phase_name() == "COMPLETE")
+	check("block: a blocked segment without arming is rejected",
+		not resumed.restore({"mission_id": "M17", "phase": "WORKING", "chosen_method": "Kind",
+			"progress_m": 0.0, "pieces": 0, "last_along_m": 0.0,
+			"blocked_segments": ["seg_bridge_east"]}))
+	check("block: a committed junction without a segment is rejected",
+		not resumed.restore({"mission_id": "M17", "phase": "WORKING", "chosen_method": "Kind",
+			"progress_m": 0.0, "pieces": 0, "last_along_m": 0.0, "junction_committed": true}))
+
+	check("block: the outcome files",
+		order.file(campaign, {"helped_households": 1}) and campaign.is_resolved("M17"))
+
+	var hard_campaign = CampaignState.new()
+	hard_campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	hard_campaign.apply_outcome("M02", "Shockoe Bottom", {})
+	hard_campaign.apply_outcome("M06", "Shockoe Bottom", {})
+	var hard_road = RoadState.new()
+	hard_road.configure(graph)
+	var hard = WorkOrder.new()
+	check("block: the Hard brief starts the work",
+		hard.begin(missions["M17"], hard_campaign) and hard.select_method("Hard"))
+	check("block: the Hard run arms both approaches",
+		hard.set_block(hard_road, "seg_bridge_east", 10.0, 0.0, 0.0)
+			and hard.set_block(hard_road, "seg_bridge_west", 16.0, 0.0, 0.0))
+	check("block: the Hard closure closes the span to cars",
+		hard.commit_block(hard_road, "j_bridge_split", 22.0, 0.0, 0.0)
+			and hard_road.state("seg_bridge_west") == "closed"
+			and not hard_road.allows("seg_bridge_west", "car"))
+
+	var slice_definition = Catalog.load_json("res://missions/slice_bridge_count.json")
+	var director = SliceDirector.new()
+	check("slice: the Bridge Count slice configures",
+		director.configure(slice_definition, missions) and director.current_mission_id() == "M17")
+	var slice_campaign = CampaignState.new()
+	slice_campaign.apply_outcome("M06", "Shockoe Bottom", {})
+	var bridger = WorkOrder.new()
+	check("slice: the director begins the block job",
+		director.begin_current(bridger, slice_campaign) and bridger.verb() == "block")
 
 
 func road_tests() -> void:

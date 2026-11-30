@@ -6,6 +6,7 @@ extends RefCounted
 ## fails loudly at runtime instead of producing a half-configured order.
 
 const WorkOrderSchema := preload("res://core/rva_work_order.gd")
+const RoadState := preload("res://core/rva_road_state.gd")
 
 const MISSION_DIR := "res://missions"
 const REQUIRED := ["schema_version", "mission_id", "title", "district", "verb",
@@ -16,6 +17,7 @@ const OBJECTIVE_KINDS := {
 	"swap": ["mark_site"],
 	"patch": ["fill_pothole", "reopen_approach"],
 	"tow": ["hitch", "tow_through_gate", "sign_receipt"],
+	"block": ["block_segment", "commit_junction"],
 }
 
 
@@ -83,6 +85,10 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 			problems.append("fill_pothole objective needs its hole id")
 		if kind == "hitch" and String(objective.get("target", "")).is_empty():
 			problems.append("hitch objective needs its target id")
+		if kind == "block_segment" and String(objective.get("segment", "")).is_empty():
+			problems.append("block_segment objective needs its segment id")
+		if kind == "commit_junction" and String(objective.get("junction", "")).is_empty():
+			problems.append("commit_junction objective needs its junction id")
 	var zone: Dictionary = mission["zone"]
 	if String(zone.get("id", "")).is_empty():
 		problems.append("zone without an id")
@@ -104,6 +110,8 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 		problems.append_array(_patch_problems(config, objectives))
 	elif mission_verb == "tow":
 		problems.append_array(_tow_problems(config, objectives))
+	elif mission_verb == "block":
+		problems.append_array(_block_problems(config, methods, objectives))
 	return problems
 
 
@@ -261,4 +269,57 @@ static func _tow_problems(config: Dictionary, objectives: Array) -> PackedString
 		problems.append("a tow mission needs exactly one tow_through_gate objective")
 	if signed != 1:
 		problems.append("a tow mission needs exactly one sign_receipt objective")
+	return problems
+
+
+static func _block_problems(config: Dictionary, methods: Array, objectives: Array) -> PackedStringArray:
+	var problems := PackedStringArray()
+	if float(config.get("stop_speed_mps", 0.0)) <= 0.0:
+		problems.append("block stop speed must be positive")
+	var junction: Dictionary = config.get("junction", {})
+	if String(junction.get("id", "")).is_empty():
+		problems.append("decision junction without an id")
+	if float(junction.get("radius_m", 0.0)) <= 0.0:
+		problems.append("junction radius must be positive")
+	var segments: Array = config.get("segments", [])
+	if segments.is_empty():
+		problems.append("no approach segments")
+	var segment_ids := PackedStringArray()
+	var junction_along := float(junction.get("along_m", 0.0))
+	for segment in segments:
+		var segment_id := String(segment.get("id", ""))
+		if segment_id.is_empty():
+			problems.append("approach segment without an id")
+		elif segment_ids.has(segment_id):
+			problems.append("duplicate approach segment " + segment_id)
+		else:
+			segment_ids.append(segment_id)
+		if float(segment.get("radius_m", 0.0)) <= 0.0:
+			problems.append("approach segment radius must be positive")
+		var states: Dictionary = segment.get("states", {})
+		if states.size() != methods.size():
+			problems.append("approach segment states must name exactly the offered methods")
+		for method in methods:
+			if not states.has(String(method)):
+				problems.append("missing %s state for %s" % [String(method), segment_id])
+			elif not RoadState.STATES.has(String(states[String(method)])):
+				problems.append("unknown road state " + String(states[String(method)]))
+		if not (float(segment.get("along_m", 0.0)) < junction_along):
+			problems.append("approach segments must sit before the decision junction")
+	var blocked := PackedStringArray()
+	var commits := 0
+	for objective in objectives:
+		match String(objective.get("kind", "")):
+			"block_segment":
+				blocked.append(String(objective.get("segment", "")))
+			"commit_junction":
+				commits += 1
+				if String(objective.get("junction", "")) != String(junction.get("id", "")):
+					problems.append("the commit_junction objective must name the configured junction")
+	segment_ids.sort()
+	blocked.sort()
+	if blocked != segment_ids:
+		problems.append("every configured approach segment needs exactly one block_segment objective")
+	if commits != 1:
+		problems.append("a block mission needs exactly one commit_junction objective")
 	return problems

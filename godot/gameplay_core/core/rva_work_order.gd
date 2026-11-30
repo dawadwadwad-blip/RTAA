@@ -4,18 +4,19 @@ extends RefCounted
 ## One v2 Work Order: begin, load or choose, work the authored objectives, file
 ## the outcome once.
 ##
-## Three verb drivers are ported from the local builds:
+## Four verb drivers are ported from the local builds:
 ##   stripe  - the shipped East Main pass (godot/station_trial)
 ##   deliver - Hill Climb hauling, ported from ChurchHillJobProgress.h
 ##   swap    - Survey Stakes marking, ported from SurveyStakesProgress
-## patch and tow are authored from their mission beats. block and tail keep
-## their definition in design/v2_campaign.json until authored.
+## patch and tow are authored from their mission beats. block composes
+## RVARoadState instead of writing its own road-state rules. tail keeps its
+## definition in design/v2_campaign.json until authored.
 
 enum Phase { IDLE, OFFERED, LOADED, ARMED, WORKING, STOP_TO_SECURE, COMPLETE, FILED }
 
 const VERBS := ["stripe", "patch", "tow", "deliver", "swap", "block", "tail"]
 const METHODS := ["Kind", "Pointed", "Hard"]
-const SUPPORTED_VERBS := ["stripe", "patch", "tow", "deliver", "swap"]
+const SUPPORTED_VERBS := ["stripe", "patch", "tow", "deliver", "swap", "block"]
 ## A larger jump between stripe samples is treated as a teleport, not a move.
 const MAX_ALONG_STEP := 0.002
 
@@ -42,6 +43,9 @@ var _hitched := false
 var _through_gate := false
 var _receipt_signed := false
 var _tow_failures := 0
+var _armed_segments: Array = []
+var _blocked_segments: Array = []
+var _junction_committed := false
 
 
 func phase_name() -> String:
@@ -108,8 +112,8 @@ func select_method(method: String) -> bool:
 		chosen_method = method
 		phase = Phase.WORKING
 		return true
-	if verb() == "patch" or verb() == "tow":
-		# Patching and towing both start at the order, not at a route gate.
+	if verb() == "patch" or verb() == "tow" or verb() == "block":
+		# Patching, towing and blocking all start at the order, not at a route gate.
 		if phase != Phase.OFFERED:
 			return false
 		chosen_method = method
@@ -387,6 +391,66 @@ func sign_receipt(along_m: float, lateral_m: float, speed_mps: float) -> bool:
 	return true
 
 
+## Arms the authored road-segment state for one bridge approach. RVARoadState
+## owns the one-stroke rule and the deferred application; the order only insists
+## on a stopped truck at that approach and records the arming.
+func set_block(road, segment_id: String, along_m: float, lateral_m: float,
+		speed_mps: float) -> bool:
+	if mission.is_empty() or verb() != "block" or phase != Phase.WORKING:
+		return false
+	if road == null or not _stopped(speed_mps):
+		return false
+	if _armed_segments.has(segment_id) or _blocked_segments.has(segment_id):
+		return false
+	var segment := _row("segments", segment_id)
+	if segment.is_empty():
+		return false
+	var center := Vector2(float(segment["along_m"]), float(segment["lateral_m"]))
+	if Vector2(along_m, lateral_m).distance_to(center) > float(segment["radius_m"]) + 0.000001:
+		return false
+	var states: Dictionary = segment.get("states", {})
+	if not states.has(chosen_method):
+		return false
+	if not road.set_state(segment_id, String(states[chosen_method])):
+		return false
+	_armed_segments.append(segment_id)
+	return true
+
+
+## Applies the armed states at the authored decision junction, where traffic
+## reroutes. The order records which authored states became authoritative; a
+## junction that applies none of them is refused.
+func commit_block(road, junction_id: String, along_m: float, lateral_m: float,
+		speed_mps: float) -> bool:
+	if mission.is_empty() or verb() != "block" or phase != Phase.WORKING:
+		return false
+	if road == null or not _stopped(speed_mps) or _armed_segments.is_empty():
+		return false
+	var config: Dictionary = mission["verb_config"]
+	var junction: Dictionary = config.get("junction", {})
+	if junction_id != String(junction.get("id", "")):
+		return false
+	var center := Vector2(float(junction.get("along_m", 0.0)), float(junction.get("lateral_m", 0.0)))
+	if Vector2(along_m, lateral_m).distance_to(center) > float(junction.get("radius_m", 0.0)) + 0.000001:
+		return false
+	if road.commit(junction_id) <= 0:
+		return false
+	var before := _blocked_segments.size()
+	for segment in config.get("segments", []):
+		var segment_id := String(segment["id"])
+		if not _armed_segments.has(segment_id) or _blocked_segments.has(segment_id):
+			continue
+		var states: Dictionary = segment.get("states", {})
+		if road.state(segment_id) == String(states.get(chosen_method, "")):
+			_blocked_segments.append(segment_id)
+	if _blocked_segments.size() == before:
+		return false
+	_junction_committed = true
+	if objectives_met():
+		phase = Phase.COMPLETE
+	return true
+
+
 ## Files the authored outcome. Requires a completed order, a chosen method and an
 ## unresolved mission ID; the campaign records it exactly once.
 func file(campaign, outcome: Dictionary) -> bool:
@@ -475,6 +539,8 @@ func snapshot() -> Dictionary:
 		"through_gate": _through_gate,
 		"receipt_signed": _receipt_signed,
 		"tow_failures": _tow_failures,
+		"segments_blocked": _blocked_segments.size(),
+		"junction_committed": _junction_committed,
 	}
 
 
@@ -498,6 +564,9 @@ func to_dict() -> Dictionary:
 		"through_gate": _through_gate,
 		"receipt_signed": _receipt_signed,
 		"tow_failures": _tow_failures,
+		"armed_segments": _armed_segments.duplicate(),
+		"blocked_segments": _blocked_segments.duplicate(),
+		"junction_committed": _junction_committed,
 	}
 
 
@@ -589,6 +658,30 @@ func restore(data: Dictionary) -> bool:
 		if receipt_signed and not through_gate:
 			return false
 		tow_failures = int(failures)
+	var armed := []
+	var blocked := []
+	var junction_committed := false
+	if verb() == "block":
+		var armed_value = data.get("armed_segments", [])
+		var blocked_value = data.get("blocked_segments", [])
+		if typeof(armed_value) != TYPE_ARRAY or typeof(blocked_value) != TYPE_ARRAY:
+			return false
+		var known := PackedStringArray()
+		for row in mission["verb_config"].get("segments", []):
+			known.append(String(row["id"]))
+		for value in armed_value:
+			var armed_id := String(value)
+			if not known.has(armed_id) or armed.has(armed_id) or blocked.has(armed_id):
+				return false
+			armed.append(armed_id)
+		for value in blocked_value:
+			var blocked_id := String(value)
+			if not known.has(blocked_id) or blocked.has(blocked_id) or not armed.has(blocked_id):
+				return false
+			blocked.append(blocked_id)
+		junction_committed = bool(data.get("junction_committed", false))
+		if junction_committed and blocked.is_empty():
+			return false
 
 	# Everything validated: apply in one step so a rejected save changes nothing.
 	phase = phase_index
@@ -613,6 +706,10 @@ func restore(data: Dictionary) -> bool:
 		_through_gate = through_gate
 		_receipt_signed = receipt_signed
 		_tow_failures = tow_failures
+	if verb() == "block":
+		_armed_segments = armed
+		_blocked_segments = blocked
+		_junction_committed = junction_committed
 	return true
 
 
@@ -664,6 +761,10 @@ func _objective_met(objective: Dictionary) -> bool:
 			return _through_gate
 		"sign_receipt":
 			return _receipt_signed
+		"block_segment":
+			return _blocked_segments.has(String(objective.get("segment", "")))
+		"commit_junction":
+			return _junction_committed
 	return false
 
 
@@ -687,6 +788,9 @@ func _reset_state() -> void:
 	_through_gate = false
 	_receipt_signed = false
 	_tow_failures = 0
+	_armed_segments.clear()
+	_blocked_segments.clear()
+	_junction_committed = false
 
 
 static func _number(value: Variant) -> Variant:

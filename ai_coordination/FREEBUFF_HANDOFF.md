@@ -83,15 +83,29 @@ Contract: `tow` objectives are exactly one `hitch` naming the configured target,
 
 Obvious integration consequence: **the practice rig also has no yard-gate graybox**, so a scene built from it still stops after Survey Stakes.
 
+### Added — `block` verb driver (Bridge Count, M17)
+
+M17 is the one beat whose road-state rules are the verb: the design lists `line_striper` and `bridge_closure`, and the story entry says the crossing is closed and rerouted "through Line-Striper segment states". So this driver composes the existing `RVARoadState` instead of writing a second set of rules:
+
+- `set_block(road, segment_id, along, lateral, speed)` arms the chosen method's authored state from a stop at that approach; the road graph keeps its one-stroke rule.
+- `commit_block(road, junction_id, along, lateral, speed)` applies at the authored decision junction and records which authored segments became authoritative. A junction that applies none of them is refused.
+- Kind closes the east approach and reverses the west one (the span still carries cars); Hard closes both (both groups take the thin alternate). Both methods share one objective set because only `set_block` reads the per-method `states` table.
+- `missions/M17_bridge_count.json`: approaches at 10 m and 16 m, split at 22 m, `depends_on: ["M06"]` (M07–M16 are unauthored), `outcomes: null`.
+- `missions/slice_bridge_count.json` is a separate one-job production slice (`["M17"]`) because the river crossing is not on the Church Hill block; the five-job Church Hill slice is unchanged.
+
+Contract: `block` objectives are one `block_segment` per configured segment plus exactly one `commit_junction` naming the configured junction. Segment ids must be unique with positive radii, each segment's `states` must name exactly the offered methods with values from the four road states, and every approach must sit before its junction.
+
+Obvious integration consequence: **no bridge graybox exists**, and the scene must put both segments downstream of `j_bridge_split` in its road graph or the commit is refused.
+
 ### Contract and guards generalised per verb
 
 - `tools/mission_contract.py`: per-verb objective kinds and configuration checks. Stripe keeps the span/stroke/trial-drift audit; delivery checks ascending landmarks, positive radii, stop/max speeds, `route_grades` covering exactly the offered methods, and that the threshold sits between the gentlest and steepest route so Kind cannot slip while Hard can. Trial-drift comparison runs only for stripe missions.
 - `core/rva_mission_catalog.gd`: the runtime guard was stripe-only; it now validates objectives and configuration per verb, so an invalid delivery mission fails loudly instead of loading.
 
-## Files changed across iterations 3–6
+## Files changed across iterations 3–7
 
 ```
-godot/gameplay_core/core/rva_work_order.gd             deliver driver; dropped duplicate objective cache/signals
+godot/gameplay_core/core/rva_work_order.gd             deliver, swap, patch, tow and block drivers; review cuts
 godot/gameplay_core/core/rva_slice_director.gd         dropped job_filed and the duplicated dependency check
 godot/gameplay_core/core/rva_road_state.gd             dropped signal and persisted history
 godot/gameplay_core/core/rva_mission_catalog.gd        per-verb runtime validation
@@ -99,14 +113,16 @@ godot/gameplay_core/missions/M13_hill_climb.json       new — deliver mission
 godot/gameplay_core/missions/M02_cold_patch.json      new — patch mission
 godot/gameplay_core/missions/M04_survey_stakes.json    new — swap mission
 godot/gameplay_core/missions/M06_overtime.json         new — tow mission
+godot/gameplay_core/missions/M17_bridge_count.json     new — block mission
+godot/gameplay_core/missions/slice_bridge_count.json   new — one-job Bridge Count slice
 godot/gameplay_core/missions/slice_church_hill.json    five jobs (M01 → M13 → M04 → M02 → M06)
-godot/gameplay_core/tests/run_systems.gd               delivery, tow, production slice, trimmed road save
+godot/gameplay_core/tests/run_systems.gd               delivery, tow, block, slices, trimmed road save
 godot/gameplay_core/tests/run_cases.gd                 advance() → advance_stripe()
-tools/mission_contract.py                              per-verb contract, deliver checks
+tools/mission_contract.py                              per-verb contract and guards
 tools/godot_project_check.py                           dropped the notes field
 tools/plan_pilot_station.py                             guards its optional GIS import so discovery loads
 tools/facade_layout.py                                 warnings instead of auto-correction; make_report removed
-tests/test_mission_contract.py                         7 deliver contract tests
+tests/test_mission_contract.py                         per-verb contract tests
 tests/test_facade_layout.py                            out-of-band warning test
 data/content/wrva_unhinged.json, tools/content_check.py, tests/test_content_check.py,
 reports/content_check.json, reports/facade_layout.json  deleted
@@ -122,14 +138,14 @@ docs/Remote_Gauntlet_Modules.md, README.md, DEV_STATE.md, this file  updated
 | Check | Result |
 | --- | --- |
 | `godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd` | exit 0 — **109 checks, 0 failures** |
-| `godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd` | exit 0 — **174 checks, 0 failures** (57 → 87 → 112 → 134 → 142 → 174) |
-| `python tools/mission_contract.py` | PASS — 5 missions, corridor agreement, 10 cases |
+| `godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd` | exit 0 — **209 checks, 0 failures** (57 → 87 → 112 → 134 → 142 → 174 → 209) |
+| `python tools/mission_contract.py` | PASS — 6 missions, corridor agreement, 10 cases |
 | `python tools/godot_project_check.py` | PASS — 2 projects, 15 references; only the two expected local assets absent |
 | `python tools/facade_layout.py --width 9.0` | PASS — 3 bays, 9.0 m, 0 warnings |
-| `python -m unittest test_mission_contract` | 44 tests OK (17 → 24 → 31 → 38 → 44) |
+| `python -m unittest test_mission_contract` | 52 tests OK (17 → 24 → 31 → 38 → 44 → 52) |
 | `python -m unittest test_facade_layout` | 14 tests OK |
 | `python -m unittest test_godot_project_check` | 9 tests OK |
-| `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | exit 0 — **124 tests OK, 25 skipped**, no errors |
+| `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | exit 0 — **132 tests OK, 25 skipped**, no errors |
 
 The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/plan_pilot_station.py` imported `scale`, `shape` and `shapely` from `build_pilot_mesh_preview.py`, where they exist only inside that module's optional-GIS `try` block — so importing the planner failed on any machine without shapely, and test discovery reported an error before any test ran. The planner now guards its own GIS import like `pilot_contract` and `pilot_building_heights`, blocks with exit 3 and `BLOCKED: Install requirements-gis.txt` at run time, and its test (which only needs `affine_around`) runs everywhere. The optional GIS extras are still not installed in this worktree; nothing GIS-derived was run.
 
@@ -171,7 +187,7 @@ The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/pl
 
 ## Remaining deficiencies
 
-- `block` and `tail` have no driver; `RVAWorkOrder.SUPPORTED_VERBS` lists `stripe`, `patch`, `tow`, `deliver` and `swap`.
+- `tail` has no driver; `RVAWorkOrder.SUPPORTED_VERBS` lists `stripe`, `patch`, `tow`, `deliver`, `swap` and `block`.
 - Cold Patch is data and logic only: no graybox, no authored pothole geometry, no local playtest.
 - No session-save envelope combining ledger + order + director + road state; each has its own validated `to_dict()`/`restore()`.
 - Delivery slip is ported but unplayed: the numbers are right, the feel is not tested.
@@ -180,4 +196,4 @@ The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/pl
 
 ## Exact recommended next action
 
-On a machine with the exported trial assets, wire `RVASliceDirector` and `RVAWorkOrder` into `godot/station_trial/station_trial.gd` for M01 only, replacing the hard-coded `ROAD_START`/`ROAD_FINISH`/`STRIPE_LANE` constants with the mission definition, then run the trial's own `verify_trial.gd` plus both headless suites to confirm the shipped behaviour is unchanged. Then drive the five-job slice end to end on the authored Church Hill block — that is the first real test of the delivery, survey, patch and tow parameters. Cold Patch and Overtime need grayboxes placed on that block first.
+On a machine with the exported trial assets, wire `RVASliceDirector` and `RVAWorkOrder` into `godot/station_trial/station_trial.gd` for M01 only, replacing the hard-coded `ROAD_START`/`ROAD_FINISH`/`STRIPE_LANE` constants with the mission definition, then run the trial's own `verify_trial.gd` plus both headless suites to confirm the shipped behaviour is unchanged. Then drive the five-job slice end to end on the authored Church Hill block — that is the first real test of the delivery, survey, patch and tow parameters. Cold Patch and Overtime need grayboxes placed on that block first. The Bridge Count slice needs a bridge block with its own road graph before it can run.
