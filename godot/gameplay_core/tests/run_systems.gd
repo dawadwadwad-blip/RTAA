@@ -21,6 +21,7 @@ var failures := 0
 
 
 func _initialize() -> void:
+	catalog_tests()
 	slice_tests()
 	production_slice_tests()
 	deliver_tests()
@@ -42,6 +43,13 @@ func check(label: String, condition: bool) -> void:
 		print("FAIL: " + label)
 
 
+func has_problem(problems: PackedStringArray, needle: String) -> bool:
+	for problem in problems:
+		if problem.contains(needle):
+			return true
+	return false
+
+
 func drive(order, from_along: float, to_along: float, lateral: float = 0.0) -> void:
 	var samples := maxi(1, int(ceil(absf(to_along - from_along) / 0.5)))
 	for index in range(samples + 1):
@@ -52,6 +60,31 @@ func prerequisite_campaign():
 	var campaign = CampaignState.new()
 	campaign.apply_outcome("M01", "Shockoe Bottom", {})
 	return campaign
+
+
+func catalog_tests() -> void:
+	var missions = Catalog.load_missions("res://missions")
+	check("catalog: the shipped missions pass the guard", missions.size() == 4)
+	if not missions.has("M04") or not missions.has("M02"):
+		return
+
+	var unmarked = missions["M04"].duplicate(true)
+	unmarked["objectives"].pop_back()
+	check("catalog: a survey site without a mark_site objective is rejected",
+		has_problem(Catalog.validate(unmarked), "exactly one mark_site objective"))
+	var stray_site = missions["M04"].duplicate(true)
+	stray_site["objectives"][0]["site"] = "stoop_z"
+	check("catalog: a mark_site objective naming an unknown site is rejected",
+		has_problem(Catalog.validate(stray_site), "exactly one mark_site objective"))
+
+	var unfilled = missions["M02"].duplicate(true)
+	unfilled["objectives"].pop_front()
+	check("catalog: a pothole without a fill_pothole objective is rejected",
+		has_problem(Catalog.validate(unfilled), "exactly one fill_pothole objective"))
+	var stray_hole = missions["M02"].duplicate(true)
+	stray_hole["objectives"][0]["hole"] = "pothole_z"
+	check("catalog: a fill_pothole objective naming an unknown pothole is rejected",
+		has_problem(Catalog.validate(stray_hole), "exactly one fill_pothole objective"))
 
 
 func slice_tests() -> void:

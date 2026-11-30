@@ -90,9 +90,9 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 	elif mission_verb == "deliver":
 		problems.append_array(_deliver_problems(config, methods))
 	elif mission_verb == "swap":
-		problems.append_array(_swap_problems(config, methods))
+		problems.append_array(_swap_problems(config, methods, objectives))
 	elif mission_verb == "patch":
-		problems.append_array(_patch_problems(config))
+		problems.append_array(_patch_problems(config, objectives))
 	return problems
 
 
@@ -137,7 +137,7 @@ static func _deliver_problems(config: Dictionary, methods: Array) -> PackedStrin
 	return problems
 
 
-static func _swap_problems(config: Dictionary, methods: Array) -> PackedStringArray:
+static func _swap_problems(config: Dictionary, methods: Array, objectives: Array) -> PackedStringArray:
 	var problems := PackedStringArray()
 	var speed := float(config.get("interact_speed_mps", 0.0))
 	if speed <= 0.0 or speed > 2.0:
@@ -149,15 +149,26 @@ static func _swap_problems(config: Dictionary, methods: Array) -> PackedStringAr
 	var sites: Array = config.get("sites", [])
 	if sites.is_empty():
 		problems.append("no survey sites")
+	var site_ids := PackedStringArray()
 	for site in sites:
 		if String(site.get("id", "")).is_empty():
 			problems.append("survey site without an id")
+		else:
+			site_ids.append(String(site["id"]))
 		if float(site.get("radius_m", 0.0)) <= 0.0:
 			problems.append("survey site radius must be positive")
+	var marked := PackedStringArray()
+	for objective in objectives:
+		if String(objective.get("kind", "")) == "mark_site":
+			marked.append(String(objective.get("site", "")))
+	site_ids.sort()
+	marked.sort()
+	if marked != site_ids:
+		problems.append("every configured survey site needs exactly one mark_site objective")
 	return problems
 
 
-static func _patch_problems(config: Dictionary) -> PackedStringArray:
+static func _patch_problems(config: Dictionary, objectives: Array) -> PackedStringArray:
 	var problems := PackedStringArray()
 	var stop_speed := float(config.get("stop_speed_mps", 0.0))
 	if stop_speed <= 0.0:
@@ -165,11 +176,22 @@ static func _patch_problems(config: Dictionary) -> PackedStringArray:
 	var holes: Array = config.get("holes", [])
 	if holes.is_empty():
 		problems.append("no potholes")
+	var hole_ids := PackedStringArray()
 	for hole in holes:
 		if String(hole.get("id", "")).is_empty():
 			problems.append("pothole without an id")
+		else:
+			hole_ids.append(String(hole["id"]))
 		if float(hole.get("radius_m", 0.0)) <= 0.0:
 			problems.append("pothole radius must be positive")
+	var filled := PackedStringArray()
+	for objective in objectives:
+		if String(objective.get("kind", "")) == "fill_pothole":
+			filled.append(String(objective.get("hole", "")))
+	hole_ids.sort()
+	filled.sort()
+	if filled != hole_ids:
+		problems.append("every configured pothole needs exactly one fill_pothole objective")
 	var approach: Dictionary = config.get("approach", {})
 	if float(approach.get("radius_m", 0.0)) <= 0.0:
 		problems.append("approach radius must be positive")
