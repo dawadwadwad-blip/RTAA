@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
   "slice_id": "church_hill_v1",
-  "jobs": ["M01", "M13"],
-  "note": "Night Shift files first, then Hill Climb unlocks; M13 declares M01 in depends_on. Survey Stakes (swap) joins once its verb parameters and approved outcome values are authored."
+  "jobs": ["M01", "M13", "M04"],
+  "note": "Night Shift files first, then Hill Climb, then Survey Stakes; each later job names its prerequisites in depends_on. This is the practice-road order from the Church Hill playtest and ends the slice."
 }

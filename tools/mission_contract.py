@@ -50,6 +50,7 @@ TUNING_STATES = {"authored", "outcome_values_unauthored", "illustrative_fixture"
 VERB_OBJECTIVES = {
     "stripe": {"paint_span"},
     "deliver": {"reach_warning", "deliver"},
+    "swap": {"mark_site"},
 }
 
 
@@ -105,6 +106,9 @@ def validate_mission(mission, verbs, methods, design):
             if kind == "paint_span":
                 require(number(objective.get("length_m")) and objective["length_m"] > 0,
                         "a paint_span objective needs a positive length_m")
+            if kind == "mark_site":
+                require(isinstance(objective.get("site"), str) and bool(objective["site"]),
+                        "a mark_site objective needs the authored site id")
 
     zone = mission.get("zone")
     require(isinstance(zone, dict), "zone is required")
@@ -129,6 +133,8 @@ def validate_mission(mission, verbs, methods, design):
             _check_stripe_config(problems, config, objectives)
         elif mission.get("verb") == "deliver":
             _check_deliver_config(problems, config, offered_methods)
+        elif mission.get("verb") == "swap":
+            _check_swap_config(problems, config, offered_methods, objectives)
 
     reference = mission.get("campaign_ref")
     require(isinstance(reference, dict), "campaign_ref is required")
@@ -246,6 +252,43 @@ def _check_deliver_config(problems, config, offered):
         if high > low:
             require(config["grade_threshold"] < high,
                     "grade_threshold must sit below the direct route so Hard can slip")
+
+
+def _check_swap_config(problems, config, offered, objectives):
+    """Survey sites marked on foot, with an optional Hard countdown."""
+
+    def require(condition, message):
+        if not condition:
+            problems.append(message)
+
+    speed = config.get("interact_speed_mps")
+    require(number(speed) and 0 < speed <= 2, "interact_speed_mps must be a slow walking speed")
+    if "Hard" in offered:
+        limit = config.get("hard_time_limit_s")
+        require(number(limit) and 5 <= limit <= 300,
+                "hard_time_limit_s must match the graybox clamp of 5 to 300 seconds")
+    sites = config.get("sites")
+    require(isinstance(sites, list) and bool(sites), "verb_config.sites must be a non-empty list")
+    site_ids = []
+    if isinstance(sites, list):
+        for site in sites:
+            if not isinstance(site, dict):
+                problems.append("each survey site must be an object")
+                continue
+            site_id = site.get("id")
+            require(isinstance(site_id, str) and bool(site_id), "a survey site needs a non-empty id")
+            if isinstance(site_id, str) and site_id:
+                require(site_id not in site_ids, f"duplicate survey site {site_id!r}")
+                site_ids.append(site_id)
+            for field in ("along_m", "lateral_m"):
+                require(number(site.get(field)), f"site {site_id!r}.{field} must be a number")
+            require(number(site.get("radius_m")) and site["radius_m"] > 0,
+                    f"site {site_id!r}.radius_m must be positive")
+    if isinstance(objectives, list):
+        marked = [objective.get("site") for objective in objectives
+                  if isinstance(objective, dict) and objective.get("kind") == "mark_site"]
+        require(sorted(value for value in marked if isinstance(value, str)) == sorted(site_ids),
+                "every configured survey site needs exactly one mark_site objective")
 
 
 def trial_corridor(path=TRIAL):

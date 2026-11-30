@@ -133,6 +133,45 @@ class MissionContractTest(unittest.TestCase):
         mission["verb_config"]["slip_step_s"] = 3.0
         self.assertTrue(any("slip_step_s" in problem for problem in self.problems(mission)))
 
+    def swap(self):
+        return copy.deepcopy(self.missions["M04"])
+
+    def test_survey_stakes_uses_the_swap_objectives(self):
+        kinds = sorted(objective["kind"] for objective in self.missions["M04"]["objectives"])
+        self.assertEqual(kinds, ["mark_site", "mark_site"])
+
+    def test_swap_objective_must_name_its_site(self):
+        mission = self.swap()
+        del mission["objectives"][0]["site"]
+        self.assertTrue(any("needs the authored site id" in problem
+                            for problem in self.problems(mission)))
+
+    def test_swap_sites_must_match_the_objectives(self):
+        mission = self.swap()
+        mission["objectives"].pop()
+        self.assertTrue(any("exactly one mark_site objective" in problem
+                            for problem in self.problems(mission)))
+
+    def test_swap_hard_limit_must_match_the_graybox_clamp(self):
+        mission = self.swap()
+        mission["verb_config"]["hard_time_limit_s"] = 600.0
+        self.assertTrue(any("5 to 300 seconds" in problem for problem in self.problems(mission)))
+
+    def test_swap_sites_need_positive_radii(self):
+        mission = self.swap()
+        mission["verb_config"]["sites"][0]["radius_m"] = 0
+        self.assertTrue(any("radius_m must be positive" in problem for problem in self.problems(mission)))
+
+    def test_swap_needs_a_walking_interaction_speed(self):
+        mission = self.swap()
+        mission["verb_config"]["interact_speed_mps"] = 0
+        self.assertTrue(any("slow walking speed" in problem for problem in self.problems(mission)))
+
+    def test_duplicate_swap_sites_are_rejected(self):
+        mission = self.swap()
+        mission["verb_config"]["sites"][1]["id"] = "stoop_a"
+        self.assertTrue(any("duplicate survey site" in problem for problem in self.problems(mission)))
+
     def test_cases_reference_known_missions(self):
         cases = copy.deepcopy(self.cases)
         cases["cases"][0]["steps"][0]["mission"] = "M99"

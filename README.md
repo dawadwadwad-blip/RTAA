@@ -8,7 +8,7 @@ An offline open-world civic sandbox set in real Richmond, Virginia. **The projec
 - **[Architecture manifest](ARCHITECTURE_MANIFEST.md)** — civic tools, street play and the engine contract.
 - **[Campaign plan](docs/RVA_Campaign.md)** and **[mission beats](docs/RVA_Mission_Beats.md)** — story and the first playable slice. The [v2 design handoff](docs/RVA_Project_Plan_and_Design_Handoff_v2.md) is the source design; the [gameplay contract](docs/RVA_V2_GAMEPLAY.md) states intended systems.
 - **[Pilot data contract](docs/Pilot_Data_Contract.md)** — east-side coverage, source licences, projection grids and three street controls. GIS, terrain and façade content applies to either engine.
-- **[Remote Gauntlet modules](docs/Remote_Gauntlet_Modules.md)** — interfaces, configuration and limits for the slice director, the stripe and Hill Climb delivery drivers, authored road states, the project checker and the façade generator.
+- **[Remote Gauntlet modules](docs/Remote_Gauntlet_Modules.md)** — interfaces, configuration and limits for the slice director, the stripe, Hill Climb delivery and Survey Stakes swap drivers, authored road states, the project checker and the façade generator.
 - **[Freebuff handoff](ai_coordination/FREEBUFF_HANDOFF.md)** — what was built remotely, what needs local verification, and the next action.
 - **[DEV_STATE.md](DEV_STATE.md)** — work completed and the evidence for each run.
 

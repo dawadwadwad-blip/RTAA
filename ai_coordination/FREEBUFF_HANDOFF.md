@@ -41,12 +41,25 @@
 - `missions/M13_hill_climb.json`: landmarks from the local graybox zones (0 / 24.5 / 31.4 / 39.9 m), `depends_on: ["M01"]`, `outcomes: null`. Zone radii are provisional.
 - `missions/slice_church_hill.json` is now `["M01", "M13"]`, so the director has two real jobs with different verbs.
 
+### Added — `swap` verb driver (Survey Stakes, M04)
+
+`core/rva_work_order.gd` carries a third driver, ported from `SurveyStakesProgress` and `tests/church_hill_jobs_test.cpp`:
+
+- `select_method()` is the briefing: `OFFERED → WORKING` at the Review Board (Kind) or Mortar Circle (Hard) sign. Hard arms `hard_time_limit_s` (40 s, the graybox default); Kind has no countdown.
+- `mark_site(site_id, along, lateral, speed)` marks an authored stoop on foot. A moving vehicle (above `interact_speed_mps`, 1.0 m/s) is refused, as is an unknown, repeated or out-of-range stoop. Both stoops complete the order, in either order.
+- `tick_swap(delta_s)` expires at zero and resets the attempt to its briefing, clearing the marks, the method and the countdown — the C++ `*this = SurveyStakesProgress()`.
+- `delivery_diverted()` is the authored Hard consequence: only a completed Hard attempt shuts the loading approach.
+- `missions/M04_survey_stakes.json`: two stoops at the graybox distances (10.5 m, 19.8 m), `depends_on: ["M01", "M13"]`, `outcomes: null`. The block work zone and stoop radii are provisional.
+- `missions/slice_church_hill.json` is now the playtest order `M01 → M13 → M04`, which ends the slice.
+
+Contract: `swap` objectives are `mark_site` with the authored `site` id, exactly one per configured site. The Python contract checks unique positive-radius sites, a walking interaction speed, and `hard_time_limit_s` inside the graybox clamp of 5–300 s; `RVAMissionCatalog` carries the same essentials at runtime.
+
 ### Contract and guards generalised per verb
 
 - `tools/mission_contract.py`: per-verb objective kinds and configuration checks. Stripe keeps the span/stroke/trial-drift audit; delivery checks ascending landmarks, positive radii, stop/max speeds, `route_grades` covering exactly the offered methods, and that the threshold sits between the gentlest and steepest route so Kind cannot slip while Hard can. Trial-drift comparison runs only for stripe missions.
 - `core/rva_mission_catalog.gd`: the runtime guard was stripe-only; it now validates objectives and configuration per verb, so an invalid delivery mission fails loudly instead of loading.
 
-## Files changed this iteration
+## Files changed across iterations 3–4
 
 ```
 godot/gameplay_core/core/rva_work_order.gd             deliver driver; dropped duplicate objective cache/signals
@@ -54,7 +67,8 @@ godot/gameplay_core/core/rva_slice_director.gd         dropped job_filed and the
 godot/gameplay_core/core/rva_road_state.gd             dropped signal and persisted history
 godot/gameplay_core/core/rva_mission_catalog.gd        per-verb runtime validation
 godot/gameplay_core/missions/M13_hill_climb.json       new — deliver mission
-godot/gameplay_core/missions/slice_church_hill.json    two jobs
+godot/gameplay_core/missions/M04_survey_stakes.json    new — swap mission
+godot/gameplay_core/missions/slice_church_hill.json    three jobs (M01 → M13 → M04)
 godot/gameplay_core/tests/run_systems.gd               delivery, production slice, trimmed road save
 godot/gameplay_core/tests/run_cases.gd                 advance() → advance_stripe()
 tools/mission_contract.py                              per-verb contract, deliver checks
@@ -77,14 +91,14 @@ docs/Remote_Gauntlet_Modules.md, README.md, DEV_STATE.md, this file  updated
 | Check | Result |
 | --- | --- |
 | `godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd` | exit 0 — **109 checks, 0 failures** |
-| `godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd` | exit 0 — **87 checks, 0 failures** (was 57) |
-| `python tools/mission_contract.py` | PASS — 2 missions, corridor agreement, 10 cases |
+| `godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd` | exit 0 — **112 checks, 0 failures** (57 → 87 → 112) |
+| `python tools/mission_contract.py` | PASS — 3 missions, corridor agreement, 10 cases |
 | `python tools/godot_project_check.py` | PASS — 2 projects, 15 references; only the two expected local assets absent |
 | `python tools/facade_layout.py --width 9.0` | PASS — 3 bays, 9.0 m, 0 warnings |
-| `python -m unittest test_mission_contract` | 24 tests OK (was 17) |
+| `python -m unittest test_mission_contract` | 31 tests OK (17 → 24 → 31) |
 | `python -m unittest test_facade_layout` | 14 tests OK |
 | `python -m unittest test_godot_project_check` | 9 tests OK |
-| `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | exit 0 — **104 tests OK, 25 skipped**, no errors |
+| `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | exit 0 — **111 tests OK, 25 skipped**, no errors |
 
 The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/plan_pilot_station.py` imported `scale`, `shape` and `shapely` from `build_pilot_mesh_preview.py`, where they exist only inside that module's optional-GIS `try` block — so importing the planner failed on any machine without shapely, and test discovery reported an error before any test ran. The planner now guards its own GIS import like `pilot_contract` and `pilot_building_heights`, blocks with exit 3 and `BLOCKED: Install requirements-gis.txt` at run time, and its test (which only needs `affine_around`) runs everywhere. The optional GIS extras are still not installed in this worktree; nothing GIS-derived was run.
 
@@ -120,13 +134,13 @@ The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/pl
 
 1. `git fetch origin freebuff/gauntlet-gameplay-systems` and review the diff; nothing in `godot/station_trial/` or `Plugins/` changed.
 2. Copy `godot/gameplay_core/core/*.gd` into the local Godot project (or add the folder as an autoload source). No addons or plugins required.
-3. Load `missions/slice_church_hill.json` with `RVAMissionCatalog.load_missions()`, `configure()` the director, then route input through `director.begin_current()` / `order.advance_stripe()` or `order.load_cargo()` + `order.select_method()` + `order.advance_delivery()` + `order.secure_load()` + `order.deliver_cargo()`, then `order.file()` / `director.note_filed()`.
-4. Add the third slice job (`swap`, Survey Stakes) once its driver and creator-approved outcome values are authored; the director needs no code change for that.
+3. Load `missions/slice_church_hill.json` with `RVAMissionCatalog.load_missions()`, `configure()` the director, then route input through `director.begin_current()` and the verb for the current job: `order.advance_stripe()` for stripe, `order.load_cargo()` + `order.select_method()` + `order.advance_delivery()` + `order.secure_load()` + `order.deliver_cargo()` for delivery, `order.select_method()` + `order.mark_site()` + `order.tick_swap()` for swap. Finish with `order.file()` / `director.note_filed()`.
+4. Add further slice jobs once their verb drivers exist; the director needs no code change for that.
 5. Run the shell commands at the top of `docs/Remote_Gauntlet_Modules.md` after integrating.
 
 ## Remaining deficiencies
 
-- `swap` (and `patch`, `tow`, `block`, `tail`) have no driver; `RVAWorkOrder.SUPPORTED_VERBS` lists `stripe` and `deliver` only.
+- `patch`, `tow`, `block` and `tail` have no driver; `RVAWorkOrder.SUPPORTED_VERBS` lists `stripe`, `deliver` and `swap`.
 - No session-save envelope combining ledger + order + director + road state; each has its own validated `to_dict()`/`restore()`.
 - Delivery slip is ported but unplayed: the numbers are right, the feel is not tested.
 - Road-state changes are not yet published to any traffic or navigation consumer.
@@ -134,4 +148,4 @@ The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/pl
 
 ## Exact recommended next action
 
-On a machine with the exported trial assets, wire `RVASliceDirector` and `RVAWorkOrder` into `godot/station_trial/station_trial.gd` for M01 only, replacing the hard-coded `ROAD_START`/`ROAD_FINISH`/`STRIPE_LANE` constants with the mission definition, then run the trial's own `verify_trial.gd` plus both headless suites to confirm the shipped behaviour is unchanged.
+On a machine with the exported trial assets, wire `RVASliceDirector` and `RVAWorkOrder` into `godot/station_trial/station_trial.gd` for M01 only, replacing the hard-coded `ROAD_START`/`ROAD_FINISH`/`STRIPE_LANE` constants with the mission definition, then run the trial's own `verify_trial.gd` plus both headless suites to confirm the shipped behaviour is unchanged. Then drive the three-job slice end to end on the authored Church Hill block — that is the first real test of the delivery and survey parameters.

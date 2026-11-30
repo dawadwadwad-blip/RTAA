@@ -14,6 +14,7 @@
   ],
   "missions": [
     "M01",
+    "M04",
     "M13"
   ],
   "stripe_spans_m": {
@@ -21,6 +22,7 @@
   },
   "titles": {
     "M01": "Night Shift",
+    "M04": "Survey Stakes",
     "M13": "Hill Climb"
   },
   "trial_corridor": {

@@ -13,6 +13,7 @@ const REQUIRED := ["schema_version", "mission_id", "title", "district", "verb",
 const OBJECTIVE_KINDS := {
 	"stripe": ["paint_span"],
 	"deliver": ["reach_warning", "deliver"],
+	"swap": ["mark_site"],
 }
 
 
@@ -68,6 +69,8 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 			problems.append("objective kind %s is not valid for %s" % [kind, mission["verb"]])
 		if kind == "paint_span" and float(objective.get("length_m", 0.0)) <= 0.0:
 			problems.append("paint_span objective length must be positive")
+		if kind == "mark_site" and String(objective.get("site", "")).is_empty():
+			problems.append("mark_site objective needs its site id")
 	var zone: Dictionary = mission["zone"]
 	if String(zone.get("id", "")).is_empty():
 		problems.append("zone without an id")
@@ -83,6 +86,8 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 		problems.append_array(_stripe_problems(config))
 	elif mission_verb == "deliver":
 		problems.append_array(_deliver_problems(config, methods))
+	elif mission_verb == "swap":
+		problems.append_array(_swap_problems(config, methods))
 	return problems
 
 
@@ -124,4 +129,24 @@ static func _deliver_problems(config: Dictionary, methods: Array) -> PackedStrin
 	for method in methods:
 		if not grades.has(String(method)):
 			problems.append("missing route grade for " + String(method))
+	return problems
+
+
+static func _swap_problems(config: Dictionary, methods: Array) -> PackedStringArray:
+	var problems := PackedStringArray()
+	var speed := float(config.get("interact_speed_mps", 0.0))
+	if speed <= 0.0 or speed > 2.0:
+		problems.append("interact speed must be a slow walking speed")
+	if methods.has("Hard"):
+		var limit := float(config.get("hard_time_limit_s", 0.0))
+		if limit < 5.0 or limit > 300.0:
+			problems.append("hard time limit must be 5 to 300 seconds")
+	var sites: Array = config.get("sites", [])
+	if sites.is_empty():
+		problems.append("no survey sites")
+	for site in sites:
+		if String(site.get("id", "")).is_empty():
+			problems.append("survey site without an id")
+		if float(site.get("radius_m", 0.0)) <= 0.0:
+			problems.append("survey site radius must be positive")
 	return problems

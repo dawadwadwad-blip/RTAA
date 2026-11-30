@@ -13,7 +13,7 @@ enum Phase { IDLE, OFFERED, LOADED, ARMED, WORKING, STOP_TO_SECURE, COMPLETE, FI
 
 const VERBS := ["stripe", "patch", "tow", "deliver", "swap", "block", "tail"]
 const METHODS := ["Kind", "Pointed", "Hard"]
-const SUPPORTED_VERBS := ["stripe", "deliver"]
+const SUPPORTED_VERBS := ["stripe", "deliver", "swap"]
 ## A larger jump between stripe samples is treated as a teleport, not a move.
 const MAX_ALONG_STEP := 0.002
 
@@ -31,6 +31,8 @@ var _slip := 0.0
 var _warning_seen := false
 var _delivered := false
 var _route_grade := 0.0
+var _marked_sites: Array = []
+var _seconds_left := 0.0
 
 
 func phase_name() -> String:
@@ -95,6 +97,16 @@ func select_method(method: String) -> bool:
 			return false
 		_route_grade = float(mission["verb_config"]["route_grades"][method])
 		chosen_method = method
+		phase = Phase.WORKING
+		return true
+	if verb() == "swap":
+		# Taking a brief. The Hard brief starts its countdown here.
+		if phase != Phase.OFFERED:
+			return false
+		chosen_method = method
+		_seconds_left = 0.0
+		if method == "Hard":
+			_seconds_left = float(mission["verb_config"]["hard_time_limit_s"])
 		phase = Phase.WORKING
 		return true
 	if phase != Phase.OFFERED:
@@ -211,6 +223,51 @@ func deliver_cargo(along_m: float, lateral_m: float, speed_mps: float) -> bool:
 	return true
 
 
+## Marks one authored survey site on foot. Mirrors SurveyStakesProgress::MarkSite
+## plus the graybox interaction limit: no marking from a moving vehicle.
+func mark_site(site_id: String, along_m: float, lateral_m: float, speed_mps: float) -> bool:
+	if mission.is_empty() or verb() != "swap" or phase != Phase.WORKING:
+		return false
+	if not is_finite(speed_mps) or speed_mps < 0.0:
+		return false
+	if speed_mps > float(mission["verb_config"]["interact_speed_mps"]):
+		return false
+	if _marked_sites.has(site_id):
+		return false
+	var site := _site(site_id)
+	if site.is_empty():
+		return false
+	var center := Vector2(float(site["along_m"]), float(site["lateral_m"]))
+	if Vector2(along_m, lateral_m).distance_to(center) > float(site["radius_m"]) + 0.000001:
+		return false
+	_marked_sites.append(site_id)
+	if objectives_met():
+		phase = Phase.COMPLETE
+	return true
+
+
+## Ticks the Hard countdown. Returns true the moment it expires, which resets the
+## attempt to its briefing like SurveyStakesProgress::Tick. Kind never expires.
+func tick_swap(delta_s: float) -> bool:
+	if mission.is_empty() or verb() != "swap" or phase != Phase.WORKING:
+		return false
+	if chosen_method != "Hard" or not is_finite(delta_s) or delta_s <= 0.0:
+		return false
+	_seconds_left = maxf(0.0, _seconds_left - delta_s)
+	if _seconds_left > 0.0:
+		return false
+	phase = Phase.OFFERED
+	chosen_method = ""
+	_marked_sites.clear()
+	_seconds_left = 0.0
+	return true
+
+
+## The authored Hard consequence: the moved stakes keep the loading approach shut.
+func delivery_diverted() -> bool:
+	return verb() == "swap" and phase == Phase.COMPLETE and chosen_method == "Hard"
+
+
 ## Files the authored outcome. Requires a completed order, a chosen method and an
 ## unresolved mission ID; the campaign records it exactly once.
 func file(campaign, outcome: Dictionary) -> bool:
@@ -290,6 +347,9 @@ func snapshot() -> Dictionary:
 		"slip": _slip,
 		"warning_seen": _warning_seen,
 		"needs_resecure": phase == Phase.STOP_TO_SECURE,
+		"sites_marked": _marked_sites.size(),
+		"seconds_left": _seconds_left,
+		"delivery_diverted": delivery_diverted(),
 	}
 
 
@@ -304,6 +364,8 @@ func to_dict() -> Dictionary:
 		"slip": _slip,
 		"warning_seen": _warning_seen,
 		"delivered": _delivered,
+		"marked_sites": _marked_sites.duplicate(),
+		"seconds_left": _seconds_left,
 	}
 
 
@@ -345,6 +407,25 @@ func restore(data: Dictionary) -> bool:
 		_delivered = bool(data.get("delivered", false))
 		if not chosen_method.is_empty():
 			_route_grade = float(mission["verb_config"]["route_grades"][chosen_method])
+	if verb() == "swap":
+		var sites = data.get("marked_sites", [])
+		var seconds = _number(data.get("seconds_left", 0.0))
+		if typeof(sites) != TYPE_ARRAY or seconds == null or seconds < 0.0:
+			return false
+		var config: Dictionary = mission["verb_config"]
+		if chosen_method == "Hard" and seconds > float(config["hard_time_limit_s"]) + 0.000001:
+			return false
+		var known := []
+		for row in config["sites"]:
+			known.append(String(row["id"]))
+		var marked := []
+		for value in sites:
+			var site_id := String(value)
+			if not known.has(site_id) or marked.has(site_id):
+				return false
+			marked.append(site_id)
+		_marked_sites = marked
+		_seconds_left = seconds
 	return true
 
 
@@ -355,6 +436,16 @@ func _in_zone(config: Dictionary, prefix: String, along_m: float, lateral_m: flo
 	return extent <= float(config.get(prefix + "_radius_m", 0.0)) + 0.000001
 
 
+func _site(site_id: String) -> Dictionary:
+	if mission.is_empty():
+		return {}
+	var config: Dictionary = mission["verb_config"]
+	for row in config.get("sites", []):
+		if String(row.get("id", "")) == site_id:
+			return row
+	return {}
+
+
 func _objective_met(objective: Dictionary) -> bool:
 	match String(objective.get("kind", "")):
 		"paint_span":
@@ -363,6 +454,8 @@ func _objective_met(objective: Dictionary) -> bool:
 			return _warning_seen
 		"deliver":
 			return _delivered
+		"mark_site":
+			return _marked_sites.has(String(objective.get("site", "")))
 	return false
 
 
@@ -377,6 +470,8 @@ func _reset_state() -> void:
 	_warning_seen = false
 	_delivered = false
 	_route_grade = 0.0
+	_marked_sites.clear()
+	_seconds_left = 0.0
 
 
 static func _number(value: Variant) -> Variant:

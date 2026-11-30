@@ -24,6 +24,7 @@ func _initialize() -> void:
 	slice_tests()
 	production_slice_tests()
 	deliver_tests()
+	swap_tests()
 	road_tests()
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
@@ -129,9 +130,10 @@ func production_slice_tests() -> void:
 	var director = SliceDirector.new()
 	var campaign = CampaignState.new()
 	var order = WorkOrder.new()
-	check("slice: the shipped slice lists two jobs",
-		director.configure(slice_definition, missions) and director.job_ids().size() == 2)
+	check("slice: the shipped slice lists three jobs",
+		director.configure(slice_definition, missions) and director.job_ids().size() == 3)
 	check("slice: Hill Climb is locked behind Night Shift", not director.can_begin("M13", campaign))
+	check("slice: Survey Stakes is locked too", not director.can_begin("M04", campaign))
 	check("slice: Night Shift is current first", director.current_mission_id() == "M01")
 	campaign.apply_outcome("M01", "Shockoe Bottom", {})
 	check("slice: filing Night Shift unlocks Hill Climb",
@@ -139,6 +141,12 @@ func production_slice_tests() -> void:
 	check("slice: Hill Climb begins with its prerequisite filed",
 		director.begin_current(order, campaign) and order.verb() == "deliver")
 	check("slice: the order reports its verb", order.snapshot()["verb"] == "deliver")
+	check("slice: two jobs done leaves Survey Stakes",
+		campaign.apply_outcome("M13", "Church Hill", {})
+			and director.note_filed("M13", campaign) and director.current_mission_id() == "M04")
+	var survey = WorkOrder.new()
+	check("slice: Survey Stakes begins with both prerequisites filed",
+		director.begin_current(survey, campaign) and survey.verb() == "swap")
 	check("slice: the slice is not complete yet", not director.is_complete())
 
 
@@ -203,6 +211,67 @@ func deliver_tests() -> void:
 	check("deliver: a haul restores from a save", resumed.restore(saved) and resumed.phase_name() == "COMPLETE")
 	check("deliver: a corrupt haul is rejected",
 		not resumed.restore({"mission_id": "M13", "phase": "COMPLETE", "slip": 4.0}))
+
+
+func swap_tests() -> void:
+	var missions = Catalog.load_missions("res://missions")
+	if not missions.has("M04"):
+		check("swap: Survey Stakes mission loads", false)
+		return
+	check("swap: Survey Stakes is a swap mission",
+		missions["M04"]["verb"] == "swap" and missions["M04"]["depends_on"] == ["M01", "M13"])
+
+	var campaign = CampaignState.new()
+	campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	campaign.apply_outcome("M13", "Church Hill", {})
+	var order = WorkOrder.new()
+	check("swap: begins with its prerequisites filed", order.begin(missions["M04"], campaign))
+	check("swap: marking before a briefing is refused",
+		not order.mark_site("stoop_a", 10.5, 0.0, 0.0))
+	check("swap: the Kind brief starts work",
+		order.select_method("Kind") and order.phase_name() == "WORKING")
+	check("swap: a moving vehicle cannot mark", not order.mark_site("stoop_a", 10.5, 0.0, 3.0))
+	check("swap: a mark needs its stoop", not order.mark_site("stoop_a", 18.0, 0.0, 0.3))
+	check("swap: an unknown stoop is refused", not order.mark_site("stoop_z", 10.5, 0.0, 0.3))
+	check("swap: the first stoop marks", order.mark_site("stoop_a", 10.5, 0.0, 0.3))
+	check("swap: a stoop marks once", not order.mark_site("stoop_a", 10.5, 0.0, 0.3))
+	check("swap: Kind has no countdown", not order.tick_swap(1000.0))
+	check("swap: the second stoop completes the order",
+		order.mark_site("stoop_b", 19.8, 0.0, 0.0) and order.phase_name() == "COMPLETE")
+	check("swap: Kind leaves loading access open", not order.delivery_diverted())
+	check("swap: the outcome files",
+		order.file(campaign, {"helped_households": 2}) and campaign.is_resolved("M04"))
+
+	var hard_campaign = CampaignState.new()
+	hard_campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	hard_campaign.apply_outcome("M13", "Church Hill", {})
+	var hard = WorkOrder.new()
+	check("swap: the Hard brief starts the countdown",
+		hard.begin(missions["M04"], hard_campaign) and hard.select_method("Hard")
+			and absf(float(hard.snapshot()["seconds_left"]) - 40.0) < 0.000001)
+	check("swap: a partial tick holds the attempt",
+		not hard.tick_swap(10.0) and absf(float(hard.snapshot()["seconds_left"]) - 30.0) < 0.000001)
+	check("swap: a marked stoop survives a partial tick",
+		hard.mark_site("stoop_a", 10.5, 0.0, 0.0) and not hard.tick_swap(5.0))
+	check("swap: expiry resets the attempt",
+		hard.tick_swap(25.0) and hard.phase_name() == "OFFERED"
+			and int(hard.snapshot()["sites_marked"]) == 0 and hard.chosen_method == "")
+	check("swap: a clean Hard attempt runs in the other order",
+		hard.select_method("Hard") and hard.mark_site("stoop_b", 19.8, 0.0, 0.0)
+			and hard.mark_site("stoop_a", 10.5, 0.0, 0.0) and hard.phase_name() == "COMPLETE")
+	check("swap: Hard diverts the loading approach", hard.delivery_diverted())
+
+	var resumed = WorkOrder.new()
+	resumed.begin(missions["M04"], hard_campaign)
+	check("swap: a briefing restores from a save",
+		resumed.restore(hard.to_dict()) and resumed.phase_name() == "COMPLETE"
+			and resumed.delivery_diverted())
+	check("swap: an unknown stoop in a save is rejected",
+		not resumed.restore({"mission_id": "M04", "phase": "WORKING", "chosen_method": "Kind",
+			"marked_sites": ["stoop_z"]}))
+	check("swap: a countdown above its limit is rejected",
+		not resumed.restore({"mission_id": "M04", "phase": "WORKING", "chosen_method": "Hard",
+			"seconds_left": 90.0}))
 
 
 func road_tests() -> void:
