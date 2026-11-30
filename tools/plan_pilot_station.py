@@ -9,13 +9,16 @@ import sys
 from zipfile import BadZipFile, ZipFile
 
 from atomic_output import write_json
-from build_pilot_mesh_preview import digest, load_surface, scale, shape, shapely
+from build_pilot_mesh_preview import digest, load_surface
 from pilot_contract import ROOT, load_json, pyproj
 
 try:
-    from shapely.geometry import Polygon
+    import shapely
+    from shapely.affinity import scale
+    from shapely.geometry import Polygon, shape
 except ImportError:
-    Polygon = None
+    shapely = None
+    scale = shape = Polygon = None
 
 
 PREFIX = "Richmond_Unreal_First_Drive/"

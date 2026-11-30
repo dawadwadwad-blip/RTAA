@@ -59,6 +59,7 @@ godot/gameplay_core/tests/run_systems.gd               delivery, production slic
 godot/gameplay_core/tests/run_cases.gd                 advance() → advance_stripe()
 tools/mission_contract.py                              per-verb contract, deliver checks
 tools/godot_project_check.py                           dropped the notes field
+tools/plan_pilot_station.py                             guards its optional GIS import so discovery loads
 tools/facade_layout.py                                 warnings instead of auto-correction; make_report removed
 tests/test_mission_contract.py                         7 deliver contract tests
 tests/test_facade_layout.py                            out-of-band warning test
@@ -83,9 +84,9 @@ docs/Remote_Gauntlet_Modules.md, README.md, DEV_STATE.md, this file  updated
 | `python -m unittest test_mission_contract` | 24 tests OK (was 17) |
 | `python -m unittest test_facade_layout` | 14 tests OK |
 | `python -m unittest test_godot_project_check` | 9 tests OK |
-| `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | 104 tests, **1 pre-existing error**, 25 skipped |
+| `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | exit 0 — **104 tests OK, 25 skipped**, no errors |
 
-The pre-existing error is `tests/test_pilot_station.py`: `tools/plan_pilot_station.py` imports `scale` and `shape` from `build_pilot_mesh_preview.py`, which defines neither. Unchanged by this work; left alone deliberately.
+The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/plan_pilot_station.py` imported `scale`, `shape` and `shapely` from `build_pilot_mesh_preview.py`, where they exist only inside that module's optional-GIS `try` block — so importing the planner failed on any machine without shapely, and test discovery reported an error before any test ran. The planner now guards its own GIS import like `pilot_contract` and `pilot_building_heights`, blocks with exit 3 and `BLOCKED: Install requirements-gis.txt` at run time, and its test (which only needs `affine_around`) runs everywhere. The optional GIS extras are still not installed in this worktree; nothing GIS-derived was run.
 
 **REQUIRES LOCAL VERIFICATION**
 
