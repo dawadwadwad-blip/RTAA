@@ -1,5 +1,9 @@
 # RVA: Aggressive Altruism campaign
 
+> **Campaign status.** [The Pilot](RVA_PILOT_STORY.md) is the active campaign. Mara and v2 mission IDs are historical design or technical fixtures. Use the Pilot story and work-order catalog for new playable content.
+
+> Historical design. The creator adopted [The Pilot](RVA_PILOT_STORY.md) on 25 November 2026. Use that document for current story, systems and next tasks. This file records the earlier campaign or prototype.
+
 Working direction from the November 18 design handoff v2. The [30-mission beat outline](RVA_Mission_Beats.md) carries the story through to the four endings and defines the first Unreal slice. The [architecture manifest](../ARCHITECTURE_MANIFEST.md) describes the relationship to the existing runtime and GIS work.
 
 ## Premise

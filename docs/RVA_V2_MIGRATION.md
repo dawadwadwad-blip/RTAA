@@ -1,5 +1,9 @@
 # RVA v2 — implementation migration and next engineering handoff
 
+> **Campaign status.** [The Pilot](RVA_PILOT_STORY.md) is the active campaign. Mara and v2 mission IDs are historical design or technical fixtures. Use the Pilot story and work-order catalog for new playable content.
+
+> Historical design. The creator adopted [The Pilot](RVA_PILOT_STORY.md) on 25 November 2026. Use that document for current story, systems and next tasks. This file records the earlier campaign or prototype.
+
 **Canonical creator plan:** [v2 Project Plan & Design Handoff](RVA_Project_Plan_and_Design_Handoff_v2.md). The [v2 story contract](RVA_V2_STORY.md) and [v2 gameplay contract](RVA_V2_GAMEPLAY.md) are implementation-focused extractions. This page distinguishes actual code from planned gameplay.
 
 ## Completed in this branch

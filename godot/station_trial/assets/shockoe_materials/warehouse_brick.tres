@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/shockoe_materials/Bricks097_Color.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/shockoe_materials/Bricks097_NormalGL.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/shockoe_materials/Bricks097_Roughness.jpg" id="3"]
+
+[resource]
+resource_name = "warehouse_brick"
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("1")
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.65
+normal_texture = ExtResource("2")
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5

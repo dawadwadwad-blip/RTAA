@@ -16,7 +16,11 @@ FEATURES = re.compile(r"^config/features=PackedStringArray\(([^)]*)\)", re.MULTI
 
 ## Files under these prefixes are produced locally (exports, Blender output) and
 ## are intentionally absent from the repository. They are warnings, not defects.
-DEFAULT_LOCAL_PREFIXES = ("godot/station_trial/assets/", "assets/")
+DEFAULT_LOCAL_PREFIXES = (
+    "assets/rva_gis/", "assets/church_hill_facades/",
+    "audit_renders/", "../../outputs/richmond_free_drive/",
+    "assets/route.json", "assets/shockoe.glb", "pilot_work_orders_data.gd",
+)
 SKIP_PARTS = {".godot"}
 SOURCE_SUFFIXES = (".tscn", ".tres", ".gd")
 
@@ -90,8 +94,8 @@ def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
             repo_relative = target.relative_to(ROOT).as_posix() if target.is_relative_to(ROOT) else relative
             candidates = (relative, repo_relative)
             if any(candidate.startswith(prefix) for candidate in candidates for prefix in local_prefixes):
-                if repo_relative not in result["missing_local_assets"]:
-                    result["missing_local_assets"].append(repo_relative)
+                if relative not in result["missing_local_assets"]:
+                    result["missing_local_assets"].append(relative)
             else:
                 owner = path.relative_to(project_directory).as_posix()
                 result["problems"].append(f"{owner} references a missing file: {reference}")

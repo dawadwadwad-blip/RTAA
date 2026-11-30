@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/shockoe_materials/Asphalt033_Color.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/shockoe_materials/Asphalt033_NormalGL.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/shockoe_materials/Asphalt033_Roughness.jpg" id="3"]
+
+[resource]
+resource_name = "asphalt"
+albedo_color = Color(0.68, 0.77, 0.89, 1)
+albedo_texture = ExtResource("1")
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.52
+normal_texture = ExtResource("2")
+uv1_scale = Vector3(1.6, 1.6, 1.6)
+texture_filter = 5

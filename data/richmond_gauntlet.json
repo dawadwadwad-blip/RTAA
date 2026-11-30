@@ -1,0 +1,140 @@
+{
+  "schema": "rva-gauntlet/1",
+  "design": "docs/RVA_PILOT_STORY.md",
+  "backlog": "docs/Church_Hill_Sol_Next_100.md",
+  "levels": {
+    "micro": {
+      "reassess_after_failed_repairs": 2,
+      "verification": [
+        "deterministic"
+      ]
+    },
+    "standard": {
+      "reassess_after_failed_repairs": 3,
+      "verification": [
+        "functional",
+        "regression",
+        "targeted_review"
+      ]
+    },
+    "deep": {
+      "reassess_after_failed_repairs": 5,
+      "verification": [
+        "functional",
+        "regression",
+        "visual",
+        "performance",
+        "independent_review"
+      ]
+    }
+  },
+  "policy": {
+    "weekly_reserve": 10,
+    "observation_max_age_seconds": 900,
+    "bands": [
+      [
+        75,
+        "complex"
+      ],
+      [
+        40,
+        "standard"
+      ],
+      [
+        20,
+        "small"
+      ],
+      [
+        10,
+        "finish"
+      ],
+      [
+        5,
+        "checkpoint"
+      ],
+      [
+        0,
+        "offline"
+      ]
+    ]
+  },
+  "offline": {
+    "targets": [
+      "context",
+      "world-index",
+      "photo-quality"
+    ],
+    "limit": 8
+  },
+  "active": {
+    "id": "church-hill-playable-route",
+    "level": "deep",
+    "iteration": 2,
+    "objective": "Show geographically specific, simplified facades and a working trip to the Church Hill work point at normal player height.",
+    "baseline": "outputs/development/20261129-095142-build-97uhm0eu/summary.json",
+    "acceptance": [
+      "Two geographically anchored street-facing treatments with labeled inferred details.",
+      "Existing visual controls and collision probes preserve scope.",
+      "Play through the selected route and both work-order branches with save restoration.",
+      "Compare repeated camera traversals and publish an independently reviewed, verified offline Windows candidate."
+    ],
+    "evidence": {
+      "controls": "outputs/facades/church_hill/playable-slice/masonry-review.json",
+      "second_frontage": "outputs/facades/church_hill/playable-slice/second-frontage.json",
+      "collisions": "outputs/facades/church_hill/playable-slice/ground-collider-parity.json",
+      "driving": "outputs/facades/church_hill/playable-slice/route-playtest.json",
+      "saved_choices": "outputs/facades/church_hill/playable-slice/pre-change-saves.json",
+      "visual": "outputs/facades/church_hill/playable-slice/work-order-notices.jpg",
+      "coverage": "outputs/facades/church_hill/playable-slice/coverage-study.json",
+      "performance": "outputs/facades/church_hill/playable-slice/frozen-performance.json",
+      "release": "outputs/facades/church_hill/playable-slice/early-stall-photo-opaque-cutout/release-verification.json",
+      "early_stall_fixed_gis": "outputs/facades/church_hill/playable-slice/early-stall-gis-frozen-corrected/routes.json",
+      "early_photo_opaque": "outputs/facades/church_hill/playable-slice/early-stall-photo-opaque/routes.json",
+      "cutout_comparison": "outputs/facades/church_hill/playable-slice/early-stall-photo-opaque-cutout/cutout-comparison.json",
+      "cutout_package_benchmark": "outputs/facades/church_hill/playable-slice/full-stall-opaque-packaged/routes.json",
+      "cutout_checkpoint": "outputs/facades/church_hill/playable-slice/early-stall-photo-opaque-cutout/git-checkpoint.json",
+      "continuous_porch_care": "outputs/facades/church_hill/playable-slice/first-visit-porch_care-42a8c7f4/report.json",
+      "continuous_clear_forecourt": "outputs/facades/church_hill/playable-slice/first-visit-clear_forecourt-fbf2004b/report.json",
+      "vulkan_rendered_clear_forecourt": "outputs/facades/church_hill/playable-slice/vulkan-first-visit-clear_forecourt-19026a80/report.json",
+      "vulkan_rendered_porch_care": "outputs/facades/church_hill/playable-slice/vulkan-first-visit-porch_care-678801e9/report.json",
+      "late_stall_renderer_comparison": "outputs/facades/church_hill/playable-slice/late-stall-renderer-comparison.json",
+      "holdout_acquisition_plan": "outputs/facades/church_hill/playable-slice/holdout-acquisition-plan.json",
+      "navigation_release": "outputs/development/20261129-154432-build-5lfs69o7/summary.json",
+      "work_input_overlap": "outputs/facades/church_hill/playable-slice/interaction-overlap-clear_forecourt-599fb476/report.json",
+      "local_guidance_relaunch": "outputs/facades/church_hill/playable-slice/guidance-relaunch/1-after/relaunch.json",
+      "stationary_late_opengl": "outputs/facades/church_hill/playable-slice/stationary-stall-control/late-site/routes.json",
+      "stationary_late_vulkan": "outputs/facades/church_hill/playable-slice/stationary-stall-control/late-site-vulkan/routes.json",
+      "stationary_landmark_only": "outputs/facades/church_hill/playable-slice/stationary-stall-control/landmark/routes.json",
+      "stationary_without_landmark": "outputs/facades/church_hill/playable-slice/stationary-stall-control/all-except-landmark/routes.json",
+      "station_glazing_opaque_diagnostic": "outputs/facades/church_hill/playable-slice/stationary-stall-control/material-opaque/routes.json",
+      "moving_glazing_control": "outputs/facades/church_hill/playable-slice/moving-stall-glazing-comparison.json",
+      "moving_without_hybrid_overlays": "outputs/facades/church_hill/playable-slice/moving-stall-hybrid-overlays-hidden/routes.json",
+      "shared_material_invalidation": "outputs/facades/church_hill/playable-slice/shared-material-invalidation/report.json",
+      "north21_released_mobility": "outputs/facades/church_hill/playable-slice/north21-approach-views/released-hybrid/report.json",
+      "north21_shutter_projection": "outputs/facades/church_hill/playable-slice/north21-approach-views/shutter-source-analysis.json",
+      "north21_streaming_packaged": "outputs/automation/opencode-s2-632-packaged.json",
+      "east_main_parked_repeat": "outputs/facades/church_hill/playable-slice/historical-parked-repeat-1/profile.json",
+      "development_roof_example": "outputs/facades/church_hill/playable-slice/development-validation/2216-grace-roof-evidence.json",
+      "development_roof_plane": "outputs/facades/church_hill/playable-slice/development-validation/2216-grace-main-roof-plane.json",
+      "holdout_roof_crosscheck": "outputs/facades/church_hill/playable-slice/holdout-roof-crosscheck.json",
+      "holdout_roof_scratch_render": "outputs/facades/church_hill/playable-slice/holdout-roof-render/evidence.json",
+      "holdout_relaxed_camera_screen": "outputs/facades/church_hill/playable-slice/holdout-relaxed-screen/report.json",
+      "holdout_camera_overlap": "outputs/facades/church_hill/playable-slice/holdout-relaxed-screen/angular-overlap.json",
+      "holdout_camera_overlap_visual": "outputs/facades/church_hill/playable-slice/holdout-relaxed-screen/wall-bearing-comparison.png",
+      "holdout_roof_cell_validation": "outputs/facades/church_hill/playable-slice/holdout-roof-cell-validation.json",
+      "holdout_validation": "outputs/facades/church_hill/playable-slice/heldout-validation.json"
+    },
+    "failed_approaches": [
+      "Scope-wide tint changed unrelated terrain. The local finish targets the school lawn.",
+      "The Church Hill sign post hid letters in the first close render. The text now sits in front of the post.",
+      "Holding the photographic PackedScene early, removing textures, and replacing alpha scissor with explicit shader discard each retained the early stall."
+    ],
+    "remaining": [
+      "Independent visual review after approval review blocked the requested handoff",
+      "Expand the held-out façade validation with usable in-bounds source coverage. The original and supplemental image review yielded zero qualifying reconstructions. A relaxed sweep added nine crop pairs from seven panoramas on five holdouts, with no further qualifying walls."
+    ],
+    "next": "Vulkan Mobile peaked at 237 ms and 73 ms across two matched runs and passed both rendered Church Hill work orders. Investigate the remaining Compatibility stall and retain the verified default pending broader renderer validation. Continue the held-out facade study.",
+    "best_verified_package": "outputs/development/20261129-211049-build-ez6dsusp/RVA-Richmond-Free-Drive-Windows.zip",
+    "best_verified_git_checkpoint": "15841d96efade20ea8e90eb5fe2daf375fb2041a"
+  }
+}

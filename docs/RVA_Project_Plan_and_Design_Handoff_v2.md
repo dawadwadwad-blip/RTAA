@@ -1,5 +1,9 @@
 # RVA: Aggressive Altruism — Project Plan & Design Handoff (v2)
 
+> **Campaign status.** [The Pilot](RVA_PILOT_STORY.md) is the active campaign. Mara and v2 mission IDs are historical design or technical fixtures. Use the Pilot story and work-order catalog for new playable content.
+
+> Historical design. The creator adopted [The Pilot](RVA_PILOT_STORY.md) on 25 November 2026. Use that document for current story, systems and next tasks. This file records the earlier campaign or prototype.
+
 Nov 18, 2026 · @Dank
 
 This document consolidates the final recommendations from the creative direction review into one plan. It replaces the provisional premise, factions and mechanics in the original handoff wherever they differ. Companion document: the Creative Direction Review, which holds the critique and the reasoning behind each change.

@@ -1,5 +1,9 @@
 # RVA: Aggressive Altruism — Narrative and World Contract (v2)
 
+> **Campaign status.** [The Pilot](RVA_PILOT_STORY.md) is the active campaign. Mara and v2 mission IDs are historical design or technical fixtures. Use the Pilot story and work-order catalog for new playable content.
+
+> Historical design. The creator adopted [The Pilot](RVA_PILOT_STORY.md) on 25 November 2026. Use that document for current story, systems and next tasks. This file records the earlier campaign or prototype.
+
 **Status:** Working design direction, adopted from the creator's Nov 18, 2026 *Project Plan & Design Handoff (v2)*. Not a claim that all systems are implemented. This supersedes the older faction-and-story outline wherever they conflict. Companion: [Gameplay Contract](RVA_V2_GAMEPLAY.md), [Architecture Manifest](../ARCHITECTURE_MANIFEST.md), [Development State](../DEV_STATE.md).
 
 ## Premise and core promise

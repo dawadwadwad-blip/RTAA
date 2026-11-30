@@ -1,6 +1,7 @@
 import json
 import os
 import tempfile
+import time
 
 
 def write_text(path, text):
@@ -11,7 +12,15 @@ def write_text(path, text):
             output.write(text)
             output.flush()
             os.fsync(output.fileno())
-        os.replace(staging, path)
+        # OneDrive or an open dashboard can briefly hold the destination on Windows.
+        for attempt in range(8):
+            try:
+                os.replace(staging, path)
+                break
+            except PermissionError:
+                if os.name != "nt" or attempt == 7:
+                    raise
+                time.sleep(min(0.8, 0.05 * 2**attempt))
     finally:
         if os.path.exists(staging):
             os.unlink(staging)

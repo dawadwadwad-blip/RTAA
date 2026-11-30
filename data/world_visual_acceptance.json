@@ -1,0 +1,56 @@
+{
+  "reviews": [
+    {
+      "accepted_intervals_m": [
+        [
+          2.642,
+          18.557
+        ]
+      ],
+      "correction_minutes": 0,
+      "evidence": [
+        "outputs/facades/church_hill/world-pipeline/after/way-252837453.png",
+        "outputs/facades/church_hill/openfacades/osm_way_252837453_0.jpg",
+        "docs/Richmond_Street_References.md"
+      ],
+      "geometry_signature": "bae07f47cae04d84c4c79bfc9129c37f2ac3d5fd3a43123f5051065040d4b505",
+      "profile_signature": "4471e9e7c48b000dbbd966b6f515b896759b62e1fde8c951044a00b8a2158e8e",
+      "reviewer": "Codex street-view comparison, 2026-11-27",
+      "status": "plausible",
+      "wall_id": "osm/way/252837453/ring/0/edge/5"
+    },
+    {
+      "accepted_intervals_m": [
+        [
+          1.512,
+          7.858
+        ]
+      ],
+      "correction_minutes": 0,
+      "evidence": [
+        "outputs/facades/church_hill/world-pipeline/after/way-746447658.png",
+        "outputs/facades/church_hill/openfacades/osm_way_746447658_1.jpg",
+        "outputs/facades/church_hill/ten-building-batch/pose-trials/report.json"
+      ],
+      "geometry_signature": "2df0abbf876bb65f6b6e008770f0e008aac679cbda83423925cfc3b62f8a8865",
+      "profile_signature": "37c72c12239736457d2f6567cedecf8d25e9d5febcd68f78764c48f71ac2be2b",
+      "reviewer": "Codex street-view comparison, 2026-11-27",
+      "status": "plausible",
+      "wall_id": "osm/way/746447658/ring/0/edge/0"
+    },
+    {
+      "accepted_intervals_m": [],
+      "correction_minutes": 0,
+      "evidence": [
+        "outputs/facades/church_hill/world-pipeline/after/way-207771778.png",
+        "outputs/facades/church_hill/ten-building-batch/review-renders/grid-trials.jpg"
+      ],
+      "geometry_signature": "3ac5dc415cdfe7adbc4c5eb799799eb51a9298bc7fba2eb338ae6f6449cdcf6b",
+      "profile_signature": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "reviewer": "Codex street-view comparison, 2026-11-27",
+      "status": "rejected",
+      "wall_id": "osm/way/207771778/ring/0/edge/8"
+    }
+  ],
+  "schema": "rva-world-acceptance/1"
+}

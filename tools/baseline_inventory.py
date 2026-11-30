@@ -17,8 +17,11 @@ REFERENCE_LENGTH = 2058.072
 
 
 def sha256(path):
+    h = hashlib.sha256()
     with path.open("rb") as file:
-        return hashlib.file_digest(file, "sha256").hexdigest()
+        for chunk in iter(lambda: file.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def read_member(archive, name):

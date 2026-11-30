@@ -1,5 +1,7 @@
 # Church Hill driving playtest
 
+> Historical design. The creator adopted [The Pilot](RVA_PILOT_STORY.md) on 25 November 2026. Use that document for current story, systems and next tasks. This file records the earlier campaign or prototype.
+
 Mara takes a forged striping job, hauls a cornice uphill, then chooses how to handle the stakes at two occupied homes. This test puts the three shortened jobs on one practice road. Its order is Night Shift (`M01`), Hill Climb (`M13`), then Survey Stakes (`M04`). The campaign order remains in the [mission outline](RVA_Mission_Beats.md).
 
 ## Make the level

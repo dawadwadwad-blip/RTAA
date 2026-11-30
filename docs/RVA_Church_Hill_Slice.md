@@ -1,5 +1,7 @@
 # Church Hill vertical slice checks
 
+> Historical design. The creator adopted [The Pilot](RVA_PILOT_STORY.md) on 25 November 2026. Use that document for current story, systems and next tasks. This file records the earlier campaign or prototype.
+
 The slice tests three jobs from the [v2 mission outline](RVA_Mission_Beats.md). The [driving playtest](RVA_Church_Hill_Playtest.md) gives all three jobs one repeatable level. For manual placement, keep their start and interaction zones apart and provide a walkable or drivable surface.
 
 ## Night Shift verification

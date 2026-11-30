@@ -1,5 +1,7 @@
 # Godot 4 Work Order core
 
+> **Campaign status.** [The Pilot](RVA_PILOT_STORY.md) is the active campaign. Mara and v2 mission IDs are historical design or technical fixtures. Use the Pilot story and work-order catalog for new playable content.
+
 **Engine target: Godot 4 (GDScript).** The Unreal material in this repository is historical; nothing here adds or extends Unreal C++, Blueprints or Unreal assets.
 
 `godot/gameplay_core/` is a standalone, asset-free Godot 4 project. It holds the campaign rules that previously existed only inside the Unreal `RVACivic` plugin, rewritten as engine-free GDScript plus mission data. It loads headless, so gameplay logic can be verified on any machine without an editor, GPU or target PC.

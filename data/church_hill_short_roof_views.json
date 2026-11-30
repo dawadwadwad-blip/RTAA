@@ -1,0 +1,97 @@
+[
+  {
+    "building_id": "osm/way/365615576",
+    "camera_review": "repositioned_on_visible_side",
+    "fov": 70,
+    "ground_clearance_m": 1.65,
+    "horizontal_fov": true,
+    "name": "wrva-street",
+    "original_footprints": [
+      "osm/way/746447755"
+    ],
+    "original_issues": [
+      "inside footprint clearance"
+    ],
+    "original_position": [
+      -42.81087102618185,
+      46.708723341099706,
+      -118.16048506105726
+    ],
+    "position": [
+      -55.5012142516527,
+      47.274782179835874,
+      -105.89953189058062
+    ],
+    "target": [
+      -64.1139974076359,
+      49.0,
+      -135.17528920457698
+    ]
+  },
+  {
+    "name": "wrva-elevated",
+    "position": [
+      -99.20602106647681,
+      69.36110347322544,
+      -128.20803616025634
+    ],
+    "target": [
+      -81.95040593791055,
+      50.0,
+      -131.0600085540209
+    ],
+    "fov": 61,
+    "wall_id": "osm/way/365615576/ring/0/edge/3",
+    "shell_clear_rays": 5,
+    "requested_side": -1
+  },
+  {
+    "building_id": "osm/way/371544517",
+    "camera_review": "retained",
+    "fov": 70,
+    "ground_clearance_m": 1.808087340253472,
+    "horizontal_fov": true,
+    "name": "painted-storefront-street",
+    "position": [
+      -134.63518740838433,
+      27.593660035035207,
+      -196.21428932335405
+    ],
+    "target": [
+      -144.7680239228066,
+      29.0,
+      -204.09088060306385
+    ]
+  },
+  {
+    "name": "painted-storefront-elevated",
+    "position": [
+      -142.6334713770235,
+      50.12774114379777,
+      -192.17225293754416
+    ],
+    "target": [
+      -144.7680239228066,
+      30.0,
+      -204.09088060306385
+    ],
+    "fov": 61,
+    "wall_id": "osm/way/371544517/ring/0/edge/2",
+    "shell_clear_rays": 5,
+    "requested_side": -1
+  },
+  {
+    "name": "commerce-corner-1",
+    "position": [
+      -173.21246247056916,
+      24.649393356854027,
+      -126.60125298456461
+    ],
+    "target": [
+      -181.88947356055,
+      32.900222013555926,
+      -151.02686266258272
+    ],
+    "fov": 72
+  }
+]

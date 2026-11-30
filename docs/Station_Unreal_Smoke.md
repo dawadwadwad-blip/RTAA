@@ -1,5 +1,7 @@
 # Main Street Station Unreal smoke test
 
+> **Legacy Unreal prototype.** Use the [Godot integration instructions](../README.md) for current development.
+
 This test scene brings the station exterior and its approach into Unreal at the same coordinates as the pilot. It contains a local terrain patch, connecting streets, sidewalks, the stairs, three I-95 surfaces and the Bellwood rail span. It uses gray geometry for placement and collision. The station material maps, neighboring buildings, viaduct supports and World Partition setup are outside this fixture. [East Main Street preview](Station_Approach_Preview.md) · [Terrain and axis contract](Pilot_Data_Contract.md)
 
 ## Build the station package

@@ -1,46 +1,32 @@
-# Richmond Open World · RVA: Aggressive Altruism
+# RVA: Aggressive Altruism
 
-An offline open-world civic sandbox set in real Richmond, Virginia. **The project targets Godot 4 with GDScript.** The Unreal Engine material in this repository is historical reference from an earlier phase and is not developed further; no Unreal C++, Blueprints or Unreal assets are added here. The graphical target is late PS2 to early PS3, with authentic Richmond geography and individual building façades.
+An offline civic open-world game set on real Richmond streets. **Godot 4.7.2 and GDScript are authoritative.** The art target is late PS2 to early PS3, with simplified but recognizable streets, building proportions, rooflines and façade details at walking and driving distance.
 
-## Start here
+**[The Pilot](docs/RVA_PILOT_STORY.md) is the active campaign.** It follows Ren Marlowe, a kei truck and a one-dollar budget through neighborhood work orders in Bichmond. Current playable scope is Church Hill and Shockoe. Geographic expansion requires owner review.
 
-- **[Godot work-order core](docs/Godot_Work_Order_Core.md)** — the engine-free Work Order lifecycle, campaign ledger, Hi-Vis work zone and mission data, with a headless engine test suite. This is the current gameplay code.
-- **[Architecture manifest](ARCHITECTURE_MANIFEST.md)** — civic tools, street play and the engine contract.
-- **[Campaign plan](docs/RVA_Campaign.md)** and **[mission beats](docs/RVA_Mission_Beats.md)** — story and the first playable slice. The [v2 design handoff](docs/RVA_Project_Plan_and_Design_Handoff_v2.md) is the source design; the [gameplay contract](docs/RVA_V2_GAMEPLAY.md) states intended systems.
-- **[Pilot data contract](docs/Pilot_Data_Contract.md)** — east-side coverage, source licences, projection grids and three street controls. GIS, terrain and façade content applies to either engine.
-- **[Remote Gauntlet modules](docs/Remote_Gauntlet_Modules.md)** — interfaces, configuration and limits for the slice director, the stripe, Cold Patch pothole, Hill Climb delivery and Survey Stakes swap drivers, authored road states, the project checker and the façade generator.
-- **[Freebuff handoff](ai_coordination/FREEBUFF_HANDOFF.md)** — what was built remotely, what needs local verification, and the next action.
-- **[DEV_STATE.md](DEV_STATE.md)** — work completed and the evidence for each run.
+| Path | Purpose |
+| --- | --- |
+| [godot/station_trial](godot/station_trial/project.godot) | Current game source, scenes, work orders, driving, walking, saves and offline streaming |
+| [godot/gameplay_core](godot/gameplay_core/project.godot) | Godot fixture project for the portable Work Order and Freebuff systems. Integration into the playable game is pending |
+| [DEV_STATE.md](DEV_STATE.md) | Verified local checkpoint, remote status and known gaps |
+| [Remote task queue](docs/Remote_Development_Queue.md) | Source-only tasks, owner-machine tasks and acceptance commands |
+| [Architecture](ARCHITECTURE_MANIFEST.md) | Runtime and offline content pipeline boundaries |
+| [Remote modules](docs/Remote_Gauntlet_Modules.md) | Freebuff systems and fixture interfaces |
+| [Windows game setup](docs/Richmond_Offline_Free_Drive.md) | Instructions for a machine with the offline GIS bundle and authoring cache |
 
-## Check the gameplay core
+## Verify a fresh checkout
 
-Use Python 3.11+. The mission-data audit and its tests always run; the engine cases run when a Godot 4 binary is configured and skip otherwise.
+Use Python 3.11+ and Godot 4.7.2. Run from repository root.
 
-```shell
-python tools/mission_contract.py
-python -m unittest tests.test_mission_contract -v
-GODOT=/path/to/godot python -m unittest tests.test_godot_work_order -v
-```
-
-The engine runner reads its expectations from mission data, so a new case needs no GDScript:
-
-```shell
+```sh
+python -m unittest discover -s tests -p 'test_mission_contract.py' -v
+python -m unittest discover -s tests -p 'test_facade_layout.py' -v
 godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd
+godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd
 ```
 
-Mission definitions live beside the Godot project in `godot/gameplay_core/missions/`; the contract is described in [the core document](docs/Godot_Work_Order_Core.md).
+Before opening the playable project, run `python tools/compile_pilot_work_orders.py` to generate the catalog from the checked-in Pilot data.
 
-## Run the first-drive audit
+The source checkout includes lightweight art and source fixtures. The full Richmond scene requires the separately prepared offline GIS bundle and generated bake. These are excluded from GitHub along with photos, caches and packaged builds. Report any test requiring these dependencies as local-only.
 
-The original Unreal prototype audit remains as a historical record. Place `Richmond_Unreal_First_Drive.zip` and optional `Richmond_Driving_Test.html` in `inputs/`, keeping the original download notices with both files.
-
-```shell
-python tools/run_task.py S0-01 -- python -m unittest discover -s tests -v
-python tools/run_task.py S0-01 -- python tools/baseline_inventory.py --bundle inputs/Richmond_Unreal_First_Drive.zip --html inputs/Richmond_Driving_Test.html
-```
-
-`reports/baseline.json` gives the exact bundle hash, member list, route length and data counts. Attempts and their logs accumulate in `reports/runs/` and the runner refreshes `DEV_STATE.md` automatically.
-
-## Historical Unreal material
-
-[Richmond Open World Architecture](docs/Richmond_Open_World_Architecture.md), [the Sol execution manifest schema](docs/Sol_Execution_Manifest.schema.json), the [S0-01 prompt](docs/Sprint_0_Task_1_Sol_Prompt.md), the `RVACivic` plugin and the `S1-1x` Unreal cards record how the project was prototyped. Keep their engine-independent geography, campaign and gameplay content; do not build on their engine code.
+The UE5 plugin under `Plugins/RVACivic` and the Unreal audit and integration references are legacy. See the [legacy index](docs/Legacy_Unreal.md).

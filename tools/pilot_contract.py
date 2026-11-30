@@ -51,8 +51,11 @@ def union_bounds(bounds):
 
 
 def audit_osm_capture(path, controls):
+    h = hashlib.sha256()
     with path.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            h.update(chunk)
+    digest = h.hexdigest()
     capture = controls["capture"]
     if digest != capture["sha256"] or path.stat().st_size != capture["bytes"]:
         raise ValueError("OSM capture bytes differ from the locked response.")

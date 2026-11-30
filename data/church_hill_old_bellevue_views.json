@@ -1,0 +1,6 @@
+[
+  {"name": "old-bellevue-street", "position": [-9.037294342325529, 40.6109713115062, -210.98370150511], "target": [13.981, 45, -233.56], "fov": 69, "horizontal_fov": true},
+  {"name": "old-bellevue-front-roof", "position": [-29.019, 80, -275.56], "target": [13.981, 46, -233.56], "fov": 54},
+  {"name": "old-bellevue-rear-roof", "position": [59.981, 79, -198.56], "target": [13.981, 46, -233.56], "fov": 53},
+  {"name": "old-bellevue-overhead", "position": [13.981, 116, -220.56], "target": [13.981, 47, -233.56], "fov": 48}
+]

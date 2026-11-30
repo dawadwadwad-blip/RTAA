@@ -1,0 +1,92 @@
+{
+  "schema": "rva-church-hill-roof-reviews/1",
+  "reviews": [
+    {
+      "building_id": "osm/way/207771778",
+      "front_edges": [
+        7,
+        8
+      ],
+      "source_ids": [
+        "1091679762329339",
+        "526589390144358"
+      ],
+      "review_note": "Two source views show the same corner with light masonry piers and stacked window bays. Apply a measured height only to the front block that passes the LiDAR gates.",
+      "visual_grid_rows": 4,
+      "short_base_glazing": true
+    }
+  ],
+  "lower_reviews": [
+    {
+      "building_id": "osm/way/365615576",
+      "source_ids": [
+        "8946950092004657"
+      ],
+      "review_note": "Use the coherent class-6 roof band. Cached street imagery is tree-obscured, so retain conservative wall finishes."
+    },
+    {
+      "building_id": "osm/way/371544517",
+      "source_ids": [
+        "1085720859260273"
+      ],
+      "review_note": "The cached crop supports a low painted masonry frontage. Use measured roof height and retain estimated detailing. A roll-up opening is visible in the photo. Its size and position are procedural estimates.",
+      "shutter_edge": 2
+    }
+  ],
+  "split_reviews": [
+    {
+      "building_id": "osm/way/252837453",
+      "axis_edge": 0,
+      "high_front_edges": [
+        4,
+        5
+      ],
+      "source_ids": [
+        "1224731928777903",
+        "1556557608567990"
+      ],
+      "review_note": "Two coherent LiDAR levels. A footprint-aligned L-shaped seam fits the lower rear region. Cached imagery supports retaining the upper metal band on the street corner."
+    }
+  ],
+  "blue_roof_review": {
+    "building_id": "osm/way/746447658",
+    "source_ids": [
+      "3788059554801533",
+      "1970510093416374"
+    ],
+    "review_note": "Four sections from half-metre LiDAR medians. The photographed main wall retains a level cornice. Higher rear-edge returns remain ambiguous."
+  },
+  "school_roof_review": {
+    "building_id": "osm/way/266890325",
+    "axis_edge": 4,
+    "masonry_base_edges": [4, 7],
+    "source_ids": ["1074270747130076", "535678799108764"],
+    "pitch_training_x_m": [[25.5, 34.1], [36.2, 44.5]],
+    "pitch_training_depth_m": [-35.5, -11.8],
+    "boundary_search_m": [[23.2, 25.6], [45.0, 47.6], [-37.4, -35.5], [-11.8, -8.8]],
+    "retained_pockets_m": [[23.0, 30.7, -46.0, -37.2], [39.4, 45.0, -46.0, -37.2]],
+    "review_note": "Cached ground views support the brick and stone palette and describe only part of the parapet. LiDAR supports a flat perimeter and two interior pitches. The two lower entrance pockets retain the cooked roof. Trim and retaining wall skins are approximations."
+  },
+  "grace_roof_review": {
+    "building_id": "osm/way/365615575",
+    "axis_edge": 11,
+    "source_ids": ["1093128462223955", "1241191330646511"],
+    "continued_brick_edge": 6,
+    "center_training_x_m": [0, 38],
+    "center_training_z_m": [-12.7, -0.8],
+    "ridge_search_m": [-9, -5],
+    "hip_training_x_m": [[-1.5, 2.4], [35.2, 38.9]],
+    "hip_training_z_m": [-9.8, -4.7],
+    "extent_search_m": [[-2.7, -0.8], [37.8, 39.6], [-14.4, -12.8]],
+    "review_note": "LiDAR supports four pitches on the main roof. Ground crops show the brick boundary wall and vegetation. Dormitory facade openings and low attached sections retain their previous visual treatment."
+  },
+  "old_bellevue_roof_review": {
+    "building_id": "osm/way/746447569",
+    "axis_edge": 0,
+    "service_edge": 2,
+    "frontage_edge": 7,
+    "source_ids": ["2306959343018147", "1180981862977850"],
+    "cut_search_m": [[0, 1.6], [-0.4, 1.75], [-20, -18]],
+    "review_note": "The half-metre survey supports a lower side return, the main school roof and a higher rear service wing. The cached crops are tree-obstructed. Opening placement and details remain on the existing treatment."
+  }
+}

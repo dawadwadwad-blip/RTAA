@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/shockoe_materials/PavingStones005_Color.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/shockoe_materials/PavingStones005_NormalGL.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/shockoe_materials/PavingStones005_Roughness.jpg" id="3"]
+
+[resource]
+resource_name = "granite_setts"
+albedo_color = Color(0.79, 0.77, 0.75, 1)
+albedo_texture = ExtResource("1")
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.75
+normal_texture = ExtResource("2")
+uv1_scale = Vector3(3.2, 3.2, 3.2)
+texture_filter = 5

@@ -1,0 +1,15 @@
+{
+  "schema": "rva-facade-config/1",
+  "area": "church_hill",
+  "upstreams": {
+    "orthofacade": {"url": "https://github.com/louis-e/orthofacade.git", "revision": "a24e4ca349a1ceecec5c64517e62b6828f4aebac", "license": "Apache-2.0"},
+    "OpenFACADES": {"url": "https://github.com/seshing/OpenFACADES.git", "revision": "d382d821f5ba128c0cfbf0fb9115fe36e35f8460", "license": "MIT"}
+  },
+  "maximum_raw_download_gb": 1.5,
+  "pixels_per_metre": 32,
+  "semantic_model": {"id": "openmmlab/upernet-convnext-tiny", "revision": "876ffc56b819a829448f7e81e9f8606deef6fb65", "license": "MIT (model card)", "training": false},
+  "detection_model": {"id": "IDEA-Research/grounding-dino-tiny", "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71", "license": "Apache-2.0 (model card)", "training": false},
+  "workers": 2,
+  "quality": {"max_missing_fraction": 0.15, "max_plane_offset_m": 1.0, "max_plane_angle_deg": 5.0, "max_multiview_disagreement_m": 0.45, "min_effective_ppm": 16, "max_height_difference_m": 1.2},
+  "policy": "Only existing Church Hill building IDs; imagery buffer is acquisition-only. Default scene geometry and collision are immutable."
+}

@@ -11,3 +11,17 @@ __pycache__/
 /godot/station_trial/assets/*.png
 /godot/station_trial/assets/route.json
 /godot/gameplay_core/.godot/
+
+# Machine-local runtimes, source datasets and capture output
+.env
+.env.*
+/.tools/
+/reports/runs/
+/reports/architecture-review/
+/godot/station_trial/assets/rva_gis/
+/godot/station_trial/assets/church_hill_facades/
+/godot/station_trial/audit_renders/
+*.copc.laz
+*.pck
+*.zip
+/godot/station_trial/pilot_work_orders_data.gd

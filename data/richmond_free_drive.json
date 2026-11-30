@@ -1,0 +1,378 @@
+{
+  "schema": "rva-free-drive-area/1",
+  "name": "Shockoe and Church Hill opening",
+  "streets": [
+    "East Main Street",
+    "East Franklin Street",
+    "East Grace Street",
+    "North 18th Street",
+    "North 19th Street",
+    "North 20th Street",
+    "North 21st Street",
+    "East Broad Street",
+    "North 22nd Street",
+    "North 23rd Street"
+  ],
+  "corners": [
+    [
+      "East Main Street",
+      "North 21st Street"
+    ],
+    [
+      "East Main Street",
+      "North 18th Street"
+    ],
+    [
+      "East Grace Street",
+      "North 18th Street"
+    ],
+    [
+      "East Grace Street",
+      "North 21st Street"
+    ]
+  ],
+  "perimeter_streets": [
+    "East Main Street",
+    "North 18th Street",
+    "East Grace Street",
+    "North 21st Street"
+  ],
+  "road_width_m": {
+    "East Main Street": 14.7,
+    "North 18th Street": 10.0,
+    "North 21st Street": 9.0,
+    "East Broad Street": 12.0,
+    "North 22nd Street": 8.0,
+    "North 23rd Street": 8.0
+  },
+  "default_road_width_m": 8.0,
+  "sidewalk_width_m": 1.8,
+  "tile_m": 126,
+  "street_detail": {
+    "sett_way": 1121026530,
+    "twentieth_corner_walk_xz_m": [
+      [
+        -291.28,
+        -139.59
+      ],
+      [
+        -299.18,
+        -129.9
+      ],
+      [
+        -309.35,
+        -137.9
+      ],
+      [
+        -301.85,
+        -148.19
+      ]
+    ],
+    "nineteenth_crossing": {
+      "junction_node": "49616199",
+      "north_node": "14363684007",
+      "center_m": 6.35,
+      "width_m": 2.5,
+      "line_width_m": 0.15,
+      "ramp_run_m": 1.5,
+      "corner_walk_xz_m": [
+        [
+          -369.6,
+          -201.8
+        ],
+        [
+          -379.5,
+          -209.85
+        ],
+        [
+          -386.1,
+          -201.2
+        ],
+        [
+          -377.4,
+          -192.4
+        ]
+      ],
+      "west_corner_walk_xz_m": [
+        [
+          -385.65,
+          -216.7
+        ],
+        [
+          -393.5,
+          -207.2
+        ],
+        [
+          -387.1,
+          -201.9
+        ],
+        [
+          -379.55,
+          -211.6
+        ]
+      ]
+    },
+    "franklin_crossing": {
+      "junction_node": "49619589",
+      "toward_main_node": "49615895",
+      "awning_corner_walk_xz_m": [
+        [
+          -483.68,
+          -270.02
+        ],
+        [
+          -476.94,
+          -264.71
+        ],
+        [
+          -476.0,
+          -262.6
+        ],
+        [
+          -470.4,
+          -265.2
+        ],
+        [
+          -468.8,
+          -267.4
+        ],
+        [
+          -480.7,
+          -274.7
+        ]
+      ],
+      "double_yellow_setback_m": 3.0,
+      "parked_sedan_chainage_m": 39.0,
+      "mapillary_images": [
+        "714232301387829",
+        "1364187411546582"
+      ]
+    },
+    "facades": [
+      {
+        "id": "osm/way/207696509",
+        "name": "18th Street red storefront",
+        "style": "painted_store",
+        "walls": [
+          0,
+          3
+        ],
+        "entrance_wall": 0
+      },
+      {
+        "id": "osm/way/207710039",
+        "name": "18th Street corner awning",
+        "style": "awning_store",
+        "walls": [
+          5,
+          6
+        ],
+        "entrance_wall": 5
+      },
+      {
+        "id": "osm/way/207710034",
+        "name": "18th Street shopfront",
+        "style": "cream_store",
+        "walls": [
+          0
+        ],
+        "entrance_wall": 0
+      },
+      {
+        "id": "osm/way/207693037",
+        "name": "Campbell Building",
+        "style": "feed_store",
+        "walls": [
+          3
+        ],
+        "walk_depths_m": {
+          "3": 9.0
+        }
+      },
+      {
+        "id": "osm/way/207771805",
+        "name": "Shockoe Center",
+        "style": "warehouse",
+        "walls": [
+          0,
+          5
+        ],
+        "entrance_wall": 0,
+        "side_entry_wall": 5,
+        "walk_depths_m": {
+          "0": 11.5,
+          "5": 12.0
+        },
+        "painted_brick": true,
+        "roof_cornice": true,
+        "downspouts": {
+          "0": [
+            -0.37,
+            0.48
+          ],
+          "5": [
+            -0.46
+          ]
+        },
+        "utility_pole_xz_m": [
+          -377.6,
+          -202.2
+        ]
+      },
+      {
+        "id": "osm/way/207771784",
+        "name": "Shockoe Center Annex",
+        "style": "warehouse",
+        "walls": [
+          4
+        ]
+      },
+      {
+        "id": "osm/way/207696511",
+        "name": "Masons Hall",
+        "style": "meeting_hall",
+        "walls": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "entrance_wall": 2
+      },
+      {
+        "id": "osm/way/266954818",
+        "name": "Craig House",
+        "style": "clapboard_house",
+        "walls": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "entrance_wall": 5
+      },
+      {
+        "id": "osm/way/207693028",
+        "name": "1822 East Franklin",
+        "style": "factory_conversion",
+        "walls": [
+          0,
+          1
+        ],
+        "entrance_wall": 1,
+        "panel_counts": {
+          "0": 3,
+          "1": 4
+        },
+        "walk_finish": "concrete",
+        "walk_depths_m": {
+          "0": 12.2,
+          "1": 8.5
+        }
+      },
+      {
+        "id": "osm/way/207696487",
+        "name": "14 North 19th",
+        "style": "market_store",
+        "walls": [
+          0,
+          3
+        ],
+        "entrance_wall": 3,
+        "walk_finish": "concrete",
+        "walk_depths_m": {
+          "3": 9.2
+        }
+      },
+      {
+        "id": "osm/way/207771789",
+        "name": "2000 East Franklin",
+        "style": "cooperage",
+        "walls": [
+          0,
+          3
+        ],
+        "entrance_wall": 3,
+        "panel_counts": {
+          "0": 3,
+          "3": 5
+        },
+        "walk_finish": "concrete",
+        "walk_depths_m": {
+          "0": 12.2,
+          "3": 13.0
+        }
+      },
+      {
+        "id": "osm/way/746447785",
+        "name": "Birdie's fictional porch",
+        "style": "row_house",
+        "walls": [
+          1
+        ],
+        "entrance_wall": 1,
+        "walk_finish": "concrete",
+        "walk_depths_m": {
+          "1": 11.5
+        },
+        "reference_kind": "fictional"
+      }
+    ]
+  },
+  "extensions": [
+    {
+      "corners": [
+        [
+          "East Broad Street",
+          "North 22nd Street",
+          "5515350462"
+        ],
+        [
+          "East Broad Street",
+          "North 23rd Street"
+        ],
+        [
+          "East Grace Street",
+          "North 23rd Street"
+        ],
+        [
+          "East Grace Street",
+          "North 22nd Street"
+        ]
+      ],
+      "streets": [
+        "East Broad Street",
+        "North 23rd Street",
+        "East Grace Street",
+        "North 22nd Street"
+      ]
+    }
+  ],
+  "connectors": [
+    {
+      "start": [
+        "East Grace Street",
+        "North 21st Street"
+      ],
+      "end": [
+        "East Broad Street",
+        "North 21st Street"
+      ],
+      "street": "North 21st Street"
+    },
+    {
+      "start": [
+        "East Broad Street",
+        "North 21st Street"
+      ],
+      "end": [
+        "East Broad Street",
+        "North 22nd Street",
+        "5515350462"
+      ],
+      "street": "East Broad Street"
+    }
+  ]
+}

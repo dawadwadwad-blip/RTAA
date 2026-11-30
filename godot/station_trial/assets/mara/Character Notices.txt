@@ -1,0 +1,35 @@
+On-foot prototype
+
+Worker model and Idle/Walk clips by Quaternius, CC0 1.0.
+https://poly.pizza/m/Yg2bQZO6Hj
+https://creativecommons.org/publicdomain/zero/1.0/
+Original GLB SHA-256:
+9c28614f465b7dc105f908c20c22fc045f4b07caf8c5ef0e9f8049eceb6dd38d
+The GLB is unchanged. RVA scales the model in-game and loops two of its clips.
+This worker is temporary art for Mara Bell.
+
+Movement adapted from the Godot demo projects, tag 4.7-6ad6167:
+https://github.com/godotengine/godot-demo-projects/blob/4.7-6ad6167/3d/kinematic_character/player/cubio.gd
+https://github.com/godotengine/godot-demo-projects/blob/4.7-6ad6167/LICENSE.md
+
+Copyright (c) 2014-present Godot Engine contributors.
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

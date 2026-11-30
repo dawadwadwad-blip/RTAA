@@ -1,5 +1,9 @@
 # RVA: Aggressive Altruism mission beats
 
+> **Campaign status.** [The Pilot](RVA_PILOT_STORY.md) is the active campaign. Mara and v2 mission IDs are historical design or technical fixtures. Use the Pilot story and work-order catalog for new playable content.
+
+> Historical design. The creator adopted [The Pilot](RVA_PILOT_STORY.md) on 25 November 2026. Use that document for current story, systems and next tasks. This file records the earlier campaign or prototype.
+
 The [campaign plan](RVA_Campaign.md) defines the v2 story and roster. Missions are numbered by story order. Side favors can change help, shortcuts and epilogue details. Main missions carry the evidence required to finish. Decide methods during play where the route, setup or job target can show the trade-off before the player commits.
 
 ## Act I · Work Orders

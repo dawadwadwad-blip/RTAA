@@ -1,0 +1,461 @@
+{
+  "osm/way/252837453/ring/0/edge/5": {
+    "confidence": {
+      "far_endpoint": "unresolved",
+      "independent_viewpoints": 1,
+      "metric_dimensions": "inferred",
+      "opening_order": "reviewed"
+    },
+    "corner_treatment": {
+      "dimension_status": "Inferred modules, existing OSM shell and terrain",
+      "frontage": "osm/way/252837453/ring/0/edge/0",
+      "return": "osm/way/252837453/ring/0/edge/4",
+      "visual_reference": "User street reference, July 2023 and August 2021"
+    },
+    "dimension_status": "inferred",
+    "family": "metal_upper",
+    "openings": [
+      {
+        "cross_view_x_spread_m": 0.01,
+        "detector_size_estimates_m": [
+          [
+            1.551,
+            1.947
+          ],
+          [
+            1.539,
+            1.942
+          ]
+        ],
+        "detector_supported_axes": [
+          "width",
+          "height"
+        ],
+        "row_fraction": 0.5,
+        "size_m": [
+          1.545,
+          1.944
+        ],
+        "x_m": -10.43
+      },
+      {
+        "cross_view_x_spread_m": 0.009,
+        "detector_size_estimates_m": [
+          [
+            1.552,
+            1.964
+          ],
+          [
+            1.553,
+            1.97
+          ]
+        ],
+        "detector_supported_axes": [
+          "width",
+          "height"
+        ],
+        "row_fraction": 0.5,
+        "size_m": [
+          1.552,
+          1.967
+        ],
+        "x_m": -7.611
+      },
+      {
+        "cross_view_x_spread_m": 0.007,
+        "detector_size_estimates_m": [
+          [
+            1.484,
+            1.915
+          ],
+          [
+            1.496,
+            1.934
+          ]
+        ],
+        "detector_supported_axes": [
+          "width",
+          "height"
+        ],
+        "row_fraction": 0.5,
+        "size_m": [
+          1.49,
+          1.924
+        ],
+        "x_m": -2.73
+      },
+      {
+        "cross_view_x_spread_m": 0.006,
+        "detector_size_estimates_m": [
+          [
+            1.425,
+            1.882
+          ],
+          [
+            1.423,
+            1.897
+          ]
+        ],
+        "detector_supported_axes": [
+          "width",
+          "height"
+        ],
+        "row_fraction": 0.5,
+        "size_m": [
+          1.424,
+          1.89
+        ],
+        "x_m": -0.287
+      },
+      {
+        "cross_view_x_spread_m": 0.003,
+        "detector_size_estimates_m": [
+          [
+            1.513,
+            1.785
+          ],
+          [
+            1.529,
+            1.796
+          ]
+        ],
+        "detector_supported_axes": [
+          "width",
+          "height"
+        ],
+        "row_fraction": 0.5,
+        "size_m": [
+          1.521,
+          1.791
+        ],
+        "x_m": 3.952
+      }
+    ],
+    "roof_treatment": "metal_band",
+    "source_credits": [
+      {
+        "creator": {
+          "id": "461128976844139",
+          "username": "HKocen"
+        },
+        "license": "CC-BY-SA-4.0",
+        "source_id": "1224731928777903",
+        "url": "https://www.mapillary.com/app/?pKey=1224731928777903"
+      },
+      {
+        "creator": {
+          "id": "1075708917342928",
+          "username": "RichmondVA"
+        },
+        "license": "CC-BY-SA-4.0",
+        "source_id": "1556557608567990",
+        "url": "https://www.mapillary.com/app/?pKey=1556557608567990"
+      }
+    ],
+    "source_ids": [
+      "1224731928777903",
+      "1556557608567990"
+    ],
+    "view_registration": [
+      {
+        "crop_to_rectified_pixels": [
+          [
+            8.15820853956376,
+            0.8737259522779558,
+            -1521.643012038279
+          ],
+          [
+            2.518295362556793,
+            5.469679952340854,
+            -999.647843837611
+          ],
+          [
+            0.002496130944888204,
+            0.0007503069177169392,
+            1.0
+          ]
+        ],
+        "projection_status": "provisional",
+        "raster_wh": [
+          1772,
+          1026
+        ],
+        "source_id": "1224731928777903",
+        "wall_size_m": [
+          27.68982064771398,
+          16.03404331390785
+        ]
+      },
+      {
+        "crop_to_rectified_pixels": [
+          [
+            8.158430774070698,
+            0.8729928162899362,
+            -1520.5536793210288
+          ],
+          [
+            2.5194572221092337,
+            5.466730435254203,
+            -998.884379850378
+          ],
+          [
+            0.0024974233766870877,
+            0.0007495546872113074,
+            1.0
+          ]
+        ],
+        "projection_status": "provisional",
+        "raster_wh": [
+          1772,
+          1026
+        ],
+        "source_id": "1556557608567990",
+        "wall_size_m": [
+          27.68982064771398,
+          16.03404331390785
+        ]
+      }
+    ],
+    "visible_interval_from_a_m": [
+      0,
+      19.406
+    ]
+  },
+  "osm/way/746447658/ring/0/edge/0": {
+    "confidence": {
+      "far_endpoint": "unresolved",
+      "independent_viewpoints": 2,
+      "metric_dimensions": "inferred",
+      "opening_order": "reviewed"
+    },
+    "dimension_status": "inferred",
+    "downspout_cross_view_spread_m": 0.46,
+    "downspout_x_m": 0.262,
+    "family": "siding",
+    "foundation": {
+      "dimension_status": "inferred",
+      "height_m": 0.35,
+      "material": "dark_red_brick"
+    },
+    "openings": [
+      {
+        "cross_view_x_spread_m": 0.412,
+        "row_fraction": 0.8,
+        "size_fit": "shared_style_with_template_bounds",
+        "size_m": [
+          0.92,
+          1.43
+        ],
+        "uncorrected_x_m": -4.553,
+        "x_m": -4.334
+      },
+      {
+        "cross_view_x_spread_m": 0.397,
+        "row_fraction": 0.8,
+        "size_fit": "shared_style_with_template_bounds",
+        "size_m": [
+          0.92,
+          1.43
+        ],
+        "uncorrected_x_m": -2.219,
+        "x_m": -2.124
+      },
+      {
+        "cross_view_x_spread_m": 0.353,
+        "detector_size_estimates_m": [
+          [
+            1.29,
+            2.231
+          ],
+          [
+            1.35,
+            2.232
+          ]
+        ],
+        "detector_supported_axes": [
+          "width",
+          "height"
+        ],
+        "row_fraction": 0.51,
+        "size_fit": "shared_style_with_template_bounds",
+        "size_m": [
+          0.92,
+          1.43
+        ],
+        "uncorrected_x_m": -4.334,
+        "x_m": -4.334
+      },
+      {
+        "cross_view_x_spread_m": 0.436,
+        "detector_size_estimates_m": [
+          [
+            1.303,
+            2.239
+          ],
+          [
+            1.347,
+            2.231
+          ]
+        ],
+        "detector_supported_axes": [
+          "width",
+          "height"
+        ],
+        "row_fraction": 0.51,
+        "size_fit": "shared_style_with_template_bounds",
+        "size_m": [
+          0.92,
+          1.43
+        ],
+        "uncorrected_x_m": -2.03,
+        "x_m": -2.124
+      },
+      {
+        "cross_view_x_spread_m": 0.557,
+        "row_fraction": 0.22,
+        "size_fit": "shared_style_with_template_bounds",
+        "size_m": [
+          0.92,
+          1.43
+        ],
+        "uncorrected_x_m": -4.178,
+        "x_m": -4.334
+      },
+      {
+        "cross_view_x_spread_m": 0.266,
+        "row_fraction": 0.8,
+        "size_fit": "shared_style_with_template_bounds",
+        "size_m": [
+          0.828,
+          0.828
+        ],
+        "uncorrected_x_m": 0.841,
+        "x_m": 1.138
+      },
+      {
+        "cross_view_x_spread_m": 0.303,
+        "detector_size_estimates_m": [
+          [
+            1.177,
+            1.31
+          ],
+          [
+            1.194,
+            1.3
+          ]
+        ],
+        "detector_supported_axes": [
+          "width",
+          "height"
+        ],
+        "row_fraction": 0.51,
+        "size_fit": "shared_style_with_template_bounds",
+        "size_m": [
+          0.828,
+          0.828
+        ],
+        "uncorrected_x_m": 1.138,
+        "x_m": 1.138
+      },
+      {
+        "cross_view_x_spread_m": 0.4,
+        "row_fraction": 0.25,
+        "size_m": [
+          0.76,
+          1.28
+        ],
+        "uncorrected_x_m": 1.458,
+        "x_m": 1.138
+      }
+    ],
+    "roof_treatment": "visible_level_cornice",
+    "source_credits": [
+      {
+        "creator": {
+          "id": "461128976844139",
+          "username": "HKocen"
+        },
+        "license": "CC-BY-SA-4.0",
+        "source_id": "3788059554801533",
+        "url": "https://www.mapillary.com/app/?pKey=3788059554801533"
+      },
+      {
+        "creator": {
+          "id": "461128976844139",
+          "username": "HKocen"
+        },
+        "license": "CC-BY-SA-4.0",
+        "source_id": "1970510093416374",
+        "url": "https://www.mapillary.com/app/?pKey=1970510093416374"
+      }
+    ],
+    "source_ids": [
+      "3788059554801533",
+      "1970510093416374"
+    ],
+    "view_registration": [
+      {
+        "crop_to_rectified_pixels": [
+          [
+            1.025166187813484,
+            0.026042661953957297,
+            -42.51125284444405
+          ],
+          [
+            0.04709484677959986,
+            0.9669724325269907,
+            -93.56092758872065
+          ],
+          [
+            0.00012772583249843456,
+            5.757680935458307e-05,
+            1.0
+          ]
+        ],
+        "projection_status": "provisional",
+        "raster_wh": [
+          807,
+          488
+        ],
+        "source_id": "3788059554801533",
+        "wall_size_m": [
+          12.611302404046972,
+          7.626705621739436
+        ]
+      },
+      {
+        "crop_to_rectified_pixels": [
+          [
+            0.8964834047595515,
+            0.025251899434771526,
+            -32.449803775492626
+          ],
+          [
+            -0.036754694614291934,
+            0.9431844760295129,
+            -70.31458641081134
+          ],
+          [
+            -9.205256467469671e-05,
+            5.647231025805294e-05,
+            1.0
+          ]
+        ],
+        "projection_status": "provisional",
+        "raster_wh": [
+          807,
+          488
+        ],
+        "source_id": "1970510093416374",
+        "wall_size_m": [
+          12.611302404046972,
+          7.626705621739436
+        ]
+      }
+    ],
+    "visible_interval_from_a_m": [
+      0.677,
+      10.124
+    ]
+  }
+}

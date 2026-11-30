@@ -1,0 +1,150 @@
+{
+  "reviews": [
+    {
+      "basis": "two cached corner crops and rejected shell alignment",
+      "building_id": "osm/way/207771778",
+      "review": "Both source crops show light structural piers, brick spandrels and dark grouped glazing. The existing shell is too short for the apparent story count. Use a shell-scaled grid for Hybrid and keep the experimental projection in Photo mode.",
+      "source_ids": [
+        "1091679762329339",
+        "526589390144358"
+      ],
+      "walls": {
+        "7": {
+          "geometry_signature": "0ffe5e42f99380daec15a76f09be3c9a0a23418c3987e806c92e402210efb086",
+          "style": "commercial_grid"
+        },
+        "8": {
+          "geometry_signature": "3ac5dc415cdfe7adbc4c5eb799799eb51a9298bc7fba2eb338ae6f6449cdcf6b",
+          "style": "commercial_grid"
+        }
+      }
+    },
+    {
+      "basis": "cached fitted views and supplied street references",
+      "building_id": "osm/way/252837453",
+      "review": "Keep the standing-seam upper story, brick and graded corner join. Details outside the fitted windows are inferred.",
+      "source_ids": [
+        "1224731928777903",
+        "1556557608567990"
+      ],
+      "walls": {}
+    },
+    {
+      "basis": "return rejection and retained brick template",
+      "building_id": "osm/way/266890325",
+      "review": "The grouped glazing belongs to the alternate return, whose shell projection is too low. A brick skin preserves the school silhouette and avoids residential sash on the wrong wall.",
+      "source_ids": [
+        "1074270747130076",
+        "535678799108764"
+      ],
+      "walls": {
+        "5": {
+          "geometry_signature": "d50e42e9cf79cb725d8e32fec31835b173571ed7b0ad17747c928c51c8f3cec6",
+          "style": "plain_brick"
+        }
+      }
+    },
+    {
+      "basis": "office tag and insufficient wall view",
+      "building_id": "osm/way/365615576",
+      "review": "The office is heavily obscured. Remove repetitive residential sash from long unverified walls while retaining the existing fallback brick family.",
+      "source_ids": [],
+      "walls": {
+        "3": {
+          "geometry_signature": "71d4af4a437072a1a2fc435745848b44e8ccf4add2c8b5bf5b83b53bd8b42233",
+          "style": "plain_brick"
+        },
+        "4": {
+          "geometry_signature": "c761412e2eee793269699be0d0b362d689c2718a998a43503ccf23a299eda75b",
+          "style": "plain_brick"
+        }
+      }
+    },
+    {
+      "basis": "mapped brick tag and side clearance",
+      "building_id": "osm/way/746447571",
+      "review": "Retain the main brick fallback. The visible porch does not match the wall projections. Carry the plain brick finish on the real narrow side gap with shallow geometry.",
+      "source_ids": [
+        "1066077665055897",
+        "9192979234049039"
+      ],
+      "walls": {
+        "4": {
+          "geometry_signature": "fc1ae8c9e3cbc5cf17d37bdcf086568229266d553f6c647c480353bbc6383ead",
+          "style": "plain_brick"
+        }
+      }
+    },
+    {
+      "basis": "mapped brick tag and blocked ranked views",
+      "building_id": "osm/way/365615575",
+      "review": "The crops primarily show a boundary wall and canopy. Use the documented brick material on the long frontage with its opening layout left unresolved.",
+      "source_ids": [],
+      "walls": {
+        "6": {
+          "geometry_signature": "0af30572658e4fbc485519359d62cdab09dc5ab2deac5ab4fbcafe4a7d1e8881",
+          "style": "plain_brick"
+        }
+      }
+    },
+    {
+      "basis": "two wall-listed cached views and obstruction review",
+      "building_id": "osm/way/371544517",
+      "review": "Both crops support light painted masonry. The exposed right-hand roof edge shows a narrow dark coping above the paint. The coping is inferred in size and follows the measured frontage height. Occlusion limits the opening fit.",
+      "source_ids": [
+        "1085720859260273",
+        "8946950092004657"
+      ],
+      "walls": {
+        "2": {
+          "geometry_signature": "95a3d6ab6f6fc1aec8de0f1b448e9116b64073728180dd7b80f64a1cdf8a4775",
+          "style": "painted_block",
+          "dark_coping": true
+        }
+      }
+    },
+    {
+      "basis": "occluded ranked views",
+      "building_id": "osm/way/746447595",
+      "review": "Retain the current fallback. The boundary wall and foliage hide the shell, so its materials and opening layout remain unresolved.",
+      "source_ids": [],
+      "walls": {}
+    },
+    {
+      "basis": "observed front material and inferred continuation",
+      "building_id": "osm/way/746447658",
+      "review": "Repeat blue siding and plain corner trim across the same shell without adding openings on unverified returns. Keep the long neighbor-facing side shallow.",
+      "source_ids": [
+        "3788059554801533",
+        "1970510093416374"
+      ],
+      "walls": {
+        "1": {
+          "geometry_signature": "9c73a543a52fa1916bf84fe625c2eb59547df98fa2a16dee31f81f4660214796",
+          "style": "siding_return"
+        },
+        "8": {
+          "geometry_signature": "bf3521d2327dd3515efed6fabf5654d97975f23721863358f32b5dbde37f064b",
+          "style": "siding_return"
+        },
+        "9": {
+          "geometry_signature": "d65ca125e2fd8d37ad572ea7c30ce94d3317ba6fd23b3af5e895cfaed65d0e69",
+          "style": "siding_return"
+        }
+      }
+    },
+    {
+      "basis": "school and brick tags and tree-obstructed imagery",
+      "building_id": "osm/way/746447569",
+      "review": "Keep the documented brick family on the principal school frontage with a modest cornice and no speculative residential opening grid.",
+      "source_ids": [],
+      "walls": {
+        "7": {
+          "geometry_signature": "76bfb4b5c46689303046b0df86a4d3363b72d65a479d84f27b8ec921acd36342",
+          "style": "plain_brick"
+        }
+      }
+    }
+  ],
+  "schema": "rva-church-hill-finish-review/1"
+}

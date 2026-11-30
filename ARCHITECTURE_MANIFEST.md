@@ -1,24 +1,42 @@
 # RVA: Aggressive Altruism
 
-> **Engine target (November 30, 2026): Godot 4 with GDScript.** The Unreal Engine 5 systems and the `RVACivic` plugin below are historical reference from the earlier phase and are not developed further. Current gameplay code and its checks are in the [Godot work-order core](docs/Godot_Work_Order_Core.md). The graphical target is late PS2 to early PS3, with authentic Richmond geography and individual building façades.
-
 ## Project contract
+
+**Offline play is mandatory.** The installed Richmond game must launch and run
+without an account, internet check, live GIS service or companion world server.
+Cook geographic data and assets during development, then stream the completed
+city from local storage. The current Godot development target is the
+[six-block offline Free Drive slice](docs/Richmond_Offline_Free_Drive.md), extending
+the preserved East Main Night Shift prototype. The older Unreal integration plan
+below records existing systems work; it does not require an engine migration for
+this slice.
 
 RVA is an original Richmond open-world civic sandbox. Competing groups agree on a few goals and fight over who pays, who benefits, who gets displaced and who runs the meeting. Play takes place at street level and on a physical city map. Decisions change traffic, storefronts, permits and the people who show up in the next neighborhood. Crude humor, profanity, fictional talk radio and cartoon physics make these consequences visible. Factions and characters belong to the game world.
 
-The technical plan remains in [Richmond Open World Architecture](docs/Richmond_Open_World_Architecture.md). Spend **$0 beyond the existing subscription and hardware**. Use free Blender, QGIS, PDAL, Python, Git and civic code with built-in Unreal Engine 5 systems. Keep 2025 Richmond LiDAR and native DEM, OSM and Virginia Road Centerlines, measured building heights with source confidence, procedural Blender façades, World Partition, PCG, Nanite, Lumen, Substrate, Chaos and MassEntity. Existing GIS locks and the civic runtime have separate inputs and verification. The current project area still begins with Church Hill and Shockoe Bottom, then grows through The Fan, Monument Avenue and Belle Isle. Scott's Addition, Manchester, Oregon Hill and the county edges enter with connectivity and asset coverage.
+Use Godot 4.7.2 for the current playable game, with cooked local GIS and free reusable assets. The [architecture review](docs/Richmond_Development_Review.md) records the measured pipeline decisions and expansion gates. The native Unreal systems below are existing prototype references.
 
-## Campaign and local stories
+## Church Hill facade research
 
-The [campaign plan](docs/RVA_Campaign.md) follows Mara Bell, a temporary city maintenance worker who shares her late mother's Church Hill rowhouse with her brother Cal. A forged overnight job puts her truck at a scaffold fire. The threatened parcel and the truck's movement log tie her to the ghost Connector project and to Winslow Tate's housing fund. The [mission outline](docs/RVA_Mission_Beats.md) sets out 30 main jobs, four acts and four conditional outcomes.
+The [incremental world pipeline](docs/Richmond_World_Pipeline.md) extends the existing ten-building batch through `tools/build_facades.py --stage world-build` (`fit-batch` remains an alias). Versioned observations and geometry-bound reviewed overrides feed the existing fitter/baker. The shared registry and bounded exception packet are development artifacts. Shared frontage infill is inferred visual-only Hybrid art; it changes no original collision. Block camera corrections require independent building anchors and held-out neighbor checks; no production corrections are accepted without that evidence. The pipeline performs no acquisition or model/API calls.
 
-The Standing Committee uses giant yard skeletons as an early clue. The hand-truck favor remains an optional street encounter. The campaign reveals a long-unadjourned council committee whose records and procedural leverage matter in Acts III and IV.
+The [executed facade pilot](docs/Church_Hill_Facades.md) uses pinned Orthofacade and OpenFACADES components with shared cached Mapillary data and the original GIS snapshot. `tools/build_facades.py` separates acquisition, processing, quality, baking and visual validation. Generated assets are optional local 126 m visual chunks; F6 compares A/B/C/D. There is no gameplay network/model dependency or new collision. The normal game keeps the original baseline, and the isolated comparison launcher starts beside the reviewed house.
 
-## Factions and policy
+Only four partial facade regions among 78 existing Church Hill buildings passed; realism and citywide readiness are not established. Full OpenFACADES InternVL/ZenSVI is untested; the detector-family CPU adapter and geometry/crop routines did execute. Geographic expansion requires creator approval. Keep photo-derived assets/provenance separate; public API-terms/redistribution review remains unresolved. The report and handoff preserve failed experiments and actual test scope.
 
-The playable roster is The Albanico Association, The Pod, Transit & Cargo-Bike Militia, Asphalt & Truck-Nutz Coalition, and Small Independents. The [campaign territory map](docs/RVA_Campaign.md#playable-factions-and-territories) lists their bases and opposing wings. Outside Capital acts through Tate's patronage, Compliance runs permits and enforcement, and the city–county boundary changes who responds. The Standing Committee runs across neighborhoods and factions.
+## Current campaign
 
-The [creator's v2 handoff](docs/RVA_Project_Plan_and_Design_Handoff_v2.md) defines the Work Order and faction direction. The [gameplay contract](docs/RVA_V2_GAMEPLAY.md) describes the intended Method Dial, Hi-Vis rules, Net Good ledger and district Strain swaps. The [Church Hill driving playtest](docs/RVA_Church_Hill_Playtest.md) connects three native jobs to one session ledger. A successful job records its authored outcome before access to the next job. The first slice prototypes the work-zone boundary and authored lane-state changes. Longer-lived visual changes can use World Partition Runtime Data Layers.
+[The Pilot](docs/RVA_PILOT_STORY.md) is the adopted story. Ren Marlowe runs the Utopia Pilot Program in Bichmond, a fictional city using Richmond geography. Twelve months, Gladys the kei truck and a one-dollar budget lead to a neighborhood Compromise Map and the Charter Day vote. Neighborhood Trust, seasonal Waivers, Scandal, the calendar and lanyard access are the intended campaign systems.
+
+Franklin and the Church Hill Day One opening are the current choice-and-consequence fixtures. Version 4 saves preserve earlier progress and add a two-neighborhood local Listening Tour. Normal entry provides New Game / Continue, separate profiles and safe mission checkpoints, including carried work-kit recovery. M opens the Compromise Map from the cooked street graph. Each local promise requires supplies, implementation, two resident reviews and an in-person signature. Both eligible signatures allow the Franklin register to record the local covenant. The wider eight-signature Charter Day ending remains future work. The next narrative card is P5-01 in the [current story](docs/RVA_PILOT_STORY.md).
+
+`pilot_tour_rules.gd` owns pure local eligibility and transaction rules, `pilot_tour.gd` owns physical fixtures and conversations, and `pilot_map.gd` owns the offline map interface. `pilot_campaign.gd` validates and atomically saves their shared record. Street fixtures are cooked onto supported pavement by `prepare_pilot_opening.py`. Trust 60, Scandal below 10, both resident reviews, an earlier neighborhood milestone and published protections gate signatures. Work grants 6 Trust once. The local ledger and signs persist independently of streamed cells and seasonal Waivers. The [P4 plan](docs/RVA_PILOT_P4_TASKS.md) records the forty-card batch and evidence. Existing Trust, Scandal, calendar rehearsal, lanyard access and journal remain available. The [original proposal](docs/RVA_PILOT_PROPOSAL.md) records nineteen missions, four endings, the staff, and the flood and house-move set pieces.
+
+
+The active game uses `station_trial` for scenes, stream loading, vehicle and walking mechanics, campaign state and the save boundary. The separate `gameplay_core` project exercises portable Freebuff work-order rules and fixtures without loading the city. Use the [remote queue](docs/Remote_Development_Queue.md) to coordinate adapter work between them. The current art target is late PS2 to early PS3. Classic Richmond proportions, streets and landmark silhouettes guide the simplified assets. The GIS and façade processing stages bake data offline.
+
+## Historical Unreal civic design
+
+The remaining sections record the existing native prototype and earlier civic tools. Refer to The Pilot when adapting their ideas into the Godot campaign.
 
 ### Current civic prototype
 

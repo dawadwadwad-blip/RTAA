@@ -27,8 +27,8 @@ def now():
 
 
 @contextmanager
-def run_lock():
-    with LOCK.open("a+b") as file:
+def run_lock(path=LOCK):
+    with path.open("a+b") as file:
         if os.name == "nt":
             from msvcrt import LK_NBLCK, locking
 

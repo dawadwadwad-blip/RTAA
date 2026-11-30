@@ -1,5 +1,7 @@
 # Remote Gauntlet modules — interfaces and limits
 
+> **Campaign status.** [The Pilot](RVA_PILOT_STORY.md) is the active campaign. Mara and v2 mission IDs are historical design or technical fixtures. Use the Pilot story and work-order catalog for new playable content.
+
 Modules built from the GitHub repository alone, without the developer's laptop, local datasets or generated assets. Everything here is additive: no existing production scene, asset or Unreal C++ file was modified.
 
 **Engine:** Godot 4.7.2 (GDScript tests pass on 4.7.2; the project declares `4.7`). Python 3.11+ for tools; standard library only.

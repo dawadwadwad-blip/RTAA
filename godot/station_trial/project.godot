@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="RVA Night Shift | Godot Trial"
-run/main_scene="res://station_trial.tscn"
+run/main_scene="res://pilot_start.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
