@@ -18,6 +18,7 @@ const OBJECTIVE_KINDS := {
 	"patch": ["fill_pothole", "reopen_approach"],
 	"tow": ["hitch", "tow_through_gate", "sign_receipt"],
 	"block": ["block_segment", "commit_junction"],
+	"tail": ["acquire_tail", "tail_gate", "tail_destination"],
 }
 
 
@@ -89,6 +90,10 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 			problems.append("block_segment objective needs its segment id")
 		if kind == "commit_junction" and String(objective.get("junction", "")).is_empty():
 			problems.append("commit_junction objective needs its junction id")
+		if kind == "acquire_tail" and String(objective.get("target", "")).is_empty():
+			problems.append("acquire_tail objective needs its target id")
+		if kind == "tail_gate" and String(objective.get("gate", "")).is_empty():
+			problems.append("tail_gate objective needs its gate id")
 	var zone: Dictionary = mission["zone"]
 	if String(zone.get("id", "")).is_empty():
 		problems.append("zone without an id")
@@ -112,6 +117,8 @@ static func validate(mission: Dictionary) -> PackedStringArray:
 		problems.append_array(_tow_problems(config, objectives))
 	elif mission_verb == "block":
 		problems.append_array(_block_problems(config, methods, objectives))
+	elif mission_verb == "tail":
+		problems.append_array(_tail_problems(config, objectives))
 	return problems
 
 
@@ -269,6 +276,74 @@ static func _tow_problems(config: Dictionary, objectives: Array) -> PackedString
 		problems.append("a tow mission needs exactly one tow_through_gate objective")
 	if signed != 1:
 		problems.append("a tow mission needs exactly one sign_receipt objective")
+	return problems
+
+
+static func _tail_problems(config: Dictionary, objectives: Array) -> PackedStringArray:
+	var problems := PackedStringArray()
+	if String(config.get("direction", "")) != "ascending_along":
+		problems.append("a tail run must ascend with its load")
+	var stop_speed := float(config.get("stop_speed_mps", 0.0))
+	var convoy_speed := float(config.get("convoy_speed_mps", 0.0))
+	var tail_speed := float(config.get("max_tail_speed_mps", 0.0))
+	if stop_speed <= 0.0:
+		problems.append("tail stop speed must be positive")
+	if convoy_speed <= stop_speed:
+		problems.append("the escorted load must move above the stop speed")
+	if tail_speed <= convoy_speed:
+		problems.append("max tail speed must exceed the escorted load's speed")
+	var min_gap := float(config.get("min_gap_m", 0.0))
+	var max_gap := float(config.get("max_gap_m", 0.0))
+	if min_gap <= 0.0:
+		problems.append("the closest following gap must be positive")
+	if max_gap <= min_gap:
+		problems.append("the farthest following gap must exceed the closest")
+	if float(config.get("acquire_lateral_m", 0.0)) <= 0.0:
+		problems.append("the tail pickup lane must be positive")
+	var target: Dictionary = config.get("target", {})
+	if String(target.get("id", "")).is_empty():
+		problems.append("tail target without an id")
+	var gates: Array = config.get("gates", [])
+	if gates.is_empty():
+		problems.append("no observation gates")
+	var gate_ids := PackedStringArray()
+	var previous_along := float(target.get("along_m", 0.0))
+	for gate in gates:
+		var gate_id := String(gate.get("id", ""))
+		if gate_id.is_empty():
+			problems.append("observation gate without an id")
+		elif gate_ids.has(gate_id):
+			problems.append("duplicate observation gate " + gate_id)
+		else:
+			gate_ids.append(gate_id)
+		var gate_along := float(gate.get("along_m", 0.0))
+		if gate_along <= previous_along:
+			problems.append("observation gates must ascend after the load")
+		previous_along = gate_along
+	var destination: Dictionary = config.get("destination", {})
+	if float(destination.get("along_m", 0.0)) <= previous_along:
+		problems.append("the destination must sit beyond the last observation gate")
+	var acquired := 0
+	var arrived := 0
+	var observed := PackedStringArray()
+	for objective in objectives:
+		match String(objective.get("kind", "")):
+			"acquire_tail":
+				acquired += 1
+				if String(objective.get("target", "")) != String(target.get("id", "")):
+					problems.append("the acquire_tail objective must name the configured load")
+			"tail_gate":
+				observed.append(String(objective.get("gate", "")))
+			"tail_destination":
+				arrived += 1
+	if acquired != 1:
+		problems.append("a tail mission needs exactly one acquire_tail objective")
+	observed.sort()
+	gate_ids.sort()
+	if observed != gate_ids:
+		problems.append("every observation gate needs exactly one tail_gate objective")
+	if arrived != 1:
+		problems.append("a tail mission needs exactly one tail_destination objective")
 	return problems
 
 

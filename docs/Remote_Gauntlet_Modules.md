@@ -30,11 +30,11 @@ python tools/facade_layout.py --width 11.2 --building-id 127-0192-0042
 | `skip_resolved(campaign)` | Steps over jobs a loaded save already contains. |
 | `snapshot()` / `restore(data, campaign)` | Session save. A filed entry must be resolved in the campaign it claims; a foreign slice, out-of-range index or unresolved filing is rejected without mutation. |
 
-Configuration: the slice file is data. Production is `missions/slice_church_hill.json` — Night Shift, Hill Climb, Survey Stakes, Cold Patch. Tests use `tests/fixtures/slice_fixture.json`.
+Configuration: the slice file is data. Production is `missions/slice_church_hill.json` — Night Shift, Hill Climb, Survey Stakes, Cold Patch, Overtime — plus the separate one-job `missions/slice_bridge_count.json` and `missions/slice_ghost_project.json` set pieces. Tests use `tests/fixtures/slice_fixture.json`.
 
 Integration: the caller owns the `RVAWorkOrder` and `RVACampaignState`; the director never touches objectives or totals. Do not let objects call `order.begin()` directly outside `begin_current()`, or the gating is bypassed.
 
-## 2 · `RVAWorkOrder` — one order, six verb drivers
+## 2 · `RVAWorkOrder` — one order, seven verb drivers
 
 `godot/gameplay_core/core/rva_work_order.gd`
 
@@ -59,6 +59,8 @@ Phases: `IDLE → OFFERED → (LOADED) → ARMED/WORKING → (STOP_TO_SECURE) �
 | `sign_receipt(along_m, lateral_m, speed_mps)` | Overtime: signs the return receipt stopped in the yard zone after the gate, completing the order. |
 | `set_block(road, segment_id, along_m, lateral_m, speed_mps)` | Bridge Count: arms the method's authored road-segment state from a stop at that approach; `RVARoadState` owns the one-stroke rule. |
 | `commit_block(road, junction_id, along_m, lateral_m, speed_mps)` | Bridge Count: applies the armed states at the decision junction, records them and completes the order. |
+| `acquire_tail(target_id, along_m, lateral_m, speed_mps)` | Ghost Project: picks up the escorted load from a stop inside the authored following band and lane. |
+| `advance_tail(along_m, lateral_m, speed_mps, delta_s)` | Ghost Project: moves the load on its own beat, clears observation gates, drops the escort when crowded, out of sight or over the cap, and completes on arrival. |
 | `file(campaign, outcome)` | Files the outcome exactly once; the ledger owns the totals. |
 | `abandon()` | Dismisses the order object; a filed outcome stays in the ledger, so a director can reuse the instance. |
 | `zone_check(...)` / `effective_radius(strain)` | Hi-Vis authorization: active order, vest, cones, inside the work zone, radius shrinking with district Strain. |
@@ -128,6 +130,18 @@ M17's design mechanics are `line_striper` and `bridge_closure`, and its beat rer
 
 Block mission fields: `stop_speed_mps`, `junction` (`id`, `along_m`, `lateral_m`, `radius_m`), `segments` (`id`, `along_m`, `lateral_m`, `radius_m`, `states` keyed by the offered methods, with values from `normal`, `bike_lane`, `closed`, `reversed`).
 
+### The Ghost Project model, authored from the beat
+
+`tail` is in the seven-verb list but had no authored definition, so M15's beat supplies it: escort a load to a Manchester trailer and watch it through each gate. `missions/M15_ghost_project.json` carries provisional numbers.
+
+- **The load keeps its own beat.** `advance_tail` moves it `convoy_speed_mps · delta_s` up to `destination.along_m`; the truck only samples its own pose and speed.
+- **Sight is a gap band.** The escort holds while the gap stays inside `min_gap_m`–`max_gap_m`. Crowding the load, falling out of sight or exceeding `max_tail_speed_mps` drops it; the load waits where it was lost and is reacquired from a stop inside the band and lane.
+- **Gates are the observations.** Each gate clears once the load passes it while the escort holds — the beat's "as she reaches each gate".
+- **Arrival ends the job**, once every gate is cleared and the pickup was made.
+- **Objectives are the record.** Exactly one `acquire_tail` naming the load, one `tail_gate` per configured gate and one `tail_destination`; the contract rejects a mission where any disagree.
+
+Tail mission fields: `direction: ascending_along`, `spawn_along_m`, `stop_speed_mps`, `convoy_speed_mps`, `max_tail_speed_mps`, `min_gap_m`, `max_gap_m`, `acquire_lateral_m`, `target` (`id`, `along_m`, `lateral_m`), `gates` (`id`, `along_m`), `destination` (`along_m`). Objectives use `acquire_tail` (with `target`), `tail_gate` (with `gate`) and `tail_destination`.
+
 ## 3 · `RVARoadState` — authored Line-Striper states
 
 `godot/gameplay_core/core/rva_road_state.gd`
@@ -180,8 +194,8 @@ Warnings: `narrow_frontage` (below the district minimum — reported, never fake
 
 | Fixture (never shipped content) | Production |
 | --- | --- |
-| `godot/gameplay_core/tests/fixtures/M90_*.json`, `M91_*.json` — synthetic stripe jobs, `"fixture": true` | `missions/M01_night_shift.json` (stripe), `missions/M02_cold_patch.json` (patch), `missions/M06_overtime.json` (tow), `missions/M17_bridge_count.json` (block), `missions/M13_hill_climb.json` (deliver) and `missions/M04_survey_stakes.json` (swap) |
-| `tests/fixtures/slice_fixture.json` — two synthetic jobs in sequence | `missions/slice_church_hill.json` — the shipped five-job Church Hill slice; `missions/slice_bridge_count.json` — the one-job Bridge Count slice |
+| `godot/gameplay_core/tests/fixtures/M90_*.json`, `M91_*.json` — synthetic stripe jobs, `"fixture": true` | `missions/M01_night_shift.json` (stripe), `missions/M02_cold_patch.json` (patch), `missions/M06_overtime.json` (tow), `missions/M17_bridge_count.json` (block), `missions/M15_ghost_project.json` (tail), `missions/M13_hill_climb.json` (deliver) and `missions/M04_survey_stakes.json` (swap) |
+| `tests/fixtures/slice_fixture.json` — two synthetic jobs in sequence | `missions/slice_church_hill.json` — the shipped five-job Church Hill slice; `missions/slice_bridge_count.json` and `missions/slice_ghost_project.json` — the one-job Bridge Count and Ghost Project slices |
 | `tests/fixtures/road_segments.json` — three synthetic segments | *none yet*; wire to the pilot street graph locally |
 | `data/facades/district_rules.json` numbers — provisional | real façade rules await local reference data |
 

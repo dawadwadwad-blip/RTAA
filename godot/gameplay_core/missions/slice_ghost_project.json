@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "slice_id": "ghost_project_v1",
+  "jobs": ["M15"],
+  "note": "The Ghost Project escort stands on its own: M07 to M12 and M14 have no mission data, M15 follows M13's authored climb, and the escort leaves the Church Hill block for Manchester. Load it with its own director when the escort route is authored."
+}

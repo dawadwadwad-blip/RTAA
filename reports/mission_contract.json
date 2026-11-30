@@ -18,6 +18,7 @@
     "M04",
     "M06",
     "M13",
+    "M15",
     "M17"
   ],
   "stripe_spans_m": {
@@ -29,6 +30,7 @@
     "M04": "Survey Stakes",
     "M06": "Overtime",
     "M13": "Hill Climb",
+    "M15": "Ghost Project",
     "M17": "Bridge Count"
   },
   "trial_corridor": {

@@ -29,6 +29,7 @@ func _initialize() -> void:
 	patch_tests()
 	tow_tests()
 	block_tests()
+	tail_tests()
 	road_tests()
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
@@ -66,7 +67,7 @@ func prerequisite_campaign():
 
 func catalog_tests() -> void:
 	var missions = Catalog.load_missions("res://missions")
-	check("catalog: the shipped missions pass the guard", missions.size() == 6)
+	check("catalog: the shipped missions pass the guard", missions.size() == 7)
 	if not missions.has("M06"):
 		return
 
@@ -149,6 +150,43 @@ func catalog_tests() -> void:
 	double_reopen["objectives"].append({"id": "reopen_the_approach_again", "kind": "reopen_approach"})
 	check("catalog: a patch mission with two reopen_approach objectives is rejected",
 		has_problem(Catalog.validate(double_reopen), "exactly one reopen_approach objective"))
+
+	var unacquired = missions["M15"].duplicate(true)
+	unacquired["objectives"].pop_front()
+	check("catalog: a tail mission without an acquire_tail objective is rejected",
+		has_problem(Catalog.validate(unacquired), "exactly one acquire_tail objective"))
+	var unobserved = missions["M15"].duplicate(true)
+	unobserved["objectives"].pop_at(1)
+	check("catalog: an unobserved gate is rejected",
+		has_problem(Catalog.validate(unobserved), "exactly one tail_gate objective"))
+	var stray_gate = missions["M15"].duplicate(true)
+	stray_gate["objectives"][1]["gate"] = "gate_elsewhere"
+	check("catalog: a tail_gate objective naming an unknown gate is rejected",
+		has_problem(Catalog.validate(stray_gate), "exactly one tail_gate objective"))
+	var unarrived = missions["M15"].duplicate(true)
+	unarrived["objectives"].pop_back()
+	check("catalog: a tail mission without a destination objective is rejected",
+		has_problem(Catalog.validate(unarrived), "exactly one tail_destination objective"))
+	var stray_load = missions["M15"].duplicate(true)
+	stray_load["objectives"][0]["target"] = "flatbed"
+	check("catalog: an acquire_tail objective naming another load is rejected",
+		has_problem(Catalog.validate(stray_load), "must name the configured load"))
+	var backward_gates = missions["M15"].duplicate(true)
+	backward_gates["verb_config"]["gates"][1]["along_m"] = 30.0
+	check("catalog: observation gates out of order are rejected",
+		has_problem(Catalog.validate(backward_gates), "gates must ascend"))
+	var late_trailer = missions["M15"].duplicate(true)
+	late_trailer["verb_config"]["destination"]["along_m"] = 60.0
+	check("catalog: a destination before the last gate is rejected",
+		has_problem(Catalog.validate(late_trailer), "beyond the last observation gate"))
+	var squeezed = missions["M15"].duplicate(true)
+	squeezed["verb_config"]["max_gap_m"] = 4.0
+	check("catalog: a far gap under the near gap is rejected",
+		has_problem(Catalog.validate(squeezed), "farthest following gap must exceed the closest"))
+	var fast_escort = missions["M15"].duplicate(true)
+	fast_escort["verb_config"]["max_tail_speed_mps"] = 5.0
+	check("catalog: a tail cap under the escort speed is rejected",
+		has_problem(Catalog.validate(fast_escort), "max tail speed must exceed the escorted load's speed"))
 
 	var duplicate_id = missions["M02"].duplicate(true)
 	duplicate_id["objectives"][2]["id"] = "fill_pothole_a"
@@ -621,6 +659,109 @@ func block_tests() -> void:
 	var bridger = WorkOrder.new()
 	check("slice: the director begins the block job",
 		director.begin_current(bridger, slice_campaign) and bridger.verb() == "block")
+
+
+func tail_tests() -> void:
+	var missions = Catalog.load_missions("res://missions")
+	if not missions.has("M15"):
+		check("tail: Ghost Project mission loads", false)
+		return
+	check("tail: Ghost Project is a tail mission",
+		missions["M15"]["verb"] == "tail" and missions["M15"]["depends_on"] == ["M13"])
+	check("tail: Ghost Project offers only the escort route",
+		missions["M15"]["offered_methods"] == ["Kind"])
+
+	var campaign = CampaignState.new()
+	campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	campaign.apply_outcome("M13", "Church Hill", {})
+	var order = WorkOrder.new()
+	check("tail: begins after Hill Climb", order.begin(missions["M15"], campaign))
+	check("tail: picking up before the method is chosen is refused",
+		not order.acquire_tail("ghost_project_load", 6.0, 0.0, 0.0))
+	check("tail: the Kind brief starts the work",
+		order.select_method("Kind") and order.phase_name() == "WORKING")
+	check("tail: a moving truck cannot pick up the load",
+		not order.acquire_tail("ghost_project_load", 6.0, 0.0, 3.0))
+	check("tail: an unknown load is refused",
+		not order.acquire_tail("other_load", 6.0, 0.0, 0.0))
+	check("tail: crowding the load is refused",
+		not order.acquire_tail("ghost_project_load", 10.0, 0.0, 0.0))
+	check("tail: picking up out of sight is refused",
+		not order.acquire_tail("ghost_project_load", -11.0, 0.0, 0.0))
+	check("tail: picking up outside the lane is refused",
+		not order.acquire_tail("ghost_project_load", 6.0, 5.0, 0.0))
+	check("tail: the load is picked up inside the band",
+		order.acquire_tail("ghost_project_load", 6.0, 0.0, 0.0)
+			and bool(order.snapshot()["tail_started"]) and bool(order.snapshot()["tail_held"]))
+	check("tail: a pickup is not doubled",
+		not order.acquire_tail("ghost_project_load", 6.0, 0.0, 0.0))
+
+	var held: Dictionary = order.advance_tail(6.5, 0.0, 6.0, 0.5)
+	check("tail: the load moves on its own beat",
+		bool(held["tail_held"]) and absf(float(held["convoy_along_m"]) - 15.0) < 0.000001)
+	check("tail: no gate has been passed yet", int(held["gates_cleared"]) == 0)
+	var overspeed: Dictionary = order.advance_tail(7.5, 0.0, 13.0, 0.5)
+	check("tail: driving faster than the cap drops the escort",
+		not bool(overspeed["tail_held"]) and int(overspeed["tail_lost"]) == 1)
+	var waiting: Dictionary = order.advance_tail(7.5, 0.0, 6.0, 0.5)
+	check("tail: a dropped load waits where it was lost",
+		absf(float(waiting["convoy_along_m"]) - 18.0) < 0.000001)
+	check("tail: the load is picked back up inside the band",
+		order.acquire_tail("ghost_project_load", 12.0, 0.0, 0.0))
+
+	for tick in 8:
+		order.advance_tail(15.0 + 3.0 * tick, 0.0, 6.0, 0.5)
+	check("tail: the first gate is observed from the band",
+		int(order.snapshot()["gates_cleared"]) == 1)
+	for tick in 12:
+		order.advance_tail(39.0 + 3.0 * tick, 0.0, 6.0, 0.5)
+	check("tail: the yard gate is observed too", int(order.snapshot()["gates_cleared"]) == 2)
+	check("tail: the order is still running before the trailer",
+		order.phase_name() == "WORKING" and not bool(order.snapshot()["destination_reached"]))
+	for tick in 6:
+		order.advance_tail(75.0 + 3.0 * tick, 0.0, 6.0, 0.5)
+	check("tail: arriving at the trailer completes the order",
+		order.phase_name() == "COMPLETE" and bool(order.snapshot()["destination_reached"])
+			and order.objectives_met())
+	var saved: Dictionary = order.to_dict()
+	check("tail: the outcome files once",
+		order.file(campaign, {"helped_households": 1}) and campaign.is_resolved("M15")
+			and not order.file(campaign, {"helped_households": 1}))
+
+	var restore_campaign = CampaignState.new()
+	restore_campaign.apply_outcome("M13", "Church Hill", {})
+	var resumed = WorkOrder.new()
+	resumed.begin(missions["M15"], restore_campaign)
+	check("tail: an escort restores from a save",
+		resumed.restore(saved) and resumed.phase_name() == "COMPLETE"
+			and int(resumed.snapshot()["gates_cleared"]) == 2)
+	check("tail: an unknown gate in a save is rejected whole",
+		not resumed.restore({"mission_id": "M15", "phase": "WORKING", "chosen_method": "Kind",
+			"progress_m": 0.0, "pieces": 0, "last_along_m": 90.0, "convoy_along_m": 96.0,
+			"gates_cleared": ["gate_elsewhere"]}) and resumed.phase_name() == "COMPLETE")
+	check("tail: an arrival without the pickup is rejected",
+		not resumed.restore({"mission_id": "M15", "phase": "WORKING", "chosen_method": "Kind",
+			"progress_m": 0.0, "pieces": 0, "last_along_m": 90.0, "convoy_along_m": 96.0,
+			"destination_reached": true}))
+	check("tail: an arrival short of a gate is rejected",
+		not resumed.restore({"mission_id": "M15", "phase": "WORKING", "chosen_method": "Kind",
+			"progress_m": 0.0, "pieces": 0, "last_along_m": 90.0, "convoy_along_m": 96.0,
+			"tail_started": true, "destination_reached": true,
+			"gates_cleared": ["gate_river_road"]}))
+	check("tail: a convoy past the destination is rejected",
+		not resumed.restore({"mission_id": "M15", "phase": "WORKING", "chosen_method": "Kind",
+			"progress_m": 0.0, "pieces": 0, "last_along_m": 90.0, "convoy_along_m": 120.0,
+			"tail_started": true}))
+
+	var slice_definition = Catalog.load_json("res://missions/slice_ghost_project.json")
+	var director = SliceDirector.new()
+	check("slice: the Ghost Project slice configures",
+		director.configure(slice_definition, missions) and director.current_mission_id() == "M15")
+	var slice_campaign = CampaignState.new()
+	slice_campaign.apply_outcome("M13", "Church Hill", {})
+	var escort = WorkOrder.new()
+	check("slice: the director begins the tail job",
+		director.begin_current(escort, slice_campaign) and escort.verb() == "tail")
 
 
 func road_tests() -> void:

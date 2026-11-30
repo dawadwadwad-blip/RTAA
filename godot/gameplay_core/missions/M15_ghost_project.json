@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "mission_id": "M15",
+  "title": "Ghost Project",
+  "act": "III",
+  "district": "Manchester",
+  "campaign_ref": {
+    "mission_id": "M15",
+    "design_district": null,
+    "note": "design/v2_campaign.json gives M15 no district; the beat escorts the load to a Manchester site trailer, so the simulated district is Manchester. Revisit when the beat gets a district."
+  },
+  "verb": "tail",
+  "offered_methods": ["Kind"],
+  "depends_on": ["M13"],
+  "location": {
+    "street": "authored escort route to the Manchester site trailer",
+    "neighbourhood": "Manchester",
+    "landmark": "the gate before the trailer yard",
+    "note": "No engine-side escort implementation exists, so the driver is authored from the beat's loop: the load is followed to its trailer and observed at each gate. M07 to M12 and M14 have no mission data, so M13 stands in as the prerequisite. The following band, gates and distances are authored for the practice rig; no local escort route exists to match."
+  },
+  "zone": {
+    "id": "ghost_project_escort",
+    "center_along_m": 48.0,
+    "center_lateral_m": 0.0,
+    "radius_m": 50.0,
+    "degraded_radius_m": 20.0,
+    "requires_vest": true,
+    "requires_cones": true
+  },
+  "objectives": [
+    {"id": "pick_up_the_load", "kind": "acquire_tail", "target": "ghost_project_load"},
+    {"id": "observe_the_river_road_gate", "kind": "tail_gate", "gate": "gate_river_road"},
+    {"id": "observe_the_trailer_yard_gate", "kind": "tail_gate", "gate": "gate_trailer_yard"},
+    {"id": "arrive_at_the_trailer", "kind": "tail_destination"}
+  ],
+  "verb_config": {
+    "direction": "ascending_along",
+    "spawn_along_m": 4.0,
+    "stop_speed_mps": 0.8,
+    "convoy_speed_mps": 6.0,
+    "max_tail_speed_mps": 12.0,
+    "min_gap_m": 6.0,
+    "max_gap_m": 22.0,
+    "acquire_lateral_m": 3.0,
+    "target": {"id": "ghost_project_load", "along_m": 12.0, "lateral_m": 0.0},
+    "gates": [
+      {"id": "gate_river_road", "along_m": 42.0},
+      {"id": "gate_trailer_yard", "along_m": 78.0}
+    ],
+    "destination": {"along_m": 96.0}
+  },
+  "tuning_status": "outcome_values_unauthored",
+  "outcomes": null,
+  "sources": [
+    {"kind": "local_file", "ref": "docs/RVA_Mission_Beats.md"},
+    {"kind": "local_file", "ref": "docs/RVA_V2_GAMEPLAY.md"},
+    {"kind": "local_file", "ref": "design/v2_campaign.json"}
+  ]
+}

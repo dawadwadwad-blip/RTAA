@@ -54,6 +54,7 @@ VERB_OBJECTIVES = {
     "patch": {"fill_pothole", "reopen_approach"},
     "tow": {"hitch", "tow_through_gate", "sign_receipt"},
     "block": {"block_segment", "commit_junction"},
+    "tail": {"acquire_tail", "tail_gate", "tail_destination"},
 }
 # Mirrors design/v2_campaign.json gameplay.road_segment_states and RVARoadState.STATES.
 ROAD_STATES = {"normal", "bike_lane", "closed", "reversed"}
@@ -126,6 +127,12 @@ def validate_mission(mission, verbs, methods, design):
             if kind == "commit_junction":
                 require(isinstance(objective.get("junction"), str) and bool(objective["junction"]),
                         "a commit_junction objective needs the authored junction id")
+            if kind == "acquire_tail":
+                require(isinstance(objective.get("target"), str) and bool(objective["target"]),
+                        "an acquire_tail objective needs the authored load id")
+            if kind == "tail_gate":
+                require(isinstance(objective.get("gate"), str) and bool(objective["gate"]),
+                        "a tail_gate objective needs the authored gate id")
 
     zone = mission.get("zone")
     require(isinstance(zone, dict), "zone is required")
@@ -158,6 +165,8 @@ def validate_mission(mission, verbs, methods, design):
             _check_tow_config(problems, config, objectives)
         elif mission.get("verb") == "block":
             _check_block_config(problems, config, offered_methods, objectives)
+        elif mission.get("verb") == "tail":
+            _check_tail_config(problems, config, objectives)
 
     reference = mission.get("campaign_ref")
     require(isinstance(reference, dict), "campaign_ref is required")
@@ -480,6 +489,91 @@ def _check_block_config(problems, config, offered, objectives):
         for objective in commits:
             require(objective.get("junction") == configured,
                     "the commit_junction objective must name the configured junction")
+
+
+def _check_tail_config(problems, config, objectives):
+    """Follow an escorted load through authored observation gates."""
+
+    def require(condition, message):
+        if not condition:
+            problems.append(message)
+
+    require(config.get("direction") == "ascending_along",
+            "a tail run must ascend with its load")
+    fields = ("spawn_along_m", "stop_speed_mps", "convoy_speed_mps", "max_tail_speed_mps",
+              "min_gap_m", "max_gap_m", "acquire_lateral_m")
+    for field in fields:
+        require(number(config.get(field)), f"verb_config.{field} must be a number")
+    numeric = all(number(config.get(field)) for field in fields)
+    if numeric:
+        require(0 < config["stop_speed_mps"] <= 5,
+                "stop_speed_mps must be a small positive speed")
+        require(config["convoy_speed_mps"] > config["stop_speed_mps"],
+                "convoy_speed_mps must exceed the stop speed")
+        require(config["max_tail_speed_mps"] > config["convoy_speed_mps"],
+                "max_tail_speed_mps must exceed the escorted load's speed")
+        require(config["min_gap_m"] > 0, "min_gap_m must be positive")
+        require(config["max_gap_m"] > config["min_gap_m"],
+                "max_gap_m must exceed min_gap_m")
+        require(config["acquire_lateral_m"] > 0, "acquire_lateral_m must be positive")
+    target = config.get("target")
+    require(isinstance(target, dict), "verb_config.target is required")
+    if isinstance(target, dict):
+        require(isinstance(target.get("id"), str) and bool(target["id"]),
+                "the tail target needs a non-empty id")
+        for field in ("along_m", "lateral_m"):
+            require(number(target.get(field)), f"target.{field} must be a number")
+    gates = config.get("gates")
+    require(isinstance(gates, list) and bool(gates),
+            "verb_config.gates must be a non-empty list")
+    gate_ids = []
+    if isinstance(gates, list):
+        previous = target.get("along_m") if isinstance(target, dict) else None
+        for gate in gates:
+            if not isinstance(gate, dict):
+                problems.append("each observation gate must be an object")
+                continue
+            gate_id = gate.get("id")
+            require(isinstance(gate_id, str) and bool(gate_id),
+                    "an observation gate needs a non-empty id")
+            if isinstance(gate_id, str) and gate_id:
+                require(gate_id not in gate_ids, f"duplicate observation gate {gate_id!r}")
+                gate_ids.append(gate_id)
+            require(number(gate.get("along_m")), f"gate {gate_id!r}.along_m must be a number")
+            if number(gate.get("along_m")) and number(previous):
+                require(gate["along_m"] > previous,
+                        "observation gates must ascend after the load")
+            if number(gate.get("along_m")):
+                previous = gate["along_m"]
+    destination = config.get("destination")
+    require(isinstance(destination, dict), "verb_config.destination is required")
+    if isinstance(destination, dict):
+        require(number(destination.get("along_m")),
+                "destination.along_m must be a number")
+        if number(destination.get("along_m")) and isinstance(gates, list) and gates \
+                and isinstance(gates[-1], dict) and number(gates[-1].get("along_m")):
+            require(destination["along_m"] > gates[-1]["along_m"],
+                    "the destination must sit beyond the last observation gate")
+        elif isinstance(target, dict) and number(target.get("along_m")) \
+                and number(destination.get("along_m")):
+            require(destination["along_m"] > target["along_m"],
+                    "the destination must sit beyond the load's start")
+    if isinstance(objectives, list):
+        kinds = [objective.get("kind") for objective in objectives if isinstance(objective, dict)]
+        for kind, message in (
+            ("acquire_tail", "a tail mission needs exactly one acquire_tail objective"),
+            ("tail_destination", "a tail mission needs exactly one tail_destination objective"),
+        ):
+            require(kinds.count(kind) == 1, message)
+        configured = target.get("id") if isinstance(target, dict) else None
+        for objective in objectives:
+            if isinstance(objective, dict) and objective.get("kind") == "acquire_tail":
+                require(objective.get("target") == configured,
+                        "the acquire_tail objective must name the configured load")
+        observed = [objective.get("gate") for objective in objectives
+                    if isinstance(objective, dict) and objective.get("kind") == "tail_gate"]
+        require(sorted(value for value in observed if isinstance(value, str)) == sorted(gate_ids),
+                "every observation gate needs exactly one tail_gate objective")
 
 
 def trial_corridor(path=TRIAL):

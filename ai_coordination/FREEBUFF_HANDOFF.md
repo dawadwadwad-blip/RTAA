@@ -10,7 +10,8 @@
 | GitHub starting checkpoint | `codex/godot-station-trial` @ `f6829d9` (most advanced branch at the time; `main` is `1c2e448`) |
 | Iteration 1 | `codex/godot-remote-gauntlet` @ `edf755e` — work-order core |
 | Iteration 2 | `freebuff/gauntlet-gameplay-systems` @ `c2458f7` — systems |
-| Iteration 3 (this work) | `freebuff/gauntlet-gameplay-systems` — review cuts + `deliver` driver |
+| Iteration 3 | `freebuff/gauntlet-gameplay-systems` — review cuts + `deliver` driver |
+| Iteration 8 (this work) | `freebuff/gauntlet-gameplay-systems` — `tail` driver (Ghost Project); every v2 verb now has one |
 | No coordination files existed | No `AGENTS.md`, no `ai_coordination/`, no task queue on any branch; this file establishes the convention |
 
 `freebuff/gauntlet-gameplay-systems` contains iteration 1 as its first commit, so it is the superset branch. `codex/godot-remote-gauntlet` is superseded but was left in place (no branch deletions).
@@ -97,12 +98,27 @@ Contract: `block` objectives are one `block_segment` per configured segment plus
 
 Obvious integration consequence: **no bridge graybox exists**, and the scene must put both segments downstream of `j_bridge_split` in its road graph or the commit is refused.
 
+### Added — `tail` verb driver (Ghost Project, M15)
+
+M15 has no authored verb definition beyond the seven-verb list, so the beat supplies the rules: Mara escorts a load of site materials to a Manchester trailer, and the funded alignment changes as she reaches each gate. That is a follow-at-distance job with observation checkpoints, which none of the other six verbs covers:
+
+- `select_method()` accepts the order (`OFFERED → WORKING`). Ghost Project offers only Kind; the beat gives one escort route.
+- `acquire_tail(target_id, along, lateral, speed)` picks the load up from a stop inside the authored following band (`min_gap_m`–`max_gap_m`) and lane, refusing a moving truck, an unknown load, a crowded pose or a doubled pickup.
+- `advance_tail(along, lateral, speed, dt)` moves the load on its own beat (`convoy_speed_mps`), clears each observation gate it passes, and drops the escort when the truck crowds the load, falls out of sight or exceeds `max_tail_speed_mps`. A dropped load waits where it was lost, so the truck catches back up and reacquires from the band — the same reattach shape as the tow hook.
+- Arrival at `destination.along_m` sets the destination objective and completes the order.
+- `missions/M15_ghost_project.json`: load at 12 m, gates at 42 m and 78 m, trailer at 96 m, `depends_on: ["M13"]` (M07–M12 and M14 are unauthored), `outcomes: null`.
+- `missions/slice_ghost_project.json` is a separate one-job production slice (`["M15"]`), like Bridge Count, because the escort leaves the Church Hill block; the five-job Church Hill slice is unchanged.
+
+Contract: objectives are exactly one `acquire_tail` naming the configured load, one `tail_gate` per configured gate, and exactly one `tail_destination`. The audit and runtime guard reject a missing or stray stage, gates that do not ascend after the load, a destination before the last gate, a gap band or lane that is not positive, and a speed cap at or below the escort speed. Restore rejects a held tail, an observed gate or an arrival without the pickup, and an arrival short of a gate.
+
+Obvious integration consequence: **no escort route or Manchester graybox exists**, so the band, gates and trailer distances are authored against the practice rig, not played.
+
 ### Contract and guards generalised per verb
 
 - `tools/mission_contract.py`: per-verb objective kinds and configuration checks. Stripe keeps the span/stroke/trial-drift audit; delivery checks ascending landmarks, positive radii, stop/max speeds, `route_grades` covering exactly the offered methods, and that the threshold sits between the gentlest and steepest route so Kind cannot slip while Hard can. Trial-drift comparison runs only for stripe missions.
 - `core/rva_mission_catalog.gd`: the runtime guard was stripe-only; it now validates objectives and configuration per verb, so an invalid delivery mission fails loudly instead of loading.
 
-## Files changed across iterations 3–7
+## Files changed across iterations 3–8
 
 ```
 godot/gameplay_core/core/rva_work_order.gd             deliver, swap, patch, tow and block drivers; review cuts
@@ -114,9 +130,11 @@ godot/gameplay_core/missions/M02_cold_patch.json      new — patch mission
 godot/gameplay_core/missions/M04_survey_stakes.json    new — swap mission
 godot/gameplay_core/missions/M06_overtime.json         new — tow mission
 godot/gameplay_core/missions/M17_bridge_count.json     new — block mission
+godot/gameplay_core/missions/M15_ghost_project.json     new — tail mission
 godot/gameplay_core/missions/slice_bridge_count.json   new — one-job Bridge Count slice
+godot/gameplay_core/missions/slice_ghost_project.json   new — one-job Ghost Project slice
 godot/gameplay_core/missions/slice_church_hill.json    five jobs (M01 → M13 → M04 → M02 → M06)
-godot/gameplay_core/tests/run_systems.gd               delivery, tow, block, slices, trimmed road save
+godot/gameplay_core/tests/run_systems.gd               delivery, tow, block, tail, slices, trimmed road save
 godot/gameplay_core/tests/run_cases.gd                 advance() → advance_stripe()
 tools/mission_contract.py                              per-verb contract and guards
 tools/godot_project_check.py                           dropped the notes field
@@ -138,14 +156,14 @@ docs/Remote_Gauntlet_Modules.md, README.md, DEV_STATE.md, this file  updated
 | Check | Result |
 | --- | --- |
 | `godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd` | exit 0 — **109 checks, 0 failures** |
-| `godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd` | exit 0 — **209 checks, 0 failures** (57 → 87 → 112 → 134 → 142 → 174 → 209) |
-| `python tools/mission_contract.py` | PASS — 6 missions, corridor agreement, 10 cases |
+| `godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd` | exit 0 — **247 checks, 0 failures** (57 → 87 → 112 → 134 → 142 → 174 → 209 → 247) |
+| `python tools/mission_contract.py` | PASS — 7 missions, corridor agreement, 10 cases |
 | `python tools/godot_project_check.py` | PASS — 2 projects, 15 references; only the two expected local assets absent |
 | `python tools/facade_layout.py --width 9.0` | PASS — 3 bays, 9.0 m, 0 warnings |
-| `python -m unittest test_mission_contract` | 52 tests OK (17 → 24 → 31 → 38 → 44 → 52) |
+| `python -m unittest test_mission_contract` | 62 tests OK (17 → 24 → 31 → 38 → 44 → 52 → 62) |
 | `python -m unittest test_facade_layout` | 14 tests OK |
 | `python -m unittest test_godot_project_check` | 9 tests OK |
-| `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | exit 0 — **132 tests OK, 25 skipped**, no errors |
+| `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | exit 0 — **142 tests OK, 25 skipped**, no errors |
 
 The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/plan_pilot_station.py` imported `scale`, `shape` and `shapely` from `build_pilot_mesh_preview.py`, where they exist only inside that module's optional-GIS `try` block — so importing the planner failed on any machine without shapely, and test discovery reported an error before any test ran. The planner now guards its own GIS import like `pilot_contract` and `pilot_building_heights`, blocks with exit 3 and `BLOCKED: Install requirements-gis.txt` at run time, and its test (which only needs `affine_around`) runs everywhere. The optional GIS extras are still not installed in this worktree; nothing GIS-derived was run.
 
@@ -181,13 +199,13 @@ The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/pl
 
 1. `git fetch origin freebuff/gauntlet-gameplay-systems` and review the diff; nothing in `godot/station_trial/` or `Plugins/` changed.
 2. Copy `godot/gameplay_core/core/*.gd` into the local Godot project (or add the folder as an autoload source). No addons or plugins required.
-3. Load `missions/slice_church_hill.json` with `RVAMissionCatalog.load_missions()`, `configure()` the director, then route input through `director.begin_current()` and the verb for the current job: `order.advance_stripe()` for stripe, `order.load_cargo()` + `order.select_method()` + `order.advance_delivery()` + `order.secure_load()` + `order.deliver_cargo()` for delivery, `order.select_method()` + `order.mark_site()` + `order.tick_swap()` for swap, and `order.select_method()` + `order.fill_pothole()` + `order.reopen_approach()` for patch. Finish with `order.file()` / `director.note_filed()`.
+3. Load `missions/slice_church_hill.json` with `RVAMissionCatalog.load_missions()`, `configure()` the director, then route input through `director.begin_current()` and the verb for the current job: `order.advance_stripe()` for stripe, `order.load_cargo()` + `order.select_method()` + `order.advance_delivery()` + `order.secure_load()` + `order.deliver_cargo()` for delivery, `order.select_method()` + `order.mark_site()` + `order.tick_swap()` for swap, `order.select_method()` + `order.fill_pothole()` + `order.reopen_approach()` for patch, and `order.select_method()` + `order.acquire_tail()` + `order.advance_tail()` for tail. Finish with `order.file()` / `director.note_filed()`.
 4. Add further slice jobs once their verb drivers exist; the director needs no code change for that.
 5. Run the shell commands at the top of `docs/Remote_Gauntlet_Modules.md` after integrating.
 
 ## Remaining deficiencies
 
-- `tail` has no driver; `RVAWorkOrder.SUPPORTED_VERBS` lists `stripe`, `patch`, `tow`, `deliver`, `swap` and `block`.
+- Every v2 verb has a driver, but none has been played: `stripe` is the only verb whose numbers came from the shipped trial, and `tail`'s escort band has no local set piece at all.
 - Cold Patch is data and logic only: no graybox, no authored pothole geometry, no local playtest.
 - No session-save envelope combining ledger + order + director + road state; each has its own validated `to_dict()`/`restore()`.
 - Delivery slip is ported but unplayed: the numbers are right, the feel is not tested.
@@ -196,4 +214,4 @@ The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/pl
 
 ## Exact recommended next action
 
-On a machine with the exported trial assets, wire `RVASliceDirector` and `RVAWorkOrder` into `godot/station_trial/station_trial.gd` for M01 only, replacing the hard-coded `ROAD_START`/`ROAD_FINISH`/`STRIPE_LANE` constants with the mission definition, then run the trial's own `verify_trial.gd` plus both headless suites to confirm the shipped behaviour is unchanged. Then drive the five-job slice end to end on the authored Church Hill block — that is the first real test of the delivery, survey, patch and tow parameters. Cold Patch and Overtime need grayboxes placed on that block first. The Bridge Count slice needs a bridge block with its own road graph before it can run.
+On a machine with the exported trial assets, wire `RVASliceDirector` and `RVAWorkOrder` into `godot/station_trial/station_trial.gd` for M01 only, replacing the hard-coded `ROAD_START`/`ROAD_FINISH`/`STRIPE_LANE` constants with the mission definition, then run the trial's own `verify_trial.gd` plus both headless suites to confirm the shipped behaviour is unchanged. Then drive the five-job slice end to end on the authored Church Hill block — that is the first real test of the delivery, survey, patch and tow parameters. Cold Patch and Overtime need grayboxes placed on that block first. The Bridge Count slice needs a bridge block with its own road graph before it can run, and the Ghost Project slice needs an authored escort route to the Manchester trailer.

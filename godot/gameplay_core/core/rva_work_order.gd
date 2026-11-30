@@ -4,19 +4,20 @@ extends RefCounted
 ## One v2 Work Order: begin, load or choose, work the authored objectives, file
 ## the outcome once.
 ##
-## Four verb drivers are ported from the local builds:
+## Three verb drivers are ported from the local builds:
 ##   stripe  - the shipped East Main pass (godot/station_trial)
 ##   deliver - Hill Climb hauling, ported from ChurchHillJobProgress.h
 ##   swap    - Survey Stakes marking, ported from SurveyStakesProgress
 ## patch and tow are authored from their mission beats. block composes
-## RVARoadState instead of writing its own road-state rules. tail keeps its
-## definition in design/v2_campaign.json until authored.
+## RVARoadState instead of writing its own road-state rules. tail is authored
+## from Ghost Project's escort loop: keep an escorted load in sight through
+## authored observation gates.
 
 enum Phase { IDLE, OFFERED, LOADED, ARMED, WORKING, STOP_TO_SECURE, COMPLETE, FILED }
 
 const VERBS := ["stripe", "patch", "tow", "deliver", "swap", "block", "tail"]
 const METHODS := ["Kind", "Pointed", "Hard"]
-const SUPPORTED_VERBS := ["stripe", "patch", "tow", "deliver", "swap", "block"]
+const SUPPORTED_VERBS := ["stripe", "patch", "tow", "deliver", "swap", "block", "tail"]
 ## A larger jump between stripe samples is treated as a teleport, not a move.
 const MAX_ALONG_STEP := 0.002
 
@@ -46,6 +47,12 @@ var _tow_failures := 0
 var _armed_segments: Array = []
 var _blocked_segments: Array = []
 var _junction_committed := false
+var _tail_started := false
+var _tail_held := false
+var _gates_cleared: Array = []
+var _convoy_along_m := 0.0
+var _tail_lost := 0
+var _destination_reached := false
 
 
 func phase_name() -> String:
@@ -87,6 +94,8 @@ func begin(definition: Dictionary, campaign) -> bool:
 	_reset_state()
 	var config: Dictionary = mission["verb_config"]
 	last_along_m = float(config.get("spawn_along_m", config.get("start_along_m", 0.0)))
+	if mission_verb == "tail":
+		_convoy_along_m = float(config["target"]["along_m"])
 	return true
 
 
@@ -112,8 +121,9 @@ func select_method(method: String) -> bool:
 		chosen_method = method
 		phase = Phase.WORKING
 		return true
-	if verb() == "patch" or verb() == "tow" or verb() == "block":
-		# Patching, towing and blocking all start at the order, not at a route gate.
+	if verb() == "patch" or verb() == "tow" or verb() == "block" or verb() == "tail":
+		# Patching, towing, blocking and escorting all start at the order,
+		# not at a route gate.
 		if phase != Phase.OFFERED:
 			return false
 		chosen_method = method
@@ -451,6 +461,79 @@ func commit_block(road, junction_id: String, along_m: float, lateral_m: float,
 	return true
 
 
+## Picks up the escorted load. The truck must be stopped inside the authored
+## following band and lane, so a dropped escort is reacquired by catching back
+## up rather than by crowding the load. Mirrors the tow hook's reattach rule.
+func acquire_tail(target_id: String, along_m: float, lateral_m: float, speed_mps: float) -> bool:
+	if mission.is_empty() or verb() != "tail" or phase != Phase.WORKING:
+		return false
+	if _tail_held or not _stopped(speed_mps):
+		return false
+	if not is_finite(along_m) or not is_finite(lateral_m):
+		return false
+	var config: Dictionary = mission["verb_config"]
+	var target: Dictionary = config.get("target", {})
+	if target_id != String(target.get("id", "")):
+		return false
+	var gap := _convoy_along_m - along_m
+	if gap < float(config.get("min_gap_m", 0.0)) - 0.000001:
+		return false
+	if gap > float(config.get("max_gap_m", 0.0)) + 0.000001:
+		return false
+	var lane := absf(lateral_m - float(target.get("lateral_m", 0.0)))
+	if lane > float(config.get("acquire_lateral_m", 0.0)) + 0.000001:
+		return false
+	_tail_held = true
+	_tail_started = true
+	return true
+
+
+## Samples the escort. The load advances on its own beat; the tail holds while
+## the gap stays inside the authored band, clearing every observation gate it
+## passes, and is dropped when the truck crowds the load, falls out of sight or
+## drives faster than the authored cap. A drop leaves the load waiting where it
+## was lost, so the truck catches back up and reacquires it.
+func advance_tail(along_m: float, lateral_m: float, speed_mps: float,
+		delta_s: float) -> Dictionary:
+	if mission.is_empty() or verb() != "tail" or phase != Phase.WORKING:
+		return snapshot()
+	if not _tail_held:
+		return snapshot()
+	if not is_finite(along_m) or not is_finite(lateral_m) \
+			or not is_finite(speed_mps) or not is_finite(delta_s):
+		return snapshot()
+	if delta_s <= 0.0:
+		return snapshot()
+	var config: Dictionary = mission["verb_config"]
+	var destination_along := float(config.get("destination", {}).get("along_m", 0.0))
+	_convoy_along_m = minf(
+		_convoy_along_m + float(config.get("convoy_speed_mps", 0.0)) * delta_s,
+		destination_along)
+	var arrived := _convoy_along_m + 0.000001 >= destination_along
+	if not arrived:
+		var gap := _convoy_along_m - along_m
+		if speed_mps > float(config.get("max_tail_speed_mps", 0.0)) + 0.000001 \
+				or gap < float(config.get("min_gap_m", 0.0)) - 0.000001 \
+				or gap > float(config.get("max_gap_m", 0.0)) + 0.000001:
+			_tail_held = false
+			_tail_lost += 1
+			last_along_m = along_m
+			last_lateral_m = lateral_m
+			return snapshot()
+	last_along_m = along_m
+	last_lateral_m = lateral_m
+	for gate in config.get("gates", []):
+		var gate_id := String(gate["id"])
+		if _gates_cleared.has(gate_id) or _convoy_along_m + 0.000001 < float(gate["along_m"]):
+			continue
+		_gates_cleared.append(gate_id)
+	if arrived:
+		_destination_reached = true
+	if objectives_met():
+		phase = Phase.COMPLETE
+	return snapshot()
+
+
 ## Files the authored outcome. Requires a completed order, a chosen method and an
 ## unresolved mission ID; the campaign records it exactly once.
 func file(campaign, outcome: Dictionary) -> bool:
@@ -541,6 +624,12 @@ func snapshot() -> Dictionary:
 		"tow_failures": _tow_failures,
 		"segments_blocked": _blocked_segments.size(),
 		"junction_committed": _junction_committed,
+		"tail_started": _tail_started,
+		"tail_held": _tail_held,
+		"gates_cleared": _gates_cleared.size(),
+		"convoy_along_m": _convoy_along_m,
+		"tail_lost": _tail_lost,
+		"destination_reached": _destination_reached,
 	}
 
 
@@ -567,6 +656,12 @@ func to_dict() -> Dictionary:
 		"armed_segments": _armed_segments.duplicate(),
 		"blocked_segments": _blocked_segments.duplicate(),
 		"junction_committed": _junction_committed,
+		"tail_started": _tail_started,
+		"tail_held": _tail_held,
+		"gates_cleared": _gates_cleared.duplicate(),
+		"convoy_along_m": _convoy_along_m,
+		"tail_lost": _tail_lost,
+		"destination_reached": _destination_reached,
 	}
 
 
@@ -682,6 +777,44 @@ func restore(data: Dictionary) -> bool:
 		junction_committed = bool(data.get("junction_committed", false))
 		if junction_committed and blocked.is_empty():
 			return false
+	var tail_started := false
+	var tail_held := false
+	var gates: Array = []
+	var convoy_along := 0.0
+	var tail_lost := 0
+	var destination_reached := false
+	if verb() == "tail":
+		var lost = _number(data.get("tail_lost", 0))
+		var convoy = _number(data.get("convoy_along_m", 0.0))
+		if lost == null or lost < 0.0 or convoy == null:
+			return false
+		var gates_value = data.get("gates_cleared", [])
+		if typeof(gates_value) != TYPE_ARRAY:
+			return false
+		var tail_config: Dictionary = mission["verb_config"]
+		var known_gates := PackedStringArray()
+		for row in tail_config.get("gates", []):
+			known_gates.append(String(row["id"]))
+		for value in gates_value:
+			var gate_id := String(value)
+			if not known_gates.has(gate_id) or gates.has(gate_id):
+				return false
+			gates.append(gate_id)
+		tail_started = bool(data.get("tail_started", false))
+		tail_held = bool(data.get("tail_held", false))
+		destination_reached = bool(data.get("destination_reached", false))
+		var start_along := float(tail_config["target"]["along_m"])
+		var finish_along := float(tail_config["destination"]["along_m"])
+		if convoy < start_along - 0.000001 or convoy > finish_along + 0.000001:
+			return false
+		# The escort only makes sense in order: a held tail, an observed gate or
+		# an arrival needs the pickup, and an arrival needs every authored gate.
+		if (tail_held or destination_reached or not gates.is_empty()) and not tail_started:
+			return false
+		if destination_reached and gates.size() != known_gates.size():
+			return false
+		convoy_along = convoy
+		tail_lost = int(lost)
 
 	# Everything validated: apply in one step so a rejected save changes nothing.
 	phase = phase_index
@@ -710,6 +843,13 @@ func restore(data: Dictionary) -> bool:
 		_armed_segments = armed
 		_blocked_segments = blocked
 		_junction_committed = junction_committed
+	if verb() == "tail":
+		_tail_started = tail_started
+		_tail_held = tail_held
+		_gates_cleared = gates
+		_convoy_along_m = convoy_along
+		_tail_lost = tail_lost
+		_destination_reached = destination_reached
 	return true
 
 
@@ -765,6 +905,12 @@ func _objective_met(objective: Dictionary) -> bool:
 			return _blocked_segments.has(String(objective.get("segment", "")))
 		"commit_junction":
 			return _junction_committed
+		"acquire_tail":
+			return _tail_started
+		"tail_gate":
+			return _gates_cleared.has(String(objective.get("gate", "")))
+		"tail_destination":
+			return _destination_reached
 	return false
 
 
@@ -791,6 +937,12 @@ func _reset_state() -> void:
 	_armed_segments.clear()
 	_blocked_segments.clear()
 	_junction_committed = false
+	_tail_started = false
+	_tail_held = false
+	_gates_cleared.clear()
+	_convoy_along_m = 0.0
+	_tail_lost = 0
+	_destination_reached = false
 
 
 static func _number(value: Variant) -> Variant:

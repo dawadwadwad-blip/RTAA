@@ -297,6 +297,65 @@ class MissionContractTest(unittest.TestCase):
         self.assertTrue(any("must sit before the decision junction" in problem
                             for problem in self.problems(mission)))
 
+    def tail(self):
+        return copy.deepcopy(self.missions["M15"])
+
+    def test_ghost_project_uses_the_tail_objectives(self):
+        kinds = sorted(objective["kind"] for objective in self.missions["M15"]["objectives"])
+        self.assertEqual(kinds, ["acquire_tail", "tail_destination", "tail_gate", "tail_gate"])
+
+    def test_tail_objective_must_name_its_load(self):
+        mission = self.tail()
+        del mission["objectives"][0]["target"]
+        self.assertTrue(any("needs the authored load id" in problem
+                            for problem in self.problems(mission)))
+
+    def test_tail_gates_must_match_the_objectives(self):
+        mission = self.tail()
+        mission["objectives"].pop(1)
+        self.assertTrue(any("exactly one tail_gate objective" in problem
+                            for problem in self.problems(mission)))
+
+    def test_tail_needs_a_destination_objective(self):
+        mission = self.tail()
+        mission["objectives"].pop()
+        self.assertTrue(any("exactly one tail_destination objective" in problem
+                            for problem in self.problems(mission)))
+
+    def test_tail_acquisition_must_name_the_configured_load(self):
+        mission = self.tail()
+        mission["objectives"][0]["target"] = "flatbed"
+        self.assertTrue(any("must name the configured load" in problem
+                            for problem in self.problems(mission)))
+
+    def test_tail_gate_objective_must_name_its_gate(self):
+        mission = self.tail()
+        del mission["objectives"][1]["gate"]
+        self.assertTrue(any("needs the authored gate id" in problem
+                            for problem in self.problems(mission)))
+
+    def test_tail_gates_must_ascend(self):
+        mission = self.tail()
+        mission["verb_config"]["gates"][1]["along_m"] = 30.0
+        self.assertTrue(any("gates must ascend" in problem for problem in self.problems(mission)))
+
+    def test_tail_destination_must_follow_the_gates(self):
+        mission = self.tail()
+        mission["verb_config"]["destination"]["along_m"] = 60.0
+        self.assertTrue(any("beyond the last observation gate" in problem
+                            for problem in self.problems(mission)))
+
+    def test_tail_gap_band_must_be_ordered(self):
+        mission = self.tail()
+        mission["verb_config"]["max_gap_m"] = 4.0
+        self.assertTrue(any("max_gap_m must exceed" in problem for problem in self.problems(mission)))
+
+    def test_tail_speed_cap_must_exceed_the_escort_speed(self):
+        mission = self.tail()
+        mission["verb_config"]["max_tail_speed_mps"] = 5.0
+        self.assertTrue(any("must exceed the escorted load's speed" in problem
+                            for problem in self.problems(mission)))
+
     def test_cases_reference_known_missions(self):
         cases = copy.deepcopy(self.cases)
         cases["cases"][0]["steps"][0]["mission"] = "M99"
