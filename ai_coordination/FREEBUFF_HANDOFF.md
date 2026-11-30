@@ -11,7 +11,8 @@
 | Iteration 1 | `codex/godot-remote-gauntlet` @ `edf755e` — work-order core |
 | Iteration 2 | `freebuff/gauntlet-gameplay-systems` @ `c2458f7` — systems |
 | Iteration 3 | `freebuff/gauntlet-gameplay-systems` — review cuts + `deliver` driver |
-| Iteration 8 (this work) | `freebuff/gauntlet-gameplay-systems` — `tail` driver (Ghost Project); every v2 verb now has one |
+| Iteration 8 | `freebuff/gauntlet-gameplay-systems` — `tail` driver (Ghost Project); every v2 verb has one |
+| Iteration 9 (this work) | `freebuff/gauntlet-gameplay-systems` — `tail` gate/arrival grading and a bounded lost-sight window |
 | No coordination files existed | No `AGENTS.md`, no `ai_coordination/`, no task queue on any branch; this file establishes the convention |
 
 `freebuff/gauntlet-gameplay-systems` contains iteration 1 as its first commit, so it is the superset branch. `codex/godot-remote-gauntlet` is superseded but was left in place (no branch deletions).
@@ -113,12 +114,21 @@ Contract: objectives are exactly one `acquire_tail` naming the configured load, 
 
 Obvious integration consequence: **no escort route or Manchester graybox exists**, so the band, gates and trailer distances are authored against the practice rig, not played.
 
+### Fixed — `tail` escort grading and the waiting load (iteration 9)
+
+- **Gates are graded on the crossing.** `advance_tail` moves the load, then tests the gap and speed cap on that same sample; a gate clears only if the escort was in the band as the load passed it. A crossing out of band records the gate in `gates_missed`, and a missed gate never clears.
+- **Arrival needs the escort.** `destination_reached` sets only on an in-band sample. A load that reaches the trailer alone parks there without completing; catching back up at the trailer counts as arrival, but missed gates keep the order open.
+- **The wait is bounded.** `lost_wait_s` (M15: 6 s) replaces the old unbounded wait. The load holds through the window, then resumes at `convoy_speed_mps` unescorted, so losing sight can cost gates and leave the order unfinishable until it is abandoned or restarted.
+- **Saves.** `to_dict`/`restore` carry `gates_missed` and `tail_wait_left_s`; restore rejects an unknown or duplicate missed gate, a missed gate ahead of the load and a wait beyond the authored window, and accepts an arrival save whose gates are each observed or missed.
+- **Guards.** Both `_tail_problems` and `tools/mission_contract.py` reject a missing or non-positive `lost_wait_s`.
+- **Tests.** 259 systems checks and 64 mission-contract tests pass; the new headless checks cover a gate crossed out of band, the bounded wait and unescorted resume, an unescorted load parking at the trailer, a missed gate keeping the order open, and arrival out of band not completing.
+
 ### Contract and guards generalised per verb
 
 - `tools/mission_contract.py`: per-verb objective kinds and configuration checks. Stripe keeps the span/stroke/trial-drift audit; delivery checks ascending landmarks, positive radii, stop/max speeds, `route_grades` covering exactly the offered methods, and that the threshold sits between the gentlest and steepest route so Kind cannot slip while Hard can. Trial-drift comparison runs only for stripe missions.
 - `core/rva_mission_catalog.gd`: the runtime guard was stripe-only; it now validates objectives and configuration per verb, so an invalid delivery mission fails loudly instead of loading.
 
-## Files changed across iterations 3–8
+## Files changed across iterations 3–9
 
 ```
 godot/gameplay_core/core/rva_work_order.gd             deliver, swap, patch, tow and block drivers; review cuts

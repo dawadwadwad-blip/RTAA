@@ -276,3 +276,13 @@
 - **Verification** 247 headless engine checks pass on Godot 4.7.2 (109 order cases, 247 systems), with 7 missions and 62 mission-contract tests; the systems suite covers the moving-truck, unknown-load, crowded, out-of-sight and wrong-lane refusals, a doubled pickup, the overspeed drop and the waiting load, gate observation, arrival, save restore and the Ghost Project slice. Full discovery is green: 142 tests OK, 25 skips.
 - **Unchanged** no production scene, asset, plugin or Unreal file was modified. No escort route or Manchester graybox exists, so the band, gates and trailer distances are authored against the practice rig, not played.
 - **Next** author the escort route on a machine with the local assets and place it beside the bridge block, then wire the three production slices into the trial scene.
+
+## Remote Gauntlet iteration 9 · `tail` escort grading and lost-sight cost
+
+- **Gates** `advance_tail` now moves the load and grades the escort on the same sample: a gate clears only when the gap sits inside `min_gap_m`–`max_gap_m` and the speed is at or below `max_tail_speed_mps` as the load crosses it. A crossing outside the band lands in `gates_missed` and can never clear later.
+- **Arrival** `destination_reached` only sets on an in-band sample, so a load that reaches the trailer unescorted parks there without completing the order. Catching back up at the trailer still counts as arrival; missed gates keep the order open and it stays `WORKING` until abandoned or restarted.
+- **Loss** the unbounded wait is replaced by `lost_wait_s` (M15: 6 s). The load holds through the window, then resumes at `convoy_speed_mps` alone, so losing sight can cost a gate and the job.
+- **Data and guards** `missions/M15_ghost_project.json` carries `lost_wait_s: 6.0`; `_tail_problems` and `tools/mission_contract.py` both reject a missing or non-positive window, and restore validates `gates_missed` and `tail_wait_left_s`, accepting an arrival save whose gates are each observed or missed.
+- **Verification** 259 headless engine checks pass on Godot 4.7.2 (109 order cases, 259 systems), with 7 missions, 64 mission-contract tests and 144 discovered tests (25 skips). The new systems checks cover a gate crossed out of band, the bounded wait and unescorted resume, an unescorted load parking at the trailer, a missed gate keeping the order open, and arrival out of band not completing.
+- **Unchanged** no production scene, asset, plugin or Unreal file was modified. The escort still has no authored route or Manchester graybox, so these are core rules, not play.
+- **Next** author the escort route and place it beside the bridge block, then wire the three production slices into the trial scene.

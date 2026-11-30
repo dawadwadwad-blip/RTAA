@@ -60,7 +60,7 @@ Phases: `IDLE → OFFERED → (LOADED) → ARMED/WORKING → (STOP_TO_SECURE) �
 | `set_block(road, segment_id, along_m, lateral_m, speed_mps)` | Bridge Count: arms the method's authored road-segment state from a stop at that approach; `RVARoadState` owns the one-stroke rule. |
 | `commit_block(road, junction_id, along_m, lateral_m, speed_mps)` | Bridge Count: applies the armed states at the decision junction, records them and completes the order. |
 | `acquire_tail(target_id, along_m, lateral_m, speed_mps)` | Ghost Project: picks up the escorted load from a stop inside the authored following band and lane. |
-| `advance_tail(along_m, lateral_m, speed_mps, delta_s)` | Ghost Project: moves the load on its own beat, clears observation gates, drops the escort when crowded, out of sight or over the cap, and completes on arrival. |
+| `advance_tail(along_m, lateral_m, speed_mps, delta_s)` | Ghost Project: moves the load on its own beat, observes a gate only on the sample the load crosses it in the band, drops the escort when crowded, out of sight or over the cap, and lets a dropped load resume unescorted after `lost_wait_s`. |
 | `file(campaign, outcome)` | Files the outcome exactly once; the ledger owns the totals. |
 | `abandon()` | Dismisses the order object; a filed outcome stays in the ledger, so a director can reuse the instance. |
 | `zone_check(...)` / `effective_radius(strain)` | Hi-Vis authorization: active order, vest, cones, inside the work zone, radius shrinking with district Strain. |
@@ -135,12 +135,12 @@ Block mission fields: `stop_speed_mps`, `junction` (`id`, `along_m`, `lateral_m`
 `tail` is in the seven-verb list but had no authored definition, so M15's beat supplies it: escort a load to a Manchester trailer and watch it through each gate. `missions/M15_ghost_project.json` carries provisional numbers.
 
 - **The load keeps its own beat.** `advance_tail` moves it `convoy_speed_mps · delta_s` up to `destination.along_m`; the truck only samples its own pose and speed.
-- **Sight is a gap band.** The escort holds while the gap stays inside `min_gap_m`–`max_gap_m`. Crowding the load, falling out of sight or exceeding `max_tail_speed_mps` drops it; the load waits where it was lost and is reacquired from a stop inside the band and lane.
-- **Gates are the observations.** Each gate clears once the load passes it while the escort holds — the beat's "as she reaches each gate".
-- **Arrival ends the job**, once every gate is cleared and the pickup was made.
+- **Sight is a gap band.** The escort holds while the gap stays inside `min_gap_m`–`max_gap_m`. Crowding the load, falling out of sight or exceeding `max_tail_speed_mps` drops it. A dropped load holds for `lost_wait_s`, then resumes at `convoy_speed_mps` unescorted; it is reacquired from a stop inside the band and lane, but the stretch it drove alone is not replayed.
+- **Gates are the observations.** A gate clears only on the sample where the load crosses it with the escort in the band — the beat's "as she reaches each gate". A gate crossed while the escort is dropped lands in `gates_missed` and never clears later, so the order stays unfinished until it is abandoned or restarted.
+- **Arrival ends the job**, once every gate is cleared and the pickup was made. Arrival itself only counts on an in-band sample; a load that reaches the trailer alone parks there without completing the order. Catching back up at the trailer still counts as arrival, but missed gates keep the order open.
 - **Objectives are the record.** Exactly one `acquire_tail` naming the load, one `tail_gate` per configured gate and one `tail_destination`; the contract rejects a mission where any disagree.
 
-Tail mission fields: `direction: ascending_along`, `spawn_along_m`, `stop_speed_mps`, `convoy_speed_mps`, `max_tail_speed_mps`, `min_gap_m`, `max_gap_m`, `acquire_lateral_m`, `target` (`id`, `along_m`, `lateral_m`), `gates` (`id`, `along_m`), `destination` (`along_m`). Objectives use `acquire_tail` (with `target`), `tail_gate` (with `gate`) and `tail_destination`.
+Tail mission fields: `direction: ascending_along`, `spawn_along_m`, `stop_speed_mps`, `convoy_speed_mps`, `max_tail_speed_mps`, `lost_wait_s`, `min_gap_m`, `max_gap_m`, `acquire_lateral_m`, `target` (`id`, `along_m`, `lateral_m`), `gates` (`id`, `along_m`), `destination` (`along_m`). Objectives use `acquire_tail` (with `target`), `tail_gate` (with `gate`) and `tail_destination`.
 
 ## 3 · `RVARoadState` — authored Line-Striper states
 

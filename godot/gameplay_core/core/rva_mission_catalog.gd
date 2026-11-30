@@ -292,6 +292,8 @@ static func _tail_problems(config: Dictionary, objectives: Array) -> PackedStrin
 		problems.append("the escorted load must move above the stop speed")
 	if tail_speed <= convoy_speed:
 		problems.append("max tail speed must exceed the escorted load's speed")
+	if float(config.get("lost_wait_s", 0.0)) <= 0.0:
+		problems.append("the lost escort wait must be positive")
 	var min_gap := float(config.get("min_gap_m", 0.0))
 	var max_gap := float(config.get("max_gap_m", 0.0))
 	if min_gap <= 0.0:

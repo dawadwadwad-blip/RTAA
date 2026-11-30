@@ -187,6 +187,10 @@ func catalog_tests() -> void:
 	fast_escort["verb_config"]["max_tail_speed_mps"] = 5.0
 	check("catalog: a tail cap under the escort speed is rejected",
 		has_problem(Catalog.validate(fast_escort), "max tail speed must exceed the escorted load's speed"))
+	var stalled_wait = missions["M15"].duplicate(true)
+	stalled_wait["verb_config"]["lost_wait_s"] = 0.0
+	check("catalog: a non-positive lost-escort wait is rejected",
+		has_problem(Catalog.validate(stalled_wait), "lost escort wait must be positive"))
 
 	var duplicate_id = missions["M02"].duplicate(true)
 	duplicate_id["objectives"][2]["id"] = "fill_pothole_a"
@@ -704,10 +708,11 @@ func tail_tests() -> void:
 	check("tail: driving faster than the cap drops the escort",
 		not bool(overspeed["tail_held"]) and int(overspeed["tail_lost"]) == 1)
 	var waiting: Dictionary = order.advance_tail(7.5, 0.0, 6.0, 0.5)
-	check("tail: a dropped load waits where it was lost",
+	check("tail: a dropped load holds inside the wait window",
 		absf(float(waiting["convoy_along_m"]) - 18.0) < 0.000001)
 	check("tail: the load is picked back up inside the band",
-		order.acquire_tail("ghost_project_load", 12.0, 0.0, 0.0))
+		order.acquire_tail("ghost_project_load", 12.0, 0.0, 0.0)
+			and float(order.snapshot()["tail_wait_left_s"]) == 0.0)
 
 	for tick in 8:
 		order.advance_tail(15.0 + 3.0 * tick, 0.0, 6.0, 0.5)
@@ -748,10 +753,54 @@ func tail_tests() -> void:
 			"progress_m": 0.0, "pieces": 0, "last_along_m": 90.0, "convoy_along_m": 96.0,
 			"tail_started": true, "destination_reached": true,
 			"gates_cleared": ["gate_river_road"]}))
+	check("tail: a save with a missed gate stays unfinished",
+		resumed.restore({"mission_id": "M15", "phase": "WORKING", "chosen_method": "Kind",
+			"progress_m": 0.0, "pieces": 0, "last_along_m": 90.0, "convoy_along_m": 96.0,
+			"tail_started": true, "destination_reached": true,
+			"gates_cleared": ["gate_river_road"], "gates_missed": ["gate_trailer_yard"]})
+			and resumed.phase_name() == "WORKING" and not resumed.objectives_met())
 	check("tail: a convoy past the destination is rejected",
 		not resumed.restore({"mission_id": "M15", "phase": "WORKING", "chosen_method": "Kind",
 			"progress_m": 0.0, "pieces": 0, "last_along_m": 90.0, "convoy_along_m": 120.0,
 			"tail_started": true}))
+
+	var missed_order = WorkOrder.new()
+	check("tail: a second escort begins for the missed-gate run",
+		missed_order.begin(missions["M15"], restore_campaign) and missed_order.select_method("Kind"))
+	missed_order.acquire_tail("ghost_project_load", 6.0, 0.0, 0.0)
+	var unobserved_gate: Dictionary = missed_order.advance_tail(0.0, 0.0, 0.0, 6.0)
+	check("tail: a gate crossed out of band is not observed",
+		not bool(unobserved_gate["tail_held"]) and int(unobserved_gate["gates_cleared"]) == 0
+			and int(unobserved_gate["gates_missed"]) == 1)
+	check("tail: the dropped load holds for the authored wait window",
+		absf(float(missed_order.advance_tail(0.0, 0.0, 0.0, 6.0)["convoy_along_m"]) - 48.0) < 0.000001)
+	var lone_load: Dictionary = missed_order.advance_tail(0.0, 0.0, 0.0, 3.0)
+	check("tail: the load resumes unescorted once the window expires",
+		absf(float(lone_load["convoy_along_m"]) - 66.0) < 0.000001)
+	var parked: Dictionary = missed_order.advance_tail(0.0, 0.0, 0.0, 10.0)
+	check("tail: the unescorted load parks at the trailer without arriving",
+		absf(float(parked["convoy_along_m"]) - 96.0) < 0.000001
+			and not bool(parked["destination_reached"]) and int(parked["gates_missed"]) == 2)
+	check("tail: a missed gate keeps the order open at the trailer",
+		missed_order.acquire_tail("ghost_project_load", 90.0, 0.0, 0.0)
+			and bool(missed_order.advance_tail(90.0, 0.0, 6.0, 0.1)["destination_reached"])
+			and missed_order.phase_name() == "WORKING" and not missed_order.objectives_met())
+
+	var arrival_order = WorkOrder.new()
+	check("tail: an escort begins for the out-of-band arrival run",
+		arrival_order.begin(missions["M15"], restore_campaign) and arrival_order.select_method("Kind"))
+	arrival_order.acquire_tail("ghost_project_load", 6.0, 0.0, 0.0)
+	for tick in 24:
+		arrival_order.advance_tail(3.0 + 3.0 * tick, 0.0, 6.0, 0.5)
+	check("tail: both gates are observed before the arrival test",
+		int(arrival_order.snapshot()["gates_cleared"]) == 2)
+	var out_of_band: Dictionary = arrival_order.advance_tail(0.0, 0.0, 6.0, 6.0)
+	check("tail: arrival out of band does not complete the order",
+		not bool(out_of_band["destination_reached"]) and arrival_order.phase_name() == "WORKING")
+	check("tail: catching back up at the trailer finishes the job",
+		arrival_order.acquire_tail("ghost_project_load", 90.0, 0.0, 0.0)
+			and bool(arrival_order.advance_tail(90.0, 0.0, 6.0, 0.1)["destination_reached"])
+			and arrival_order.phase_name() == "COMPLETE")
 
 	var slice_definition = Catalog.load_json("res://missions/slice_ghost_project.json")
 	var director = SliceDirector.new()

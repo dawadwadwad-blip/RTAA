@@ -516,6 +516,11 @@ def _check_tail_config(problems, config, objectives):
         require(config["max_gap_m"] > config["min_gap_m"],
                 "max_gap_m must exceed min_gap_m")
         require(config["acquire_lateral_m"] > 0, "acquire_lateral_m must be positive")
+    wait = config.get("lost_wait_s")
+    if number(wait):
+        require(wait > 0, "lost_wait_s must be positive")
+    else:
+        problems.append("verb_config.lost_wait_s must be a number")
     target = config.get("target")
     require(isinstance(target, dict), "verb_config.target is required")
     if isinstance(target, dict):

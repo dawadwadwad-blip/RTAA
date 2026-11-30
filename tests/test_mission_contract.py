@@ -356,6 +356,18 @@ class MissionContractTest(unittest.TestCase):
         self.assertTrue(any("must exceed the escorted load's speed" in problem
                             for problem in self.problems(mission)))
 
+    def test_tail_lost_wait_is_required(self):
+        mission = self.tail()
+        del mission["verb_config"]["lost_wait_s"]
+        self.assertTrue(any("lost_wait_s must be a number" in problem
+                            for problem in self.problems(mission)))
+
+    def test_tail_lost_wait_must_be_positive(self):
+        mission = self.tail()
+        mission["verb_config"]["lost_wait_s"] = 0
+        self.assertTrue(any("lost_wait_s must be positive" in problem
+                            for problem in self.problems(mission)))
+
     def test_cases_reference_known_missions(self):
         cases = copy.deepcopy(self.cases)
         cases["cases"][0]["steps"][0]["mission"] = "M99"
