@@ -16,7 +16,8 @@
 | Iteration 3 | `freebuff/gauntlet-gameplay-systems` — review cuts + `deliver` driver |
 | Iteration 8 | `freebuff/gauntlet-gameplay-systems` — `tail` driver (Ghost Project); every v2 verb has one |
 | Iteration 9 | `freebuff/gauntlet-gameplay-systems` — `tail` gate/arrival grading and a bounded lost-sight window |
-| Iteration 10 (this work) | `freebuff/gauntlet-gameplay-systems` — the Ghost Project work zone is a corridor |
+| Iteration 10 | `freebuff/gauntlet-gameplay-systems` — the Ghost Project work zone is a corridor |
+| Iteration 11 (this work) | `freebuff/gauntlet-gameplay-systems` @ `ae9690f` — The Pilot documentation rewrite; Mara-era docs bannered and the core labeled as the errand layer |
 | No coordination files existed | No `AGENTS.md`, no `ai_coordination/`, no task queue on any branch; this file establishes the convention |
 
 `freebuff/gauntlet-gameplay-systems` contains iteration 1 as its first commit, so it is the superset branch. `codex/godot-remote-gauntlet` is superseded but was left in place (no branch deletions).
