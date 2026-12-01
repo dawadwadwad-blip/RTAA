@@ -1,5 +1,5 @@
 {
-  "note": "local-only assets are listed as expected absences, not defects",
+  "note": "GIS, bake and other local-only assets are expected absences; missing checked-in assets are defects",
   "problem_count": 0,
   "projects": [
     {
@@ -9,6 +9,9 @@
       ],
       "files_checked": 7,
       "main_scene": null,
+      "missing_bake_assets": [],
+      "missing_checked_in_assets": [],
+      "missing_gis_assets": [],
       "missing_local_assets": [],
       "problems": [],
       "project": "gameplay_core",
@@ -19,15 +22,35 @@
         "4.7",
         "GL Compatibility"
       ],
-      "files_checked": 3,
-      "main_scene": "res://station_trial.tscn",
+      "files_checked": 57,
+      "main_scene": "res://pilot_start.tscn",
+      "missing_bake_assets": [
+        "assets/church_hill_facades/facades.tscn",
+        "assets/church_hill_facades/",
+        "assets/church_hill_facades/manifest.json",
+        "assets/church_hill_facades/roof_review.json",
+        "assets/church_hill_facades/chunks",
+        "assets/church_hill_facades/chunks/"
+      ],
+      "missing_checked_in_assets": [],
+      "missing_gis_assets": [
+        "assets/rva_gis/pilot/richmond_free_drive.tscn",
+        "../../outputs/richmond_free_drive/streets.json",
+        "assets/rva_gis/pilot/east_main_night_shift.tscn",
+        "assets/rva_gis/pilot/free_drive_",
+        "assets/rva_gis/meshes",
+        "assets/rva_gis/pilot",
+        "../../outputs/richmond_free_drive/verification.json"
+      ],
       "missing_local_assets": [
-        "godot/station_trial/assets/route.json",
-        "godot/station_trial/assets/shockoe.glb"
+        "pilot_work_orders_data.gd",
+        "assets/route.json",
+        "assets/shockoe.glb",
+        "audit_renders/"
       ],
       "problems": [],
       "project": "station_trial",
-      "references_checked": 4
+      "references_checked": 120
     }
   ]
 }
