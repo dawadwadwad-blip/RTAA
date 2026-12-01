@@ -7,6 +7,7 @@ Use Python 3.11+ and the project's existing dependencies. No model/API calls, ne
 - Owner machine (Codex): `python tools/quality_gate.py --profile local`
 - Focused: `python tools/quality_gate.py --gate assets --gate fixtures`
 - Set pieces: `python tools/quality_gate.py --gate setpieces` (add `--gate setpieces --gate fixtures` for shared fixture work)
+- Procedural art assets: `python tools/quality_gate.py --gate art-assets` (add `--gate assets` for shared project work)
 - Focused local movement: `python tools/quality_gate.py --gate gameplay --suite walk`
 - Local performance baseline candidate: `python tools/quality_gate.py --gate performance --record-baseline`
 - Harness tests: `python -m unittest discover -s tests -p test_quality_gate.py -v`
@@ -17,6 +18,7 @@ Each invocation writes outputs/quality-gates/run-*/summary.json and detailed gat
 
 ## Gates
 
+- art-assets: deterministic headless build and inspection of the procedural art library in `godot/gameplay_core/art` (vehicles, cast, pedestrian presets, street furniture, civic props, skeletons, vegetation, materials, shared animations, showcase scenes). Fails on a missing/empty report, zero checks, any failing check, a missing asset family, a missing licence or regeneration command, or a benchmark over its provisional budget. A pass proves geometry, metadata, determinism, node/rig contracts, budgets and scene construction only; no frame is rendered, so look and feel stay owner-machine review. See [Art_Asset_Factory.md](Art_Asset_Factory.md).
 - assets: existing godot_project_check; committed references checked, declared local omissions listed separately.
 - fixtures: import portable gameplay core and run both Godot fixture suites.
 - geo: existing road topology, projection control and building-height fixture tests. These do not establish ground truth for all buildings. Local gameplay verifies actual supported traversal; observed facade accuracy still needs source comparison.
