@@ -147,6 +147,110 @@ def layout(width_m, rules, building_id, district, shared_left=False, shared_righ
     }
 
 
+OPENING_STATUSES = ("reviewed", "inferred", "unknown")
+
+
+def opening_summary(plan, evidence):
+    """Classify each bay without turning uncertainty into a reviewed opening."""
+    evidence = evidence or []
+    if not isinstance(evidence, list):
+        raise ValueError("openings must be a list of bay observations.")
+    by_bay = {}
+    for row in evidence:
+        if not isinstance(row, dict):
+            raise ValueError("Each opening observation must be an object.")
+        bay = row.get("bay")
+        status = row.get("status")
+        if not isinstance(bay, int) or isinstance(bay, bool) or bay < 0 or bay >= len(plan["bays"]):
+            raise ValueError("Opening observation names an unknown bay.")
+        if bay in by_bay:
+            raise ValueError("A bay can only have one opening observation.")
+        if status not in OPENING_STATUSES:
+            raise ValueError("Opening status must be reviewed, inferred or unknown.")
+        count = row.get("count", 0)
+        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+            raise ValueError("Opening count must be a non-negative integer.")
+        if status == "unknown" and count != 0:
+            raise ValueError("An unknown opening observation cannot assert a count.")
+        if status != "unknown" and count == 0:
+            raise ValueError("A reviewed or inferred observation needs a positive count.")
+        by_bay[bay] = {"bay": bay, "status": status, "count": count}
+    reviewed, inferred, unknown = [], [], []
+    for bay in plan["bays"]:
+        row = by_bay.get(bay["index"])
+        if row is None:
+            inferred.append({"bay": bay["index"], "status": "inferred",
+                             "count": bay["window_count"], "source": "procedural"})
+        elif row["status"] == "reviewed":
+            reviewed.append({**row, "source": "reviewed"})
+        elif row["status"] == "inferred":
+            inferred.append({**row, "source": "inferred"})
+        else:
+            unknown.append({**row, "source": "unknown"})
+    if len(reviewed) == len(plan["bays"]):
+        status = "reviewed"
+    elif reviewed:
+        status = "partial"
+    elif unknown:
+        status = "unknown"
+    else:
+        status = "inferred"
+    return {"status": status, "reviewed": reviewed, "inferred": inferred, "unknown": unknown}
+
+
+def layout_row(frontages, rules, district):
+    """Lay out adjacent frontages with shared party walls and explicit grades.
+
+    Grades are required so a row records its elevation steps instead of
+    pretending every building shares one ground level. Opening evidence is
+    optional; bays without reviewed evidence stay procedural inferences.
+    """
+    if not isinstance(frontages, list) or not frontages:
+        raise ValueError("A façade row needs at least one frontage.")
+    plans, warnings = [], []
+    party_walls, grade_steps = [], []
+    offset = 0.0
+    for index, frontage in enumerate(frontages):
+        if not isinstance(frontage, dict):
+            raise ValueError("Each frontage must be an object.")
+        building_id = frontage.get("building_id")
+        width = frontage.get("width_m")
+        grade = frontage.get("grade_m")
+        if not isinstance(building_id, str) or not building_id:
+            raise ValueError("Each frontage needs a non-empty building_id.")
+        if not number(width) or width <= 0:
+            raise ValueError(f"{building_id}: width_m must be a positive number.")
+        if not number(grade):
+            raise ValueError(f"{building_id}: grade_m is required for a stepped row.")
+        plan = layout(width, rules, building_id, district,
+                      shared_left=index > 0, shared_right=index < len(frontages) - 1)
+        plan["grade_m"] = round(float(grade), 6)
+        plan["entrance_elevation_m"] = round(float(grade), 6)
+        plan["openings"] = opening_summary(plan, frontage.get("openings", []))
+        if plan["openings"]["unknown"]:
+            warnings.append(f"{building_id}: uncertain_openings")
+        warnings.extend(f"{building_id}: {warning}" for warning in plan["warnings"])
+        if index:
+            previous = frontages[index - 1]
+            party_walls.append({"left": previous["building_id"], "right": building_id,
+                                "offset_m": round(offset, 6)})
+            grade_steps.append({"from": previous["building_id"], "to": building_id,
+                                "step_m": round(float(grade) - float(previous["grade_m"]), 6)})
+        offset += width
+        plans.append(plan)
+    return {
+        "schema_version": 1,
+        "district": district,
+        "buildings": plans,
+        "total_width_m": round(offset, 6),
+        "party_walls": party_walls,
+        "grade_steps": grade_steps,
+        "relief_m": round(max(plan["grade_m"] for plan in plans)
+                          - min(plan["grade_m"] for plan in plans), 6),
+        "warnings": warnings,
+    }
+
+
 def validate_layout(plan, width_m, rules):
     """Re-checks a generated plan against the façade rules it claims to follow."""
     problems = []
@@ -171,6 +275,66 @@ def validate_layout(plan, width_m, rules):
             problems.append("end bays must split the remainder evenly when neither is a party wall")
     if plan.get("provenance", {}).get("source") != "procedural":
         problems.append("provenance.source must record procedural generation")
+    openings = plan.get("openings")
+    if openings is not None:
+        if not isinstance(openings, dict) or openings.get("status") not in (
+                "reviewed", "partial", "inferred", "unknown"):
+            problems.append("openings must carry a known status")
+        else:
+            rows = [row for group in ("reviewed", "inferred", "unknown")
+                    for row in openings.get(group, [])]
+            if any(not isinstance(row, dict) or not isinstance(row.get("bay"), int)
+                   for row in rows):
+                problems.append("opening rows must name a bay")
+            elif sorted(row["bay"] for row in rows) != list(range(len(bays))):
+                problems.append("openings must classify every bay exactly once")
+            if any(not isinstance(row, dict) or row.get("status") != "reviewed"
+                   or row.get("source") != "reviewed"
+                   for row in openings.get("reviewed", [])):
+                problems.append("reviewed openings need reviewed evidence")
+            if any(not isinstance(row, dict) or row.get("status") != "unknown"
+                   or row.get("count") != 0
+                   for row in openings.get("unknown", [])):
+                problems.append("unknown openings cannot assert a count")
+    return problems
+
+
+def validate_row(row, rules):
+    """Re-check a generated row, including party walls and grade steps."""
+    problems = []
+    buildings = row.get("buildings")
+    if not isinstance(buildings, list) or not buildings:
+        return ["a row needs at least one building"]
+    total = 0.0
+    for index, plan in enumerate(buildings):
+        if not isinstance(plan, dict):
+            problems.append(f"building {index} is not a plan object")
+            continue
+        total += plan.get("width_m", 0.0)
+        if not number(plan.get("grade_m")):
+            problems.append(f"building {index} has no finite grade")
+        problems.extend(validate_layout(plan, plan.get("width_m", 0.0), rules))
+        bays = plan.get("bays")
+        if not isinstance(bays, list) or not bays:
+            continue
+        first, last = bays[0], bays[-1]
+        if index > 0 and (not first["party_wall"] or first["side_windows"]):
+            problems.append(f"building {index} does not treat its left edge as a party wall")
+        if index < len(buildings) - 1 and (not last["party_wall"] or last["side_windows"]):
+            problems.append(f"building {index} does not treat its right edge as a party wall")
+    if abs(total - row.get("total_width_m", -1.0)) > 1e-6:
+        problems.append("row total width does not match the buildings")
+    expected_offsets = []
+    running = 0.0
+    for plan in buildings[:-1]:
+        running += plan["width_m"]
+        expected_offsets.append(round(running, 6))
+    if [wall.get("offset_m") for wall in row.get("party_walls", [])] != expected_offsets:
+        problems.append("party-wall offsets do not match the frontages")
+    expected_steps = [round(buildings[i]["grade_m"] - buildings[i - 1]["grade_m"], 6)
+                      for i in range(1, len(buildings))]
+    if [step.get("step_m") for step in row.get("grade_steps", [])] != expected_steps:
+        problems.append("grade steps do not match the adjacent grades")
     return problems
 
 

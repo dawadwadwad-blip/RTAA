@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "tests/fixtures/facade_layout_row.json"
 sys.path.insert(0, str(ROOT / "tools"))
 import facade_layout as facade
 
@@ -100,6 +101,74 @@ class FacadeLayoutTest(unittest.TestCase):
         plan = facade.layout(9.0, rules, "narrow-band", "Church Hill")
         self.assertIn("end_bay_out_of_band", plan["warnings"])
         self.assertAlmostEqual(sum(bay["width_m"] for bay in plan["bays"]), 9.0, places=6)
+
+    def test_adjacent_row_uses_shared_party_walls(self):
+        fixture = facade.load_json(FIXTURE)
+        row = facade.layout_row(fixture["frontages"], self.rules, fixture["district"])
+        self.assertEqual(facade.validate_row(row, self.rules), [])
+        self.assertAlmostEqual(row["total_width_m"], 28.6, places=6)
+        self.assertEqual([wall["offset_m"] for wall in row["party_walls"]], [9.0, 21.4])
+        for plan in row["buildings"]:
+            self.assertAlmostEqual(sum(bay["width_m"] for bay in plan["bays"]),
+                                   plan["width_m"], places=6)
+            self.assertEqual(facade.validate_layout(plan, plan["width_m"], self.rules), [])
+        self.assertTrue(row["buildings"][0]["bays"][-1]["party_wall"])
+        self.assertFalse(row["buildings"][0]["bays"][-1]["side_windows"])
+        self.assertTrue(row["buildings"][-1]["bays"][0]["party_wall"])
+        self.assertFalse(row["buildings"][-1]["bays"][0]["side_windows"])
+        self.assertTrue(row["buildings"][0]["bays"][0]["side_windows"])
+        self.assertTrue(row["buildings"][-1]["bays"][-1]["side_windows"])
+
+    def test_row_requires_and_records_differing_grades(self):
+        fixture = facade.load_json(FIXTURE)
+        row = facade.layout_row(fixture["frontages"], self.rules, fixture["district"])
+        self.assertEqual([step["step_m"] for step in row["grade_steps"]], [0.4, -0.7])
+        self.assertAlmostEqual(row["relief_m"], 0.7, places=6)
+        self.assertEqual([plan["entrance_elevation_m"] for plan in row["buildings"]],
+                         [12.0, 12.4, 11.7])
+        with self.assertRaises(ValueError):
+            facade.layout_row([{"building_id": "no-grade", "width_m": 9.0}],
+                              self.rules, "Church Hill")
+
+    def test_uncertain_openings_stay_inferred_not_reviewed(self):
+        fixture = facade.load_json(FIXTURE)
+        row = facade.layout_row(fixture["frontages"], self.rules, fixture["district"])
+        openings = [plan["openings"] for plan in row["buildings"]]
+        self.assertEqual(openings[0]["status"], "partial")
+        self.assertEqual([evidence["count"] for evidence in openings[0]["reviewed"]], [2])
+        self.assertTrue(all(evidence["source"] == "reviewed"
+                            for evidence in openings[0]["reviewed"]))
+        self.assertEqual(openings[1]["status"], "unknown")
+        self.assertEqual([evidence["bay"] for evidence in openings[1]["unknown"]], [1])
+        self.assertTrue(all(evidence["count"] == 0 for evidence in openings[1]["unknown"]))
+        self.assertEqual(openings[2]["status"], "inferred")
+        self.assertTrue(all(evidence["source"] == "procedural"
+                            for evidence in openings[2]["inferred"]))
+        self.assertIn("row-b: uncertain_openings", row["warnings"])
+        with self.assertRaises(ValueError):
+            facade.opening_summary(row["buildings"][2],
+                                   [{"bay": 1, "status": "guessed", "count": 1}])
+        with self.assertRaises(ValueError):
+            facade.opening_summary(row["buildings"][2],
+                                   [{"bay": 1, "status": "unknown", "count": 1}])
+        with self.assertRaises(ValueError):
+            facade.opening_summary(row["buildings"][2],
+                                   [{"bay": 99, "status": "unknown"}])
+
+    def test_row_validator_catches_tampered_party_and_grade_claims(self):
+        fixture = facade.load_json(FIXTURE)
+        row = facade.layout_row(fixture["frontages"], self.rules, fixture["district"])
+        row["buildings"][0]["bays"][-1]["side_windows"] = True
+        self.assertTrue(any("party wall" in problem
+                            for problem in facade.validate_row(row, self.rules)))
+        row = facade.layout_row(fixture["frontages"], self.rules, fixture["district"])
+        row["grade_steps"][0]["step_m"] = 9.0
+        self.assertTrue(any("grade steps" in problem
+                            for problem in facade.validate_row(row, self.rules)))
+        row = facade.layout_row(fixture["frontages"], self.rules, fixture["district"])
+        row["buildings"][0]["openings"]["reviewed"][0]["source"] = "procedural"
+        self.assertTrue(any("reviewed" in problem for problem in facade.validate_layout(
+            row["buildings"][0], 9.0, self.rules)))
 
 
 if __name__ == "__main__":
