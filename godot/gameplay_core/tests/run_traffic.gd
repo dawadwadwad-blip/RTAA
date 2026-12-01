@@ -20,6 +20,7 @@ const RoadState := preload("res://core/rva_road_state.gd")
 const CITY := "res://traffic/synthetic_city.json"
 const PILOT_FIXTURE := "res://tests/fixtures/pilot_graph_synthetic.json"
 const RAGGED_FIXTURE := "res://tests/fixtures/pilot_graph_synthetic_ragged.json"
+const SIGNAL_FIXTURE := "res://tests/fixtures/pilot_graph_synthetic_signals.json"
 const REPORT := "res://../../outputs/traffic_sim/report.json"
 const FIXED_DT := 1.0 / 30.0
 const BENCHMARK_BUDGET_MS := 15000.0
@@ -66,7 +67,7 @@ func _initialize() -> void:
 			"benchmark": benchmark_ok,
 		},
 		"limitations": [
-			"Synthetic 60 m grid, not Richmond geometry; the pilot-export adapter is tested on synthetic shape fixtures only, including a ragged one with one-way ways, mixed lane counts and an absent signal table.",
+			"Synthetic 60 m grid, not Richmond geometry; the pilot-export adapter is tested on synthetic shape fixtures only, including a ragged one with one-way ways, mixed lane counts and an absent signal table, and a signal-table one.",
 			"Headless simulation only: no rendered scene, navmesh, animation or audio was exercised.",
 			"Pedestrian crossings use one signalised corner phase; turning-traffic conflicts and curb ramps are not modelled.",
 			"Vehicles are kinematic agents, not rigid bodies; no player vehicle or collision response is simulated.",
@@ -312,6 +313,33 @@ func pilot_ragged_checks() -> void:
 	var route: Dictionary = graph.route("rag_1", "rag_4")
 	check("pilot adapter: routing works across the ragged graph",
 		bool(route.get("ok")) and route.arcs.size() == 2)
+	pilot_signal_checks()
+
+
+## Third adapter fixture: a signal table that defines one usable plan, one plan
+## with no green, and a node that references a signal the table never defines.
+func pilot_signal_checks() -> void:
+	var fixture: Variant = read_json(SIGNAL_FIXTURE)
+	check("pilot adapter: the signal fixture loads", fixture is Dictionary)
+	if not fixture is Dictionary:
+		return
+	var converted: Dictionary = Graph.from_pilot_export(fixture)
+	var graph = Graph.new()
+	check("pilot adapter: the signal graph builds", graph.load_dict(converted))
+	if not graph.error.is_empty():
+		return
+	check("pilot adapter: only usable signals reach the table",
+		graph.signals.size() == 1 and graph.signals.has("sg_alpha"))
+	var plan: Dictionary = graph.signals["sg_alpha"]
+	check("pilot adapter: signal phases and offset map across",
+		is_equal_approx(float(plan.green), 9.0) and is_equal_approx(float(plan.amber), 2.0)
+		and is_equal_approx(float(plan.all_red), 1.5) and is_equal_approx(float(plan.offset), 3.0))
+	check("pilot adapter: a defined signal stays on its node",
+		String(graph.nodes["sig_1"]["signal"]) == "sg_alpha" and graph.control("sig_1") == "sg_alpha")
+	check("pilot adapter: an undefined signal reference is cleared",
+		String(graph.nodes["sig_2"]["signal"]).is_empty() and graph.control("sig_2") == "none")
+	check("pilot adapter: a plan without green is dropped and its reference cleared",
+		not graph.signals.has("sg_beta") and String(graph.nodes["sig_3"]["signal"]).is_empty())
 
 
 # --- Signals ----------------------------------------------------------------

@@ -1,0 +1,17 @@
+{
+  "label": "SYNTHETIC — pilot export signal-table shape only. Not a Richmond capture.",
+  "note": "Used by res://tests/run_traffic.gd to cover RVATrafficGraph.from_pilot_export signal passthrough: one usable plan, one undefined node reference, one unusable plan. All coordinates and timings are invented.",
+  "nodes": [
+    {"id": "sig_1", "x": 0, "z": 0, "signal": "sg_alpha"},
+    {"id": "sig_2", "x": 100, "z": 0, "signal": "sg_missing"},
+    {"id": "sig_3", "position": [0, 100], "signal": "sg_beta"}
+  ],
+  "edges": [
+    {"id": "s1", "a": "sig_1", "b": "sig_2", "forward": ["car"], "backward": ["car"], "lanes": 2, "speed": 14.0},
+    {"id": "s2", "a": "sig_1", "b": "sig_3", "forward": ["car", "foot"], "backward": ["car", "foot"]}
+  ],
+  "signals": [
+    {"id": "sg_alpha", "green": 9.0, "amber": 2.0, "all_red": 1.5, "offset": 3.0},
+    {"id": "sg_beta", "green": 0, "amber": 2.0, "all_red": 1.0}
+  ]
+}

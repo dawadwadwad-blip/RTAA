@@ -37,6 +37,7 @@ It is deliberately GTA-III-era traffic: lane-following cars on a fixed network, 
 | [`tests/run_traffic_scene.gd`](../godot/gameplay_core/tests/run_traffic_scene.gd) | Headless placement suite for the debug scene and report at `outputs/traffic_sim/scene_report.json` |
 | [`tests/fixtures/pilot_graph_synthetic.json`](../godot/gameplay_core/tests/fixtures/pilot_graph_synthetic.json) | Synthetic fixture in the documented pilot export shape, used only to test the adapter |
 | [`tests/fixtures/pilot_graph_synthetic_ragged.json`](../godot/gameplay_core/tests/fixtures/pilot_graph_synthetic_ragged.json) | Second synthetic fixture: one-way ways, absent signal table, mixed lane counts, dangling edge and turn references |
+| [`tests/fixtures/pilot_graph_synthetic_signals.json`](../godot/gameplay_core/tests/fixtures/pilot_graph_synthetic_signals.json) | Third synthetic fixture: a signal table with one usable plan, one plan without green and one undefined node reference |
 
 ## Graph schema
 
@@ -69,7 +70,7 @@ It is deliberately GTA-III-era traffic: lane-following cars on a fixed network, 
 - a signal table is passed through when present, and node signal references the table does not define are cleared rather than failing the load;
 - edges with unknown endpoints or no car access, and blocked turns whose node or edges did not survive, are dropped instead of rejecting the whole graph, and the adapter reports the counts as `dropped_edges` and `dropped_blocked_turns`.
 
-The adapter is tested against two synthetic fixtures, a clean shape fixture and a ragged one, but **it has not been run against `outputs/pilot_street_graph.json`**, which is not committed and requires the locked OSM capture on the owner machine.
+The adapter is tested against three synthetic fixtures (clean shape, ragged export and signal table), but **it has not been run against `outputs/pilot_street_graph.json`**, which is not committed and requires the locked OSM capture on the owner machine.
 
 ## Behaviour
 
@@ -144,7 +145,7 @@ It instantiates the real scene outside the tree — Node3D tree, meshes, camera,
 ## Known limitations
 
 - The test world is a synthetic 60 m grid; it is not Richmond and makes no geographic claim.
-- The pilot-export adapter is tested on two synthetic fixtures only. Real lane, speed and signal data must still be authored, and km/h limits are not converted to metres per second.
+- The pilot-export adapter is tested on three synthetic fixtures only. Real lane, speed and signal data must still be authored, and km/h limits are not converted to metres per second.
 - Vehicles never change lanes; the lane plan is fixed per route leg.
 - Pedestrian crossings use the parallel green phase and do not model turning conflicts, curb ramps or crossing crowds.
 - No player vehicle, rigid-body collision, damage or navigation mesh is simulated.
