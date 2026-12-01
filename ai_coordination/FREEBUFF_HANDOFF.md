@@ -3,6 +3,16 @@
 **Agent:** Freebuff (Codebuff agent harness), cloud worktree without laptop access.
 **Godot available remotely:** 4.7.2 stable, downloaded to `/tmp` (not committed). Set `GODOT=/path/to/godot` to enable engine tests.
 
+## Iteration 12 — traffic and pedestrians
+
+Branch `freebuff/rva-traffic-pedestrians`, checkpoint `83d7ebd`.
+
+- Added `godot/gameplay_core/traffic/`: lane-aware road/intersection graph and routing with turn penalties, blocked turns, U-turn exclusion and an adapter for the documented pilot export; two-axis fixed-time signals and FIFO stop-all junctions; lane-following vehicle agents with car-following, stop-line braking and downstream clearance; sidewalk pedestrians with signal/gap crossings; seeded spawning against neighborhood and time-of-day demand; distance LOD; a deterministic `RVATrafficSimulation` tick loop and state hash.
+- Added `tests/run_traffic.gd` (108 checks: graph, pilot adapter, signals, vehicles, pedestrians, density, LOD, replay, benchmark) and `tests/fixtures/pilot_graph_synthetic.json`. Extended `tools/quality_gate.py` with a `traffic` gate in the remote default set.
+- The test world is the explicit synthetic four-neighborhood grid. No GIS data, generated scene, rendered frame or playable integration was used; the pilot adapter is tested only on a shape-compatible fixture.
+
+Verification: `run_traffic.gd` 108 checks / 0 failures; `python tools/quality_gate.py --gate traffic` exit 0; benchmark 105 vehicles + 245 pedestrians, 240 ticks, 3,334 ms (13.89 ms/tick, 39.7 µs per agent update) against a 15 s budget; 600-tick seeded replay hashes match. Integration steps, measured limits and owner-machine work are in [Traffic_Simulation.md](../docs/Traffic_Simulation.md); rendered/real-map validation is R-TR-02.
+
 ## Iteration 11 — portable Autumn campaign
 
 Branch `freebuff/pilot-autumn-gauntlet`, checkpoint `971b812` (built on `542a33e`, the R-GD-01 mapping work).
@@ -28,7 +38,8 @@ The final documentation pass on the Freebuff branch is recorded at `ff83066`. It
 | Iteration 8 | `freebuff/gauntlet-gameplay-systems` — `tail` driver (Ghost Project); every v2 verb has one |
 | Iteration 9 | `freebuff/gauntlet-gameplay-systems` — `tail` gate/arrival grading and a bounded lost-sight window |
 | Iteration 10 | `freebuff/gauntlet-gameplay-systems` — the Ghost Project work zone is a corridor |
-| Iteration 11 (this work) | `freebuff/pilot-autumn-gauntlet` @ `971b812` — portable five-mission Autumn campaign, trial scene, hearing and gate |
+| Iteration 11 | `freebuff/pilot-autumn-gauntlet` @ `971b812` — portable five-mission Autumn campaign, trial scene, hearing and gate |
+| Iteration 12 (this work) | `freebuff/rva-traffic-pedestrians` @ `83d7ebd` — portable traffic and pedestrian simulation, deterministic suite and benchmark |
 | No coordination files existed | No `AGENTS.md`, no `ai_coordination/`, no task queue on any branch; this file establishes the convention |
 
 `freebuff/gauntlet-gameplay-systems` contains iteration 1 as its first commit, so it is the superset branch. `codex/godot-remote-gauntlet` is superseded but was left in place (no branch deletions).

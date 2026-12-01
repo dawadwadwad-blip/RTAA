@@ -7,7 +7,7 @@ An offline civic open-world game set on real Richmond streets. **Godot 4.7.2 and
 | Path | Purpose |
 | --- | --- |
 | [godot/station_trial](godot/station_trial/project.godot) | Current game source, scenes, work orders, driving, walking, saves and offline streaming |
-| [godot/gameplay_core](godot/gameplay_core/project.godot) | Godot fixture project for the portable Work Order, Freebuff and Autumn campaign systems. Integration into the playable game is pending |
+| [godot/gameplay_core](godot/gameplay_core/project.godot) | Godot fixture project for the portable Work Order, Freebuff, Autumn campaign and traffic/pedestrian systems. Integration into the playable game is pending |
 | [DEV_STATE.md](DEV_STATE.md) | Verified local checkpoint, remote status and known gaps |
 | [Remote task queue](docs/Remote_Development_Queue.md) | Source-only tasks, owner-machine tasks and acceptance commands |
 | [Architecture](ARCHITECTURE_MANIFEST.md) | Runtime and offline content pipeline boundaries |
@@ -19,6 +19,7 @@ Start with [AGENTS.md](AGENTS.md) when developing from a fresh clone. The reposi
 | Development reference | Purpose |
 | --- | --- |
 | [Portable Autumn campaign](docs/Autumn_Campaign.md) | Five-mission fixture, public-comment minigame, playtester and integration instructions |
+| [Traffic and pedestrians](docs/Traffic_Simulation.md) | Portable graph, lane routing, signals, spawn/density, LOD, deterministic tests and benchmark |
 | [Church Hill backlog](docs/Church_Hill_Sol_Next_100.md) | Playable slice and owner-machine verification work |
 | [Quality gates](docs/Quality_Gates.md) | Remote and local checks and the Ralph/Gauntlet execution contract |
 | [Richmond Gauntlet](docs/Richmond_Gauntlet.md) | Local controller and milestone tracking |
