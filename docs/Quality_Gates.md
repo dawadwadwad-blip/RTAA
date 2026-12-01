@@ -6,6 +6,7 @@ Use Python 3.11+ and the project's existing dependencies. No model/API calls, ne
 - Remote (Freebuff): `python tools/quality_gate.py`
 - Owner machine (Codex): `python tools/quality_gate.py --profile local`
 - Focused: `python tools/quality_gate.py --gate assets --gate fixtures`
+- Set pieces: `python tools/quality_gate.py --gate setpieces` (add `--gate setpieces --gate fixtures` for shared fixture work)
 - Procedural art assets: `python tools/quality_gate.py --gate art-assets` (add `--gate assets` for shared project work)
 - Focused local movement: `python tools/quality_gate.py --gate gameplay --suite walk`
 - Local performance baseline candidate: `python tools/quality_gate.py --gate performance --record-baseline`
@@ -21,6 +22,7 @@ Each invocation writes outputs/quality-gates/run-*/summary.json and detailed gat
 - assets: existing godot_project_check; committed references checked, declared local omissions listed separately.
 - fixtures: import portable gameplay core and run both Godot fixture suites.
 - geo: existing road topology, projection control and building-height fixture tests. These do not establish ground truth for all buildings. Local gameplay verifies actual supported traversal; observed facade accuracy still needs source comparison.
+- setpieces: deterministic input-driven playthroughs of the three signature set pieces in `godot/gameplay_core`. Fails when the report is missing, the suite has zero checks, any scenario fails, or the playthroughs do not cover all three prototypes. A pass proves reachability, consequences and replay determinism only; rendering, feel and comedy remain human review. The remote profile runs it after geo, without weakening the existing gates.
 - gameplay: existing grouped source import/check/playtests plus Church Hill mobility check, or targeted existing playtest suites.
 - performance: existing rendered Free Drive full cold and warm laps, CSV-backed max frame duration/hitch counts and profiler median/p95. Compare only on matched machine, GPU, render/route settings. Initial relative tolerance: 10% or 2 ms, whichever larger, for timings; 10% or 1 event for hitches over 100 ms. These are proposed conservative regression tolerances, not a frame-rate target or evidence that the current performance is good. Repeat noisy failures; do not relax criteria to pass.
 - visual: existing fixed-camera renderer/comparator and its unchanged threshold configuration. Changed views are review flags, not proof of worse quality; incomparable views fail. Existing baseline and camera config are retained. Subjective authenticity and fun need independent review.

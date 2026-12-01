@@ -1,0 +1,76 @@
+# Signature set pieces
+
+**Status:** three portable, independently playable Godot 4 prototypes in `godot/gameplay_core`, verified headlessly in the cloud sandbox on branch `freebuff/signature-setpieces`. Each has a deterministic rules object, a playable scene, and a recorded input playthrough under the `setpieces` quality gate. No rendered frame exists yet, no Richmond geometry is used, and none of this is merged.
+
+## Set pieces
+
+| Set piece | Scene | Rules |
+| --- | --- | --- |
+| The Donor Retreat — James River raft, pursuing flood, rescues, floodgate | [`setpieces/retreat/retreat.tscn`](../godot/gameplay_core/setpieces/retreat/retreat.tscn) | [`rva_setpiece_retreat.gd`](../godot/gameplay_core/setpieces/rva_setpiece_retreat.gd), [`rva_raft_route.gd`](../godot/gameplay_core/setpieces/rva_raft_route.gd) |
+| Miss Birdie's House — review-gated decision, lawsuit boss, house relocation | [`setpieces/birdie/birdie.tscn`](../godot/gameplay_core/setpieces/birdie/birdie.tscn) | [`rva_setpiece_birdie.gd`](../godot/gameplay_core/setpieces/rva_setpiece_birdie.gd) |
+| The Craving — vending network, curse meter, aroma hazards, seated failure | [`setpieces/craving/craving.tscn`](../godot/gameplay_core/setpieces/craving/craving.tscn) | [`rva_setpiece_craving.gd`](../godot/gameplay_core/setpieces/rva_setpiece_craving.gd) |
+
+Shared layer: [`rva_setpiece_core.gd`](../godot/gameplay_core/setpieces/rva_setpiece_core.gd) (objectives, difficulty, checkpoints, receipts), [`rva_setpiece_ledger.gd`](../godot/gameplay_core/setpieces/rva_setpiece_ledger.gd) (one receipt per set piece, accumulated campaign effects), [`rva_setpiece_scene_base.gd`](../godot/gameplay_core/setpieces/rva_setpiece_scene_base.gd) (fixed 1/30 step, camera, HUD, palette primitives).
+
+## Controls
+
+All three scenes share the harness: `Space` pause, `R` restart, `Esc` quit.
+
+- **Donor Retreat:** `A`/`D` or arrows steer, `W` paddle, `E` rescue or throw the lever. A capsize can recover at the last section anchor with `E`.
+- **Miss Birdie:** `1`-`5` examine the alignment, statistics, Birdie's account, her objections and the alternatives; `C`/`F`/`M` condemn, refuse or move the house. In the lawsuit `E` sustains an objection against the named attack and `P` files one injunction per phase. In the haul `A`/`D` steer, `W` drive, `S` brake, `E` deliver when parked.
+- **The Craving:** `W` drive, `A`/`D` steer against the aroma pull, `E` treat at a machine, then `1`/`2`/`3` restock, protect or negotiate.
+
+## Rules worth knowing
+
+- **Flood, not a timer.** `flood_s` advances along the same authored route at a configurable speed (15.0 m/s by default) and catching the raft fails the run. Time spent on a rescue is time the flood gains.
+- **Rescues are interactive.** Pressing interact inside the reach window starts a 2.4 s rescue during which the raft slows; a coworker cannot be rescued twice and each rescue is worth 14 Synergy.
+- **The floodgate result is binary and consequential.** A lever thrown with at least `timely_margin` metres of lead records `gate_held` and leaves Shockoe Bottom dry; otherwise `gate_late` floods it and records displacement.
+- **The decision is gated.** Miss Birdie's three outcomes open only after all five evidence topics are examined. The outcomes are mutually exclusive in the ledger.
+- **The lawsuit is procedural, not a shooter.** Four telegraphed attacks cycle; sustaining an objection against the named attack is the damage, and one injunction per phase blocks an attack.
+- **The house must actually arrive.** Delivery requires every waypoint, the destination and a parked flatbed; the flatbed must also clear three overhead constraints.
+- **The Craving is fiction.** The meter, aroma ribbons and seated failure are cartoon rules, not medical information. The hospital machine stays available; the organization's removals are tracked per machine.
+
+## Integration contract
+
+The production campaign needs no set-piece internals. Per set piece:
+
+- **Required scene nodes:** a `Node3D` root with the scene script. All presentation is built in code; no authored meshes, materials or imported assets are required.
+- **Route or location data:** the synthetic routes are authored inside the rules objects (`RVARaftRoute.default_points()`, `haul_checkpoints`, hazard and machine tables). Replace them with production data by passing the same shapes into `configure()`.
+- **Input actions:** the scenes read raw key codes to stay independent of project input maps. A production controller can call the rules methods directly instead.
+- **Entry prerequisites:** `RVASetPiece.configure()` must be called before play; boss play requires all evidence reviewed, and the Craving decision requires a completed treatment.
+- **Completion signals:** `core.status` becomes `completed` or `failed`, and `core.receipt_data`/`save_state()` carries the outcome.
+- **Campaign state effects:** `RVASetPieceLedger.record(receipt, mutually_exclusive_ids)` accumulates Trust by neighborhood, Scandal, displacement, flood state, project flags and calendar cost. Effects are provisional, documented values pending balance approval.
+- **Save and restore:** `save_state()`/`restore_state()` cover the shared core *and* every mission field; `checkpoint()` is the same payload. A foreign schema is rejected.
+- **Required assets:** none. The scenes use unshaded primitives and a limited palette from the screen-print direction.
+- **Local acceptance tests:** the set-piece suite plus the three scene smoke runs below.
+
+## Verification
+
+```
+python -m unittest discover -s tests -p test_quality_gate.py -v      # 13 harness tests
+python3 tools/quality_gate.py --gate setpieces                        # gate: passed
+godot --headless --path godot/gameplay_core --script res://tests/run_setpieces.gd
+godot --headless --path godot/gameplay_core res://setpieces/retreat/retreat.tscn --quit-after 120
+godot --headless --path godot/gameplay_core res://setpieces/birdie/birdie.tscn --quit-after 120
+godot --headless --path godot/gameplay_core res://setpieces/craving/craving.tscn --quit-after 120
+```
+
+The suite drives six recorded positive playthroughs (`retreat_timely`, `retreat_late`, `birdie_refuse`, `birdie_condemn`, `birdie_relocate`, `craving_restock`) and four negative scenarios (flood catch, seated failure, premature decision, premature delivery). Report: `outputs/setpieces/report.json`.
+
+Coverage includes: the shared lifecycle, receipt shape and difficulty table; route geometry and sections; flood pursuit, rescue timing and duplicate rescue prevention; timely and late floodgate outcomes and their flood/displacement consequences; capsize and anchor recovery; the evidence gate and all three mutually exclusive outcomes; boss telegraph, wrong evidence, one injunction per phase and phase escalation; haul clearance, waypoint enforcement and refused premature delivery; machine targeting, removal, hospital fallback, meter failure, seated screen and restart; duplicate treatment; ledger payout-once and exclusivity; checkpoint, save and reload; and replay determinism for all three.
+
+## Limitations
+
+- **No rendered frame exists.** Lighting, layering, readability and the woodcut wave effect are unverified; the scenes have only been built and smoke-run headless.
+- **Input is intent, not OS events.** The suite calls the same public methods the scene calls on a key press; it is not synthetic `InputEvent` playback.
+- **Geometry is synthetic.** The James River route, rail alignment and Broad Street corridor are authored shapes, not surveyed Richmond.
+- **Balance is provisional.** Flood speed, rescue cost, meter rate, boss damage and effect values need playtest tuning; the numbers here are chosen so a competent run succeeds and a careless one fails.
+- **No player collision or physics.** The raft, flatbed and truck are kinematic.
+- **Comedy and fun are unverified.** Automated checks prove reachability and consequence, not tone.
+
+## Owner-machine steps
+
+1. Open each scene, confirm it renders and is legible at the intended camera, and record frame cost.
+2. Play each set piece once with the documented controls and note handling, pacing and comedy.
+3. Replace the authored routes with production geometry and confirm the rules still pass with the same shapes.
+4. Wire the ledger into the campaign save and verify a receipt cannot be paid twice across a real relaunch.

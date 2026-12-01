@@ -60,6 +60,47 @@ class GateTests(unittest.TestCase):
         (self.root/'tests').mkdir()
         self.assertFalse(self.r.tests('empty', 'test_nothing.py')[0])
 
+    def test_setpieces_need_a_report(self):
+        with patch.object(self.r, 'ready', return_value=True):
+            self.r.gate_setpieces()
+        self.assertEqual(self.r.rows[0]['status'], 'failed')
+
+    def test_setpieces_need_every_prototype(self):
+        def fake(name, project, script, **kw):
+            q.write(Path(kw['env']['RVA_SETPIECE_REPORT']), {
+                'checks': 30, 'failures': [],
+                'playthroughs': [{'set_piece': 'retreat'}, {'set_piece': 'birdie'}]})
+            return True, {}
+        with patch.object(self.r, 'ready', return_value=True), patch.object(self.r, 'engine', side_effect=fake):
+            self.r.gate_setpieces()
+        self.assertEqual(self.r.rows[0]['status'], 'failed')
+        self.assertEqual(self.r.rows[0]['covered'], ['birdie', 'retreat'])
+
+    def test_setpieces_zero_checks_cannot_pass(self):
+        def fake(name, project, script, **kw):
+            q.write(Path(kw['env']['RVA_SETPIECE_REPORT']), {
+                'checks': 0, 'failures': [],
+                'playthroughs': [{'set_piece': p} for p in q.SET_PIECES]})
+            return True, {}
+        with patch.object(self.r, 'ready', return_value=True), patch.object(self.r, 'engine', side_effect=fake):
+            self.r.gate_setpieces()
+        self.assertEqual(self.r.rows[0]['status'], 'failed')
+
+    def test_setpieces_pass_with_all_three_playthroughs(self):
+        def fake(name, project, script, **kw):
+            q.write(Path(kw['env']['RVA_SETPIECE_REPORT']), {
+                'checks': 87, 'failures': [],
+                'playthroughs': [{'set_piece': p} for p in q.SET_PIECES]})
+            return True, {}
+        with patch.object(self.r, 'ready', return_value=True), patch.object(self.r, 'engine', side_effect=fake):
+            self.r.gate_setpieces()
+        self.assertEqual(self.r.rows[0]['status'], 'passed')
+        self.assertEqual(self.r.rows[0]['checks'], 87)
+
+    def test_remote_profile_includes_setpieces(self):
+        self.assertIn('setpieces', q.REMOTE_GATES)
+        self.assertIn('performance', q.GATES)
+
     def test_cli_exit_and_report(self):
         with patch.object(q, 'ROOT', self.root), patch.object(q.shutil, 'which', return_value=None), patch.dict(q.os.environ, {}, clear=True):
             code = q.main(['--gate', 'fixtures'])

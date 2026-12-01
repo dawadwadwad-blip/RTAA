@@ -3,9 +3,9 @@ config_version=5
 [application]
 
 config/name="RVA Gameplay Core"
-config/description="Engine-independent Work Order, campaign ledger, mission data and the procedural art library for the Godot 4 build. Tests run headless; the default scene is the fixed-camera art gallery."
+config/description="Engine-independent Work Order, campaign ledger, mission data, the procedural art library and portable set-piece prototypes for the Godot 4 build. Rules run headless; the default scene is The Donor Retreat set piece, and the fixed-camera art gallery is available as a showcase."
 config/features=PackedStringArray("4.7", "GL Compatibility")
-run/main_scene="res://art/showcase/gallery.tscn"
+run/main_scene="res://setpieces/retreat/retreat.tscn"
 
 [rendering]
 

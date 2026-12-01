@@ -11,7 +11,7 @@ The factory produces the screen-printed Richmond asset library described in the 
 | `godot/gameplay_core/art/rva_asset_factory.gd` | Palette, vehicle/cast/prop/vegetation/skeleton/pedestrian data and builders; `catalog()` is the single source of truth. |
 | `godot/gameplay_core/art/rva_animation_library.gd` | 17 shared clips over the common rig node names. |
 | `godot/gameplay_core/art/showcase/showcase.gd` | Fixed-camera showcase builder. |
-| `godot/gameplay_core/art/showcase/*.tscn` | Nine showcase scenes (vehicles, characters, street furniture, civic props, skeletons, vegetation, crowd, materials, all-family gallery — the project's default scene). |
+| `godot/gameplay_core/art/showcase/*.tscn` | Nine showcase scenes (vehicles, characters, street furniture, civic props, skeletons, vegetation, crowd, materials, all-family gallery). |
 | `godot/gameplay_core/tests/run_art_assets.gd` | 77-check headless suite and report writer. |
 | `godot/gameplay_core/tools/build_art.gd` | Exports `outputs/art/catalog.json` and `index.md`. |
 | `tools/quality_gate.py` → `art-assets` | Gate over the suite report. |
@@ -83,7 +83,7 @@ Shared geometry with seasonal configuration: summer and autumn share canopy prop
 
 ## Showcases
 
-`art/showcase/` contains nine fixed-camera scenes (`vehicles`, `characters`, `street_furniture`, `civic_props`, `skeletons`, `vegetation`, `crowd`, `materials`, and an all-family `gallery` that is the project's `run/main_scene`). Each lays its family out in a fixed grid under one camera at `spacing = 2.6` (`gallery` uses 3.2), so a capture configuration exists and is reproducible. They build on demand (`build_now()`), so the suite can instantiate and inspect them headlessly. **No screenshots exist**: this environment has no display and the project has no renderer available, so any capture is owner-machine work and visual quality is unverified.
+`art/showcase/` contains nine fixed-camera scenes (`vehicles`, `characters`, `street_furniture`, `civic_props`, `skeletons`, `vegetation`, `crowd`, `materials`, and an all-family `gallery`). Each lays its family out in a fixed grid under one camera at `spacing = 2.6` (`gallery` uses 3.2), so a capture configuration exists and is reproducible. `gallery` is the project's `run/main_scene` on the art-only branch; once the set-piece prototype is merged, `setpieces/retreat/retreat.tscn` is the default and the gallery remains a showcase. They build on demand (`build_now()`), so the suite can instantiate and inspect them headlessly. **No screenshots exist**: this environment has no display and the project has no renderer available, so any capture is owner-machine work and visual quality is unverified.
 
 ## Measured verification
 
@@ -91,7 +91,7 @@ Shared geometry with seasonal configuration: summer and autumn share canopy prop
 | --- | --- |
 | Art suite | 77 checks, 0 failures (groups: catalogue, vehicles, characters, pedestrians, props, skeletons, vegetation, materials, animations, showcase, benchmark) |
 | `--gate art-assets` | passed |
-| `--gate assets` | passed (the gallery is the project's declared main scene, so no project check is bypassed) |
+| `--gate assets` | passed (a runnable scene is the project's declared main scene, so no project check is bypassed) |
 | `--gate setpieces` | passed, 87 checks (unchanged) |
 | Determinism | Every asset and pedestrian preset rebuilt byte-identical (signature includes node names, transforms, mesh sizes and material colours). |
 | 200 pedestrians | 56 ms total build in the gate run (36–56 ms across runs), provisional budget 4000 ms |
