@@ -3,7 +3,8 @@ config_version=5
 [application]
 
 config/name="RVA Gameplay Core"
-config/description="Engine-independent Work Order, campaign ledger and mission data for the Godot 4 build. Headless tests only; no scene or art assets."
+config/description="Portable Work Order, campaign ledger and Autumn campaign fixtures for the Godot 4 build. Headless suites plus a synthetic-geometry trial scene; no production art assets."
+run/main_scene="res://autumn/autumn_trial.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [rendering]

@@ -1,0 +1,291 @@
+{
+  "schema": "rva-autumn-campaign/1",
+  "campaign_id": "pilot_autumn",
+  "note": "PROVISIONAL PROTOTYPE. Data-driven Autumn campaign for the portable Godot fixture project. The Pilot story and the production pilot_campaign.gd version-4 save remain authoritative. Geography outside Church Hill and Shockoe is explicitly synthetic.",
+  "start_month": 0,
+  "districts": [
+    "Church Hill", "Shockoe Bottom", "Downtown", "Jackson Ward", "VCU and Monroe Park",
+    "The Fan", "Museum District", "Carytown", "Scott's Addition", "Manchester", "Belle Isle and the James"
+  ],
+  "diplomacy": {
+    "Church Hill": {
+      "wish": "Keep the porches, character and views.",
+      "fear": "A beautiful street that its neighbors cannot afford.",
+      "conflict": "Mae wants the porch kept and Ellis wants the rent to stay reachable; the same repair serves one and not the other.",
+      "compromises": [
+        {"id": "porch_care", "title": "Care for the existing porch", "cost": "A repair leaves the wider affordability problem for the next plan."},
+        {"id": "clear_forecourt", "title": "Keep the forecourt accessible", "cost": "Keeping access clear limits how the forecourt can be used."}
+      ]
+    },
+    "Shockoe Bottom": {
+      "wish": "Keep local shops supplied and the street alive.",
+      "fear": "Another plan that shifts the burden onto people already here.",
+      "conflict": "Inez needs the loading bay and Owen needs the walkway; whichever wins, the other carries the cost.",
+      "compromises": [
+        {"id": "delivery_plan", "title": "Post a delivery plan", "cost": "A closed bay still sends unloading to another curb."},
+        {"id": "walking_access", "title": "Protect walking access", "cost": "Delivery crews still have to carry goods to the shops."}
+      ]
+    }
+  },
+  "missions": [
+    {
+      "id": "A1", "order": 1, "title": "Day One, Kei Truck", "district": "Church Hill",
+      "requires_missions": [], "requires_flags": [],
+      "summary": "Gladys dies outside Birdie's porch. Jump-start her, choose the first porch and deliver the parcel.",
+      "journal": "Day One: Birdie helped start Gladys and Ren chose the first porch.",
+      "objectives": [
+        {"id": "a1_meet", "label": "Meet Miss Birdie", "interaction": "a1_meet"},
+        {"id": "a1_battery", "label": "Inspect Gladys's battery", "interaction": "a1_battery"},
+        {"id": "a1_cables", "label": "Collect the jumper cables", "interaction": "a1_cables"},
+        {"id": "a1_jump", "label": "Jump-start Gladys", "interaction": "a1_jump"},
+        {"id": "a1_porch", "label": "Choose the first porch", "interaction": "a1_porch"},
+        {"id": "a1_deliver", "label": "Deliver the parcel", "interaction": "a1_deliver"}
+      ]
+    },
+    {
+      "id": "A2", "order": 2, "title": "The Skeleton on Hanover", "district": "The Fan",
+      "requires_missions": ["A1"], "requires_flags": [],
+      "summary": "A giant yard skeleton on Hanover is posed at a municipal meeting. Find what it is pointing at without naming the Committee's secret.",
+      "journal": "Hanover: the skeleton was posed like a committee and an ordinance marginal note granted one Point of Order.",
+      "objectives": [
+        {"id": "a2_arrive", "label": "Walk Hanover Street", "interaction": "a2_arrive"},
+        {"id": "a2_skel_a", "label": "Examine the meeting pose", "interaction": "a2_skel_a"},
+        {"id": "a2_skel_b", "label": "Examine the calendar prop", "interaction": "a2_skel_b"},
+        {"id": "a2_neighbor", "label": "Ask the neighbor (optional)", "interaction": "a2_neighbor", "optional": true},
+        {"id": "a2_ordinance", "label": "Read the ordinance marginal note", "interaction": "a2_ordinance"},
+        {"id": "a2_decide", "label": "Decide whether to keep investigating", "interaction": "a2_decide"}
+      ]
+    },
+    {
+      "id": "A3", "order": 3, "title": "Listening Tour", "district": "Church Hill",
+      "requires_missions": ["A2"], "requires_flags": [],
+      "summary": "Return to both covenant neighborhoods, hear the Wish and Fear, commit one compromise and face the remaining cost.",
+      "journal": "Listening Tour: both neighborhoods named a compromise and their residents answered with its remaining cost.",
+      "objectives": [
+        {"id": "a3_wish_church", "label": "Hear Church Hill's Wish", "interaction": "a3_wish_church"},
+        {"id": "a3_fear_church", "label": "Hear Church Hill's Fear", "interaction": "a3_fear_church"},
+        {"id": "a3_promise_church", "label": "Choose Church Hill's compromise", "interaction": "a3_promise_church"},
+        {"id": "a3_wish_shockoe", "label": "Hear Shockoe's Wish", "interaction": "a3_wish_shockoe"},
+        {"id": "a3_fear_shockoe", "label": "Hear Shockoe's Fear", "interaction": "a3_fear_shockoe"},
+        {"id": "a3_promise_shockoe", "label": "Choose Shockoe's compromise", "interaction": "a3_promise_shockoe"},
+        {"id": "a3_return_church", "label": "Hear the Church Hill follow-up", "interaction": "a3_return_church"},
+        {"id": "a3_return_shockoe", "label": "Hear the Shockoe follow-up", "interaction": "a3_return_shockoe"}
+      ]
+    },
+    {
+      "id": "A4", "order": 4, "title": "Block Party Permit", "district": "Carytown",
+      "requires_missions": ["A3"], "requires_flags": [],
+      "summary": "Carytown wants a block party. The noise ordinance, the shops and the neighbors do not want the same evening.",
+      "journal": "Block Party: the Carytown hearing recorded a permit decision and its visible consequence.",
+      "objectives": [
+        {"id": "a4_request", "label": "Receive the permit request", "interaction": "a4_request"},
+        {"id": "a4_resident", "label": "Hear the resident", "interaction": "a4_resident"},
+        {"id": "a4_business", "label": "Hear the shop owner", "interaction": "a4_business"},
+        {"id": "a4_rule", "label": "Review the noise restriction", "interaction": "a4_rule"},
+        {"id": "a4_hearing_1", "label": "Public comment: the ordinance", "interaction": "a4_hearing_1"},
+        {"id": "a4_hearing_2", "label": "Public comment: the curfew", "interaction": "a4_hearing_2"},
+        {"id": "a4_hearing_3", "label": "Public comment: the record", "interaction": "a4_hearing_3"},
+        {"id": "a4_decide", "label": "Decide the permit", "interaction": "a4_decide"},
+        {"id": "a4_return", "label": "Observe the consequence", "interaction": "a4_return"}
+      ]
+    },
+    {
+      "id": "A5", "order": 5, "title": "Folk Festival Fixer", "district": "Festival Grounds",
+      "requires_missions": ["A4"], "requires_flags": [],
+      "summary": "Run the folk festival's competing logistics, then meet Winslow Tate at the donor reception and decide about his money.",
+      "journal": "Folk Festival: the festival closed and Ren answered Winslow Tate's funding offer.",
+      "objectives": [
+        {"id": "a5_deliver", "label": "Deliver the stage equipment", "interaction": "a5_deliver"},
+        {"id": "a5_access", "label": "Resolve the access dispute", "interaction": "a5_access"},
+        {"id": "a5_supplies", "label": "Recover the misplaced supplies", "interaction": "a5_supplies"},
+        {"id": "a5_vendor", "label": "Hear the vendor", "interaction": "a5_vendor"},
+        {"id": "a5_reception", "label": "Attend the donor reception", "interaction": "a5_reception"},
+        {"id": "a5_funding", "label": "Answer Tate's funding offer", "interaction": "a5_funding"}
+      ],
+      "on_complete": {"month": 3, "flags": {"autumn_complete": true}, "journal": "Autumn closed at the donor reception; Winter opens with the funding decision on the record."}
+    }
+  ],
+  "public_comment": {
+    "note": "PROVISIONAL Carytown hearing comedy. Evidence and testimony are authored fragments chosen by seed; effects are prototype values, not policy.",
+    "challenges": [
+      {
+        "id": "pc_ordinance",
+        "prompt": "Item 4. Carytown requests amplified sound until 22:30 for the block party.",
+        "evidence": [
+          "Sec. 12-406: amplified sound ends at 22:00 in residential districts.",
+          "The application says 21:00 on page one and 22:30 on page four.",
+          "Staff note: no sound complaint at this address in three years."
+        ],
+        "testimony": [
+          "A resident: I can hear the bass through my kitchen wall.",
+          "The shop owner: It is one night. The bakery sells out by nine.",
+          "A neighbor: I do not mind the music. I mind the parking cones."
+        ],
+        "responses": [
+          {"id": "cite", "label": "Cite Sec. 12-406 and offer a 21:30 end with a noise monitor", "trust": {"Carytown": 2}, "scandal": 0, "campaign_choice": "cite"},
+          {"id": "promise", "label": "Promise the room that it will be fine", "trust": {"Carytown": 3}, "scandal": 2, "campaign_choice": "promise"}
+        ],
+        "point_of_order": {"label": "Point of Order: the application contradicts itself on page four", "trust": {"Carytown": 1}, "scandal": 0, "campaign_choice": "point"}
+      },
+      {
+        "id": "pc_curfew",
+        "prompt": "Item 5. The same party, now arguing about when the street goes quiet.",
+        "evidence": [
+          "The permit's sound plan names one stage, two speakers and a monitor.",
+          "Neighboring blocks end their events at 21:00 without complaint.",
+          "The applicant's own flyer says music until 23:00."
+        ],
+        "testimony": [
+          "The resident: A curfew is fine. A promise is not a curfew.",
+          "The shop owner: We will hand out earplugs with the flyers.",
+          "A band member: We can play quieter. We cannot play shorter."
+        ],
+        "responses": [
+          {"id": "curfew", "label": "Offer a 22:00 curfew and a named noise monitor", "trust": {"Carytown": 2, "Shockoe Bottom": 1}, "scandal": 0, "campaign_choice": "curfew"},
+          {"id": "dismiss", "label": "Dismiss the complaint as routine neighborhood noise", "trust": {"Carytown": -3}, "scandal": 2, "campaign_choice": "dismiss"}
+        ],
+        "point_of_order": {"label": "Point of Order: the complaint was filed after the notice window", "trust": {"Carytown": 1}, "scandal": 0, "campaign_choice": "point"}
+      },
+      {
+        "id": "pc_record",
+        "prompt": "Item 6. The record: a prior Waiver and a question about who knew.",
+        "evidence": [
+          "A prior seasonal Waiver for the same block expired last spring.",
+          "The notice file contains the application but not the Waiver.",
+          "Minutes from last month record the Waiver without discussion."
+        ],
+        "testimony": [
+          "The clerk: If it is not in the record, it did not happen.",
+          "The shop owner: We were told the Waiver covered us.",
+          "The resident: Nobody told the people who live here."
+        ],
+        "responses": [
+          {"id": "review", "label": "Enter the prior Waiver into the record and note the gap", "trust": {"Carytown": 2}, "scandal": 0, "campaign_choice": "review"}
+        ],
+        "point_of_order": {"label": "Point of Order: the prior Waiver was never noticed to the block", "trust": {"Carytown": 2}, "scandal": 0, "campaign_choice": "point"}
+      }
+    ]
+  },
+  "interactions": [
+    {"id": "a1_meet", "mission": "A1", "node": "birdie", "speaker": "Miss Birdie Haskell", "requires": {},
+     "lines": ["A tiny truck can still carry a very large promise.", "Gladys sounds tired. Open the bonnet before you promise her the whole city."]},
+    {"id": "a1_battery", "mission": "A1", "node": "gladys", "speaker": "Ren", "requires": {"objectives": ["a1_meet"]},
+     "lines": ["The battery terminal is furred green. This is not a one-dollar problem; it is a borrow-a-wrench problem."]},
+    {"id": "a1_cables", "mission": "A1", "node": "crate", "speaker": "Miss Birdie Haskell", "requires": {"objectives": ["a1_battery"]},
+     "lines": ["Cables are in the crate. Mind the clamp; the red one bites."]},
+    {"id": "a1_jump", "mission": "A1", "node": "gladys", "speaker": "Gladys", "requires": {"objectives": ["a1_cables"]},
+     "lines": ["The engine turns over on the third try and settles into a complaint."],
+     "choices": [{"id": "jump", "label": "Thank Birdie and keep the engine running", "effects": {"trust": {"Church Hill": 1}, "flags": {"gladys_running": true}}}]},
+    {"id": "a1_porch", "mission": "A1", "node": "notice", "speaker": "Miss Birdie Haskell", "requires": {"objectives": ["a1_jump"]},
+     "lines": ["Two porches, one parcel. Pick the first promise; the other neighbor will remember."],
+     "choices": [
+       {"id": "character", "label": "Keep the porch's character", "effects": {"trust": {"Church Hill": 6}, "flags": {"first_porch": "character"}}},
+       {"id": "affordable", "label": "Keep the porch reachable for its neighbors", "effects": {"trust": {"Church Hill": 4}, "flags": {"first_porch": "affordable"}}}
+     ]},
+    {"id": "a1_deliver", "mission": "A1", "node": "porch", "speaker": "Ren", "requires": {"objectives": ["a1_porch"]},
+     "lines": ["The parcel goes onto the chosen porch. The other porch keeps its light on a little longer."]},
+
+    {"id": "a2_arrive", "mission": "A2", "node": "hanover", "speaker": "Hanover Street", "requires": {},
+     "lines": ["A twelve-foot skeleton sits in a lawn chair with a clipboard, facing a folding table like a committee that never adjourned."]},
+    {"id": "a2_skel_a", "mission": "A2", "node": "skeleton", "speaker": "Yard skeleton", "requires": {"objectives": ["a2_arrive"]},
+     "lines": ["The pose is not spooky. It is procedural: one hand raised, one minute on a kitchen timer.", "Whoever posed it wanted a meeting recorded, not a haunted house."],
+     "effects": {"flags": {"clue_pose": true}}},
+    {"id": "a2_skel_b", "mission": "A2", "node": "calendar", "speaker": "Yard skeleton", "requires": {"objectives": ["a2_arrive"]},
+     "lines": ["A laminated civic calendar is pinned to the skeleton's ribs. Three autumn dates are circled in grease pencil.", "The circles mark hearing days, not holidays."],
+     "effects": {"flags": {"clue_calendar": true}}},
+    {"id": "a2_neighbor", "mission": "A2", "node": "neighbor", "speaker": "Hanover neighbor", "requires": {"objectives": ["a2_arrive"]},
+     "lines": ["It appeared the morning after the committee notice. We thought it was a prank until it kept matching the agenda.", "I am not saying the dead are governing. I am saying nobody has told them to stop."],
+     "effects": {"flags": {"clue_neighbor": true}}},
+    {"id": "a2_ordinance", "mission": "A2", "node": "ordinance", "speaker": "Ordinance marginal note", "requires": {"objectives": ["a2_skel_b"]},
+     "lines": ["A photocopied ordinance page is tucked under the timer. In the margin: 'One Point of Order remains available to a seated body.'", "The sentence is procedural. It does not name the veto, the charter or who forgot to adjourn."],
+     "effects": {"flags": {"point_available": true, "clue_ordinance": true}}},
+    {"id": "a2_decide", "mission": "A2", "node": "skeleton", "speaker": "Ren", "requires": {"objectives": ["a2_arrive", "a2_ordinance"]},
+     "lines": ["The clue is small, lawful and inconvenient. Ren can keep pulling the thread or leave it for the next calendar date."],
+     "choices": [
+       {"id": "investigate", "label": "Keep a record and follow the next skeleton", "effects": {"trust": {"The Fan": 2}, "flags": {"skeleton_investigation": true}}},
+       {"id": "decline", "label": "Record the clue and walk away for now", "effects": {"flags": {"skeleton_investigation": false}}}
+     ]},
+
+    {"id": "a3_wish_church", "mission": "A3", "node": "church_wish", "speaker": "Mae", "requires": {},
+     "lines": ["Keep the porches, character and views. That is the Wish. It is not the same as keeping the people."]},
+    {"id": "a3_fear_church", "mission": "A3", "node": "church_fear", "speaker": "Ellis", "requires": {"objectives": ["a3_wish_church"]},
+     "lines": ["The Fear is a beautiful street its neighbors cannot afford. Repair the porch and the rent still climbs."]},
+    {"id": "a3_promise_church", "mission": "A3", "node": "church_notice", "speaker": "Mae and Ellis", "requires": {"objectives": ["a3_wish_church", "a3_fear_church"]},
+     "lines": ["Choose one promise. The other cost stays on the record."],
+     "choices": [
+       {"id": "porch_care", "label": "Care for the existing porch", "effects": {"trust": {"Church Hill": 3}, "flags": {"promise_Church Hill": "porch_care", "return_ready_Church Hill": true}}},
+       {"id": "clear_forecourt", "label": "Keep the forecourt accessible", "effects": {"trust": {"Church Hill": 3}, "flags": {"promise_Church Hill": "clear_forecourt", "return_ready_Church Hill": true}}}
+     ]},
+    {"id": "a3_wish_shockoe", "mission": "A3", "node": "shockoe_wish", "speaker": "Inez", "requires": {},
+     "lines": ["Keep local shops supplied and the street alive. That is the Wish. The Fear is another plan that shifts the burden onto people already here."]},
+    {"id": "a3_fear_shockoe", "mission": "A3", "node": "shockoe_fear", "speaker": "Owen", "requires": {"objectives": ["a3_wish_shockoe"]},
+     "lines": ["The bay and the walkway cannot both win. Somebody will carry the difference, and it will not be the plan."]},
+    {"id": "a3_promise_shockoe", "mission": "A3", "node": "shockoe_notice", "speaker": "Inez and Owen", "requires": {"objectives": ["a3_wish_shockoe", "a3_fear_shockoe"]},
+     "lines": ["Post one arrangement. The neighbors will answer for the cost that remains."],
+     "choices": [
+       {"id": "delivery_plan", "label": "Post a delivery plan", "effects": {"trust": {"Shockoe Bottom": 3}, "flags": {"promise_Shockoe Bottom": "delivery_plan", "return_ready_Shockoe Bottom": true}}},
+       {"id": "walking_access", "label": "Protect walking access", "effects": {"trust": {"Shockoe Bottom": 3}, "flags": {"promise_Shockoe Bottom": "walking_access", "return_ready_Shockoe Bottom": true}}}
+     ]},
+    {"id": "a3_return_church", "mission": "A3", "node": "church_return", "speaker": "Mae", "requires": {"flags": ["return_ready_Church Hill"]},
+     "lines": ["The promise is posted. The remaining cost is still the wider affordability problem, not the porch."]},
+    {"id": "a3_return_shockoe", "mission": "A3", "node": "shockoe_return", "speaker": "Owen", "requires": {"flags": ["return_ready_Shockoe Bottom"]},
+     "lines": ["The arrangement holds. The crews still carry goods to the shops, or the walkers still step around them. That was the trade."]},
+
+    {"id": "a4_request", "mission": "A4", "node": "cary_request", "speaker": "Carytown organizer", "requires": {},
+     "lines": ["We want one evening, one street, one stage. The permit form asks whether a block party is a noise event. It is both."]},
+    {"id": "a4_resident", "mission": "A4", "node": "cary_resident", "speaker": "Carytown resident", "requires": {},
+     "lines": ["I work nights. The ordinance exists because the last party ended when the birds started."]},
+    {"id": "a4_business", "mission": "A4", "node": "cary_business", "speaker": "Shop owner", "requires": {},
+     "lines": ["One good evening pays a slow month. I will take a curfew if it means the permit is real."]},
+    {"id": "a4_rule", "mission": "A4", "node": "cary_rule", "speaker": "Noise ordinance", "requires": {"objectives": ["a4_request"]},
+     "lines": ["Amplified sound ends at 22:00. A seasonal Waiver may extend one named event by one hour and must name the affected district."]},
+    {"id": "a4_hearing_1", "mission": "A4", "node": "cary_hearing", "speaker": "Public comment · the ordinance", "requires": {"objectives": ["a4_rule"]},
+     "lines": ["The organizer says the ordinance predates the neighborhood. The resident says the neighborhood predates the organizer."],
+     "choices": [
+       {"id": "cite", "label": "Read the time limit into the record", "effects": {"trust": {"Carytown": 2}, "flags": {"hearing_rule_read": true}}},
+       {"id": "promise", "label": "Promise everyone the evening they asked for", "effects": {"trust": {"Carytown": -2}, "scandal": 5}}
+     ]},
+    {"id": "a4_hearing_2", "mission": "A4", "node": "cary_hearing", "speaker": "Public comment · the curfew", "requires": {"objectives": ["a4_hearing_1"]},
+     "lines": ["A curfew can protect one household or punish one crowd. The record can say which."],
+     "choices": [
+       {"id": "curfew", "label": "Offer a hard 21:30 close", "effects": {"trust": {"Carytown": 3}, "flags": {"curfew_2130": true}}},
+       {"id": "dismiss", "label": "Call the objection routine", "effects": {"trust": {"Carytown": -3}, "scandal": 3}}
+     ]},
+    {"id": "a4_hearing_3", "mission": "A4", "node": "cary_hearing", "speaker": "Public comment · the record", "requires": {"objectives": ["a4_hearing_2"]},
+     "lines": ["The clerk asks whether anyone wants the decision reviewed in writing. The room remembers the marginal note."],
+     "choices": [
+       {"id": "review", "label": "Invite written review", "effects": {"trust": {"Carytown": 2}}},
+       {"id": "point", "label": "Use one Point of Order", "requires": {"flags": ["point_available"]}, "effects": {"scandal": -5, "flags": {"point_available": false, "point_used": true}}}
+     ]},
+    {"id": "a4_decide", "mission": "A4", "node": "cary_stamp", "speaker": "Ren", "requires": {"objectives": ["a4_hearing_1", "a4_hearing_2", "a4_hearing_3"]},
+     "lines": ["The permit is on the desk. The ordinance, the shop and the night shift are all in the room."],
+     "choices": [
+       {"id": "approve", "label": "Approve with the 21:30 close", "effects": {"trust": {"Carytown": 4}, "flags": {"permit_approved": true, "permit_terms": "curfew"}}},
+       {"id": "waiver", "label": "Approve one seasonal Waiver until 22:30", "requires": {"waivers_min": 1}, "effects": {"waivers": -1, "waiver_months": 1, "trust": {"Carytown": 5, "Shockoe Bottom": -1}, "scandal": 3, "flags": {"permit_approved": true, "permit_terms": "waiver"}}},
+       {"id": "deny", "label": "Deny the amplified sound", "effects": {"trust": {"Carytown": -2}, "flags": {"permit_denied": true}}}
+     ]},
+    {"id": "a4_return", "mission": "A4", "node": "cary_return", "speaker": "Carytown", "requires": {"objectives": ["a4_decide"]},
+     "lines": ["The street remembers the decision more clearly than the form does. One group got its evening; another got its quiet."]},
+
+    {"id": "a5_deliver", "mission": "A5", "node": "fest_stage", "speaker": "Stage manager", "requires": {},
+     "lines": ["The stage kit is three streets away and the gate list is already wrong. Gladys can carry it or the first act can mime."]},
+    {"id": "a5_access", "mission": "A5", "node": "fest_gate", "speaker": "Vendor and neighbor", "requires": {},
+     "lines": ["The vendors want the service lane. The neighbors want their alley back before dark."],
+     "choices": [
+       {"id": "vendors", "label": "Give the service lane to the vendors", "effects": {"trust": {"Festival Grounds": 2}, "flags": {"festival_access": "vendors"}}},
+       {"id": "neighbors", "label": "Reopen the alley by six", "effects": {"trust": {"Festival Grounds": 3}, "flags": {"festival_access": "neighbors"}}}
+     ]},
+    {"id": "a5_supplies", "mission": "A5", "node": "fest_shed", "speaker": "Crew", "requires": {},
+     "lines": ["The misplaced boxes are behind the shed, labelled for the wrong stage. A clipboard fixes it faster than a forklift."]},
+    {"id": "a5_vendor", "mission": "A5", "node": "fest_vendor", "speaker": "Funnel-cake vendor", "requires": {"objectives": ["a5_access"]},
+     "lines": ["I do not need the whole lane. I need to know where to stand when the parade turns."]},
+    {"id": "a5_reception", "mission": "A5", "node": "fest_reception", "speaker": "Winslow Tate", "requires": {"objectives": ["a5_supplies", "a5_vendor"]},
+     "lines": ["You made a permit problem and a logistics problem look like one afternoon.", "I can fund the showpiece neighborhood. Real money, real crews, your name on the pilot. What do you say?"]},
+    {"id": "a5_funding", "mission": "A5", "node": "fest_reception", "speaker": "Winslow Tate", "requires": {"objectives": ["a5_reception"]},
+     "lines": ["Tate waits with the patient confidence of a man who has already been photographed giving.", "The offer will be on the record either way."],
+     "choices": [
+       {"id": "accept", "label": "Accept Tate's funding and the showpiece", "effects": {"trust": {"Festival Grounds": 2, "The Fan": -2}, "scandal": 5, "flags": {"tate_funding": "accepted", "showpiece": true}}},
+       {"id": "refuse", "label": "Refuse the money and keep the map independent", "effects": {"trust": {"Festival Grounds": 3}, "flags": {"tate_funding": "refused"}}}
+     ]}
+  ]
+}
