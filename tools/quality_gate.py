@@ -15,8 +15,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENE = 'godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn'
-GATES = ('art-assets', 'assets', 'fixtures', 'campaign', 'traffic', 'geo', 'gameplay', 'performance', 'visual', 'setpieces')
-REMOTE_GATES = ('art-assets', 'assets', 'fixtures', 'campaign', 'traffic', 'geo', 'setpieces')
+GATES = ('art-assets', 'assets', 'fixtures', 'campaign', 'traffic', 'geo', 'gameplay', 'performance', 'visual', 'setpieces', 'integration')
+REMOTE_GATES = ('art-assets', 'assets', 'fixtures', 'campaign', 'traffic', 'geo', 'setpieces', 'integration')
 SET_PIECES = ('retreat', 'birdie', 'craving')
 ERROR = re.compile(r'^\s*(?:SCRIPT ERROR:|ERROR:|Parse Error:|FAIL:)', re.M)
 # Logged by Godot's editor startup on a desktop without fontconfig. Headless
@@ -223,6 +223,36 @@ class Runner:
                  'Inspect the art log and outputs/art/report.json; repair the factory, the suite or the catalogue.',
                  checks=checks, failed=len(failed or []), assets=len(assets), families=families,
                  triangles=triangles, pedestrian_ms=pedestrians, subjective='unverified', **info)
+
+    def gate_integration(self):
+        if not self.ready('integration'): return
+        report = self.out/'integration.json'
+        stability = self.out/'integration-stability.json'
+        results = [self.engine('integration', 'godot/gameplay_core', 'tests/run_integration.gd',
+                               env={'RVA_INTEGRATION_REPORT': str(report)}, timeout=900)]
+        results.append(self.engine('integration-stability', 'godot/gameplay_core',
+                                   'tests/run_integration_stability.gd',
+                                   env={'RVA_INTEGRATION_STABILITY': str(stability)}, timeout=900))
+        data = read(report) if report.is_file() else {}
+        long_run = read(stability) if stability.is_file() else {}
+        checks = data.get('checks')
+        stability_checks = long_run.get('checks')
+        acceptance = data.get('acceptance', {})
+        required = {'scene', 'walk', 'drive', 'campaign', 'traffic', 'save', 'civic', 'preview', 'negatives'}
+        valid = bool(all(x[0] for x in results)
+                     and report.is_file() and isinstance(checks, int) and checks > 0
+                     and not data.get('failures')
+                     and required <= set(acceptance) and all(acceptance.values())
+                     and stability.is_file() and isinstance(stability_checks, int)
+                     and stability_checks > 0 and not long_run.get('failures')
+                     and long_run.get('bounded') is True)
+        self.add('integration', 'passed' if valid else 'failed',
+                 'One playable sandbox: real walking and driving input, moving traffic and pedestrians, the Autumn campaign bound to street locations, visible civic consequences, save/continue and a set-piece preview; still a synthetic neighborhood with no rendered review.' if valid else
+                 'Integration report missing, empty, failing, missing an acceptance group, or the bounded stability session failed.',
+                 'Inspect the integration logs and reports; repair the demo scene, its campaign wiring or the stability failures.',
+                 checks=checks, acceptance=sorted(k for k, v in acceptance.items() if v),
+                 stability_checks=stability_checks,
+                 simulated_seconds=long_run.get('simulated_seconds'), **results[-1][1])
 
     def gate_geo(self):
         results = [self.tests(name, 'test_'+name+'.py') for name in ('richmond_free_drive', 'pilot_contract', 'pilot_building_heights')]

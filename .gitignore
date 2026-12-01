@@ -25,3 +25,4 @@ __pycache__/
 *.pck
 *.zip
 /godot/station_trial/pilot_work_orders_data.gd
+.venv/

@@ -197,5 +197,62 @@ class GateTests(unittest.TestCase):
         self.assertEqual(row['subjective'], 'unverified')
 
 
+    def integration_reports(self, **overrides):
+        acceptance = {name: True for name in
+                      ('scene', 'walk', 'drive', 'campaign', 'traffic', 'save',
+                       'civic', 'preview', 'negatives')}
+        report = {'schema': 'rva-integration-report/1', 'checks': 82, 'failures': [],
+                  'acceptance': acceptance}
+        stability = {'schema': 'rva-integration-stability/1', 'checks': 96,
+                     'failures': [], 'bounded': True, 'simulated_seconds': 300.0}
+        report.update(overrides.get('report', {}))
+        stability.update(overrides.get('stability', {}))
+        return report, stability
+
+    def integration_gate(self, reports):
+        def fake(name, project, script, **kw):
+            if reports[0] is not None:
+                env = kw['env']
+                if 'RVA_INTEGRATION_REPORT' in env:
+                    q.write(Path(env['RVA_INTEGRATION_REPORT']), reports[0])
+                if 'RVA_INTEGRATION_STABILITY' in env:
+                    q.write(Path(env['RVA_INTEGRATION_STABILITY']), reports[1])
+            return True, {}
+        with patch.object(self.r, 'ready', return_value=True), \
+                patch.object(self.r, 'engine', side_effect=fake):
+            self.r.gate_integration()
+        return self.r.rows[0]
+
+    def test_integration_gate_is_registered(self):
+        self.assertIn('integration', q.GATES)
+        self.assertIn('integration', q.REMOTE_GATES)
+
+    def test_integration_need_reports(self):
+        self.assertEqual(self.integration_gate((None, None))['status'], 'failed')
+
+    def test_integration_zero_checks_cannot_pass(self):
+        report, stability = self.integration_reports(report={'checks': 0})
+        self.assertEqual(self.integration_gate((report, stability))['status'], 'failed')
+
+    def test_integration_missing_acceptance_group_fails(self):
+        report, stability = self.integration_reports()
+        report['acceptance']['save'] = False
+        self.assertEqual(self.integration_gate((report, stability))['status'], 'failed')
+        report, stability = self.integration_reports()
+        del report['acceptance']['drive']
+        self.assertEqual(self.integration_gate((report, stability))['status'], 'failed')
+
+    def test_integration_unbounded_stability_fails(self):
+        report, stability = self.integration_reports(stability={'bounded': False})
+        self.assertEqual(self.integration_gate((report, stability))['status'], 'failed')
+
+    def test_integration_pass_with_complete_reports(self):
+        report, stability = self.integration_reports()
+        row = self.integration_gate((report, stability))
+        self.assertEqual(row['status'], 'passed')
+        self.assertEqual(row['checks'], 82)
+        self.assertEqual(row['simulated_seconds'], 300.0)
+
+
 if __name__ == '__main__':
     unittest.main()

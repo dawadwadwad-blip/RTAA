@@ -5,7 +5,7 @@ config_version=5
 config/name="RVA Gameplay Core"
 config/description="Portable Work Order, campaign ledger, Autumn campaign, traffic/pedestrian fixtures, procedural art library and portable set-piece prototypes for the Godot 4 build. Headless suites plus synthetic-geometry trial, set-piece and showcase scenes."
 config/features=PackedStringArray("4.7", "GL Compatibility")
-run/main_scene="res://autumn/autumn_trial.tscn"
+run/main_scene="res://integration/pilot_demo.tscn"
 
 [rendering]
 
