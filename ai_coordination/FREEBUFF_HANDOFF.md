@@ -28,7 +28,7 @@
 - `python -m unittest discover -s tests -p test_quality_gate.py -v` — 12 tests, `OK`.
 - First real `python tools/quality_gate.py` — exit 1: assets and fixtures passed, geo failed because `test_richmond_free_drive` imported the ambient Python without `numpy`.
 - Defect and repair: geo now uses the existing GIS Python (`--gis-python` / `RVA_GIS_PYTHON`, auto-discovered from `.tools/rva-gis-python` or `outputs/facades/venv`). A missing GIS interpreter or dependency reports `blocked`; a skipped GIS module is never a pass. Failure still outranks blocked.
-- Final `python tools/quality_gate.py` — exit 2: assets passed, fixtures passed (109 + 321 checks), geo blocked. The GIS Python has numpy 2.2.6, shapely 2.1.2 and pyproj 3.7.1; rasterio, laspy and scipy are absent, so the three building-height tests skip. No gate failed. Owner-machine GIS and performance evidence remain pending.
+- Final `python tools/quality_gate.py` — exit 2: fixtures passed (109 + 321 checks), assets passed for committed references only, geo blocked. The assets gate listed 17 declared local generated assets (scene, meshes, façade chunks, route and verification data) as absent; none of them was verified. The report is `outputs/quality-gates/run-w21g9xey/summary.json` (local; not committed). The GIS Python has numpy 2.2.6, shapely 2.1.2 and pyproj 3.7.1; rasterio, laspy and scipy are absent, so the three building-height tests skip. No gate failed. Owner-machine GIS and performance evidence remain pending.
 
 ### R-GD-01 · Pilot ledger mapping
 
@@ -45,7 +45,7 @@
 ### SD-01 · Day One Pledge (EastMain)
 
 - `day_one_pledge` is set atomically with `opening_start`, displayed once on camera, and listed in Ren's journal. It is distinct from `tour.pledge`. Existing v4 saves default the additive field to false without changing progress; a progressed v4 save is checked field-for-field, and Birdie's porch offers a retry for pre-Pledge saves.
-- `verify_pilot_opening.gd` passed: 536.52 m ascent/approach, 42.89 m curb, 339.1 m return; `day_one_pledge=true`, `day_one_pledge_distinct=true`; journal, progressed-v4 preservation, porch retry, repeat refusal and save failure retry. `RVA_OPENING_RELOAD=1` passed with `restored_on_launch=true`.
+- `verify_pilot_opening.gd` passed: 536.52 m ascent/approach, 42.89 m curb, 339.1 m return; `day_one_pledge=true`, `day_one_pledge_distinct=true`; journal, progressed-v4 preservation, the real porch retry UI (debrief first, retry shown, pledge recorded once, option removed afterwards), repeat refusal and save failure retry. `RVA_OPENING_RELOAD=1` passed with `restored_on_launch=true`.
 - Checkpoint scope: `b372419` (codex branch) and `2eacd92` (art-style branch) are partial source deltas. The live EastMain tree still has 279 untracked paths, including `pilot_tour_rules.gd`, `pilot_session.gd`, `pilot_start.tscn` and `tools/verify_free_drive.gd`; the commit does not stand alone. The verifier ran against the full working tree. The four station-trial `.uid` files are generated and remain untracked, consistent with the live tree.
 - The weekly budget, alliances, tattoos, vehicles, day/night, Chesterico, Waiver Audit and fifth ending remain unimplemented and uncarded.
 
