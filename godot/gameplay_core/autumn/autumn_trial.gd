@@ -1,14 +1,76 @@
 extends Node3D
 
-## Portable Autumn campaign trial. Simple synthetic geometry only: a plaza, one
-## pedestal per authored interaction, a walkable Ren and the campaign UI. It is a
-## gameplay fixture, not a Richmond neighborhood, and it never loads the
-## production scene or touches the Pilot's version-4 profile.
+## Portable Autumn campaign trial. The plaza, the walkable Ren, each authored
+## interaction pedestal and the surrounding dressing are built from the
+## procedural art library (`art/rva_asset_factory.gd`), so the fixture exercises
+## the same assets the playable game uses instead of placeholder boxes. It is a
+## gameplay fixture with synthetic geography, not a Richmond neighborhood, and
+## it never loads the production scene or touches the Pilot's version-4 profile.
 
 const Campaign := preload("res://autumn/rva_autumn_campaign.gd")
 const Catalog := preload("res://core/rva_mission_catalog.gd")
 const PublicComment := preload("res://autumn/public_comment.gd")
 const ScreenPrint := preload("res://autumn/presentation.gd")
+const Factory := preload("res://art/rva_asset_factory.gd")
+const Animations := preload("res://art/rva_animation_library.gd")
+
+## Interaction node name -> procedural asset id. Every authored node in
+## `autumn_campaign.json` is mapped, and the trial suite fails if one is missing;
+## an unmapped node still falls back to a bollard so a new interaction can never
+## crash the fixture.
+const PEDESTAL_ART := {
+	"birdie": "miss_birdie",
+	"gladys": "gladys",
+	"crate": "civic_work_kit",
+	"notice": "notice_board",
+	"porch": "porch_railing",
+	"hanover": "street_name_sign",
+	"skeleton": "skeleton_meeting",
+	"calendar": "skeleton_standing",
+	"neighbor": "pedestrian_resident",
+	"ordinance": "assessment_binder",
+	"church_wish": "comment_microphone",
+	"church_fear": "impact_statement",
+	"church_notice": "waiver_sign",
+	"shockoe_wish": "comment_microphone",
+	"shockoe_fear": "impact_statement",
+	"shockoe_notice": "waiver_sign",
+	"church_return": "clipboard",
+	"shockoe_return": "clipboard",
+	"cary_request": "folding_table",
+	"cary_resident": "folding_chair",
+	"cary_business": "cafe_table",
+	"cary_rule": "waiver_sign",
+	"cary_hearing": "hearing_podium",
+	"cary_stamp": "official_stamp",
+	"cary_return": "ballot_display",
+	"fest_stage": "festival_tent",
+	"fest_gate": "portable_barrier",
+	"fest_shed": "utility_cabinet",
+	"fest_vendor": "vending_machine",
+	"fest_reception": "donor_signage",
+}
+
+## Fixed plaza dressing from the same library, ringing the interaction grid.
+## Purely visual; the trial keeps its own single ground collider.
+const DRESSING := [
+	{"id": "street_tree_autumn", "at": Vector3(-14, 0, -10), "turn": 0.0},
+	{"id": "street_tree_autumn", "at": Vector3(-14, 0, -2), "turn": 0.6},
+	{"id": "street_tree_autumn", "at": Vector3(-14, 0, 6), "turn": 1.2},
+	{"id": "street_tree_autumn", "at": Vector3(14, 0, -10), "turn": 0.3},
+	{"id": "street_tree_autumn", "at": Vector3(14, 0, -2), "turn": 0.9},
+	{"id": "street_tree_autumn", "at": Vector3(14, 0, 6), "turn": 1.5},
+	{"id": "street_tree_autumn", "at": Vector3(-6, 0, -13), "turn": 0.2},
+	{"id": "street_tree_autumn", "at": Vector3(6, 0, -13), "turn": 0.8},
+	{"id": "streetlight", "at": Vector3(-10, 0, -12), "turn": 0.0},
+	{"id": "streetlight", "at": Vector3(10, 0, -12), "turn": 3.14159},
+	{"id": "streetlight", "at": Vector3(-10, 0, 9), "turn": 0.0},
+	{"id": "streetlight", "at": Vector3(10, 0, 9), "turn": 3.14159},
+	{"id": "bench", "at": Vector3(-11.5, 0, 0), "turn": 1.5708},
+	{"id": "bench", "at": Vector3(11.5, 0, 0), "turn": -1.5708},
+	{"id": "trash_can", "at": Vector3(-11.5, 0, 2.2), "turn": 0.0},
+	{"id": "trash_can", "at": Vector3(11.5, 0, 2.2), "turn": 0.0},
+]
 
 const DEFINITION := "res://autumn/autumn_campaign.json"
 const SAVE_PATH := "user://autumn_trial.cfg"
@@ -48,6 +110,10 @@ var active_interaction := ""
 var choice_buttons: Array = []
 var started := false
 var _built := false
+var ren_art: Node3D
+var ren_player: AnimationPlayer
+var pedestal_art := {}
+var dressing_ids: Array = []
 
 
 func _ready() -> void:
@@ -84,9 +150,7 @@ func _build_environment() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(46, 46)
 	ground.mesh = plane
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("d8d2c2")
-	ground.material_override = material
+	ground.material_override = _flat(Factory.PALETTE["concrete"])
 	add_child(ground)
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
@@ -106,22 +170,20 @@ func _build_environment() -> void:
 	capsule_shape.height = 1.7
 	capsule.shape = capsule_shape
 	walker.add_child(capsule)
-	var avatar := MeshInstance3D.new()
-	var avatar_mesh := CapsuleMesh.new()
-	avatar_mesh.radius = 0.35
-	avatar_mesh.height = 1.7
-	avatar.mesh = avatar_mesh
-	var avatar_material := StandardMaterial3D.new()
-	avatar_material.albedo_color = Color("2f6f6a")
-	avatar.material_override = avatar_material
-	walker.add_child(avatar)
+	# Ren is the factory's cast model on the shared rig, not a capsule stand-in.
+	ren_art = _visual(Factory.build("ren_marlowe"))
+	ren_art.position = Vector3(0, -0.85, 0)
+	walker.add_child(ren_art)
 	add_child(walker)
+	ren_player = Animations.attach_player(ren_art)
+	ren_player.play("shared/idle")
 
 	camera = Camera3D.new()
 	camera.position = Vector3(0, 14, 12)
 	add_child(camera)
 	camera.look_at_from_position(Vector3(0, 14, 12), Vector3(0, 0, 0))
 	camera.current = true
+	_build_dressing()
 	_build_pedestals()
 
 
@@ -130,29 +192,37 @@ func _build_pedestals() -> void:
 		node.queue_free()
 	pedestals.clear()
 	interactables.clear()
+	pedestal_art.clear()
 	var interactions: Array = definition.get("interactions", [])
 	var columns := 6
 	for index in interactions.size():
 		var interaction: Dictionary = interactions[index]
+		var interaction_id := String(interaction.get("id", ""))
 		# Grid spacing is wider than the interaction range so the nearest
 		# pedestal is always unambiguous.
 		var at := Vector3((index % columns - (columns - 1) / 2.0) * 3.4,
 			0, (index / columns - 2) * 3.4)
 		var pedestal := StaticBody3D.new()
-		pedestal.name = String(interaction.get("id", ""))
+		pedestal.name = interaction_id
 		pedestal.position = at
-		var mesh := MeshInstance3D.new()
-		var cube := BoxMesh.new()
-		cube.size = Vector3(0.9, 1.5, 0.9)
-		mesh.mesh = cube
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color("8c5a3c")
-		mesh.material_override = material
-		mesh.position.y = 0.75
-		pedestal.add_child(mesh)
+		# A low plinth replaces the old placeholder cube; the authored prop,
+		# vehicle or cast member stands on it.
+		var plinth := MeshInstance3D.new()
+		var plinth_mesh := BoxMesh.new()
+		plinth_mesh.size = Vector3(1.1, 0.12, 1.1)
+		plinth.mesh = plinth_mesh
+		plinth.material_override = _flat(Factory.PALETTE["ink"])
+		plinth.position.y = 0.06
+		pedestal.add_child(plinth)
+		var art_id := String(PEDESTAL_ART.get(String(interaction.get("node", "")), "bollard"))
+		var art := _visual(Factory.build(art_id))
+		art.position = Vector3(0, 0.12, 0)
+		pedestal.add_child(art)
+		pedestal.set_meta("art_asset", art_id)
+		pedestal_art[interaction_id] = art_id
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
-		box.size = Vector3(0.9, 1.5, 0.9)
+		box.size = Vector3(1.1, 1.5, 1.1)
 		shape.shape = box
 		shape.position.y = 0.75
 		pedestal.add_child(shape)
@@ -160,13 +230,53 @@ func _build_pedestals() -> void:
 		sign.text = String(interaction.get("node", ""))
 		sign.font_size = 64
 		sign.pixel_size = 0.006
-		sign.position.y = 1.9
+		sign.position.y = 0.12 + Factory.bounds(art).y + 0.35
 		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		pedestal.add_child(sign)
 		add_child(pedestal)
-		pedestals[String(interaction.get("id", ""))] = pedestal
-		interactables.append({"id": String(interaction.get("id", "")), "node": pedestal,
+		pedestals[interaction_id] = pedestal
+		interactables.append({"id": interaction_id, "node": pedestal,
 			"mission": String(interaction.get("mission", ""))})
+
+
+func _build_dressing() -> void:
+	dressing_ids.clear()
+	for row in DRESSING:
+		var spot: Dictionary = row
+		var at: Vector3 = spot["at"]
+		var art := _visual(Factory.build(String(spot["id"])))
+		art.position = at
+		art.rotation.y = float(spot.get("turn", 0.0))
+		add_child(art)
+		dressing_ids.append(String(spot["id"]))
+
+
+## The trial supplies its own ground and interaction collision, so an asset's
+## embedded static body is stripped: decoration must never pin the walker.
+func _visual(asset: Node3D) -> Node3D:
+	var collision := asset.get_node_or_null("Collision")
+	if collision != null:
+		asset.remove_child(collision)
+		collision.free()
+	return asset
+
+
+func _flat(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return material
+
+
+## The node -> asset table the pedestals are built from, for the trial suite.
+func pedestal_art_map() -> Dictionary:
+	return PEDESTAL_ART.duplicate()
+
+
+## What the trial actually built from the art library, for the trial suite.
+func art_usage() -> Dictionary:
+	return {"walker": "ren_marlowe", "pedestals": pedestal_art.duplicate(),
+		"dressing": dressing_ids.duplicate(), "dressing_count": dressing_ids.size()}
 
 
 func _build_ui() -> void:
@@ -257,7 +367,7 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 26)
 	menu_rows.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "Portable campaign trial. Synthetic geometry only."
+	subtitle.text = "Portable campaign trial. Procedural art, synthetic geography."
 	subtitle.add_theme_font_size_override("font_size", 15)
 	menu_rows.add_child(subtitle)
 	var continue_button := Button.new()
@@ -322,6 +432,13 @@ func _physics_process(_delta: float) -> void:
 	walker.velocity = Vector3(direction.x * SPEED, 0, direction.y * SPEED)
 	walker.move_and_slide()
 	camera.look_at_from_position(walker.position + Vector3(0, 13, 10), walker.position)
+	_play_clip("shared/walk" if direction.length() > 0.01 else "shared/idle")
+
+
+func _play_clip(clip: String) -> void:
+	if ren_player == null or ren_player.current_animation == clip:
+		return
+	ren_player.play(clip)
 
 
 func _process(_delta: float) -> void:

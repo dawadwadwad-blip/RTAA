@@ -123,5 +123,5 @@ No pre-existing per-asset triangle budget was defined in the repository, so thes
 - No LODs, texture atlases or MultiMesh batching yet; the measured counts are small, so optimization would be premature.
 - No printed-UI/theme system (fonts, dialogue panels, receipts, forms) was produced; civic props provide flat printed surfaces only. Typography needs a licensed font decision and is left for review.
 - Pedestrian "naturalness" is not claimed: only geometric validity, determinism and cost are verified.
-- The assets are not wired into the playable Church Hill scene; the traffic and driving consumers are unchanged.
+- The Autumn trial (`autumn/autumn_trial.gd`) now builds Ren, every interaction pedestal and its plaza dressing from this library; the production Church Hill scene and the traffic/driving consumers are unchanged.
 - Budgets are provisional; no existing pipeline standard was replaced.

@@ -6,6 +6,7 @@ extends SceneTree
 ## save/continue rebuilds the session.
 
 const TrialScene := preload("res://autumn/autumn_trial.tscn")
+const Factory := preload("res://art/rva_asset_factory.gd")
 
 var checks := 0
 var failures: Array = []
@@ -48,6 +49,29 @@ func _run() -> void:
 	trial.new_game()
 	check("trial: new game starts Day One", trial.campaign.active_mission() == "A1")
 	check("trial: only the active mission's pedestals are visible", _visible_count() == 6)
+
+	var usage: Dictionary = trial.art_usage()
+	check("trial: Ren is the procedural cast model",
+		usage.get("walker") == "ren_marlowe" and trial.ren_art != null)
+	check("trial: the cast rig has its shared clips",
+		trial.ren_player != null and trial.ren_player.has_animation("shared/idle")
+		and trial.ren_player.has_animation("shared/walk"))
+	check("trial: every interaction pedestal carries a procedural asset",
+		usage.get("pedestals", {}).size() == trial.interactables.size())
+	check("trial: the meeting pedestal shows Miss Birdie",
+		usage.get("pedestals", {}).get("a1_meet") == "miss_birdie")
+	var nodes := _interaction_nodes()
+	var mapped: Dictionary = trial.pedestal_art_map()
+	var unmapped: Array = []
+	for node in nodes:
+		if not mapped.has(String(node)):
+			unmapped.append(String(node))
+	check("trial: the campaign defines interaction nodes", not nodes.is_empty())
+	check("trial: every interaction node has an entry in PEDESTAL_ART"
+		+ ("" if unmapped.is_empty() else " (unmapped: " + ", ".join(unmapped) + ")"),
+		not nodes.is_empty() and unmapped.is_empty())
+	check("trial: every pedestal and dressing id exists in the art catalogue", _art_ids_valid(usage))
+	check("trial: the plaza is dressed from the art library", int(usage.get("dressing_count", 0)) >= 8)
 
 	var before: Vector3 = trial.walker.global_position
 	Input.action_press("move_forward")
@@ -245,6 +269,32 @@ func _choose(choice_id: String) -> Dictionary:
 		if String(button.get_meta("choice_id", "")) == choice_id:
 			return trial.choose(index)
 	return {"ok": false, "message": "No authored choice: " + choice_id}
+
+
+func _interaction_nodes() -> Array:
+	var file := FileAccess.open("res://autumn/autumn_campaign.json", FileAccess.READ)
+	if file == null:
+		return []
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return []
+	var nodes: Array = []
+	for interaction in parsed.get("interactions", []):
+		nodes.append(String(interaction.get("node", "")))
+	return nodes
+
+
+func _art_ids_valid(usage: Dictionary) -> bool:
+	var known := {}
+	for entry in Factory.catalog():
+		known[String(entry["id"])] = true
+	for id in usage.get("pedestals", {}).values():
+		if not known.has(String(id)):
+			return false
+	for id in usage.get("dressing", []):
+		if not known.has(String(id)):
+			return false
+	return true
 
 
 func _visible_count() -> int:
