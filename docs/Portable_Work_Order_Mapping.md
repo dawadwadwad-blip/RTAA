@@ -32,7 +32,7 @@ godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd
 godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd
 ```
 
-The fixture is not a playable save and does not claim that the station trial currently calls the portable core.
+The fixture is not a playable save and does not claim that the station trial currently calls the portable core. These fixtures prove the projection contract and round-trip; they do not prove a unique semantic mapping from every Pilot promise to a portable mission. R-GD-05 owns that adapter policy.
 
 ## Non-goals and next card
 

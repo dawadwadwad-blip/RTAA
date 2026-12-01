@@ -23,6 +23,7 @@ var failures := 0
 func _initialize() -> void:
 	catalog_tests()
 	pilot_mapping_tests()
+	route_fixture_tests()
 	slice_tests()
 	production_slice_tests()
 	deliver_tests()
@@ -298,6 +299,93 @@ func pilot_mapping_tests() -> void:
 	check("pilot map: both first-porch choices are represented",
 		String(choice_pilot.get("opening", {}).get("first", "")) == "character"
 			and String(relaunch_pilot.get("opening", {}).get("first", "")) == "affordable")
+
+
+func route_fixture_tests() -> void:
+	var route = Catalog.load_json(FIXTURES + "/route_alt.json")
+	check("route fixture: alternate route loads",
+		route is Dictionary and route.get("schema") == "rva-route-fixture/1")
+	if not route is Dictionary:
+		return
+	var road = RoadState.new()
+	check("route fixture: alternate road graph configures",
+		road.configure(route.get("road", {})) and road.segment_ids().size() == 4)
+	check("route fixture: alpha closes", road.set_state("seg_alpha", "closed"))
+	check("route fixture: beta reverses", road.set_state("seg_beta", "reversed"))
+	check("route fixture: gamma becomes a bike lane", road.set_state("seg_gamma", "bike_lane"))
+	check("route fixture: delta closes", road.set_state("seg_delta", "closed"))
+	check("route fixture: the first junction applies two changes", road.commit("j_alpha") == 2)
+	check("route fixture: alpha is closed to every mode",
+		not road.allows("seg_alpha", "car") and not road.allows("seg_alpha", "foot"))
+	check("route fixture: beta only runs in reverse",
+		not road.traversable("seg_beta", true) and road.traversable("seg_beta", false))
+	check("route fixture: the second junction applies the other two", road.commit("j_beta") == 2)
+	check("route fixture: gamma remains open to bikes and foot",
+		road.allows("seg_gamma", "bike") and road.allows("seg_gamma", "foot")
+			and not road.allows("seg_gamma", "car"))
+	check("route fixture: delta is closed", not road.allows("seg_delta", "car"))
+	check("route fixture: four authored changes are auditable", road.history().size() == 4)
+	check("route fixture: a no-op is refused", not road.set_state("seg_alpha", "closed"))
+	var saved_road = road.snapshot()
+	var restored_road = RoadState.new()
+	check("route fixture: the alternate road graph restores",
+		restored_road.configure(route.get("road", {})) and restored_road.restore(saved_road)
+			and restored_road.state("seg_alpha") == "closed"
+			and restored_road.state("seg_beta") == "reversed"
+			and restored_road.state("seg_gamma") == "bike_lane"
+			and restored_road.state("seg_delta") == "closed")
+	check("route fixture: an unknown segment in a save is rejected",
+		not restored_road.restore({"states": {"seg_ghost": "normal"}, "pending": {}}))
+	check("route fixture: a rejected save keeps the graph", restored_road.state("seg_alpha") == "closed")
+
+	var mission: Dictionary = route.get("mission", {})
+	check("route fixture: the alternate escort is a synthetic tail mission",
+		String(mission.get("mission_id", "")) == "M92" and String(mission.get("verb", "")) == "tail"
+			and bool(mission.get("fixture", false)))
+	var campaign = CampaignState.new()
+	var order = WorkOrder.new()
+	check("route fixture: the alternate escort begins", order.begin(mission, campaign))
+	check("route fixture: the alternate escort chooses Kind", order.select_method("Kind"))
+	check("route fixture: the load is acquired in the authored band",
+		order.acquire_tail("fixture_load", 4.0, 0.0, 0.0) and bool(order.snapshot()["tail_started"]))
+	var along := 7.0
+	for tick in 20:
+		order.advance_tail(along, 0.0, 6.0, 0.5)
+		along += 3.0
+	check("route fixture: both alternate gates are observed",
+		int(order.snapshot()["gates_cleared"]) == 2)
+	check("route fixture: the alternate trailer arrival completes the order",
+		order.phase_name() == "COMPLETE" and bool(order.snapshot()["destination_reached"])
+			and order.objectives_met())
+	var saved_tail: Dictionary = order.to_dict()
+	check("route fixture: the alternate outcome files once",
+		order.file(campaign, {"helped_households": 1}) and campaign.is_resolved("M92")
+			and not order.file(campaign, {"helped_households": 1}))
+	var resumed = WorkOrder.new()
+	check("route fixture: the alternate escort restores",
+		resumed.begin(mission, CampaignState.new()) and resumed.restore(saved_tail)
+			and resumed.phase_name() == "COMPLETE"
+			and int(resumed.snapshot()["gates_cleared"]) == 2
+			and bool(resumed.snapshot()["destination_reached"]))
+
+	var missed = WorkOrder.new()
+	check("route fixture: a second alternate escort begins",
+		missed.begin(mission, CampaignState.new()) and missed.select_method("Kind"))
+	missed.acquire_tail("fixture_load", 4.0, 0.0, 0.0)
+	var dropped: Dictionary = missed.advance_tail(4.0, 0.0, 9.0, 5.0)
+	check("route fixture: overspeeding drops the escort and misses the first gate",
+		not bool(dropped["tail_held"]) and int(dropped["gates_missed"]) == 1
+			and not bool(dropped["destination_reached"]))
+	check("route fixture: the dropped load waits",
+		absf(float(missed.advance_tail(4.0, 0.0, 6.0, 3.0)["convoy_along_m"]) - 40.0) < 0.000001)
+	var lone: Dictionary = missed.advance_tail(4.0, 0.0, 6.0, 3.0)
+	check("route fixture: the unescorted load resumes and misses the second gate",
+		absf(float(lone["convoy_along_m"]) - 58.0) < 0.000001
+			and int(lone["gates_missed"]) == 2)
+	var parked: Dictionary = missed.advance_tail(4.0, 0.0, 6.0, 3.0)
+	check("route fixture: the unescorted load parks without arriving",
+		absf(float(parked["convoy_along_m"]) - 70.0) < 0.000001
+			and not bool(parked["destination_reached"]))
 
 
 func slice_tests() -> void:

@@ -1,0 +1,58 @@
+{
+  "schema": "rva-route-fixture/1",
+  "fixture": true,
+  "label": "SYNTHETIC TEST FIXTURE — alternate two-junction road route and escorted-load route. Not the pilot street graph or a campaign mission.",
+  "road": {
+    "fixture": true,
+    "segments": [
+      {"id": "seg_alpha", "junction": "j_alpha", "state": "normal"},
+      {"id": "seg_beta", "junction": "j_alpha", "state": "normal"},
+      {"id": "seg_gamma", "junction": "j_beta", "state": "normal"},
+      {"id": "seg_delta", "junction": "j_beta", "state": "normal"}
+    ]
+  },
+  "mission": {
+    "schema_version": 1,
+    "fixture": true,
+    "label": "SYNTHETIC TEST FIXTURE — escorted load on the alternate route. Not a campaign mission.",
+    "mission_id": "M92",
+    "district": "Church Hill",
+    "title": "Route fixture C",
+    "verb": "tail",
+    "offered_methods": ["Kind"],
+    "depends_on": [],
+    "objectives": [
+      {"id": "acquire_fixture_load", "kind": "acquire_tail", "target": "fixture_load"},
+      {"id": "observe_gate_alpha", "kind": "tail_gate", "gate": "gate_alpha"},
+      {"id": "observe_gate_beta", "kind": "tail_gate", "gate": "gate_beta"},
+      {"id": "reach_fixture_trailer", "kind": "tail_destination"}
+    ],
+    "verb_config": {
+      "target": {"id": "fixture_load", "along_m": 10.0, "lateral_m": 0.0},
+      "destination": {"along_m": 70.0, "lateral_m": 0.0},
+      "gates": [
+        {"id": "gate_alpha", "along_m": 30.0},
+        {"id": "gate_beta", "along_m": 55.0}
+      ],
+      "min_gap_m": 2.0,
+      "max_gap_m": 8.0,
+      "acquire_lateral_m": 1.0,
+      "max_tail_speed_mps": 8.0,
+      "convoy_speed_mps": 6.0,
+      "lost_wait_s": 2.0,
+      "stop_speed_mps": 0.8
+    },
+    "zone": {
+      "id": "fixture_escort",
+      "shape": "corridor",
+      "from_along_m": 0.0,
+      "to_along_m": 70.0,
+      "center_lateral_m": 0.0,
+      "half_width_m": 4.0,
+      "degraded_half_width_m": 1.0,
+      "requires_vest": true,
+      "requires_cones": true
+    },
+    "outcomes": null
+  }
+}
