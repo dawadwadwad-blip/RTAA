@@ -4,6 +4,7 @@ extends Node3D
 const TITLES := {"porch": "Miss Birdie · Church Hill", "character": "Mae · Character and views",
 	"affordable": "Ellis · Room to stay", "crate": "Birdie's supply crate", "bonnet": "Gladys · Battery"}
 const DAY_ONE_PLEDGE := "Nobody loses their home, parking spot or porch this year."
+const PLEDGE_RETRY_STAGES := ["started", "chosen", "loaded", "delivered"]
 var driver: Node
 var campaign: Node
 var story: Node
@@ -157,7 +158,7 @@ func talk(id: String) -> void:
 						story.option("Debrief the first listening visit", choose.bind("opening_debrief"))
 				_:
 					story.text.text += "\n\n" + objective()
-			if not campaign.data.day_one_pledge and campaign.data.opening.stage in ["started", "chosen", "loaded", "delivered"]:
+			if not campaign.data.day_one_pledge and campaign.data.opening.stage in PLEDGE_RETRY_STAGES:
 				story.option("Make the Day One Pledge on camera", pledge)
 		"bonnet":
 			story.display("Gladys · Battery inspection", "The battery is weak. Birdie's cables will get Gladys moving. Inspect first, collect the cables at her crate, then return here on foot.")

@@ -3,6 +3,7 @@ extends "res://tools/verify_free_drive.gd"
 
 const TOUR_RULES := preload("res://pilot_tour_rules.gd")
 const CAMPAIGN := preload("res://pilot_campaign.gd")
+const OPENING := preload("res://pilot_opening.gd")
 var evidence := {}
 var opening: Node
 var story: Node
@@ -129,7 +130,7 @@ func verify() -> void:
 	if not require(campaign.data.opening.stage == "started" and not opening.engine_blocked(), "Jump-start failed to restore driving"):
 		return
 	if not require(story.heading.text == "Day One · The Pledge"
-			and story.text.text.contains("Nobody loses their home, parking spot or porch this year."),
+			and story.text.text.contains(OPENING.DAY_ONE_PLEDGE),
 			"The Day One Pledge was not shown on camera"):
 		return
 	await picture("02-day-one-pledge")
@@ -396,8 +397,10 @@ func porch_pledge_retry(first: String) -> bool:
 	# Reproduce a delivered save written before the Pledge existed, then use the
 	# same porch buttons a player would press. No model call stands in for the UI.
 	var saved: Dictionary = campaign.data.duplicate(true)
-	saved.day_one_pledge = false
-	if not require(campaign.persist(saved), "Could not prepare a pre-Pledge delivered save"):
+	saved.erase("day_one_pledge")
+	var file := ConfigFile.new()
+	file.set_value("pilot", "state", saved)
+	if not require(file.save(campaign.save_path) == OK, "Could not prepare a pre-Pledge delivered save"):
 		return false
 	campaign.reload()
 	if not require(campaign.data.opening.stage == "delivered" and campaign.data.opening.first == first
@@ -410,12 +413,12 @@ func porch_pledge_retry(first: String) -> bool:
 			and story.buttons[0].text.contains("Debrief the first listening visit"),
 			"The pre-Pledge porch did not keep the debrief first"):
 		return false
-	if not require(has_button(story.buttons, retry), "The pre-Pledge porch did not offer the Day One Pledge"):
+	if not require(find_button(story.buttons, retry) != null, "The pre-Pledge porch did not offer the Day One Pledge"):
 		return false
 	if not await press_button(story.buttons, retry):
 		return false
 	if not require(story.heading.text == "Day One · The Pledge"
-			and story.text.text.contains("Nobody loses their home, parking spot or porch this year."),
+			and story.text.text.contains(OPENING.DAY_ONE_PLEDGE),
 			"The porch retry did not show the Day One Pledge on camera"):
 		return false
 	await picture("06-porch-pledge-retry")
@@ -426,7 +429,7 @@ func porch_pledge_retry(first: String) -> bool:
 	story.close()
 	if not await approach("porch"):
 		return false
-	if not require(not has_button(story.buttons, retry),
+	if not require(find_button(story.buttons, retry) == null,
 			"The Day One Pledge retry remained available after it was recorded"):
 		return false
 	story.close()
@@ -434,20 +437,20 @@ func porch_pledge_retry(first: String) -> bool:
 	return true
 
 
-func has_button(buttons: Array, label: String) -> bool:
+func find_button(buttons: Array, label: String) -> Button:
 	for button: Button in buttons:
 		if button.text.contains(label):
-			return true
-	return false
+			return button
+	return null
 
 
 func press_button(buttons: Array, label: String) -> bool:
-	for button: Button in buttons:
-		if button.text.contains(label):
-			button.grab_focus()
-			await key(KEY_ENTER)
-			return true
-	return require(false, "Action unavailable: " + label)
+	var button := find_button(buttons, label)
+	if button == null:
+		return require(false, "Action unavailable: " + label)
+	button.grab_focus()
+	await key(KEY_ENTER)
+	return true
 
 
 
