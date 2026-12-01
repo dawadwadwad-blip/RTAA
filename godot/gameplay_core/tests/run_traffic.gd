@@ -259,6 +259,8 @@ func pilot_checks() -> void:
 	var graph = Graph.new()
 	check("pilot adapter: the converted graph builds", graph.load_dict(converted))
 	check("pilot adapter: foot-only ways are skipped", not graph.edges.has("w3"))
+	check("pilot adapter: a dropped foot-only way is counted",
+		int(converted.get("dropped_edges", -1)) == 1)
 	check("pilot adapter: one-way car access becomes one arc",
 		graph.arcs.has("w1/ab") and not graph.arcs.has("w1/ba"))
 	check("pilot adapter: two-way car access becomes two arcs",
@@ -301,6 +303,10 @@ func pilot_ragged_checks() -> void:
 		String(graph.nodes["rag_3"]["stop"]) == "all" and graph.control("rag_3") == "all")
 	check("pilot adapter: a blocked turn with an unknown node is dropped",
 		graph.blocked_turns.size() == 1)
+	check("pilot adapter: dropped edges are counted",
+		int(converted.get("dropped_edges", -1)) == 2)
+	check("pilot adapter: dropped blocked turns are counted",
+		int(converted.get("dropped_blocked_turns", -1)) == 1)
 	check("pilot adapter: the surviving blocked turn still applies",
 		not graph.legal_turns("r1/ab", "rag_2").has("r2/ab"))
 	var route: Dictionary = graph.route("rag_1", "rag_4")

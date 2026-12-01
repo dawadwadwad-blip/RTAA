@@ -64,10 +64,10 @@ It is deliberately GTA-III-era traffic: lane-following cars on a fixed network, 
 
 - nodes may arrive as an array or an id-keyed object, using `x`/`z`, `x`/`y` or a two-entry `position`;
 - a present but empty `forward`/`backward` mode list means *no access* in that direction, a missing key means *unspecified* (cars allowed), and an explicit `oneway` flag is honoured when the mode lists are absent;
-- lane counts come from `lanes`, `lane_count` or `num_lanes`, then the larger of `forward_lanes`/`backward_lanes`; non-numeric or non-positive values fall back to the default;
-- speeds come from `speed`, `speed_limit` or `max_speed` and are read as metres per second with no unit conversion;
+- lane counts come from `lanes`, or the larger of `forward_lanes`/`backward_lanes`; non-numeric or non-positive values fall back to the default;
+- speed comes from `speed` and is read as metres per second with no unit conversion;
 - a signal table is passed through when present, and node signal references the table does not define are cleared rather than failing the load;
-- edges with unknown endpoints and blocked turns whose node or edges did not survive are dropped instead of rejecting the whole graph.
+- edges with unknown endpoints or no car access, and blocked turns whose node or edges did not survive, are dropped instead of rejecting the whole graph, and the adapter reports the counts as `dropped_edges` and `dropped_blocked_turns`.
 
 The adapter is tested against two synthetic fixtures, a clean shape fixture and a ragged one, but **it has not been run against `outputs/pilot_street_graph.json`**, which is not committed and requires the locked OSM capture on the owner machine.
 
