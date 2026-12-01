@@ -56,6 +56,39 @@ class GateTests(unittest.TestCase):
         self.assertEqual(self.r.rows[0]['status'], 'review')
         self.assertEqual(self.r.rows[0]['subjective'], 'unverified')
 
+    def test_fontconfig_diagnostic_is_environment_only(self):
+        ok, info = self.r.run('fontconfig', [sys.executable, '-c', 'print("ERROR: Unable to load fontconfig, system font support is disabled.")'], engine=True, allow_environment_diagnostics=True)
+        self.assertTrue(ok)
+        self.assertEqual(len(info['environment_diagnostics']), 1)
+
+    def test_fontconfig_diagnostic_fails_without_opt_in(self):
+        ok, _ = self.r.run('fontconfig', [sys.executable, '-c', 'print("ERROR: Unable to load fontconfig, system font support is disabled.")'], engine=True)
+        self.assertFalse(ok)
+
+    def test_mixed_engine_error_still_fails(self):
+        ok, _ = self.r.run('mixed', [sys.executable, '-c', 'print("ERROR: Unable to load fontconfig, system font support is disabled."); print("SCRIPT ERROR: broken")'], engine=True, allow_environment_diagnostics=True)
+        self.assertFalse(ok)
+
+    def test_fixtures_runs_both_suites_after_clean_import(self):
+        calls = []
+        def fake(name, *args, **kw):
+            calls.append(name)
+            return True, {'log': name + '.log', 'exit': 0, 'errors': []}
+        with patch.object(self.r, 'ready', return_value=True), patch.object(self.r, 'run', side_effect=fake):
+            self.r.gate_fixtures()
+        self.assertEqual(self.r.rows[0]['status'], 'passed')
+        self.assertEqual(calls, ['core-import', 'run_cases', 'run_systems'])
+
+    def test_fixtures_stops_on_failed_import(self):
+        calls = []
+        def fake(name, *args, **kw):
+            calls.append(name)
+            return False, {'log': name + '.log', 'exit': 0, 'errors': ['SCRIPT ERROR: broken']}
+        with patch.object(self.r, 'ready', return_value=True), patch.object(self.r, 'run', side_effect=fake):
+            self.r.gate_fixtures()
+        self.assertEqual(self.r.rows[0]['status'], 'failed')
+        self.assertEqual(calls, ['core-import'])
+
     def test_no_tests_cannot_pass(self):
         (self.root/'tests').mkdir()
         self.assertFalse(self.r.tests('empty', 'test_nothing.py')[0])
