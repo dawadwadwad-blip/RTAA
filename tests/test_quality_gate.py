@@ -60,6 +60,39 @@ class GateTests(unittest.TestCase):
         (self.root/'tests').mkdir()
         self.assertFalse(self.r.tests('empty', 'test_nothing.py')[0])
 
+    def test_skipped_tests_block(self):
+        (self.root/'tests').mkdir()
+        (self.root/'tests'/'test_skip.py').write_text(
+            'import unittest\n'
+            'class T(unittest.TestCase):\n'
+            '    @unittest.skip("optional dependency")\n'
+            '    def test_skip(self):\n'
+            '        pass\n', encoding='utf-8')
+        ok, info = self.r.tests('skip', 'test_skip.py', python=sys.executable)
+        self.assertFalse(ok)
+        self.assertEqual(info['outcome'], 'blocked')
+        self.assertEqual(info['skipped'], 1)
+
+    def test_geo_without_gis_python_blocks(self):
+        self.r.gis_python = None
+        self.r.gate_geo()
+        self.assertEqual(self.r.rows[0]['status'], 'blocked')
+
+    def test_geo_gis_dependency_blocks(self):
+        self.r.gis_python = sys.executable
+        with patch.object(self.r, 'run', return_value=(False, {'log': 'geo-python.log', 'exit': 1})):
+            self.r.gate_geo()
+        self.assertEqual(self.r.rows[0]['status'], 'blocked')
+
+    def test_geo_failure_outranks_block(self):
+        def fake(name, pattern, python=None):
+            outcome = 'failed' if name == 'richmond_free_drive' else 'blocked'
+            return False, {'outcome': outcome, 'log': name + '.log'}
+        self.r.gis_python = sys.executable
+        with patch.object(self.r, 'gis_ready', return_value=True), patch.object(self.r, 'tests', side_effect=fake):
+            self.r.gate_geo()
+        self.assertEqual(self.r.rows[0]['status'], 'failed')
+
     def test_cli_exit_and_report(self):
         with patch.object(q, 'ROOT', self.root), patch.object(q.shutil, 'which', return_value=None), patch.dict(q.os.environ, {}, clear=True):
             code = q.main(['--gate', 'fixtures'])

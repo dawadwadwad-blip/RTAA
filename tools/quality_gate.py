@@ -39,6 +39,20 @@ def git_head(root):
         return None
 
 
+def find_gis_python(root):
+    """Use the existing GIS environment; never install or download one here."""
+    configured = os.environ.get('RVA_GIS_PYTHON')
+    if configured:
+        return shutil.which(configured) or (str(Path(configured).resolve()) if Path(configured).is_file() else None)
+    for candidate in (root.parent/'.tools/rva-gis-python/Scripts/python.exe',
+                      root.parent/'.tools/rva-gis-python/bin/python',
+                      root/'outputs/facades/venv/Scripts/python.exe',
+                      root/'outputs/facades/venv/bin/python'):
+        if candidate.is_file():
+            return str(candidate.resolve())
+    return None
+
+
 def performance_summary(folder):
     p = read(folder / 'profile.json')
     keys = ('godot', 'gpu', 'renderer', 'graphics_mode', 'window_px', 'viewport_px', 'render_scale_3d', 'vsync_mode', 'refresh_hz', 'engine_fps_cap', 'physics_hz', 'async_attach_per_frame', 'landmark_load_margin_m', 'requested_prefix_m', 'requested_idle_seconds')
@@ -75,10 +89,11 @@ def regressions(old, new):
 
 
 class Runner:
-    def __init__(self, root, out, godot, baseline, record=False, suites=()):
+    def __init__(self, root, out, godot, baseline, record=False, suites=(), gis_python=None):
         self.root, self.out, self.godot, self.baseline, self.record = root, out, godot, baseline, record
         self.rows = []
         self.suites = suites
+        self.gis_python = gis_python
         self.env = {k: v for k, v in os.environ.items() if not k.upper().startswith('RVA_')}
         # Fresh isolated saves; never touch a developer's normal game profile.
         self.env.update(APPDATA=str(out/'user'), XDG_DATA_HOME=str(out/'user'), XDG_CONFIG_HOME=str(out/'config'))
@@ -101,15 +116,26 @@ class Runner:
         except (OSError, subprocess.TimeoutExpired) as e:
             return False, dict(log=log.name, error=str(e)[:400], seconds=round(time.monotonic()-start, 2))
 
-    def py(self, name, args, **kw):
-        return self.run(name, [sys.executable, *args], **kw)
+    def py(self, name, args, python=None, **kw):
+        return self.run(name, [python or sys.executable, *args], **kw)
 
-    def tests(self, name, pattern):
-        ok, info = self.py(name, ['-m', 'unittest', 'discover', '-s', 'tests', '-p', pattern, '-v'])
+    def tests(self, name, pattern, python=None):
+        ok, info = self.py(name, ['-m', 'unittest', 'discover', '-s', 'tests', '-p', pattern, '-v'], python=python)
         log = (self.out/info['log']).read_text(encoding='utf-8', errors='replace') if (self.out/info['log']).exists() else ''
         count = re.search(r'Ran (\d+) tests?', log)
-        ok = ok and bool(count and int(count.group(1)) > 0) and not re.search(r'skipped=\d+|\bskipped\s+[\'\"]', log)
-        return ok, info
+        skipped = re.search(r'skipped=(\d+)', log)
+        info['tests'] = int(count.group(1)) if count else 0
+        info['skipped'] = int(skipped.group(1)) if skipped else 0
+        if not ok or info['tests'] == 0:
+            info['outcome'] = 'failed'
+            info['reason'] = 'Test command failed' if not ok else 'No tests ran'
+            return False, info
+        if info['skipped']:
+            info['outcome'] = 'blocked'
+            info['reason'] = f"{info['skipped']} test(s) skipped; install the existing GIS requirements."
+            return False, info
+        info['outcome'] = 'passed'
+        return True, info
 
     def engine(self, name, project, script, *, render=False, env=None, timeout=180):
         return self.run(name, [self.godot, *([] if render else ['--headless', '--fixed-fps', '60']), '--path', project, '--script', 'res://' + script], engine=True, env=env, timeout=timeout)
@@ -138,9 +164,22 @@ class Runner:
             result += [self.engine(s, 'godot/gameplay_core', 'tests/'+s+'.gd') for s in ('run_cases', 'run_systems')]
         self.add('fixtures', 'passed' if all(x[0] for x in result) else 'failed', 'Portable Godot import and both fixture suites.', 'Inspect engine logs and repair failing fixture or source.', steps=[x[1] for x in result])
 
+    def gis_ready(self):
+        ok, info = self.run('geo-python', [self.gis_python, '-c', 'import numpy, shapely, pyproj'], timeout=30)
+        if not ok:
+            self.add('geo', 'blocked', 'The existing GIS Python cannot import numpy, shapely and pyproj.', 'Install requirements-gis.txt in the existing GIS environment, or point --gis-python at it.', steps=[info])
+        return ok
+
     def gate_geo(self):
-        results = [self.tests(name, 'test_'+name+'.py') for name in ('richmond_free_drive', 'pilot_contract', 'pilot_building_heights')]
-        self.add('geo', 'passed' if all(x[0] for x in results) else 'failed', 'Road topology, projection controls and building-height fixture tests; not proof of real-world facade accuracy.', 'Fix fixture failures or install existing GIS requirements; validate actual map on owner machine.', steps=[x[1] for x in results])
+        if not self.gis_python:
+            self.add('geo', 'blocked', 'No existing GIS Python environment was found.', 'Use --gis-python PATH or set RVA_GIS_PYTHON to the existing GIS environment.')
+            return
+        if not self.gis_ready():
+            return
+        results = [self.tests(name, 'test_'+name+'.py', python=self.gis_python) for name in ('richmond_free_drive', 'pilot_contract', 'pilot_building_heights')]
+        outcomes = [info['outcome'] for _, info in results]
+        status = 'failed' if 'failed' in outcomes else 'blocked' if 'blocked' in outcomes else 'passed'
+        self.add('geo', status, 'Road topology, projection controls and building-height fixture tests; not proof of real-world facade accuracy.', 'Fix fixture failures; install existing GIS requirements for skipped checks; validate actual map on owner machine.', steps=[info for _, info in results])
 
     def gate_gameplay(self):
         if not self.ready('gameplay', world=True): return
@@ -198,6 +237,7 @@ def main(argv=None):
     p.add_argument('--gate', action='append', choices=GATES)
     p.add_argument('--suite', action='append', help='Existing richmond_development.py playtest suite (with --gate gameplay)')
     p.add_argument('--godot', default=os.environ.get('GODOT'))
+    p.add_argument('--gis-python', default=os.environ.get('RVA_GIS_PYTHON'))
     p.add_argument('--baseline', type=Path, default=ROOT/'outputs/quality-gates/approved-performance.json')
     p.add_argument('--record-baseline', action='store_true')
     a = p.parse_args(argv)
@@ -205,12 +245,15 @@ def main(argv=None):
     godot = a.godot or shutil.which('godot') or shutil.which('godot4') or (str(default) if default.is_file() else None)
     if godot:
         godot = shutil.which(str(godot)) or str(Path(godot).resolve())
+    gis_python = a.gis_python or find_gis_python(ROOT)
+    if gis_python:
+        gis_python = shutil.which(str(gis_python)) or str(Path(gis_python).resolve())
     parent = ROOT/'outputs/quality-gates'; parent.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='run-', dir=parent))
     gates = list(dict.fromkeys(a.gate or (GATES if a.profile == 'local' else GATES[:3])))
     if a.suite and 'gameplay' not in gates: p.error('--suite requires gameplay gate')
     if a.record_baseline and 'performance' not in gates: p.error('--record-baseline requires performance gate')
-    rows = Runner(ROOT, out, godot, a.baseline.resolve(), a.record_baseline, a.suite or ()).execute(gates)
+    rows = Runner(ROOT, out, godot, a.baseline.resolve(), a.record_baseline, a.suite or (), gis_python).execute(gates)
     code = 1 if any(r['status']=='failed' for r in rows) else 2 if any(r['status']!='passed' for r in rows) else 0
     report = {'schema': 'rva-quality-gate/1', 'commit': git_head(ROOT), 'profile': a.profile, 'exit': code, 'gates': rows, 'not_run': [g for g in GATES if g not in gates], 'subjective_visual_acceptance': 'unverified'}
     write(out/'summary.json', report)

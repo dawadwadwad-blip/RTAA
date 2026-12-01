@@ -22,6 +22,7 @@ var failures := 0
 
 func _initialize() -> void:
 	catalog_tests()
+	pilot_mapping_tests()
 	slice_tests()
 	production_slice_tests()
 	deliver_tests()
@@ -210,6 +211,93 @@ func catalog_tests() -> void:
 	duplicate_id["objectives"][2]["id"] = "fill_pothole_a"
 	check("catalog: duplicate objective ids are rejected",
 		has_problem(Catalog.validate(duplicate_id), "duplicate objective id fill_pothole_a"))
+
+
+func pilot_mapping_tests() -> void:
+	var fixture = Catalog.load_json(FIXTURES + "/pilot_ledger_mapping.json")
+	check("pilot map: mapping fixture loads",
+		fixture is Dictionary and fixture.get("schema") == "rva-pilot-ledger-map/1")
+	if not fixture is Dictionary:
+		return
+	var scenarios: Dictionary = fixture.get("scenarios", {})
+	check("pilot map: saved choice, repeat interaction and relaunch are covered",
+		scenarios.has("saved_choice") and scenarios.has("repeat_interaction") and scenarios.has("relaunch"))
+	var missions = Catalog.load_missions("res://missions")
+	if not missions.has("M01") or not missions.has("M13"):
+		check("pilot map: the Church Hill portable missions load", false)
+		return
+
+	var choice: Dictionary = scenarios.get("saved_choice", {})
+	var choice_pilot: Dictionary = choice.get("pilot", {})
+	var choice_expected: Dictionary = choice.get("expect", {})
+	var choice_campaign = CampaignState.new()
+	check("pilot map: saved choice restores the authoritative ledger",
+		choice_campaign.restore(choice.get("ledger", {})))
+	var choice_order = WorkOrder.new()
+	check("pilot map: saved choice begins Hill Climb after Night Shift",
+		choice_order.begin(missions["M13"], choice_campaign))
+	check("pilot map: saved choice restores the portable order",
+		choice_order.restore(choice.get("portable", {})))
+	check("pilot map: saved choice keeps its phase and method",
+		choice_order.phase_name() == String(choice_expected.get("phase", ""))
+			and choice_order.chosen_method == String(choice_expected.get("method", "")))
+	check("pilot map: saved choice keeps its progress",
+		absf(choice_order.progress_m - float(choice_expected.get("progress_m", -1.0))) <= 0.001
+			and choice_order.pieces == int(choice_expected.get("pieces", -1)))
+	check("pilot map: the Pilot promise stays authoritative",
+		String(choice_pilot.get("tour", {}).get("districts", {}).get("Church Hill", {}).get("promise", ""))
+			== String(choice_expected.get("pilot_promise", "")))
+	check("pilot map: the Pilot first-porch choice stays authoritative",
+		String(choice_pilot.get("opening", {}).get("first", "")) == String(choice_expected.get("pilot_first", "")))
+	check("pilot map: an in-progress projection does not file the order",
+		choice_campaign.completed_work_orders == int(choice_expected.get("completed_work_orders", -1)))
+
+	var repeat: Dictionary = scenarios.get("repeat_interaction", {})
+	var repeat_pilot: Dictionary = repeat.get("pilot", {})
+	var repeat_expected: Dictionary = repeat.get("expect", {})
+	var repeat_campaign = CampaignState.new()
+	check("pilot map: repeat interaction restores the full ledger",
+		repeat_campaign.restore(repeat.get("ledger", {})))
+	var seed_campaign = CampaignState.new()
+	seed_campaign.apply_outcome("M01", "Shockoe Bottom", {})
+	var repeat_order = WorkOrder.new()
+	check("pilot map: a filed Hill Climb restores",
+		repeat_order.begin(missions["M13"], seed_campaign)
+			and repeat_order.restore(repeat.get("portable", {})))
+	check("pilot map: a repeat filing is refused",
+		repeat_order.file(repeat_campaign, {"helped_households": 2}) == bool(repeat_expected.get("repeat_file", true)))
+	check("pilot map: a repeat filing leaves the ledger unchanged",
+		repeat_campaign.completed_work_orders == int(repeat_expected.get("completed_work_orders", -1))
+			and repeat_campaign.helped_households == int(repeat_expected.get("helped_households", -1)))
+	check("pilot map: a resolved mission cannot begin again",
+		repeat_order.begin(missions["M13"], repeat_campaign) == bool(repeat_expected.get("repeat_begin", true)))
+	check("pilot map: the Pilot delivery event is recorded once",
+		bool(repeat_pilot.get("events", {}).get("opening_delivery", false)) == bool(repeat_expected.get("pilot_event_once", false)))
+
+	var relaunch: Dictionary = scenarios.get("relaunch", {})
+	var relaunch_pilot: Dictionary = relaunch.get("pilot", {})
+	var relaunch_expected: Dictionary = relaunch.get("expect", {})
+	var relaunch_campaign = CampaignState.new()
+	check("pilot map: relaunch restores the ledger",
+		relaunch_campaign.restore(relaunch.get("ledger", {})))
+	var relaunch_order = WorkOrder.new()
+	check("pilot map: relaunch begins the same mission",
+		relaunch_order.begin(missions["M13"], relaunch_campaign))
+	check("pilot map: relaunch restores the in-progress order",
+		relaunch_order.restore(relaunch.get("portable", {})) == bool(relaunch_expected.get("restore", false)))
+	check("pilot map: relaunch keeps its phase and method",
+		relaunch_order.phase_name() == String(relaunch_expected.get("phase", ""))
+			and relaunch_order.chosen_method == String(relaunch_expected.get("method", "")))
+	check("pilot map: relaunch keeps its progress",
+		absf(relaunch_order.progress_m - float(relaunch_expected.get("progress_m", -1.0))) <= 0.001
+			and relaunch_order.pieces == int(relaunch_expected.get("pieces", -1)))
+	check("pilot map: the Pilot v4 save version is unchanged",
+		int(relaunch_pilot.get("version", 0)) == int(relaunch_expected.get("pilot_version", -1)))
+	check("pilot map: the Pilot checkpoint is unchanged",
+		String(relaunch_pilot.get("session", {}).get("checkpoint", "")) == String(relaunch_expected.get("pilot_checkpoint", "")))
+	check("pilot map: both first-porch choices are represented",
+		String(choice_pilot.get("opening", {}).get("first", "")) == "character"
+			and String(relaunch_pilot.get("opening", {}).get("first", "")) == "affordable")
 
 
 func slice_tests() -> void:

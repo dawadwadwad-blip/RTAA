@@ -4,7 +4,7 @@ Start from `codex/godot-source-integration`. Work on a task branch and cite thes
 
 | ID | Status | Work and verification |
 | --- | --- | --- |
-| R-GD-01 | Ready · remote | Compare the portable Work Order lifecycle with the playable campaign ledger. Keep The Pilot's Ren Marlowe campaign and save format authoritative. Add mapping fixtures for saved choice, repeat interaction and relaunch. Run both gameplay-core Godot fixture suites. |
+| R-GD-01 | Validated · remote | Compare the portable Work Order lifecycle with the playable campaign ledger. Keep The Pilot's Ren Marlowe campaign and save format authoritative. Add mapping fixtures for saved choice, repeat interaction and relaunch. Run both gameplay-core Godot fixture suites. Mapping contract: [Portable Work Order ↔ Pilot ledger](Portable_Work_Order_Mapping.md). Freebuff: 109 + 291 checks, 0 failures; playable adapter remains R-GD-05. |
 | R-GD-02 | Ready · remote | Exercise the Freebuff road-state, escort and arrival rules against an additional authored route fixture. Keep integration with Richmond GIS for the owner-machine run. Run `run_systems.gd`. |
 | R-GD-03 | Ready · remote | Add façade layout fixtures for adjacent bays, differing grades and uncertain opening inference. Run `test_facade_layout.py`. Real-world street imagery and Godot screenshots require local validation. |
 | R-GD-04 | Ready · remote | Extend project checks to classify declared GIS and bake dependencies separately from missing checked-in assets. Run `test_godot_project_check.py`. |
@@ -20,6 +20,6 @@ All new cards follow [Quality Gates](Quality_Gates.md). Before marking a task co
 
 | ID | Status | Work and verification |
 | --- | --- | --- |
-| R-QG-01 | Harness implemented; unit tests passed | Run `python -m unittest discover -s tests -p test_quality_gate.py -v` and `python tools/quality_gate.py` in a real remote checkout. Resolve any integration defects without weakening tests. |
+| R-QG-01 | Validated · remote; geo blocked | Run `python -m unittest discover -s tests -p test_quality_gate.py -v` and `python tools/quality_gate.py` in a real remote checkout. Resolve any integration defects without weakening tests. Freebuff: 12 harness tests passed; assets and fixtures passed; geo blocked because three building-height tests skipped on absent rasterio/laspy/scipy. The ambient-Python geo defect is repaired. Owner-machine GIS/performance evidence remains pending. |
 | R-QG-02 | Owner-machine · pending | On unchanged verified Church Hill demo, run `python tools/quality_gate.py --profile local --record-baseline`; review screenshot and route evidence; explicitly approve performance baseline before promotion. Run local comparison again. |
 | R-QG-03 | After R-QG-01 | Freebuff: select next unblocked remote card; run applicable targeted gates and task tests, repair/retest, checkpoint and record pending local gates. Repeat until blocked or quota reached. |

@@ -1,0 +1,166 @@
+{
+  "schema": "rva-pilot-ledger-map/1",
+  "fixture": true,
+  "label": "SYNTHETIC TEST FIXTURE — representative Pilot v4 ledger snapshots mapped to the portable Work Order core. Not a playable save.",
+  "authority": {
+    "campaign": "The Pilot / Ren Marlowe",
+    "save": "godot/station_trial/pilot_campaign.gd ConfigFile pilot.state, version 4",
+    "rule": "The Pilot save remains authoritative. The portable order is a projection; these fixtures never rewrite the Pilot envelope."
+  },
+  "scenarios": {
+    "saved_choice": {
+      "pilot": {
+        "version": 4,
+        "day_one_pledge": true,
+        "opening": {"stage": "delivered", "first": "character", "parcel": false},
+        "tour": {
+          "active": "Church Hill",
+          "cargo": "Church Hill",
+          "pledge": false,
+          "ratified": false,
+          "districts": {
+            "Church Hill": {"promise": "porch_care", "stage": "supplied", "reviews": [], "signed": false, "returned": false},
+            "Shockoe Bottom": {"promise": "", "stage": "none", "reviews": [], "signed": false, "returned": false}
+          },
+          "ledger": []
+        },
+        "session": {"label": "Church Hill", "checkpoint": "church_hill", "saved_unix": 1733000000000},
+        "seen": {"opening_debrief": true, "church_character": true, "church_affordable": true},
+        "events": {"opening_delivery": true, "opening_first_porch": true}
+      },
+      "ledger": {
+        "helped_households": 0,
+        "harmed_households": 0,
+        "collateral": 0,
+        "compliance_tier": 0,
+        "completed_work_orders": 1,
+        "strain": {"Shockoe Bottom": 0},
+        "resolved": ["M01"],
+        "believers": [],
+        "means": [],
+        "committee_procedure": false
+      },
+      "portable": {
+        "mission_id": "M13",
+        "phase": "WORKING",
+        "chosen_method": "Kind",
+        "progress_m": 0.0,
+        "pieces": 0,
+        "last_along_m": 2.0,
+        "warning_seen": false,
+        "delivered": false
+      },
+      "expect": {
+        "phase": "WORKING",
+        "method": "Kind",
+        "progress_m": 0.0,
+        "pieces": 0,
+        "pilot_promise": "porch_care",
+        "pilot_first": "character",
+        "completed_work_orders": 1
+      }
+    },
+    "repeat_interaction": {
+      "pilot": {
+        "version": 4,
+        "day_one_pledge": true,
+        "opening": {"stage": "delivered", "first": "character", "parcel": false},
+        "tour": {
+          "active": "Church Hill",
+          "cargo": "",
+          "pledge": false,
+          "ratified": false,
+          "districts": {
+            "Church Hill": {"promise": "porch_care", "stage": "reviewed", "reviews": ["mae", "ellis"], "signed": false, "returned": false},
+            "Shockoe Bottom": {"promise": "", "stage": "none", "reviews": [], "signed": false, "returned": false}
+          },
+          "ledger": []
+        },
+        "session": {"label": "Church Hill", "checkpoint": "church_hill", "saved_unix": 1733000000100},
+        "seen": {"opening_debrief": true, "church_character": true, "church_affordable": true},
+        "events": {"opening_delivery": true, "opening_first_porch": true}
+      },
+      "ledger": {
+        "helped_households": 2,
+        "harmed_households": 0,
+        "collateral": 0,
+        "compliance_tier": 0,
+        "completed_work_orders": 2,
+        "strain": {"Shockoe Bottom": 0, "Church Hill": 0},
+        "resolved": ["M01", "M13"],
+        "believers": [],
+        "means": [],
+        "committee_procedure": false
+      },
+      "portable": {
+        "mission_id": "M13",
+        "phase": "FILED",
+        "chosen_method": "Kind",
+        "progress_m": 0.0,
+        "pieces": 0,
+        "last_along_m": 39.9,
+        "warning_seen": true,
+        "delivered": true
+      },
+      "expect": {
+        "repeat_file": false,
+        "repeat_begin": false,
+        "completed_work_orders": 2,
+        "helped_households": 2,
+        "pilot_event_once": true
+      }
+    },
+    "relaunch": {
+      "pilot": {
+        "version": 4,
+        "day_one_pledge": true,
+        "opening": {"stage": "delivered", "first": "affordable", "parcel": false},
+        "tour": {
+          "active": "Church Hill",
+          "cargo": "Church Hill",
+          "pledge": false,
+          "ratified": false,
+          "districts": {
+            "Church Hill": {"promise": "porch_care", "stage": "supplied", "reviews": [], "signed": false, "returned": false},
+            "Shockoe Bottom": {"promise": "", "stage": "none", "reviews": [], "signed": false, "returned": false}
+          },
+          "ledger": []
+        },
+        "session": {"label": "Church Hill", "checkpoint": "church_hill", "saved_unix": 1733000000200},
+        "seen": {"opening_debrief": true, "church_character": true, "church_affordable": true},
+        "events": {"opening_delivery": true, "opening_first_porch": true}
+      },
+      "ledger": {
+        "helped_households": 0,
+        "harmed_households": 0,
+        "collateral": 0,
+        "compliance_tier": 0,
+        "completed_work_orders": 1,
+        "strain": {"Shockoe Bottom": 0},
+        "resolved": ["M01"],
+        "believers": [],
+        "means": [],
+        "committee_procedure": false
+      },
+      "portable": {
+        "mission_id": "M13",
+        "phase": "WORKING",
+        "chosen_method": "Kind",
+        "progress_m": 0.0,
+        "pieces": 0,
+        "last_along_m": 2.0,
+        "warning_seen": false,
+        "delivered": false
+      },
+      "expect": {
+        "restore": true,
+        "phase": "WORKING",
+        "method": "Kind",
+        "progress_m": 0.0,
+        "pieces": 0,
+        "pilot_checkpoint": "church_hill",
+        "pilot_version": 4
+      }
+    }
+  }
+}

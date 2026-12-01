@@ -13,10 +13,40 @@
 | Iteration 3 | `freebuff/gauntlet-gameplay-systems` — review cuts + `deliver` driver |
 | Iteration 8 | `freebuff/gauntlet-gameplay-systems` — `tail` driver (Ghost Project); every v2 verb has one |
 | Iteration 9 | `freebuff/gauntlet-gameplay-systems` — `tail` gate/arrival grading and a bounded lost-sight window |
-| Iteration 10 (this work) | `freebuff/gauntlet-gameplay-systems` — the Ghost Project work zone is a corridor |
+| Iteration 10 | `freebuff/gauntlet-gameplay-systems` — the Ghost Project work zone is a corridor |
+| Iteration 11 (R-QG-01/R-GD-01) | `codex/provider-neutral-quality-gates` — provider-neutral harness repair and Pilot ledger mapping fixtures |
 | No coordination files existed | No `AGENTS.md`, no `ai_coordination/`, no task queue on any branch; this file establishes the convention |
 
 `freebuff/gauntlet-gameplay-systems` contains iteration 1 as its first commit, so it is the superset branch. `codex/godot-remote-gauntlet` is superseded but was left in place (no branch deletions).
+
+## 1 December 2026 · R-QG-01 and R-GD-01 checkpoint
+
+**Branch:** `codex/provider-neutral-quality-gates`, checkpoint on top of `dfba07e` (local; not pushed or merged). **EastMain:** SD-01 checkpoint on `codex/rva-gis-east-main-dressing` on top of `f67a765` (separate worktree).
+
+### R-QG-01 · harness validation and repair
+
+- `python -m unittest discover -s tests -p test_quality_gate.py -v` — 12 tests, `OK`.
+- First real `python tools/quality_gate.py` — exit 1: assets and fixtures passed, geo failed because `test_richmond_free_drive` imported the ambient Python without `numpy`.
+- Defect and repair: geo now uses the existing GIS Python (`--gis-python` / `RVA_GIS_PYTHON`, auto-discovered from `.tools/rva-gis-python` or `outputs/facades/venv`). A missing GIS interpreter or dependency reports `blocked`; a skipped GIS module is never a pass. Failure still outranks blocked.
+- Final `python tools/quality_gate.py` — exit 2: assets passed, fixtures passed (109 + 291 checks), geo blocked. The GIS Python has numpy 2.2.6, shapely 2.1.2 and pyproj 3.7.1; rasterio, laspy and scipy are absent, so the three building-height tests skip. No gate failed. Owner-machine GIS and performance evidence remain pending.
+
+### R-GD-01 · Pilot ledger mapping
+
+- Added `docs/Portable_Work_Order_Mapping.md` and `godot/gameplay_core/tests/fixtures/pilot_ledger_mapping.json`.
+- `tests/run_systems.gd` now exercises saved choice, repeat interaction and relaunch with the real `RVAWorkOrder` and `RVACampaignState`. The Pilot v4 ConfigFile remains authoritative; the portable order is a projection. No playable adapter yet (R-GD-05).
+- `run_cases.gd`: 109 checks, 0 failures. `run_systems.gd`: 291 checks, 0 failures. Both passed after the fixture and mapping checks were added.
+
+### SD-01 · Day One Pledge (EastMain)
+
+- `day_one_pledge` is set atomically with `opening_start`, displayed once on camera, and listed in Ren's journal. It is distinct from `tour.pledge`. Existing v4 saves default the additive field to false without changing progress.
+- `verify_pilot_opening.gd` passed: 536.52 m ascent/approach, 42.89 m curb, 339.1 m return; `day_one_pledge=true`, `day_one_pledge_distinct=true`; journal, repeat refusal, old-v4 migration and save failure retry. `RVA_OPENING_RELOAD=1` passed with `restored_on_launch=true`.
+- The weekly budget, alliances, tattoos, vehicles, day/night, Chesterico, Waiver Audit and fifth ending remain unimplemented and uncarded.
+
+### Next
+
+1. Review this branch and the separate EastMain SD-01 diff; do not auto-merge.
+2. Owner machine: install the existing GIS requirements if building-height evidence is required, then run `--profile local --record-baseline` on the unchanged verified build. Review the candidate before promoting it.
+3. R-GD-05: wire one reviewed portable adapter into the playable scene; owner-machine replay must verify migration, both first-porch choices, restore and movement.
 
 ## Iteration 3
 
