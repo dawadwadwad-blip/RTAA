@@ -68,6 +68,60 @@ class GateTests(unittest.TestCase):
         self.assertEqual(report['gates'][0]['status'], 'blocked')
         self.assertIn('visual', report['not_run'])
 
+    def art_report(self, **overrides):
+        assets = [{'id': f'asset_{family}', 'family': family,
+                   'license': 'project-procedural',
+                   'regeneration': 'godot --headless --script res://tools/build_art.gd',
+                   'triangles': 12, 'budget': 100} for family in q.ART_FAMILIES]
+        report = {'checks': 77, 'failures': [], 'assets': assets,
+                  'groups': {'catalog': {'passed': True}, 'animations': {'passed': True}},
+                  'benchmark': {'pedestrian_ms': 36, 'budget_ms': 4000, 'total_library_triangles': 14340},
+                  'limitations': ['Headless only; visual quality unverified.']}
+        report.update(overrides)
+        return report
+
+    def art_gate(self, report):
+        def fake(name, project, script, **kw):
+            if report is not None:
+                q.write(Path(kw['env']['RVA_ART_REPORT']), report)
+            return True, {}
+        with patch.object(self.r, 'ready', return_value=True), patch.object(self.r, 'engine', side_effect=fake):
+            self.r.gate_art_assets()
+        return self.r.rows[0]
+
+    def test_art_assets_gate_is_registered(self):
+        self.assertIn('art-assets', q.GATES)
+        self.assertEqual(q.GATE_METHODS['art-assets'], 'gate_art_assets')
+
+    def test_art_assets_need_a_report(self):
+        self.assertEqual(self.art_gate(None)['status'], 'failed')
+
+    def test_art_assets_zero_checks_cannot_pass(self):
+        self.assertEqual(self.art_gate(self.art_report(checks=0))['status'], 'failed')
+
+    def test_art_assets_require_licence_and_regeneration(self):
+        report = self.art_report()
+        report['assets'][0]['license'] = ''
+        self.assertEqual(self.art_gate(report)['status'], 'failed')
+        report = self.art_report()
+        report['assets'][0]['regeneration'] = 'unknown'
+        self.assertEqual(self.art_gate(report)['status'], 'failed')
+
+    def test_art_assets_require_every_family(self):
+        report = self.art_report()
+        report['assets'] = [a for a in report['assets'] if a['family'] != 'skeleton']
+        self.assertEqual(self.art_gate(report)['status'], 'failed')
+
+    def test_art_assets_over_budget_fails(self):
+        report = self.art_report(benchmark={'pedestrian_ms': 9000, 'budget_ms': 4000, 'total_library_triangles': 14340})
+        self.assertEqual(self.art_gate(report)['status'], 'failed')
+
+    def test_art_assets_pass_with_a_complete_report(self):
+        row = self.art_gate(self.art_report())
+        self.assertEqual(row['status'], 'passed')
+        self.assertEqual(row['checks'], 77)
+        self.assertEqual(row['subjective'], 'unverified')
+
 
 if __name__ == '__main__':
     unittest.main()
