@@ -5,10 +5,23 @@
 
 The final documentation pass on the Freebuff branch is recorded at `ff83066`. Its Mara-era prototypes remain fixture references. Use [The Pilot](../docs/RVA_PILOT_STORY.md) and the [remote queue](../docs/Remote_Development_Queue.md) for active work.
 
+## Iteration 13 — signature set pieces
+
+Branch `freebuff/signature-setpieces`, cut from `main` at `b717033` so the traffic, Autumn and Winter branches are untouched.
+
+- Added `godot/gameplay_core/setpieces/`: a shared `RVASetPiece` core (objectives, difficulty table, checkpoints, receipts, telemetry), `RVASetPieceLedger` (one receipt per set piece, accumulated Trust/Scandal/displacement/flood/project/calendar effects), an authored raft route, and three rules objects — The Donor Retreat, Miss Birdie's House and The Craving.
+- Added three playable scenes with a shared presentation base (fixed 1/30 step, camera, HUD, unshaded palette primitives): `setpieces/retreat/retreat.tscn`, `setpieces/birdie/birdie.tscn`, `setpieces/craving/craving.tscn`.
+- Added `tests/run_setpieces.gd`, a deterministic input-driven playtester: six recorded positive playthroughs and four negative scenarios, plus replay hashes, checkpoint restore, save/reload, payout-once and exclusivity checks.
+- Extended `tools/quality_gate.py` with a `setpieces` gate (report, non-zero checks, all three prototypes, no failures) and added it to the remote profile without weakening existing gates. Four harness tests cover missing report, missing prototype, zero checks and the passing path.
+- Fixed three defects found by the suite: a failed `configure()` poisoning later calls, an injunction that cleared a boss attack without re-arming it, and checkpoints that saved only the shared core rather than the mission state. Raft pacing was retuned from 19.2 to 15.0 m/s after the flood outran a clean run.
+
+Verification (Godot 4.7.2, headless): `python3 -m unittest discover -s tests -p test_quality_gate.py -v` 13 tests OK; `python3 tools/quality_gate.py --gate setpieces` exit 0, gate passed; `run_setpieces.gd` 87 checks / 0 failures; all three scenes `--quit-after 120` exit 0 with no script errors. Report at `outputs/setpieces/report.json`. Nothing was rendered, so visual quality and feel are unverified; every route is synthetic. Integration contract and limitations are in [Signature_SetPieces.md](../docs/Signature_SetPieces.md).
+
 ## Checkpoints
 
 | Item | Value |
 | --- | --- |
+| Iteration 13 (this work) | `freebuff/signature-setpieces` — three playable set-piece prototypes, shared core, ledger and `setpieces` gate |
 | GitHub starting checkpoint | `codex/godot-station-trial` @ `f6829d9` (most advanced branch at the time; `main` is `1c2e448`) |
 | Iteration 1 | `codex/godot-remote-gauntlet` @ `edf755e` — work-order core |
 | Iteration 2 | `freebuff/gauntlet-gameplay-systems` @ `c2458f7` — systems |

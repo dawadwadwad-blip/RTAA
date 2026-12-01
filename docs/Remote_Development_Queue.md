@@ -11,6 +11,9 @@ Start from the repository default branch, `main`. Work on a task branch and cite
 | R-GD-05 | Depends on R-GD-01 | Wire one reviewed portable work-order adapter into the playable Godot scene. Owner-machine replay must verify migration, both choices, restore and movement. |
 | R-GD-06 | Owner-machine | Verify the full offline Windows package and inspect fixed player-height renders. Preserve the last verified archive and inspect both route branches. |
 | R-GD-07 | Owner-machine | Collect new in-bounds façade evidence and reopen held-out coverage only with verifiable source provenance and matching. Geographic expansion needs owner approval. |
+| SP-01 | Remote verified · owner review pending | Shared set-piece core (objectives, difficulty, checkpoints, receipts), campaign ledger with payout-once receipts and mutually exclusive outcomes, three playable scenes and a deterministic playtester in `godot/gameplay_core/setpieces`. Covered by the `setpieces` gate: `python tools/quality_gate.py --gate setpieces`. All routes synthetic; no rendered frame. See [Signature_SetPieces.md](Signature_SetPieces.md). |
+| SP-02 | Owner-machine | Open `setpieces/retreat/retreat.tscn`, `setpieces/birdie/birdie.tscn` and `setpieces/craving/craving.tscn`; play each with the documented controls and record frame cost, handling, legibility and tone. Replace the authored routes with production geometry and confirm the same rules still pass. |
+| SP-03 | Owner-machine | Wire `RVASetPieceLedger` receipts into the campaign save and verify across a real relaunch that an outcome cannot pay out twice. Balance values (flood speed, rescue cost, meter rate, trust/scandal effects) need playtest approval. |
 
 The [Church Hill development backlog](Church_Hill_Sol_Next_100.md) contains local verification and capture work. Historical Unreal cards remain archival.
 

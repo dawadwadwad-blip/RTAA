@@ -15,7 +15,9 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENE = 'godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn'
-GATES = ('assets', 'fixtures', 'geo', 'gameplay', 'performance', 'visual')
+GATES = ('assets', 'fixtures', 'geo', 'gameplay', 'performance', 'visual', 'setpieces')
+REMOTE_GATES = ('assets', 'fixtures', 'geo', 'setpieces')
+SET_PIECES = ('retreat', 'birdie', 'craving')
 ERROR = re.compile(r'^\s*(?:SCRIPT ERROR:|ERROR:|Parse Error:|FAIL:)', re.M)
 
 
@@ -138,6 +140,25 @@ class Runner:
             result += [self.engine(s, 'godot/gameplay_core', 'tests/'+s+'.gd') for s in ('run_cases', 'run_systems')]
         self.add('fixtures', 'passed' if all(x[0] for x in result) else 'failed', 'Portable Godot import and both fixture suites.', 'Inspect engine logs and repair failing fixture or source.', steps=[x[1] for x in result])
 
+    def gate_setpieces(self):
+        if not self.ready('setpieces'): return
+        report = self.out/'setpieces.json'
+        ok, info = self.engine('setpieces', 'godot/gameplay_core', 'tests/run_setpieces.gd',
+                               env={'RVA_SETPIECE_REPORT': str(report)}, timeout=600)
+        data = read(report) if report.is_file() else {}
+        checks = data.get('checks')
+        failed = data.get('failures')
+        runs = data.get('playthroughs', [])
+        covered = {r.get('set_piece') for r in runs if isinstance(r, dict)}
+        playable = set(SET_PIECES) <= covered
+        valid = bool(report.is_file() and ok and isinstance(checks, int) and checks > 0 and not failed and playable)
+        self.add('setpieces', 'passed' if valid else 'failed',
+                 'Deterministic input-driven playthroughs cover all three set pieces.' if valid else
+                 'Set-piece report missing, empty, failing, or not covering all three prototypes.',
+                 'Inspect the set-piece log and report; repair the failing scenario or restore the report path.',
+                 checks=checks, failed=len(failed or []), playthroughs=len(runs),
+                 covered=sorted(covered), **info)
+
     def gate_geo(self):
         results = [self.tests(name, 'test_'+name+'.py') for name in ('richmond_free_drive', 'pilot_contract', 'pilot_building_heights')]
         self.add('geo', 'passed' if all(x[0] for x in results) else 'failed', 'Road topology, projection controls and building-height fixture tests; not proof of real-world facade accuracy.', 'Fix fixture failures or install existing GIS requirements; validate actual map on owner machine.', steps=[x[1] for x in results])
@@ -207,7 +228,7 @@ def main(argv=None):
         godot = shutil.which(str(godot)) or str(Path(godot).resolve())
     parent = ROOT/'outputs/quality-gates'; parent.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='run-', dir=parent))
-    gates = list(dict.fromkeys(a.gate or (GATES if a.profile == 'local' else GATES[:3])))
+    gates = list(dict.fromkeys(a.gate or (GATES if a.profile == 'local' else REMOTE_GATES)))
     if a.suite and 'gameplay' not in gates: p.error('--suite requires gameplay gate')
     if a.record_baseline and 'performance' not in gates: p.error('--record-baseline requires performance gate')
     rows = Runner(ROOT, out, godot, a.baseline.resolve(), a.record_baseline, a.suite or ()).execute(gates)
