@@ -19,6 +19,7 @@ const RoadState := preload("res://core/rva_road_state.gd")
 
 const CITY := "res://traffic/synthetic_city.json"
 const PILOT_FIXTURE := "res://tests/fixtures/pilot_graph_synthetic.json"
+const RAGGED_FIXTURE := "res://tests/fixtures/pilot_graph_synthetic_ragged.json"
 const REPORT := "res://../../outputs/traffic_sim/report.json"
 const FIXED_DT := 1.0 / 30.0
 const BENCHMARK_BUDGET_MS := 15000.0
@@ -65,7 +66,7 @@ func _initialize() -> void:
 			"benchmark": benchmark_ok,
 		},
 		"limitations": [
-			"Synthetic 60 m grid, not Richmond geometry; the pilot-export adapter is tested on a shape-compatible fixture only.",
+			"Synthetic 60 m grid, not Richmond geometry; the pilot-export adapter is tested on synthetic shape fixtures only, including a ragged one with one-way ways, mixed lane counts and an absent signal table.",
 			"Headless simulation only: no rendered scene, navmesh, animation or audio was exercised.",
 			"Pedestrian crossings use one signalised corner phase; turning-traffic conflicts and curb ramps are not modelled.",
 			"Vehicles are kinematic agents, not rigid bodies; no player vehicle or collision response is simulated.",
@@ -267,6 +268,44 @@ func pilot_checks() -> void:
 	var route: Dictionary = graph.route("osm_3", "osm_2")
 	check("pilot adapter: routing works on the converted graph",
 		bool(route.get("ok")) and route.arcs == ["w2/ba", "w1/ab"])
+	pilot_ragged_checks()
+
+
+## Second adapter fixture: one-way ways, no signal table, mixed lane counts and
+## dangling references, the gaps a real export is allowed to have.
+func pilot_ragged_checks() -> void:
+	var fixture: Variant = read_json(RAGGED_FIXTURE)
+	check("pilot adapter: the ragged fixture loads", fixture is Dictionary)
+	if not fixture is Dictionary:
+		return
+	var converted: Dictionary = Graph.from_pilot_export(fixture)
+	var graph = Graph.new()
+	check("pilot adapter: the ragged graph builds", graph.load_dict(converted))
+	if not graph.error.is_empty():
+		return
+	check("pilot adapter: an absent signal table clears dangling references",
+		String(graph.nodes["rag_2"]["signal"]).is_empty() and graph.control("rag_2") == "none")
+	check("pilot adapter: an empty backward mode list makes a one-way way",
+		graph.arcs.has("r1/ab") and not graph.arcs.has("r1/ba"))
+	check("pilot adapter: a string lane count is parsed", int(graph.edges["r1"].lanes) == 3)
+	check("pilot adapter: an invalid lane count falls back to the default",
+		int(graph.edges["r7"].lanes) == 1)
+	check("pilot adapter: direction lane counts resolve to the wider direction",
+		int(graph.edges["r3"].lanes) == 2)
+	check("pilot adapter: an explicit oneway flag makes a one-way way",
+		graph.arcs.has("r4/ab") and not graph.arcs.has("r4/ba"))
+	check("pilot adapter: an edge with an unknown endpoint is dropped",
+		not graph.edges.has("r5"))
+	check("pilot adapter: a way without car access is dropped", not graph.edges.has("r6"))
+	check("pilot adapter: stop-all authoring carries over",
+		String(graph.nodes["rag_3"]["stop"]) == "all" and graph.control("rag_3") == "all")
+	check("pilot adapter: a blocked turn with an unknown node is dropped",
+		graph.blocked_turns.size() == 1)
+	check("pilot adapter: the surviving blocked turn still applies",
+		not graph.legal_turns("r1/ab", "rag_2").has("r2/ab"))
+	var route: Dictionary = graph.route("rag_1", "rag_4")
+	check("pilot adapter: routing works across the ragged graph",
+		bool(route.get("ok")) and route.arcs.size() == 2)
 
 
 # --- Signals ----------------------------------------------------------------

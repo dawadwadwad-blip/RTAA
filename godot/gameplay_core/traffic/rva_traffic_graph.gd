@@ -445,48 +445,80 @@ func _build_route(last_arc: String, previous: Dictionary, cost: float) -> Dictio
 	return {"ok": true, "arcs": reversed, "lanes": lanes, "cost": cost}
 
 
-## Adapter for the documented pilot street-graph export. It accepts the export's
-## node/edge shapes, infers car access from `forward`/`backward`, and carries
-## `blocked_car_turns` across. Unknown optional fields fall back to conservative
-## defaults; lane widths, turn timings and signals are not present in that export.
+## Adapter for the documented pilot street-graph export.
+##
+## Tolerant by design: a real export carries one-way ways, absent signal tables,
+## mixed lane counts and occasional dangling references. Rather than rejecting
+## the whole graph, the adapter
+##   - accepts nodes as an array or an id-keyed object, with `x`/`z`, `x`/`y` or
+##     a two-entry `position`,
+##   - reads car access from `forward`/`backward` mode lists, where a present but
+##     empty list means no access and a missing key means unspecified (car is
+##     allowed), and falls back to an explicit `oneway` flag,
+##   - reads lanes from `lanes`, `lane_count` or `num_lanes`, then the larger of
+##     `forward_lanes`/`backward_lanes`, clamping anything invalid to the default,
+##   - reads speed from `speed`, `speed_limit` or `max_speed` and treats the value
+##     as metres per second without unit conversion,
+##   - passes through a signal table when one exists and drops node signal
+##     references that the table does not define, and
+##   - drops edges with unknown endpoints, and blocked turns whose node or edges
+##     do not survive, instead of failing the load.
+##
+## Lane widths, turn timings and signal phases are still authored separately.
 static func from_pilot_export(data: Dictionary, options: Dictionary = {}) -> Dictionary:
-	var lane_default := int(options.get("lanes", 1))
+	var lane_default := maxi(1, int(options.get("lanes", 1)))
 	var speed_default := float(options.get("speed", DEFAULT_SPEED))
-	var nodes_out: Array = []
-	var raw_nodes: Variant = data.get("nodes", [])
-	var node_rows: Array = []
-	if raw_nodes is Dictionary:
-		for key in raw_nodes:
-			var row: Dictionary = raw_nodes[key]
-			if not row is Dictionary:
-				continue
-			var copy := row.duplicate(true)
-			if not copy.has("id"):
-				copy["id"] = String(key)
-			node_rows.append(copy)
-	elif raw_nodes is Array:
-		node_rows = raw_nodes
-	for row in node_rows:
-		if not row is Dictionary:
+	if speed_default <= 0.0:
+		speed_default = DEFAULT_SPEED
+	var district_default := String(options.get("district", "pilot"))
+
+	var signals_out: Array = []
+	var signal_ids := {}
+	for row in _pilot_rows(data.get("signals", [])):
+		var signal_id := String(row.get("id", ""))
+		if signal_id.is_empty() or signal_ids.has(signal_id):
 			continue
-		var position: Array = row.get("position", [])
-		var x := float(row.get("x", position[0] if position.size() > 0 else 0.0))
-		var z := float(row.get("z", row.get("y", position[1] if position.size() > 1 else 0.0)))
-		var node := {"id": String(row.get("id", "")), "x": x, "z": z,
-			"district": String(row.get("district", options.get("district", "pilot"))),
-			"stop": "none"}
-		if row.has("signal"):
-			node["signal"] = String(row.signal)
-		nodes_out.append(node)
+		var green := _pilot_number(row, ["green", "green_time"], 0.0)
+		if green <= 0.0:
+			continue
+		signal_ids[signal_id] = true
+		signals_out.append({"id": signal_id, "green": green,
+			"amber": maxf(0.0, _pilot_number(row, ["amber", "yellow_time"], 0.0)),
+			"all_red": maxf(0.0, _pilot_number(row, ["all_red", "red_clearance"], 0.0)),
+			"offset": _pilot_number(row, ["offset"], 0.0)})
+
+	var nodes_out: Array = []
+	var node_ids := {}
+	for row in _pilot_rows(data.get("nodes", [])):
+		var node_id := String(row.get("id", ""))
+		if node_id.is_empty() or node_ids.has(node_id):
+			continue
+		var position := _pilot_position(row)
+		var referenced := String(row.get("signal", ""))
+		var stop := "none"
+		if String(row.get("stop", "")) == "all" or bool(row.get("stop_all", false)):
+			stop = "all"
+		node_ids[node_id] = true
+		nodes_out.append({"id": node_id, "x": position.x, "z": position.y,
+			"signal": referenced if signal_ids.has(referenced) else "",
+			"stop": stop,
+			"district": String(row.get("district", district_default))})
 
 	var edges_out: Array = []
-	for row in data.get("edges", []):
-		if not row is Dictionary:
+	var edge_ids := {}
+	var generated := 0
+	for row in _pilot_rows(data.get("edges", [])):
+		var a := String(row.get("a", ""))
+		var b := String(row.get("b", ""))
+		if not node_ids.has(a) or not node_ids.has(b) or a == b:
 			continue
-		var forward: Array = row.get("forward", ["car"])
-		var backward: Array = row.get("backward", ["car"])
-		var car_forward := forward.is_empty() or forward.has("car")
-		var car_backward := backward.is_empty() or backward.has("car")
+		var car_forward := _pilot_allows_car(row, "forward")
+		var car_backward := _pilot_allows_car(row, "backward")
+		var flag := _pilot_oneway(row)
+		if flag == "ab" and not row.has("backward"):
+			car_backward = false
+		if flag == "ba" and not row.has("forward"):
+			car_forward = false
 		var oneway := "both"
 		if car_forward and not car_backward:
 			oneway = "ab"
@@ -494,20 +526,131 @@ static func from_pilot_export(data: Dictionary, options: Dictionary = {}) -> Dic
 			oneway = "ba"
 		elif not car_forward and not car_backward:
 			continue
-		var edge := {"id": String(row.get("id", "")), "a": String(row.get("a", "")),
-			"b": String(row.get("b", "")), "lanes": int(row.get("lanes", lane_default)),
-			"speed": float(row.get("speed", speed_default)), "oneway": oneway,
+		var edge_id := String(row.get("id", ""))
+		if edge_id.is_empty() or edge_ids.has(edge_id):
+			var candidate := ""
+			while candidate.is_empty() or edge_ids.has(candidate):
+				generated += 1
+				candidate = "pilot_edge_%d" % generated
+			edge_id = candidate
+		edge_ids[edge_id] = true
+		edges_out.append({"id": edge_id, "a": a, "b": b,
+			"lanes": _pilot_lanes(row, lane_default),
+			"speed": _pilot_speed(row, speed_default), "oneway": oneway,
 			"sidewalk": bool(row.get("sidewalk", false)),
-			"district": String(row.get("district", options.get("district", "pilot")))}
-		edges_out.append(edge)
+			"district": String(row.get("district", district_default))})
 
 	var blocked: Array = []
-	for row in data.get("blocked_car_turns", []):
-		if not row is Dictionary:
+	for row in _pilot_rows(data.get("blocked_car_turns", [])):
+		var via := String(row.get("via_node", row.get("via", "")))
+		var from_edge := String(row.get("from", row.get("from_edge", "")))
+		var to_edge := String(row.get("to", row.get("to_edge", "")))
+		if not node_ids.has(via) or not edge_ids.has(from_edge) or not edge_ids.has(to_edge):
 			continue
-		blocked.append({"via": String(row.get("via_node", row.get("via", ""))),
-			"from": String(row.get("from", row.get("from_edge", ""))),
-			"to": String(row.get("to", row.get("to_edge", "")))})
+		blocked.append({"via": via, "from": from_edge, "to": to_edge})
 
 	return {"schema": SCHEMA, "name": String(data.get("name", "piloti-export")),
-		"nodes": nodes_out, "edges": edges_out, "signals": [], "blocked_turns": blocked}
+		"nodes": nodes_out, "edges": edges_out, "signals": signals_out,
+		"blocked_turns": blocked}
+
+
+## Normalises an export collection (array, or id-keyed object) into dictionaries
+## carrying an `id`. Rows that are not objects are skipped.
+static func _pilot_rows(raw: Variant) -> Array:
+	var rows: Array = []
+	if raw is Dictionary:
+		for key in raw:
+			var entry: Variant = raw[key]
+			if not entry is Dictionary:
+				continue
+			var copy: Dictionary = entry.duplicate(true)
+			if not copy.has("id"):
+				copy["id"] = String(key)
+			rows.append(copy)
+	elif raw is Array:
+		for entry in raw:
+			if entry is Dictionary:
+				rows.append((entry as Dictionary).duplicate(true))
+	return rows
+
+
+static func _pilot_position(row: Dictionary) -> Vector2:
+	var x := 0.0
+	var z := 0.0
+	var position: Variant = row.get("position", [])
+	if position is Array and (position as Array).size() >= 2:
+		x = float(position[0])
+		z = float(position[1])
+	x = float(row.get("x", x))
+	z = float(row.get("z", row.get("y", z)))
+	return Vector2(x, z)
+
+
+## True when the named mode list grants car access. A missing key is unspecified
+## and allows cars; a present but empty list grants nothing.
+static func _pilot_allows_car(row: Dictionary, key: String) -> bool:
+	if not row.has(key):
+		return true
+	var modes: Variant = row.get(key, [])
+	if modes is String:
+		return String(modes).contains("car")
+	if modes is Array:
+		return (modes as Array).has("car")
+	return false
+
+
+static func _pilot_oneway(row: Dictionary) -> String:
+	if not row.has("oneway"):
+		return ""
+	var raw: Variant = row.get("oneway")
+	if raw is bool:
+		return "ab" if bool(raw) else ""
+	var text := String(raw).to_lower()
+	if text in ["yes", "true", "1", "ab", "forward"]:
+		return "ab"
+	if text in ["reverse", "ba", "backward"]:
+		return "ba"
+	return ""
+
+
+static func _pilot_lanes(row: Dictionary, fallback: int) -> int:
+	for key in ["lanes", "lane_count", "num_lanes"]:
+		if row.has(key):
+			var lanes := _pilot_count(row.get(key), 0)
+			if lanes > 0:
+				return lanes
+	var forward_lanes := _pilot_count(row.get("forward_lanes", 0), 0)
+	var backward_lanes := _pilot_count(row.get("backward_lanes", 0), 0)
+	var directed := maxi(forward_lanes, backward_lanes)
+	return directed if directed > 0 else fallback
+
+
+static func _pilot_count(value: Variant, fallback: int) -> int:
+	var parsed := 0
+	if value is int or value is float:
+		parsed = int(value)
+	elif value is String and String(value).is_valid_int():
+		parsed = int(String(value))
+	return parsed if parsed > 0 else fallback
+
+
+static func _pilot_speed(row: Dictionary, fallback: float) -> float:
+	var speed := _pilot_number(row, ["speed", "speed_limit", "max_speed"], 0.0)
+	return speed if speed > 0.0 else fallback
+
+
+## First positive numeric value among the named keys, accepting numbers or
+## numeric strings.
+static func _pilot_number(row: Dictionary, keys: Array, fallback: float) -> float:
+	for key in keys:
+		if not row.has(key):
+			continue
+		var raw: Variant = row.get(key)
+		var parsed := 0.0
+		if raw is int or raw is float:
+			parsed = float(raw)
+		elif raw is String and String(raw).is_valid_float():
+			parsed = float(String(raw))
+		if parsed != 0.0:
+			return parsed
+	return fallback

@@ -36,6 +36,7 @@ It is deliberately GTA-III-era traffic: lane-following cars on a fixed network, 
 | [`tests/run_traffic.gd`](../godot/gameplay_core/tests/run_traffic.gd) | Headless suite and compact report at `outputs/traffic_sim/report.json` |
 | [`tests/run_traffic_scene.gd`](../godot/gameplay_core/tests/run_traffic_scene.gd) | Headless placement suite for the debug scene and report at `outputs/traffic_sim/scene_report.json` |
 | [`tests/fixtures/pilot_graph_synthetic.json`](../godot/gameplay_core/tests/fixtures/pilot_graph_synthetic.json) | Synthetic fixture in the documented pilot export shape, used only to test the adapter |
+| [`tests/fixtures/pilot_graph_synthetic_ragged.json`](../godot/gameplay_core/tests/fixtures/pilot_graph_synthetic_ragged.json) | Second synthetic fixture: one-way ways, absent signal table, mixed lane counts, dangling edge and turn references |
 
 ## Graph schema
 
@@ -59,7 +60,16 @@ It is deliberately GTA-III-era traffic: lane-following cars on a fixed network, 
 
 ### Pilot export adapter
 
-`RVATrafficGraph.from_pilot_export(data)` converts the documented `nodes` / `edges` / `forward` / `backward` / `blocked_car_turns` export shape into this schema. It accepts array or dictionary node maps and infers car access per direction. The real export contains no lane counts, speeds, signal plans or sidewalk widths, so those must be authored or defaulted. The adapter is tested here only against a synthetic shape fixture: **it has not been run against `outputs/pilot_street_graph.json`**, which is not committed and requires the locked OSM capture on the owner machine.
+`RVATrafficGraph.from_pilot_export(data)` converts the documented `nodes` / `edges` / `forward` / `backward` / `blocked_car_turns` export shape into this schema. It is deliberately tolerant of the gaps a real export has:
+
+- nodes may arrive as an array or an id-keyed object, using `x`/`z`, `x`/`y` or a two-entry `position`;
+- a present but empty `forward`/`backward` mode list means *no access* in that direction, a missing key means *unspecified* (cars allowed), and an explicit `oneway` flag is honoured when the mode lists are absent;
+- lane counts come from `lanes`, `lane_count` or `num_lanes`, then the larger of `forward_lanes`/`backward_lanes`; non-numeric or non-positive values fall back to the default;
+- speeds come from `speed`, `speed_limit` or `max_speed` and are read as metres per second with no unit conversion;
+- a signal table is passed through when present, and node signal references the table does not define are cleared rather than failing the load;
+- edges with unknown endpoints and blocked turns whose node or edges did not survive are dropped instead of rejecting the whole graph.
+
+The adapter is tested against two synthetic fixtures, a clean shape fixture and a ragged one, but **it has not been run against `outputs/pilot_street_graph.json`**, which is not committed and requires the locked OSM capture on the owner machine.
 
 ## Behaviour
 
@@ -134,7 +144,7 @@ It instantiates the real scene outside the tree — Node3D tree, meshes, camera,
 ## Known limitations
 
 - The test world is a synthetic 60 m grid; it is not Richmond and makes no geographic claim.
-- The pilot-export adapter is tested only on a shape-compatible fixture. Real lane, speed and signal data must be authored.
+- The pilot-export adapter is tested on two synthetic fixtures only. Real lane, speed and signal data must still be authored, and km/h limits are not converted to metres per second.
 - Vehicles never change lanes; the lane plan is fixed per route leg.
 - Pedestrian crossings use the parallel green phase and do not model turning conflicts, curb ramps or crossing crowds.
 - No player vehicle, rigid-body collision, damage or navigation mesh is simulated.
