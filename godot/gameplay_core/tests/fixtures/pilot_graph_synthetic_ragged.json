@@ -1,0 +1,24 @@
+{
+  "label": "SYNTHETIC — ragged pilot street-graph export shape only. One-way ways, absent signal table, mixed lane counts, dangling references. Not a Richmond capture.",
+  "note": "Used by res://tests/run_traffic.gd to keep RVATrafficGraph.from_pilot_export tolerant of real-export gaps. All coordinates are invented.",
+  "nodes": [
+    {"id": "rag_1", "position": [0, 0]},
+    {"id": "rag_2", "x": 120, "z": 0, "signal": "sg_absent"},
+    {"id": "rag_3", "position": [0, 90], "stop_all": true},
+    {"id": "rag_4", "x": 120, "z": 90, "stop": "all"},
+    {"id": "rag_5", "position": [240, 45]}
+  ],
+  "edges": [
+    {"id": "r1", "a": "rag_1", "b": "rag_2", "forward": ["car"], "backward": [], "lanes": "3", "speed": 13.5},
+    {"id": "r2", "a": "rag_2", "b": "rag_3", "forward": ["car", "foot"], "backward": ["foot"]},
+    {"id": "r3", "a": "rag_3", "b": "rag_4", "forward": ["car"], "backward": ["car"], "lanes": 0, "forward_lanes": 2, "backward_lanes": 1},
+    {"id": "r4", "a": "rag_4", "b": "rag_5", "oneway": true, "lanes": 2},
+    {"id": "r5", "a": "rag_5", "b": "rag_missing", "forward": ["car"], "backward": ["car"]},
+    {"id": "r6", "a": "rag_1", "b": "rag_5", "forward": ["bike"], "backward": []},
+    {"id": "r7", "a": "rag_2", "b": "rag_4", "lanes": -2}
+  ],
+  "blocked_car_turns": [
+    {"via_node": "rag_2", "from": "r1", "to": "r2"},
+    {"via_node": "rag_9", "from": "r1", "to": "r2"}
+  ]
+}

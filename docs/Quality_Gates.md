@@ -6,6 +6,8 @@ Use Python 3.11+ and the project's existing dependencies. No model/API calls, ne
 - Remote (Freebuff): `python tools/quality_gate.py`
 - Owner machine (Codex): `python tools/quality_gate.py --profile local`
 - Focused: `python tools/quality_gate.py --gate assets --gate fixtures`
+- Portable Autumn campaign: `python tools/quality_gate.py --gate campaign`
+- Portable traffic and pedestrians: `python tools/quality_gate.py --gate traffic`
 - Set pieces: `python tools/quality_gate.py --gate setpieces` (add `--gate setpieces --gate fixtures` for shared fixture work)
 - Procedural art assets: `python tools/quality_gate.py --gate art-assets` (add `--gate assets` for shared project work)
 - Focused local movement: `python tools/quality_gate.py --gate gameplay --suite walk`
@@ -20,7 +22,9 @@ Each invocation writes outputs/quality-gates/run-*/summary.json and detailed gat
 
 - art-assets: deterministic headless build and inspection of the procedural art library in `godot/gameplay_core/art` (vehicles, cast, pedestrian presets, street furniture, civic props, skeletons, vegetation, materials, shared animations, showcase scenes). Fails on a missing/empty report, zero checks, any failing check, a missing asset family, a missing licence or regeneration command, or a benchmark over its provisional budget. A pass proves geometry, metadata, determinism, node/rig contracts, budgets and scene construction only; no frame is rendered, so look and feel stay owner-machine review. See [Art_Asset_Factory.md](Art_Asset_Factory.md).
 - assets: existing godot_project_check; committed references checked, declared local omissions listed separately.
-- fixtures: import portable gameplay core and run both Godot fixture suites.
+- campaign: the portable Autumn campaign playtester and interactive trial scene in godot/gameplay_core. It requires the report to contain checks and no failures, and it never loads the Richmond scene or the production Pilot save. See [Autumn_Campaign.md](Autumn_Campaign.md).
+- traffic: the portable lane-aware traffic, signal, spawning, pedestrian, density and level-of-detail simulation in godot/gameplay_core. It requires the report's checks, every acceptance group and its benchmark to pass, and it records benchmark timings and replay hashes. The test world is synthetic and no rendered or Richmond-geographic validation is implied. See [Traffic_Simulation.md](Traffic_Simulation.md).
+- fixtures: import portable gameplay core and run both Godot fixture suites. An import whose only engine error is the missing system-font diagnostic (`Unable to load fontconfig`) is recorded as an environment diagnostic and the suites still run; any other engine error fails the gate.
 - geo: existing road topology, projection control and building-height fixture tests. These do not establish ground truth for all buildings. Local gameplay verifies actual supported traversal; observed facade accuracy still needs source comparison.
 - setpieces: deterministic input-driven playthroughs of the three signature set pieces in `godot/gameplay_core`. Fails when the report is missing, the suite has zero checks, any scenario fails, or the playthroughs do not cover all three prototypes. A pass proves reachability, consequences and replay determinism only; rendering, feel and comedy remain human review. The remote profile runs it after geo, without weakening the existing gates.
 - gameplay: existing grouped source import/check/playtests plus Church Hill mobility check, or targeted existing playtest suites.

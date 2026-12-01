@@ -4,14 +4,19 @@ extends SceneTree
 ##
 ##   godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd
 ##
-## Every expectation comes from missions/cases/session_cases.json, so new cases
-## need no GDScript change.
+## Session cases drive one order from start to filing. The Pilot mapping cases
+## replay the playable campaign's saved-choice, repeat-interaction and relaunch
+## rules against fresh instances. Every expectation comes from JSON, so new
+## cases need no GDScript change.
 
 const CampaignState := preload("res://core/rva_campaign_state.gd")
 const WorkOrder := preload("res://core/rva_work_order.gd")
 const Catalog := preload("res://core/rva_mission_catalog.gd")
 
-const CASES_PATH := "res://missions/cases/session_cases.json"
+const CASE_FILES := [
+	"res://missions/cases/session_cases.json",
+	"res://tests/fixtures/pilot_mapping_cases.json",
+]
 const MISSIONS_DIR := "res://missions"
 
 var checks := 0
@@ -24,16 +29,19 @@ func _initialize() -> void:
 		push_error("No mission definitions loaded from " + MISSIONS_DIR)
 		quit(1)
 		return
-	var cases = Catalog.load_json(CASES_PATH)
-	if not (cases is Dictionary) or not cases.has("cases"):
-		push_error("Unreadable case file " + CASES_PATH)
-		quit(1)
-		return
-	for case in cases["cases"]:
+	var cases: Array = []
+	for path in CASE_FILES:
+		var loaded = Catalog.load_json(path)
+		if not (loaded is Dictionary) or not loaded.has("cases"):
+			push_error("Unreadable case file " + path)
+			quit(1)
+			return
+		cases.append_array(loaded["cases"])
+	for case in cases:
 		run_case(case, missions)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
-		print("PASS: Work Order core cases against %d mission definition(s)." % missions.size())
+		print("PASS: Work Order core and Pilot mapping cases against %d mission definition(s)." % missions.size())
 	quit(0 if failures == 0 else 1)
 
 
@@ -48,11 +56,10 @@ func check(label: String, condition: bool) -> void:
 
 func run_case(case: Dictionary, missions: Dictionary) -> void:
 	var name := String(case.get("id", "unnamed"))
-	var campaign = CampaignState.new()
-	var order = WorkOrder.new()
+	var session := {"order": WorkOrder.new(), "campaign": CampaignState.new()}
 	var results: Array = []
 	for step in case.get("steps", []):
-		apply_step(name, step, missions, order, campaign, results)
+		apply_step(name, step, missions, session, results)
 	var expected: Dictionary = case.get("expect", {})
 	if case.has("expect_results"):
 		var wanted: Array = case["expect_results"]
@@ -60,11 +67,33 @@ func run_case(case: Dictionary, missions: Dictionary) -> void:
 		for index in mini(results.size(), wanted.size()):
 			check("%s: result %d is %s" % [name, index, str(wanted[index])],
 				bool(results[index]) == bool(wanted[index]))
-	expect_state(name, expected, order, campaign)
+	expect_state(name, expected, session.order, session.campaign)
+
+
+## Simulates closing the game and reopening the profile. The campaign dict is the
+## save, so it must validate before anything resumes; a job the ledger already
+## recorded is not reoffered, exactly like the Pilot profile load. Only an
+## in-progress order is reattached to a fresh instance.
+func relaunch(session: Dictionary, missions: Dictionary) -> bool:
+	var saved_order: Dictionary = session.order.to_dict()
+	var campaign = CampaignState.new()
+	if not campaign.restore(session.campaign.to_dict()):
+		return false
+	var order = WorkOrder.new()
+	var mission_id := String(saved_order.get("mission_id", ""))
+	if not mission_id.is_empty() and not campaign.is_resolved(mission_id):
+		var definition: Dictionary = missions.get(mission_id, {})
+		if not order.begin(definition, campaign) or not order.restore(saved_order):
+			return false
+	session.order = order
+	session.campaign = campaign
+	return true
 
 
 func apply_step(name: String, step: Dictionary, missions: Dictionary,
-		order, campaign, results: Array) -> void:
+		session: Dictionary, results: Array) -> void:
+	var order = session.order
+	var campaign = session.campaign
 	match String(step.get("op", "")):
 		"begin":
 			var definition: Dictionary = missions.get(String(step.get("mission", "")), {})
@@ -88,6 +117,8 @@ func apply_step(name: String, step: Dictionary, missions: Dictionary,
 			results.append(order.file(campaign, step.get("outcome", {})))
 		"abandon":
 			results.append(order.abandon())
+		"relaunch":
+			results.append(relaunch(session, missions))
 		"zone":
 			results.append(order.zone_check(String(step.get("zone", "")),
 				bool(step.get("vest", false)), bool(step.get("cones", false)),

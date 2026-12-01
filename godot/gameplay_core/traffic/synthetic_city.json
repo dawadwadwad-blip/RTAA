@@ -1,0 +1,45 @@
+{
+  "schema": "rva-traffic-graph/1",
+  "name": "SYNTHETIC — Church Hill / Shockoe / Downtown / Carytown grid. Not Richmond geometry.",
+  "lane_width": 3.4,
+  "nodes": [
+    {"id": "n00", "x": 0, "z": 0, "district": "church_hill"},
+    {"id": "n10", "x": 60, "z": 0, "district": "church_hill", "stop": "all"},
+    {"id": "n20", "x": 120, "z": 0, "district": "shockoe_bottom"},
+    {"id": "n30", "x": 180, "z": 0, "district": "downtown"},
+    {"id": "n01", "x": 0, "z": 60, "district": "church_hill"},
+    {"id": "n11", "x": 60, "z": 60, "district": "shockoe_bottom", "signal": "sg_center"},
+    {"id": "n21", "x": 120, "z": 60, "district": "downtown", "signal": "sg_mid"},
+    {"id": "n31", "x": 180, "z": 60, "district": "carytown"},
+    {"id": "n02", "x": 0, "z": 120, "district": "church_hill"},
+    {"id": "n12", "x": 60, "z": 120, "district": "shockoe_bottom", "stop": "all"},
+    {"id": "n22", "x": 120, "z": 120, "district": "downtown"},
+    {"id": "n32", "x": 180, "z": 120, "district": "carytown"}
+  ],
+  "edges": [
+    {"id": "h00", "a": "n00", "b": "n10", "lanes": 1, "speed": 10.0, "district": "church_hill"},
+    {"id": "h01", "a": "n10", "b": "n20", "lanes": 2, "speed": 12.0, "district": "church_hill"},
+    {"id": "h02", "a": "n20", "b": "n30", "lanes": 2, "speed": 13.0, "district": "shockoe_bottom"},
+    {"id": "h10", "a": "n01", "b": "n11", "lanes": 2, "speed": 11.0, "district": "church_hill"},
+    {"id": "h11", "a": "n11", "b": "n21", "lanes": 2, "speed": 12.0, "oneway": "ab", "district": "shockoe_bottom"},
+    {"id": "h12", "a": "n21", "b": "n31", "lanes": 2, "speed": 13.0, "district": "downtown"},
+    {"id": "h20", "a": "n02", "b": "n12", "lanes": 1, "speed": 10.0, "district": "church_hill"},
+    {"id": "h21", "a": "n12", "b": "n22", "lanes": 2, "speed": 11.0, "district": "shockoe_bottom"},
+    {"id": "h22", "a": "n22", "b": "n32", "lanes": 2, "speed": 12.0, "district": "downtown"},
+    {"id": "v00", "a": "n00", "b": "n01", "lanes": 1, "speed": 9.0, "district": "church_hill"},
+    {"id": "v01", "a": "n10", "b": "n11", "lanes": 2, "speed": 11.0, "oneway": "ba", "district": "church_hill"},
+    {"id": "v02", "a": "n20", "b": "n21", "lanes": 2, "speed": 12.0, "district": "shockoe_bottom"},
+    {"id": "v03", "a": "n30", "b": "n31", "lanes": 1, "speed": 10.0, "district": "downtown"},
+    {"id": "v10", "a": "n01", "b": "n02", "lanes": 1, "speed": 9.0, "district": "church_hill"},
+    {"id": "v11", "a": "n11", "b": "n12", "lanes": 2, "speed": 11.0, "district": "shockoe_bottom"},
+    {"id": "v12", "a": "n21", "b": "n22", "lanes": 2, "speed": 12.0, "district": "downtown"},
+    {"id": "v13", "a": "n31", "b": "n32", "lanes": 1, "speed": 10.0, "district": "carytown"}
+  ],
+  "signals": [
+    {"id": "sg_center", "green": 8.0, "amber": 2.5, "all_red": 1.5, "offset": 0.0},
+    {"id": "sg_mid", "green": 7.0, "amber": 2.0, "all_red": 1.0, "offset": 6.0}
+  ],
+  "blocked_turns": [
+    {"via": "n11", "from": "h10", "to": "v11"}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "label": "SYNTHETIC — pilot street-graph export shape only. Not a Richmond capture.",
+  "nodes": {
+    "osm_1": {"id": "osm_1", "x": 0, "z": 0},
+    "osm_2": {"id": "osm_2", "x": 80, "z": 0},
+    "osm_3": {"id": "osm_3", "x": 0, "z": 80}
+  },
+  "edges": [
+    {"id": "w1", "a": "osm_1", "b": "osm_2", "forward": ["car", "foot"], "backward": ["foot"]},
+    {"id": "w2", "a": "osm_1", "b": "osm_3", "forward": ["car", "foot"], "backward": ["car", "foot"]},
+    {"id": "w3", "a": "osm_2", "b": "osm_3", "forward": ["foot"], "backward": ["foot"]}
+  ],
+  "blocked_car_turns": [
+    {"via_node": "osm_1", "from": "w1", "to": "w2"}
+  ]
+}

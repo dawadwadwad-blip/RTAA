@@ -15,10 +15,13 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENE = 'godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn'
-GATES = ('art-assets', 'assets', 'fixtures', 'geo', 'gameplay', 'performance', 'visual', 'setpieces')
-REMOTE_GATES = ('art-assets', 'assets', 'fixtures', 'geo', 'setpieces')
+GATES = ('art-assets', 'assets', 'fixtures', 'campaign', 'traffic', 'geo', 'gameplay', 'performance', 'visual', 'setpieces')
+REMOTE_GATES = ('art-assets', 'assets', 'fixtures', 'campaign', 'traffic', 'geo', 'setpieces')
 SET_PIECES = ('retreat', 'birdie', 'craving')
 ERROR = re.compile(r'^\s*(?:SCRIPT ERROR:|ERROR:|Parse Error:|FAIL:)', re.M)
+# Logged by Godot's editor startup on a desktop without fontconfig. Headless
+# fixture suites do not use system fonts, so this alone is not a source failure.
+ENVIRONMENT_ONLY = re.compile(r'^\s*ERROR: Unable to load fontconfig, system font support is disabled\.$')
 ART_FAMILIES = ('vehicle', 'character', 'prop', 'civic', 'vegetation', 'skeleton', 'pedestrian', 'material')
 GATE_METHODS = {'art-assets': 'gate_art_assets'}
 
@@ -92,16 +95,25 @@ class Runner:
     def add(self, gate, status, reason, action='', **extra):
         self.rows.append(dict(gate=gate, status=status, reason=reason, remediation=action, **extra))
 
-    def run(self, name, args, timeout=180, env=None, engine=False):
+    def run(self, name, args, timeout=180, env=None, engine=False, allow_environment_diagnostics=False):
         log = self.out / (name + '.log')
         start = time.monotonic()
         try:
             with log.open('wb') as f:
                 p = subprocess.run([str(x) for x in args], cwd=self.root, env=self.env | (env or {}), stdout=f, stderr=subprocess.STDOUT, timeout=timeout)
             content = log.read_text(encoding='utf-8', errors='replace')
-            ok = p.returncode == 0 and (not engine or not ERROR.search(content))
-            excerpt = [s[:300] for s in content.splitlines() if ERROR.search(s) or 'Traceback' in s or 'FAILED' in s or 'Error' in s][-8:]
-            return ok, dict(log=log.name, exit=p.returncode, seconds=round(time.monotonic()-start, 2), errors=excerpt)
+            lines = content.splitlines()
+            engine_errors = [line for line in lines if ERROR.search(line)]
+            diagnostics = []
+            if engine and allow_environment_diagnostics:
+                diagnostics = sorted({line for line in engine_errors if ENVIRONMENT_ONLY.match(line)})
+                engine_errors = [line for line in engine_errors if not ENVIRONMENT_ONLY.match(line)]
+            ok = p.returncode == 0 and (not engine or not engine_errors)
+            excerpt = [s[:300] for s in lines if ERROR.search(s) or 'Traceback' in s or 'FAILED' in s or 'Error' in s][-8:]
+            info = dict(log=log.name, exit=p.returncode, seconds=round(time.monotonic()-start, 2), errors=excerpt)
+            if diagnostics:
+                info['environment_diagnostics'] = diagnostics
+            return ok, info
         except (OSError, subprocess.TimeoutExpired) as e:
             return False, dict(log=log.name, error=str(e)[:400], seconds=round(time.monotonic()-start, 2))
 
@@ -137,10 +149,30 @@ class Runner:
 
     def gate_fixtures(self):
         if not self.ready('fixtures'): return
-        result = [self.run('core-import', [self.godot, '--headless', '--path', 'godot/gameplay_core', '--import'], engine=True)]
+        result = [self.run('core-import', [self.godot, '--headless', '--path', 'godot/gameplay_core', '--import'], engine=True, allow_environment_diagnostics=True)]
         if result[0][0]:
             result += [self.engine(s, 'godot/gameplay_core', 'tests/'+s+'.gd') for s in ('run_cases', 'run_systems')]
         self.add('fixtures', 'passed' if all(x[0] for x in result) else 'failed', 'Portable Godot import and both fixture suites.', 'Inspect engine logs and repair failing fixture or source.', steps=[x[1] for x in result])
+
+    def gate_campaign(self):
+        if not self.ready('campaign'): return
+        result = [self.engine('autumn-playtest', 'godot/gameplay_core', 'tests/run_autumn.gd'),
+                  self.engine('autumn-trial', 'godot/gameplay_core', 'tests/run_autumn_trial.gd')]
+        report = self.root/'outputs/autumn_campaign/report.json'
+        data = read(report) if report.is_file() else {}
+        assertions = data.get('assertions', {})
+        ok = all(x[0] for x in result) and assertions.get('failed') == 0 and int(assertions.get('checks', 0)) > 0
+        self.add('campaign', 'passed' if ok else 'failed', 'Portable Autumn campaign playtester and interactive trial; the production Pilot save and scene are untouched.', 'Inspect the playtest report and repair the campaign data, state machine or trial scene.', report=str(report.relative_to(self.root)) if report.is_file() else '', steps=[x[1] for x in result])
+
+    def gate_traffic(self):
+        ok, info = self.engine('traffic', 'godot/gameplay_core', 'tests/run_traffic.gd')
+        report = self.root/'outputs/traffic_sim/report.json'
+        data = read(report) if report.is_file() else {}
+        benchmark = data.get('benchmark', {})
+        acceptance = data.get('acceptance', {})
+        ok = ok and int(data.get('checks', 0)) > 0 and data.get('failed') == 0 \
+            and benchmark.get('passed') is True and bool(acceptance) and all(acceptance.values())
+        self.add('traffic', 'passed' if ok else 'failed', 'Portable lane-aware traffic, signals, stop signs, spawning, pedestrians, neighborhood density, time-of-day and distance LOD on a synthetic grid; no rendered or Richmond-geography validation.', 'Inspect outputs/traffic_sim/report.json; repair the graph, agents or benchmark, then validate a rendered build on the owner machine.', report=str(report.relative_to(self.root)) if report.is_file() else '', steps=[info])
 
     def gate_setpieces(self):
         if not self.ready('setpieces'): return
