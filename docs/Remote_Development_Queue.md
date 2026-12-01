@@ -13,3 +13,13 @@ Start from `codex/godot-source-integration`. Work on a task branch and cite thes
 | R-GD-07 | Owner-machine | Collect new in-bounds façade evidence and reopen held-out coverage only with verifiable source provenance and matching. Geographic expansion needs owner approval. |
 
 The [Church Hill development backlog](Church_Hill_Sol_Next_100.md) contains local verification and capture work. Historical Unreal cards remain archival.
+
+## Required quality gate workflow
+
+All new cards follow [Quality Gates](Quality_Gates.md). Before marking a task complete, record applicable gates, run them, repair and retest, then checkpoint and continue. A remote-only pass is provisional where owner-machine evidence is required.
+
+| ID | Status | Work and verification |
+| --- | --- | --- |
+| R-QG-01 | Harness implemented; unit tests passed | Run `python -m unittest discover -s tests -p test_quality_gate.py -v` and `python tools/quality_gate.py` in a real remote checkout. Resolve any integration defects without weakening tests. |
+| R-QG-02 | Owner-machine · pending | On unchanged verified Church Hill demo, run `python tools/quality_gate.py --profile local --record-baseline`; review screenshot and route evidence; explicitly approve performance baseline before promotion. Run local comparison again. |
+| R-QG-03 | After R-QG-01 | Freebuff: select next unblocked remote card; run applicable targeted gates and task tests, repair/retest, checkpoint and record pending local gates. Repeat until blocked or quota reached. |
