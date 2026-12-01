@@ -173,9 +173,12 @@ func verify() -> void:
 			evidence.simulated_seconds = snappedf((Engine.get_physics_frames() - start_frame) / float(Engine.physics_ticks_per_second), 0.01)
 			finish()
 		return
-	var snapshot: Dictionary = campaign.data.duplicate(true)
-	if not require(not campaign.act("deliver_" + first) and snapshot == campaign.data, "Delivery reward repeated"):
+	var before: Dictionary = campaign.data.duplicate(true)
+	if not require(not campaign.act("deliver_" + first) and before == campaign.data, "Delivery reward repeated"):
 		return
+	if not await porch_pledge_retry(first):
+		return
+	var snapshot: Dictionary = campaign.data.duplicate(true)
 	driver.set_physics_process(false)
 	var feet: Vector3 = driver.walker.global_position
 	stream.load_now(feet + Vector3(1900, 0, 0))
@@ -387,6 +390,55 @@ func forward_return_points() -> PackedVector3Array:
 	var parked: Vector3 = driver.body.position
 	route.insert(0, Vector3(parked.x, 0, parked.z))
 	return route
+
+
+func porch_pledge_retry(first: String) -> bool:
+	# Reproduce a delivered save written before the Pledge existed, then use the
+	# same porch buttons a player would press. No model call stands in for the UI.
+	var saved: Dictionary = campaign.data.duplicate(true)
+	saved.day_one_pledge = false
+	if not require(campaign.persist(saved), "Could not prepare a pre-Pledge delivered save"):
+		return false
+	campaign.reload()
+	if not require(campaign.data.opening.stage == "delivered" and campaign.data.opening.first == first
+			and not campaign.data.day_one_pledge, "A pre-Pledge delivered save did not restore"):
+		return false
+	if not await approach("porch"):
+		return false
+	var retry := "Make the Day One Pledge on camera"
+	if not require(story.buttons.size() > 0
+			and story.buttons[0].text.contains("Debrief the first listening visit"),
+			"The pre-Pledge porch did not keep the debrief first"):
+		return false
+	if not require(has_button(story.buttons, retry), "The pre-Pledge porch did not offer the Day One Pledge"):
+		return false
+	if not await press_button(story.buttons, retry):
+		return false
+	if not require(story.heading.text == "Day One · The Pledge"
+			and story.text.text.contains("Nobody loses their home, parking spot or porch this year."),
+			"The porch retry did not show the Day One Pledge on camera"):
+		return false
+	await picture("06-porch-pledge-retry")
+	story.show_journal()
+	if not require(story.text.text.contains("Day One Pledge · made on camera"),
+			"The porch retry was not written to the journal"):
+		return false
+	story.close()
+	if not await approach("porch"):
+		return false
+	if not require(not has_button(story.buttons, retry),
+			"The Day One Pledge retry remained available after it was recorded"):
+		return false
+	story.close()
+	evidence.porch_retry_ui = true
+	return true
+
+
+func has_button(buttons: Array, label: String) -> bool:
+	for button: Button in buttons:
+		if button.text.contains(label):
+			return true
+	return false
 
 
 func press_button(buttons: Array, label: String) -> bool:
