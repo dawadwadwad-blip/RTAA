@@ -14,19 +14,28 @@ An offline civic open-world game set on real Richmond streets. **Godot 4.7.2 and
 | [Remote modules](docs/Remote_Gauntlet_Modules.md) | Freebuff systems and fixture interfaces |
 | [Windows game setup](docs/Richmond_Offline_Free_Drive.md) | Instructions for a machine with the offline GIS bundle and authoring cache |
 
+Start with [AGENTS.md](AGENTS.md) when developing from a fresh clone. The repository default branch, `main`, is the integration base.
+
+| Development reference | Purpose |
+| --- | --- |
+| [Church Hill backlog](docs/Church_Hill_Sol_Next_100.md) | Playable slice and owner-machine verification work |
+| [Quality gates](docs/Quality_Gates.md) | Remote and local checks and the Ralph/Gauntlet execution contract |
+| [Richmond Gauntlet](docs/Richmond_Gauntlet.md) | Local controller and milestone tracking |
+| [Screen-printed Richmond](docs/Richmond_Screen_Print_Experiment.md) | Experimental art direction and review criteria |
+
 ## Verify a fresh checkout
 
-Use Python 3.11+ and Godot 4.7.2. Run from repository root.
+Use Python 3.11+, the existing GIS dependencies in `requirements-gis.txt`, and Godot 4.7.2. Run from the repository root.
 
 ```sh
+python tools/quality_gate.py
+python -m unittest discover -s tests -p 'test_quality_gate.py' -v
 python -m unittest discover -s tests -p 'test_mission_contract.py' -v
 python -m unittest discover -s tests -p 'test_facade_layout.py' -v
-godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd
-godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd
 ```
 
 Before opening the playable project, run `python tools/compile_pilot_work_orders.py` to generate the catalog from the checked-in Pilot data.
 
 The source checkout includes lightweight art and source fixtures. The full Richmond scene requires the separately prepared offline GIS bundle and generated bake. These are excluded from GitHub along with photos, caches and packaged builds. Report any test requiring these dependencies as local-only.
 
-The UE5 plugin under `Plugins/RVACivic` and the Unreal audit and integration references are legacy. See the [legacy index](docs/Legacy_Unreal.md).
+The UE5 plugin under `Plugins/RVACivic` and the Unreal audit and integration references are legacy. Mara Bell’s earlier campaign and v2 mission records are legacy design and fixture references. See the [legacy index](docs/Legacy_Unreal.md) for both.

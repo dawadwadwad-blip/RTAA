@@ -1,6 +1,6 @@
 # Remote development queue
 
-Start from `codex/godot-source-integration`. Work on a task branch and cite these IDs in the PR. Check the latest Freebuff handoff before claiming an overlapping card. The remote checkout includes source and fixtures. Full-map evidence stays with the owner-machine run.
+Start from the repository default branch, `main`. Work on a task branch and cite these IDs in the PR. Check the latest Freebuff handoff before claiming an overlapping card. The remote checkout includes source and fixtures. Use Python 3.11+, Godot 4.7.2 and the pinned GIS requirements for the remote gates. Full-map evidence stays with the owner-machine run.
 
 | ID | Status | Work and verification |
 | --- | --- | --- |
@@ -20,6 +20,6 @@ All new cards follow [Quality Gates](Quality_Gates.md). Before marking a task co
 
 | ID | Status | Work and verification |
 | --- | --- | --- |
-| R-QG-01 | Harness implemented; unit tests passed | Run `python -m unittest discover -s tests -p test_quality_gate.py -v` and `python tools/quality_gate.py` in a real remote checkout. Resolve any integration defects without weakening tests. |
+| R-QG-01 | Verified in Codex Cloud | The harness unit tests and remote assets, fixtures and geo gates passed with Godot 4.7.2 and the pinned GIS requirements. Repeat these checks for future integration changes. |
 | R-QG-02 | Owner-machine · pending | On unchanged verified Church Hill demo, run `python tools/quality_gate.py --profile local --record-baseline`; review screenshot and route evidence; explicitly approve performance baseline before promotion. Run local comparison again. |
-| R-QG-03 | After R-QG-01 | Freebuff: select next unblocked remote card; run applicable targeted gates and task tests, repair/retest, checkpoint and record pending local gates. Repeat until blocked or quota reached. |
+| R-QG-03 | Ready · remote | Freebuff: select next unblocked remote card; run applicable targeted gates and task tests, repair/retest, checkpoint and record pending local gates. Repeat until blocked or quota reached. |

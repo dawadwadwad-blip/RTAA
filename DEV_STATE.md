@@ -2,7 +2,7 @@
 
 ## Engine and source
 
-Godot 4.7.2 is authoritative. The playable project is `godot/station_trial/project.godot`. It starts at `pilot_start.tscn` and loads the offline Richmond Free Drive scene from a prepared GIS build. The current art target is late PS2 to early PS3, with geographically recognizable individual façades and rooflines. See [The Pilot](docs/RVA_PILOT_STORY.md).
+Godot 4.7.2 is authoritative. The playable project is `godot/station_trial/project.godot`. It starts at `pilot_start.tscn` and loads the offline Richmond Free Drive scene from a prepared GIS build. The current art target is late PS2 to early PS3, with geographically recognizable individual façades and rooflines. See [The Pilot](docs/RVA_PILOT_STORY.md) and the [screen-printed Richmond experiment](docs/Richmond_Screen_Print_Experiment.md).
 
 ## Verified owner-machine checkpoint
 

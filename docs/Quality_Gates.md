@@ -40,6 +40,6 @@ On the owner machine, use the unchanged last verified Church Hill demo and run t
 
 Never edit shared thresholds or baseline without an explicit rationale and owner approval. No auto-merge. The integrator runs affected local checks before accepting remote work.
 
-## Implementation verification
+## Verification status
 
-Eight harness unit tests were executed in a separate Python environment using synthetic fixtures and actual child-process exits. All passed. The GitHub checkout, installed Godot and generated owner-machine scene were unavailable in that environment; no fresh engine, geographic, screenshot or frame benchmark has been claimed. The next backlog item is the owner-machine baseline run.
+A fresh Codex Cloud checkout passed the harness unit tests and the assets, Godot fixture and geographic fixture gates. The local gameplay, performance and visual gates require the separately prepared Church Hill demo. Complete the owner-machine baseline run in the [remote queue](Remote_Development_Queue.md#required-quality-gate-workflow).

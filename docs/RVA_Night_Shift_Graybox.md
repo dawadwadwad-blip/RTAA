@@ -1,5 +1,7 @@
 # Night Shift graybox
 
+> **Legacy Unreal prototype.** See [The Pilot](RVA_PILOT_STORY.md) for the active Godot campaign.
+
 Night Shift is the first mission from the [mission beats](RVA_Mission_Beats.md#night-shift-first-build). This pass provides one placeable `NightShiftWorkOrder` actor with a yard, two road segments, a site closure, two exits and checkpoint recovery. The default placement makes a small flat driving rig. It can also be placed on a Church Hill map once the approach, paint height and checkpoint anchors are authored for the actual grade.
 
 ## Setup in Unreal

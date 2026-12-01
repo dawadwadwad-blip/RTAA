@@ -3,6 +3,8 @@
 **Agent:** Freebuff (Codebuff agent harness), cloud worktree without laptop access.
 **Godot available remotely:** 4.7.2 stable, downloaded to `/tmp` (not committed). Set `GODOT=/path/to/godot` to enable engine tests.
 
+The final documentation pass on the Freebuff branch is recorded at `ff83066`. Its Mara-era prototypes remain fixture references. Use [The Pilot](../docs/RVA_PILOT_STORY.md) and the [remote queue](../docs/Remote_Development_Queue.md) for active work.
+
 ## Checkpoints
 
 | Item | Value |
