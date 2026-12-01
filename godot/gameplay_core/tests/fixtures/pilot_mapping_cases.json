@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "fixture": true,
+  "label": "MAPPING FIXTURES — portable Work Order lifecycle replayed against The Pilot's saved-choice, once-only and relaunch rules. Used only by res://tests/run_cases.gd.",
+  "note": "The Pilot campaign (godot/station_trial/pilot_campaign.gd) and its version-4 save remain authoritative. These cases keep the portable core honest about the same rules; they do not replace the Pilot ledger or its save format.",
+  "cases": [
+    {
+      "id": "mapping_saved_choice_survives_relaunch",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "select_method", "method": "Kind"},
+        {"op": "drive", "from_along": 27.5, "to_along": 20.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "relaunch"},
+        {"op": "expect", "phase": "WORKING", "method": "Kind", "progress_m": 7.0, "pieces": 14},
+        {"op": "drive", "from_along": 20.0, "to_along": 5.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "file", "outcome": {"helped_households": 2, "harmed_households": 0, "collateral": 0, "compliance_tier_delta": 0, "district_strain_delta": 0}}
+      ],
+      "expect_results": [true, true, true, true],
+      "expect": {
+        "phase": "FILED",
+        "progress_m": 22.0,
+        "pieces": 44,
+        "method": "Kind",
+        "campaign": {
+          "helped_households": 2,
+          "harmed_households": 0,
+          "collateral": 0,
+          "completed_work_orders": 1,
+          "resolved": ["M01"]
+        }
+      }
+    },
+    {
+      "id": "mapping_repeat_interaction_is_refused_after_relaunch",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "select_method", "method": "Kind"},
+        {"op": "drive", "from_along": 27.5, "to_along": 5.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "file", "outcome": {"helped_households": 2, "harmed_households": 0, "collateral": 0}},
+        {"op": "relaunch"},
+        {"op": "begin", "mission": "M01"},
+        {"op": "file", "outcome": {"helped_households": 2, "harmed_households": 0, "collateral": 0}}
+      ],
+      "expect_results": [true, true, true, true, false, false],
+      "expect": {
+        "phase": "IDLE",
+        "method": "",
+        "campaign": {
+          "helped_households": 2,
+          "harmed_households": 0,
+          "collateral": 0,
+          "completed_work_orders": 1,
+          "resolved": ["M01"]
+        }
+      }
+    },
+    {
+      "id": "mapping_relaunch_keeps_district_totals",
+      "mission": "M01",
+      "steps": [
+        {"op": "begin", "mission": "M01"},
+        {"op": "select_method", "method": "Kind"},
+        {"op": "drive", "from_along": 27.5, "to_along": 5.0, "step": 0.5, "lateral": -3.15, "west_dot": 1.0},
+        {"op": "file", "outcome": {"helped_households": 1, "harmed_households": 0, "collateral": 0, "compliance_tier_delta": 2, "district_strain_delta": 3}},
+        {"op": "relaunch"},
+        {"op": "begin", "mission": "M01"}
+      ],
+      "expect_results": [true, true, true, true, false],
+      "expect": {
+        "phase": "IDLE",
+        "campaign": {
+          "helped_households": 1,
+          "compliance_tier": 2,
+          "completed_work_orders": 1,
+          "strain": {"Shockoe Bottom": 3},
+          "resolved": ["M01"]
+        }
+      }
+    }
+  ]
+}
