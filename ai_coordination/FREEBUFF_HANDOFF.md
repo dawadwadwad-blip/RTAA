@@ -21,7 +21,7 @@
 
 ## 1 December 2026 · R-QG-01 and R-GD-01 to R-GD-04 checkpoint
 
-**Branch:** `codex/provider-neutral-quality-gates`, code checkpoint `9698170` (R-GD-04 `1d984da` plus the R-GD-03 validation hardening) on top of `880280d` (local; not pushed or merged); the refreshed project-check report is `e4ba2c3`, and this documentation follows it. **EastMain:** SD-01 base `b372419` on `codex/rva-gis-east-main-dressing` on top of `f67a765`; the retry follow-up `2eacd92`, the porch UI test `7c565b4`, the old-save retry refinement `fbcc76e` and the stage-predicate check `2392b97` are on `freebuff/rva-art-style-20261201`, which descends from `b372419` and also carries independent art-style commits `7c40252` and `8885456`. Neither EastMain branch was merged or pushed.
+**Branch:** `codex/provider-neutral-quality-gates`, code checkpoint `df84e46` on top of `880280d` (local; not pushed or merged); the R-GD-04 code is `1d984da`, the R-GD-03 hardening is `9698170`, the refreshed project-check report is `e4ba2c3`, and this documentation follows it. **EastMain:** SD-01 base `b372419` on `codex/rva-gis-east-main-dressing` on top of `f67a765`; the retry follow-up `2eacd92`, the porch UI test `7c565b4`, the old-save retry refinement `fbcc76e` and the stage-predicate check `2392b97` are on `freebuff/rva-art-style-20261201`, which descends from `b372419` and also carries independent art-style commits `7c40252` and `8885456`. Neither EastMain branch was merged or pushed.
 
 ### R-QG-01 · harness validation and repair
 
@@ -52,7 +52,7 @@
 
 - `tools/godot_project_check.py` now classifies a missing reference as a GIS cook output, a bake output, another declared local output, or a missing checked-in asset. Only the last adds a problem; the CLI and report list each class separately.
 - `tools/quality_gate.py` surfaces all four lists in the assets gate; the report note says expected absences are not defects.
-- `python -m unittest discover -s tests -p test_godot_project_check.py -v`: 10 tests, 0 failures. The real tree reports 7 GIS, 6 bake and 4 other local absences, with no missing checked-in asset.
+- `python -m unittest discover -s tests -p test_godot_project_check.py -v`: 10 tests, 0 failures. The real tree reports 7 GIS, 6 bake and 4 other local absences, with no missing checked-in asset. The checked-in report refresh is a full regeneration, not only a schema change: station_trial moved from 3 to 57 files and 4 to 120 references as the branch advanced.
 
 ### SD-01 · Day One Pledge (EastMain)
 
@@ -63,7 +63,7 @@
 
 ### Next
 
-1. Review this branch and the separate EastMain SD-01 diff; do not auto-merge. The retry follow-up `2eacd92`, the porch UI test `7c565b4` and the old-save retry refinement `fbcc76e` are on `freebuff/rva-art-style-20261201`; cherry-pick only after review.
+1. Review this branch and the separate EastMain SD-01 diff; do not auto-merge. The retry follow-up `2eacd92`, the porch UI test `7c565b4`, the old-save retry refinement `fbcc76e` and the stage-predicate check `2392b97` are on `freebuff/rva-art-style-20261201`; cherry-pick only after review.
 2. Owner machine: install the existing GIS requirements if building-height evidence is required, then run `--profile local --record-baseline` on the unchanged verified build. Review the candidate before promoting it. The GIS Python is 3.10.16; the pinned scipy may require 3.11+, so prepare a matching GIS environment before installing.
 3. R-GD-05: wire one reviewed portable work-order adapter into the playable scene; the owner-machine replay must verify migration, both first-porch choices, restore and movement. R-GD-06 and R-GD-07 remain owner-machine.
 
@@ -225,12 +225,14 @@ docs/Remote_Gauntlet_Modules.md, README.md, DEV_STATE.md, this file  updated
 | `godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd` | exit 0 — **109 checks, 0 failures** |
 | `godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd` | exit 0 — **321 checks, 0 failures** (57 → 87 → 112 → 134 → 142 → 174 → 209 → 247 → 291 → 321) |
 | `python tools/mission_contract.py` | PASS — 7 missions, corridor agreement, 10 cases |
-| `python tools/godot_project_check.py` | PASS — 2 projects, 15 references; only the two expected local assets absent |
+| `python tools/godot_project_check.py` | PASS — 2 projects, 64 files, 138 references; 7 GIS, 6 bake and 4 other local absences, 0 missing checked-in assets |
 | `python tools/facade_layout.py --width 9.0` | PASS — 3 bays, 9.0 m, 0 warnings |
 | `python -m unittest test_mission_contract` | 62 tests OK (17 → 24 → 31 → 38 → 44 → 52 → 62) |
 | `python -m unittest discover -s tests -p test_facade_layout.py -v` | 18 tests OK (14 before R-GD-03) |
 | `python -m unittest discover -s tests -p test_godot_project_check.py -v` | 10 tests OK (9 before R-GD-04) |
-| `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | exit 0 — **142 tests OK, 25 skipped**, no errors |
+| `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | Blocked in this checkout — ambient Python 3.14: 187 tests, 15 errors (no numpy), 31 skipped, exit 1; GIS Python 3.10: 227 tests, 6 errors (no scipy), 24 skipped, exit 1. The specific suites above are green. |
+
+**Full-suite correction (1 December 2026):** the earlier 142-test/25-skipped row came from a different environment and is not reproducible here. The measured results in the row above replace it; the full discovery is blocked by the missing optional dependencies, not claimed as a pass.
 
 The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/plan_pilot_station.py` imported `scale`, `shape` and `shapely` from `build_pilot_mesh_preview.py`, where they exist only inside that module's optional-GIS `try` block — so importing the planner failed on any machine without shapely, and test discovery reported an error before any test ran. The planner now guards its own GIS import like `pilot_contract` and `pilot_building_heights`, blocks with exit 3 and `BLOCKED: Install requirements-gis.txt` at run time, and its test (which only needs `affine_around`) runs everywhere. The optional GIS extras are still not installed in this worktree; nothing GIS-derived was run.
 
@@ -251,7 +253,7 @@ The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/pl
 
 ## Assumptions about unavailable files
 
-- `godot/station_trial/assets/*` are expected to be generated locally and are gitignored; the checker treats them as warnings.
+- `godot/station_trial/assets/*` are expected to be generated locally and are gitignored; the checker classifies the missing references as GIS, bake or other local-only absences, and only a missing checked-in asset is a defect.
 - Campaign districts differ from the modelled block for M01 (campaign says Church Hill, the block is East Main/Shockoe Bottom). Recorded in the mission file; Strain keys to the simulated district. M13 keys to Church Hill, as its campaign leg ends there.
 - Per-mission outcome values are unauthored, so all missions keep `outcomes: null` and the case file supplies clearly labelled illustrative numbers.
 
