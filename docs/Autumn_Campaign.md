@@ -1,6 +1,6 @@
 # Portable Autumn campaign (fixture)
 
-**Status:** implemented and verified headlessly on the Freebuff branch `freebuff/pilot-autumn-gauntlet` at `d313e51`. Production integration and any visual/owner-machine verification remain pending. This is a portable gameplay fixture, not the Richmond build.
+**Status:** implemented and verified headlessly on the Freebuff branch `freebuff/pilot-autumn-gauntlet` at `971b812`. Production integration and any visual/owner-machine verification remain pending. This is a portable gameplay fixture, not the Richmond build.
 
 ## What this is, and is not
 
@@ -19,7 +19,7 @@
 | [`autumn/public_comment.gd`](../godot/gameplay_core/autumn/public_comment.gd) | `RVAPublicComment`: seeded public-comment minigame with evidence/testimony variants, response effects, one Point of Order, transcript and save validation. |
 | [`autumn/presentation.gd`](../godot/gameplay_core/autumn/presentation.gd) | Configurable screen-print palette, paper/stamp style boxes and ink label helper. Presentation tokens only; no production art pipeline touched. |
 | [`tests/run_autumn.gd`](../godot/gameplay_core/tests/run_autumn.gd) | Deterministic campaign playtester: three full routes plus boundary/save/recovery checks and a compact JSON report. |
-| [`tests/run_autumn_trial.gd`](../godot/gameplay_core/tests/run_autumn_trial.gd) | Headless scene test: real Input actions, interaction range, choices through the same handler the buttons use, receipt/next, save/continue, hearing panel smoke test. |
+| [`tests/run_autumn_trial.gd`](../godot/gameplay_core/tests/run_autumn_trial.gd) | Headless scene test: real Input actions, interaction range, choices through the same handler the buttons use, receipt/next, save/continue, and A2–A4 played through to a hearing round answered by pressing its button. |
 | [`tools/quality_gate.py`](../tools/quality_gate.py) | New `campaign` gate runs both suites and rejects a report with zero checks or any failure. |
 
 ## Missions
@@ -45,7 +45,7 @@ Persistent effects are authored data: Trust deltas per district, Scandal, Waiver
 
 ## Public-comment minigame
 
-Three authored Carytown challenges (`pc_ordinance`, `pc_curfew`, `pc_record`) with per-round evidence and testimony variants. A seed chooses the variants and shuffles responses; the same seed reproduces a round exactly and different seeds vary it. Responses apply Trust and Scandal to the session ledger and map to the campaign's authored hearing choice (`cite`, `promise`, `curfew`, `dismiss`, `review`, `point`). A Point of Order is offered only when the campaign flag allows it, only once per session, and only on the record challenge where the campaign has a matching choice. The trial opens this panel from the three `a4_hearing_*` pedestals; `preview_hearing()` is a test-only entry point. Effects are **provisional authored values for creative review**, not policy.
+Three authored Carytown challenges (`pc_ordinance`, `pc_curfew`, `pc_record`) with per-round evidence and testimony variants. A seed chooses the variants and shuffles responses; the same seed reproduces a round exactly and different seeds vary it. Responses apply Trust and Scandal to the session ledger and map to the campaign's authored hearing choice (`cite`, `promise`, `curfew`, `dismiss`, `review`, `point`). A Point of Order is offered only when the campaign flag allows it, only once per session, and only on the record challenge where the campaign has a matching choice. The trial opens this panel from the three `a4_hearing_*` pedestals, and only after the campaign's own mission, prerequisite and once-only checks pass; a scene test answers a round by pressing the panel button so the signal wiring and `_answer_hearing` handler are what record the response and its mapped campaign choice. Effects are **provisional authored values for creative review**, not policy.
 
 ## Play the trial
 
@@ -66,12 +66,12 @@ python tools/quality_gate.py --gate campaign
 python tools/quality_gate.py                # remote profile: assets, fixtures, campaign, geo
 ```
 
-Actual results on `d313e51`:
+Actual results on `971b812`:
 
 | Check | Result |
 | --- | --- |
 | `run_autumn.gd` | exit 0 — **250 checks, 0 failures**; report at `outputs/autumn_campaign/report.json` |
-| `run_autumn_trial.gd` | exit 0 — **35 checks, 0 failures** |
+| `run_autumn_trial.gd` | exit 0 — **77 checks, 0 failures** |
 | `python tools/quality_gate.py` | exit 0 — assets, fixtures, campaign, geo all `passed` |
 | `test_quality_gate.py` | OK |
 

@@ -5,14 +5,15 @@
 
 ## Iteration 11 — portable Autumn campaign
 
-Branch `freebuff/pilot-autumn-gauntlet`, checkpoint `d313e51` (built on `542a33e`, the R-GD-01 mapping work).
+Branch `freebuff/pilot-autumn-gauntlet`, checkpoint `971b812` (built on `542a33e`, the R-GD-01 mapping work).
 
 - Added `godot/gameplay_core/autumn/`: authored A1–A5 campaign data, `RVAAutumnCampaign` (availability, interactions, once-only choices, effects, journal, calendar, versioned save/migration), an interactive synthetic trial scene, a seeded `RVAPublicComment` hearing, and configurable screen-print presentation tokens.
-- Added `tests/run_autumn.gd` (three genuine routes plus boundary/save/recovery checks) and `tests/run_autumn_trial.gd` (real Input movement, interaction range, choice handler, receipt, save/continue, hearing panel).
+- Added `tests/run_autumn.gd` (three genuine routes plus boundary/save/recovery checks) and `tests/run_autumn_trial.gd` (real Input movement, interaction range, choice handler, receipt/next, save/continue, and A2–A4 played through to a public-comment round answered by pressing its button).
+- Review pass: the hearing panel now opens only after `RVAAutumnCampaign` accepts the interaction (mission, prerequisites, once-only), so it cannot bypass the ordinance or replay an answered round. Hearing buttons carry their authored response metadata, which the scene test uses to assert the recorded campaign choice, Trust/Scandal effect, transcript and saved state.
 - Extended `tools/quality_gate.py` with a `campaign` gate in the remote default set. Remote gates assets, fixtures, campaign and geo all pass.
 - Production `pilot_campaign.gd`, its version-4 save and the Richmond scene are untouched. Carytown, Hanover/The Fan and the Festival Grounds are synthetic fixtures. No visual review was possible here.
 
-Verification: `run_autumn.gd` 250 checks / 0 failures; `run_autumn_trial.gd` 35 checks / 0 failures; `python tools/quality_gate.py` exit 0; harness unit tests OK. Integration steps and provisional decisions are in [Autumn_Campaign.md](../docs/Autumn_Campaign.md); owner-machine integration is R-AU-02.
+Verification: `run_autumn.gd` 250 checks / 0 failures; `run_autumn_trial.gd` 77 checks / 0 failures; `python tools/quality_gate.py --gate campaign` exit 0; harness unit tests OK. The full remote profile's assets, fixtures and campaign gates pass; `geo` needs the existing `requirements-gis.txt` environment (`numpy`). Integration steps and provisional decisions are in [Autumn_Campaign.md](../docs/Autumn_Campaign.md); owner-machine integration is R-AU-02.
 
 The final documentation pass on the Freebuff branch is recorded at `ff83066`. Its Mara-era prototypes remain fixture references. Use [The Pilot](../docs/RVA_PILOT_STORY.md) and the [remote queue](../docs/Remote_Development_Queue.md) for active work.
 
@@ -27,7 +28,7 @@ The final documentation pass on the Freebuff branch is recorded at `ff83066`. It
 | Iteration 8 | `freebuff/gauntlet-gameplay-systems` — `tail` driver (Ghost Project); every v2 verb has one |
 | Iteration 9 | `freebuff/gauntlet-gameplay-systems` — `tail` gate/arrival grading and a bounded lost-sight window |
 | Iteration 10 | `freebuff/gauntlet-gameplay-systems` — the Ghost Project work zone is a corridor |
-| Iteration 11 (this work) | `freebuff/pilot-autumn-gauntlet` @ `d313e51` — portable five-mission Autumn campaign, trial scene, hearing and gate |
+| Iteration 11 (this work) | `freebuff/pilot-autumn-gauntlet` @ `971b812` — portable five-mission Autumn campaign, trial scene, hearing and gate |
 | No coordination files existed | No `AGENTS.md`, no `ai_coordination/`, no task queue on any branch; this file establishes the convention |
 
 `freebuff/gauntlet-gameplay-systems` contains iteration 1 as its first commit, so it is the superset branch. `codex/godot-remote-gauntlet` is superseded but was left in place (no branch deletions).
