@@ -8,10 +8,12 @@
 Branch `freebuff/rva-traffic-pedestrians`, checkpoint `83d7ebd`.
 
 - Added `godot/gameplay_core/traffic/`: lane-aware road/intersection graph and routing with turn penalties, blocked turns, U-turn exclusion and an adapter for the documented pilot export; two-axis fixed-time signals and FIFO stop-all junctions; lane-following vehicle agents with car-following, stop-line braking and downstream clearance; sidewalk pedestrians with signal/gap crossings; seeded spawning against neighborhood and time-of-day demand; distance LOD; a deterministic `RVATrafficSimulation` tick loop and state hash.
+- Added `traffic/traffic_debug.tscn` and `traffic/traffic_debug_scene.gd`: a rendered debug view of the synthetic grid (district-coloured roads, centre lines, sidewalks, junction markers by control, cars and pedestrians, isometric camera and HUD; Space pause, R reseed). It only reads simulation state.
+- Added `tests/run_traffic_scene.gd` (31 checks) to place-check the scene headlessly: road width/length/heading/midpoint, sidewalk offsets, junction markers, camera aim and framing, every agent transform, roadway/sidewalk separation, spawn/despawn tracking and a 60-tick hash comparison against a plain `RVATrafficSimulation`. Report at `outputs/traffic_sim/scene_report.json`. The `traffic` gate and traffic suite are unchanged.
 - Added `tests/run_traffic.gd` (108 checks: graph, pilot adapter, signals, vehicles, pedestrians, density, LOD, replay, benchmark) and `tests/fixtures/pilot_graph_synthetic.json`. Extended `tools/quality_gate.py` with a `traffic` gate in the remote default set.
-- The test world is the explicit synthetic four-neighborhood grid. No GIS data, generated scene, rendered frame or playable integration was used; the pilot adapter is tested only on a shape-compatible fixture.
+- The test world is the explicit synthetic four-neighborhood grid. No GIS data or playable integration was used; the pilot adapter is tested only on a shape-compatible fixture. The debug scene was built and smoke-run headlessly for 120 frames, but nothing was presented, so lighting, materials and frame cost are unverified.
 
-Verification: `run_traffic.gd` 108 checks / 0 failures; `python tools/quality_gate.py --gate traffic` exit 0; benchmark 105 vehicles + 245 pedestrians, 240 ticks, 3,334 ms (13.89 ms/tick, 39.7 µs per agent update) against a 15 s budget; 600-tick seeded replay hashes match. Integration steps, measured limits and owner-machine work are in [Traffic_Simulation.md](../docs/Traffic_Simulation.md); rendered/real-map validation is R-TR-02.
+Verification: `run_traffic.gd` 108 checks / 0 failures; `run_traffic_scene.gd` 31 checks / 0 failures (60-tick scene hash matches a plain simulation); debug scene main-loop smoke 120 frames exit 0; `python tools/quality_gate.py --gate traffic` exit 0; benchmark 105 vehicles + 245 pedestrians, 240 ticks, 3,334 ms (13.89 ms/tick, 39.7 µs per agent update) against a 15 s budget; 600-tick seeded replay hashes match. Integration steps, measured limits and owner-machine work are in [Traffic_Simulation.md](../docs/Traffic_Simulation.md); rendered/real-map validation is R-TR-02.
 
 ## Iteration 11 — portable Autumn campaign
 
@@ -39,7 +41,7 @@ The final documentation pass on the Freebuff branch is recorded at `ff83066`. It
 | Iteration 9 | `freebuff/gauntlet-gameplay-systems` — `tail` gate/arrival grading and a bounded lost-sight window |
 | Iteration 10 | `freebuff/gauntlet-gameplay-systems` — the Ghost Project work zone is a corridor |
 | Iteration 11 | `freebuff/pilot-autumn-gauntlet` @ `971b812` — portable five-mission Autumn campaign, trial scene, hearing and gate |
-| Iteration 12 (this work) | `freebuff/rva-traffic-pedestrians` @ `83d7ebd` — portable traffic and pedestrian simulation, deterministic suite and benchmark |
+| Iteration 12 (this work) | `freebuff/rva-traffic-pedestrians` @ `83d7ebd` (+ `97ec345` docs) — portable traffic and pedestrian simulation, deterministic suite, benchmark and rendered debug scene with headless placement checks |
 | No coordination files existed | No `AGENTS.md`, no `ai_coordination/`, no task queue on any branch; this file establishes the convention |
 
 `freebuff/gauntlet-gameplay-systems` contains iteration 1 as its first commit, so it is the superset branch. `codex/godot-remote-gauntlet` is superseded but was left in place (no branch deletions).

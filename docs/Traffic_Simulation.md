@@ -1,6 +1,6 @@
 # Traffic and pedestrian simulation
 
-**Status:** implemented and verified headlessly in `godot/gameplay_core` on branch `freebuff/rva-traffic-pedestrians`. The simulation is engine-independent GDScript with a synthetic four-neighborhood test grid, a pilot-export adapter and a `traffic` quality gate. It is **not** wired into the playable Richmond scene, has **not** been rendered, and its performance has only been measured in the cloud sandbox. Owner-machine runtime and visual validation remain pending.
+**Status:** implemented and verified headlessly in `godot/gameplay_core` on branch `freebuff/rva-traffic-pedestrians`. The simulation is engine-independent GDScript with a synthetic four-neighborhood test grid, a pilot-export adapter and a `traffic` quality gate. A `traffic_debug.tscn` scene now draws that grid and its agents for inspection on a machine with a display, and a headless placement suite verifies its transforms. The simulation is **not** wired into the playable Richmond scene, no rendered frame exists here, and its performance has only been measured in the cloud sandbox. Owner-machine runtime and visual validation remain pending.
 
 ## Scope
 
@@ -31,7 +31,10 @@ It is deliberately GTA-III-era traffic: lane-following cars on a fixed network, 
 | [`traffic/rva_pedestrian_agent.gd`](../godot/gameplay_core/traffic/rva_pedestrian_agent.gd) | Sidewalk walker with waiting, crossing and stretch counting |
 | [`traffic/rva_traffic_sim.gd`](../godot/gameplay_core/traffic/rva_traffic_sim.gd) | Deterministic tick loop, spawning, density, time of day, LOD, junction permission, statistics |
 | [`traffic/synthetic_city.json`](../godot/gameplay_core/traffic/synthetic_city.json) | Explicit synthetic 12-node, 17-edge grid with four neighborhoods, two signals, two stop-all junctions, one blocked turn and two one-way edges. Not Richmond geometry |
+| [`traffic/traffic_debug_scene.gd`](../godot/gameplay_core/traffic/traffic_debug_scene.gd) | Rendered debug view: road slabs, sidewalks, junction markers, cars and pedestrians drawn from simulation state at a fixed 30 Hz |
+| [`traffic/traffic_debug.tscn`](../godot/gameplay_core/traffic/traffic_debug.tscn) | The debug scene root (`Space` pause, `R` reseed) |
 | [`tests/run_traffic.gd`](../godot/gameplay_core/tests/run_traffic.gd) | Headless suite and compact report at `outputs/traffic_sim/report.json` |
+| [`tests/run_traffic_scene.gd`](../godot/gameplay_core/tests/run_traffic_scene.gd) | Headless placement suite for the debug scene and report at `outputs/traffic_sim/scene_report.json` |
 | [`tests/fixtures/pilot_graph_synthetic.json`](../godot/gameplay_core/tests/fixtures/pilot_graph_synthetic.json) | Synthetic fixture in the documented pilot export shape, used only to test the adapter |
 
 ## Graph schema
@@ -92,17 +95,41 @@ Actual results on `freebuff/rva-traffic-pedestrians`:
 | `run_traffic.gd` | exit 0 — **108 checks, 0 failures**, 8/8 groups completed; report at `outputs/traffic_sim/report.json` |
 | Replay | 600 ticks, same seed: identical hash and counts (49 vehicles, 60 pedestrians); different seed diverges |
 | Benchmark | 105 vehicles + 245 pedestrians seeded, 240 ticks: **3,334 ms**, 13.89 ms/tick, 39.7 µs per agent update on the cloud CPU; 15 s budget |
-| `quality_gate.py --gate traffic` | exit 0 — `traffic: passed` |
+| `quality_gate.py --gate traffic` | exit 0 — `traffic: passed` (unchanged; the placement suite is separate) |
+| `run_traffic_scene.gd` | exit 0 — **31 checks, 0 failures**; report at `outputs/traffic_sim/scene_report.json` |
+| Debug scene smoke | `godot --headless ... res://traffic/traffic_debug.tscn --quit-after 120` exit 0, no script errors |
 
 The suite groups are `graph_and_routing` (including the pilot adapter and road-state closure), `signals`, `vehicles`, `pedestrians`, `density_and_time`, `level_of_detail`, `determinism` and `benchmark`. A group-completion check prevents a suite that aborts mid-group from being reported as a pass.
 
+## Rendered debug scene
+
+`traffic/traffic_debug.tscn` is a small inspection view, not a game. It builds the synthetic grid, populates it with seeded traffic and walks the simulation at a fixed 30 Hz accumulator. Each vehicle and pedestrian is drawn from the agent's own `position(graph)` and heading; nothing is written back to the simulation.
+
+```sh
+godot --path godot/gameplay_core res://traffic/traffic_debug.tscn
+```
+
+- Road slabs are coloured by district, with a centre line on two-way edges, sidewalk slabs at the graph's own sidewalk offsets, and junction markers coloured by control (blue signal, orange stop-all, grey uncontrolled).
+- A fixed isometric camera frames the whole 180 x 120 m grid and a HUD reports seed, hour, tick, elapsed time and live agent counts.
+- `Space` pauses or resumes; `R` reseeds and repopulates. Movement is tick-driven, so a paused frame is a still.
+- Nothing here changes the simulation: the suite's `traffic` gate and replay hash are untouched, and the placement suite checks that drawing the same seed produces the same 60-tick state hash as a plain `RVATrafficSimulation` run.
+
+Headless placement check (no display or GPU required):
+
+```sh
+godot --headless --path godot/gameplay_core --script res://tests/run_traffic_scene.gd
+```
+
+It instantiates the real scene outside the tree — Node3D tree, meshes, camera, light, HUD — and verifies that every edge has a road slab at its midpoint with the graph's width and length and the edge's heading, every two-way edge has a centre line, every edge has both sidewalk slabs at `sidewalk_position`, every node has a junction marker carrying its control type, the camera aims at the grid centre and its frame covers the corners, every agent node matches `position(graph)`, vehicles stay inside their roadway corridor while pedestrians stay outside it, and agent nodes track spawns and despawns over 60 ticks. It writes `outputs/traffic_sim/scene_report.json`.
+
 ## Owner-machine integration
 
-1. Export the pilot graph locally (`python tools/run_task.py S1-03 -- python tools/pilot_street_graph.py`), then convert it with `RVATrafficGraph.from_pilot_export`. Author lanes, speeds, oneway overrides, sidewalks, signals and stop controls; the GIS export does not carry them.
-2. Add signal plans and stop-all nodes for the playable junctions, and confirm closures map to authored segment ids before calling `apply_road_state`.
-3. In a rendered scene, instantiate the simulation once and advance it from a fixed-step accumulator (30 Hz): `sim.step(1.0/30.0, Vector2(player.x, player.z), clock.hour)`. Render vehicles and pedestrians as instanced meshes driven from agent state; do not add physics bodies for ambient agents until player collision behaviour is designed.
-4. Tune the focus point to the player or camera, and choose radii that keep spawns and LOD transitions out of view. The current radii are prototype values, not tuned for the Richmond scene.
-5. Measure frame cost on the target machine, check for LOD popping and spawn visibility, exercise pedestrian crossings at signalised corners, and record the results. Visual and gameplay acceptance remain owner-machine decisions.
+1. Open `godot/gameplay_core/traffic/traffic_debug.tscn` on the owner machine first: it is the quickest way to see the current agent behaviour, district colours and junction controls before any real map exists.
+2. Export the pilot graph locally (`python tools/run_task.py S1-03 -- python tools/pilot_street_graph.py`), then convert it with `RVATrafficGraph.from_pilot_export`. Author lanes, speeds, oneway overrides, sidewalks, signals and stop controls; the GIS export does not carry them.
+3. Add signal plans and stop-all nodes for the playable junctions, and confirm closures map to authored segment ids before calling `apply_road_state`.
+4. In a rendered scene, instantiate the simulation once and advance it from a fixed-step accumulator (30 Hz): `sim.step(1.0/30.0, Vector2(player.x, player.z), clock.hour)`. Render vehicles and pedestrians as instanced meshes driven from agent state; `traffic_debug_scene.gd` is the small reference for that bridge. Do not add physics bodies for ambient agents until player collision behaviour is designed.
+5. Tune the focus point to the player or camera, and choose radii that keep spawns and LOD transitions out of view. The current radii are prototype values, not tuned for the Richmond scene.
+6. Measure frame cost on the target machine, check for LOD popping and spawn visibility, exercise pedestrian crossings at signalised corners, and record the results. Visual and gameplay acceptance remain owner-machine decisions.
 
 ## Known limitations
 
@@ -112,4 +139,4 @@ The suite groups are `graph_and_routing` (including the pilot adapter and road-s
 - Pedestrian crossings use the parallel green phase and do not model turning conflicts, curb ramps or crossing crowds.
 - No player vehicle, rigid-body collision, damage or navigation mesh is simulated.
 - The benchmark is one cloud CPU sample. Compare only on matched hardware; the 15 s budget is a regression guard, not a target.
-- No rendered scene, animation, audio or screenshot exists yet.
+- The debug scene is a synthetic-grid inspection aid. It has been placement-checked headlessly but **never rendered here**: lighting, materials, LOD popping and frame cost are unverified, and there is no screenshot, animation or audio.
