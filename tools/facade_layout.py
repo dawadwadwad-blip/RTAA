@@ -152,6 +152,8 @@ OPENING_STATUSES = ("reviewed", "inferred", "unknown")
 
 def opening_summary(plan, evidence):
     """Classify each bay without turning uncertainty into a reviewed opening."""
+    if not isinstance(plan, dict) or not isinstance(plan.get("bays"), list):
+        raise ValueError("Opening evidence needs a plan with bays.")
     evidence = evidence or []
     if not isinstance(evidence, list):
         raise ValueError("openings must be a list of bay observations.")
@@ -255,11 +257,17 @@ def layout_row(frontages, rules, district):
 def validate_layout(plan, width_m, rules):
     """Re-checks a generated plan against the façade rules it claims to follow."""
     problems = []
+    if not isinstance(plan, dict):
+        return ["a plan must be an object"]
+    if not number(width_m) or width_m <= 0:
+        return ["width_m must be a positive number"]
     bays = plan.get("bays")
     if not isinstance(bays, list) or not bays:
         return ["a plan needs at least one bay"]
     if any(not isinstance(bay, dict) for bay in bays):
         return ["every bay must be an object"]
+    if any(not number(bay.get("width_m")) for bay in bays):
+        return ["every bay needs a finite width_m"]
     if plan.get("bay_count") != len(bays):
         problems.append("bay_count must match the bay list")
     total = sum(bay["width_m"] for bay in bays)
@@ -276,7 +284,8 @@ def validate_layout(plan, width_m, rules):
     if "narrow_frontage" not in warnings and width_m >= rules["min_bay_width_m"]:
         if abs(bays[0]["width_m"] - bays[-1]["width_m"]) > 1e-6 and len(bays) > 2:
             problems.append("end bays must split the remainder evenly when neither is a party wall")
-    if plan.get("provenance", {}).get("source") != "procedural":
+    provenance = plan.get("provenance")
+    if not isinstance(provenance, dict) or provenance.get("source") != "procedural":
         problems.append("provenance.source must record procedural generation")
     openings = plan.get("openings")
     if openings is not None:
@@ -333,6 +342,8 @@ def validate_layout(plan, width_m, rules):
 def validate_row(row, rules):
     """Re-check a generated row, including party walls, grades and openings."""
     problems = []
+    if not isinstance(row, dict):
+        return ["a row must be an object"]
     buildings = row.get("buildings")
     if not isinstance(buildings, list) or not buildings:
         return ["a row needs at least one building"]
@@ -356,7 +367,8 @@ def validate_row(row, rules):
         grades.append(grade if number(grade) else None)
         problems.extend(validate_layout(plan, width, rules))
         bays = plan.get("bays")
-        if not isinstance(bays, list) or not bays:
+        if (not isinstance(bays, list) or not bays
+                or any(not isinstance(bay, dict) for bay in bays)):
             continue
         if index > 0 and (not bays[0].get("party_wall") or bays[0].get("side_windows")):
             problems.append(f"building {index} does not treat its left edge as a party wall")
@@ -366,7 +378,10 @@ def validate_row(row, rules):
         if index < len(buildings) - 1:
             running += width
             expected_offsets.append(round(running, 6))
-    if abs(total - row.get("total_width_m", -1.0)) > 1e-6:
+    declared_total = row.get("total_width_m")
+    if not number(declared_total):
+        problems.append("row total_width_m must be a finite number")
+    elif abs(total - declared_total) > 1e-6:
         problems.append("row total width does not match the buildings")
     walls = row.get("party_walls")
     if not isinstance(walls, list):

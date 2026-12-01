@@ -197,6 +197,21 @@ class FacadeLayoutTest(unittest.TestCase):
         row["buildings"][0]["bays"][0]["window_count"] = 9
         self.assertTrue(any("window_count" in problem for problem in facade.validate_layout(
             row["buildings"][0], row["buildings"][0]["width_m"], self.rules)))
+        for malformed in (None, [], "x"):
+            self.assertTrue(facade.validate_row(malformed, self.rules))
+        self.assertTrue(facade.validate_layout("x", 9.0, self.rules))
+        row = reload_row()
+        row["total_width_m"] = "x"
+        self.assertTrue(any("total_width_m" in problem
+                            for problem in facade.validate_row(row, self.rules)))
+        row = reload_row()
+        row["buildings"][0]["provenance"] = "x"
+        self.assertTrue(any("provenance" in problem for problem in facade.validate_layout(
+            row["buildings"][0], row["buildings"][0]["width_m"], self.rules)))
+        row = reload_row()
+        del row["buildings"][0]["bays"][0]["width_m"]
+        self.assertTrue(any("width_m" in problem for problem in facade.validate_layout(
+            row["buildings"][0], row["buildings"][0]["width_m"], self.rules)))
 
 
 if __name__ == "__main__":
