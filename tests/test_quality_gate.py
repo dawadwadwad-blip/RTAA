@@ -33,12 +33,19 @@ class GateTests(unittest.TestCase):
 
     def test_asset_missing_generated_not_hidden(self):
         def fake(name, args, **kw):
-            q.write(Path(args[-1]), {'problem_count': 0, 'projects': [{'missing_local_assets': ['generated.tscn']}]})
+            q.write(Path(args[-1]), {'problem_count': 0, 'projects': [{
+                'missing_gis_assets': ['gis/scene.tscn'],
+                'missing_bake_assets': ['bake/facades.tscn'],
+                'missing_local_assets': ['generated.tscn'],
+                'missing_checked_in_assets': []}]})
             return True, {}
         with patch.object(self.r, 'py', side_effect=fake):
             self.r.gate_assets()
         self.assertEqual(self.r.rows[0]['status'], 'passed')
+        self.assertEqual(self.r.rows[0]['missing_gis'], ['gis/scene.tscn'])
+        self.assertEqual(self.r.rows[0]['missing_bake'], ['bake/facades.tscn'])
         self.assertEqual(self.r.rows[0]['missing_local'], ['generated.tscn'])
+        self.assertEqual(self.r.rows[0]['missing_checked_in'], [])
 
     def test_performance_comparison(self):
         def sample(n, adapter='same'):

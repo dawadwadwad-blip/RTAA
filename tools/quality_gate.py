@@ -154,8 +154,18 @@ class Runner:
         ok, info = self.py('assets', ['tools/godot_project_check.py', '--report', str(report)])
         data = read(report) if report.is_file() else {}
         ok = ok and data.get('problem_count') == 0 and bool(data.get('projects'))
-        missing = sorted({a for p in data.get('projects', []) for a in p.get('missing_local_assets', [])})
-        self.add('assets', 'passed' if ok else 'failed', 'Checked committed resource references; local generated assets are separate.', 'Repair missing committed references; regenerate declared local assets for local gates.' if not ok or missing else '', missing_local=missing, **info)
+        projects = data.get('projects', [])
+        missing_gis = sorted({a for p in projects for a in p.get('missing_gis_assets', [])})
+        missing_bake = sorted({a for p in projects for a in p.get('missing_bake_assets', [])})
+        missing_local = sorted({a for p in projects for a in p.get('missing_local_assets', [])})
+        missing_checked_in = sorted({a for p in projects for a in p.get('missing_checked_in_assets', [])})
+        missing = sorted(set(missing_gis + missing_bake + missing_local))
+        self.add('assets', 'passed' if ok else 'failed',
+                 'Checked committed references; GIS, bake and other local outputs are expected absences.',
+                 'Repair missing checked-in references; regenerate declared local assets for local gates.'
+                 if not ok or missing else '',
+                 missing_gis=missing_gis, missing_bake=missing_bake, missing_local=missing_local,
+                 missing_checked_in=missing_checked_in, **info)
 
     def gate_fixtures(self):
         if not self.ready('fixtures'): return

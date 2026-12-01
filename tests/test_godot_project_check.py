@@ -109,11 +109,34 @@ class GodotProjectCheckTest(unittest.TestCase):
         result = self.check(prefixes=("assets/",))
         self.assertEqual(result["problems"], [])
         self.assertEqual(result["missing_local_assets"], ["assets/street.glb"])
+        self.assertEqual(result["missing_checked_in_assets"], [])
 
     def test_reference_outside_allowed_prefixes_still_fails(self):
         self.write("main.tscn", '[ext_resource type="PackedScene" path="res://art/missing.glb" id="2"]\n')
         result = self.check(prefixes=("assets/",))
         self.assertTrue(any("art/missing.glb" in problem for problem in result["problems"]))
+        self.assertEqual(result["missing_checked_in_assets"], ["art/missing.glb"])
+
+    def test_gis_and_bake_dependencies_are_classified_separately(self):
+        self.write("main.tscn", "\n".join([
+            '[gd_scene load_steps=5 format=3]',
+            "",
+            '[ext_resource type="Script" path="res://main.gd" id="1"]',
+            '[ext_resource type="PackedScene" path="res://assets/rva_gis/pilot/route.tscn" id="2"]',
+            '[ext_resource type="PackedScene" path="res://assets/church_hill_facades/facades.tscn" id="3"]',
+            '[ext_resource type="PackedScene" path="res://art/missing.glb" id="4"]',
+            "",
+            '[node name="Main" type="Node3D"]',
+            'script = ExtResource("1")',
+            "",
+        ]))
+        result = checker.check_project(self.project, ("local/",),
+                                       ("assets/rva_gis/",), ("assets/church_hill_facades/",))
+        self.assertEqual(result["missing_gis_assets"], ["assets/rva_gis/pilot/route.tscn"])
+        self.assertEqual(result["missing_bake_assets"], ["assets/church_hill_facades/facades.tscn"])
+        self.assertEqual(result["missing_local_assets"], [])
+        self.assertEqual(result["missing_checked_in_assets"], ["art/missing.glb"])
+        self.assertEqual(len(result["problems"]), 1)
 
     def test_repository_projects_pass(self):
         results = [checker.check_project(path) for path in checker.discover_projects()]

@@ -14,12 +14,12 @@ RES_LITERAL = re.compile(r'"(res://[^"]+)"')
 MAIN_SCENE = re.compile(r'^run/main_scene="([^"]+)"$', re.MULTILINE)
 FEATURES = re.compile(r"^config/features=PackedStringArray\(([^)]*)\)", re.MULTILINE)
 
-## Files under these prefixes are produced locally (exports, Blender output) and
-## are intentionally absent from the repository. They are warnings, not defects.
+## Missing references are classified by how they are produced. GIS cook and bake
+## outputs are expected absences; a missing checked-in asset remains a defect.
+DEFAULT_GIS_PREFIXES = ("assets/rva_gis/", "../../outputs/richmond_free_drive/")
+DEFAULT_BAKE_PREFIXES = ("assets/church_hill_facades/",)
 DEFAULT_LOCAL_PREFIXES = (
-    "assets/rva_gis/", "assets/church_hill_facades/",
-    "audit_renders/", "../../outputs/richmond_free_drive/",
-    "assets/route.json", "assets/shockoe.glb", "pilot_work_orders_data.gd",
+    "audit_renders/", "assets/route.json", "assets/shockoe.glb", "pilot_work_orders_data.gd",
 )
 SKIP_PARTS = {".godot"}
 SOURCE_SUFFIXES = (".tscn", ".tres", ".gd")
@@ -55,7 +55,8 @@ def project_sources(project_directory):
     return found
 
 
-def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
+def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES,
+                  gis_prefixes=DEFAULT_GIS_PREFIXES, bake_prefixes=DEFAULT_BAKE_PREFIXES):
     project_file = project_directory / "project.godot"
     result = {
         "project": project_directory.name,
@@ -63,7 +64,10 @@ def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
         "features": [],
         "files_checked": 0,
         "references_checked": 0,
+        "missing_gis_assets": [],
+        "missing_bake_assets": [],
         "missing_local_assets": [],
+        "missing_checked_in_assets": [],
         "problems": [],
     }
     if not project_file.is_file():
@@ -93,12 +97,18 @@ def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
                 continue
             repo_relative = target.relative_to(ROOT).as_posix() if target.is_relative_to(ROOT) else relative
             candidates = (relative, repo_relative)
-            if any(candidate.startswith(prefix) for candidate in candidates for prefix in local_prefixes):
-                if relative not in result["missing_local_assets"]:
-                    result["missing_local_assets"].append(relative)
+            if any(candidate.startswith(prefix) for candidate in candidates for prefix in bake_prefixes):
+                bucket = "missing_bake_assets"
+            elif any(candidate.startswith(prefix) for candidate in candidates for prefix in gis_prefixes):
+                bucket = "missing_gis_assets"
+            elif any(candidate.startswith(prefix) for candidate in candidates for prefix in local_prefixes):
+                bucket = "missing_local_assets"
             else:
+                bucket = "missing_checked_in_assets"
                 owner = path.relative_to(project_directory).as_posix()
                 result["problems"].append(f"{owner} references a missing file: {reference}")
+            if relative not in result[bucket]:
+                result[bucket].append(relative)
     return result
 
 
@@ -113,6 +123,10 @@ def main():
                         help="Project directory to check. Defaults to every godot/*/project.godot.")
     parser.add_argument("--local-prefix", action="append",
                         help="Path prefix expected to be produced locally; missing files become warnings.")
+    parser.add_argument("--gis-prefix", action="append",
+                        help="Path prefix produced by the GIS cook; missing files are expected warnings.")
+    parser.add_argument("--bake-prefix", action="append",
+                        help="Path prefix produced by the bake; missing files are expected warnings.")
     parser.add_argument("--report", type=Path, default=REPORT)
     args = parser.parse_args()
 
@@ -121,14 +135,20 @@ def main():
         print("No Godot projects found under godot/.", file=sys.stderr)
         return 3
     prefixes = tuple(args.local_prefix) if args.local_prefix else DEFAULT_LOCAL_PREFIXES
-    results = [check_project(Path(project).resolve(), prefixes) for project in projects]
+    gis_prefixes = tuple(args.gis_prefix) if args.gis_prefix else DEFAULT_GIS_PREFIXES
+    bake_prefixes = tuple(args.bake_prefix) if args.bake_prefix else DEFAULT_BAKE_PREFIXES
+    results = [check_project(Path(project).resolve(), prefixes, gis_prefixes, bake_prefixes)
+               for project in projects]
 
     problems = 0
     for result in results:
         print(f"{result['project']}: {result['files_checked']} files, "
               f"{result['references_checked']} references")
-        for asset in result["missing_local_assets"]:
-            print(f"  local-only asset absent (expected): {asset}")
+        for label, key in (("GIS dependency absent (expected)", "missing_gis_assets"),
+                           ("bake dependency absent (expected)", "missing_bake_assets"),
+                           ("local-only asset absent (expected)", "missing_local_assets")):
+            for asset in result[key]:
+                print(f"  {label}: {asset}")
         for problem in result["problems"]:
             print("FAIL: " + problem)
             problems += 1
@@ -136,7 +156,8 @@ def main():
     write_json(Path(args.report), {
         "projects": results,
         "problem_count": problems,
-        "note": "local-only assets are listed as expected absences, not defects",
+        "note": ("GIS, bake and other local-only assets are expected absences; "
+                 "missing checked-in assets are defects"),
     })
     if problems:
         print(f"{problems} broken reference(s).", file=sys.stderr)
