@@ -15,8 +15,9 @@ const Factory := preload("res://art/rva_asset_factory.gd")
 const Animations := preload("res://art/rva_animation_library.gd")
 
 ## Interaction node name -> procedural asset id. Every authored node in
-## `autumn_campaign.json` is mapped; an unmapped node falls back to a bollard so
-## a new interaction can never crash the fixture.
+## `autumn_campaign.json` is mapped, and the trial suite fails if one is missing;
+## an unmapped node still falls back to a bollard so a new interaction can never
+## crash the fixture.
 const PEDESTAL_ART := {
 	"birdie": "miss_birdie",
 	"gladys": "gladys",
@@ -265,6 +266,11 @@ func _flat(color: Color) -> StandardMaterial3D:
 	material.albedo_color = color
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return material
+
+
+## The node -> asset table the pedestals are built from, for the trial suite.
+func pedestal_art_map() -> Dictionary:
+	return PEDESTAL_ART.duplicate()
 
 
 ## What the trial actually built from the art library, for the trial suite.
