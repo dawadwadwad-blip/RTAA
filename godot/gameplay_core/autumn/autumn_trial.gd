@@ -40,6 +40,7 @@ var hearing_box: VBoxContainer
 var hearing
 var hearing_interaction := ""
 var hearing_buttons: Array = []
+var point_button: Button
 
 var pedestals := {}
 var interactables: Array = []
@@ -497,6 +498,7 @@ func _render_hearing() -> void:
 	for button in hearing_box.get_children():
 		button.queue_free()
 	hearing_buttons.clear()
+	point_button = null
 	for response in round.get("responses", []):
 		var button := Button.new()
 		button.text = String(response.get("label", ""))
@@ -509,7 +511,7 @@ func _render_hearing() -> void:
 		hearing_buttons.append(button)
 	var point: Dictionary = round.get("point_of_order", {})
 	if bool(round.get("can_point", false)) and hearing_interaction == "a4_hearing_3":
-		var point_button := Button.new()
+		point_button = Button.new()
 		point_button.text = String(point.get("label", "Point of Order"))
 		point_button.add_theme_color_override("font_color", ScreenPrint.ORANGE)
 		point_button.pressed.connect(_point_of_order)

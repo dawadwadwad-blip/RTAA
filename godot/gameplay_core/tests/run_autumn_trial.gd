@@ -183,15 +183,50 @@ func _run() -> void:
 
 	check("trial: the next hearing round opens", bool(_tap("a4_hearing_2").get("ok")))
 	check("trial: the second round presents the curfew item", trial.hearing_lines.text.contains("Item 5"))
-	trial.hearing_panel.hide()
+	check("trial: the Point of Order is not offered in the curfew round", trial.point_button == null)
+	var curfew_button: Button = trial.hearing_buttons[0]
+	var curfew_choice := String(curfew_button.get_meta("campaign_choice", ""))
+	curfew_button.pressed.emit()
+	await process_frame
+	check("trial: the second round is answered through its button",
+		trial.campaign.chosen("a4_hearing_2") == curfew_choice and not trial.hearing_panel.visible)
+	check("trial: the second hearing objective is recorded",
+		trial.campaign.mission_state("A4").objectives.get("a4_hearing_2", false) == true)
+
+	var scandal_before_point := int(trial.campaign.data.scandal)
+	check("trial: the record round opens", bool(_tap("a4_hearing_3").get("ok")))
+	check("trial: the record round offers the record response and the point",
+		trial.hearing_buttons.size() == 1 and trial.point_button != null)
+	trial.point_button.pressed.emit()
+	await process_frame
+	check("trial: the Point of Order closes the hearing", not trial.hearing_panel.visible)
+	check("trial: the Point of Order is the recorded campaign choice",
+		trial.campaign.chosen("a4_hearing_3") == "point")
+	check("trial: the point_used flag is set", trial.campaign.data.flags.get("point_used", false) == true)
+	check("trial: the point is no longer available", trial.campaign.data.flags.get("point_available", false) == false)
+	check("trial: the point spends its scandal",
+		int(trial.campaign.data.scandal) == maxi(0, scandal_before_point - 5))
+	var point_entry: Dictionary = trial.hearing.summary().transcript.back()
+	check("trial: the transcript records the Point of Order",
+		String(point_entry.get("response", "")) == "point_of_order"
+		and String(point_entry.get("campaign_choice", "")) == "point")
+	check("trial: the hearing ledger marks the point used", bool(trial.hearing.summary().point_used))
+	check("trial: a second Point of Order is refused", not bool(trial.hearing.point_of_order().get("ok")))
+	check("trial: the answered record round cannot be replayed", not bool(trial.interact("a4_hearing_3").get("ok")))
+	check("trial: the refused replay leaves the panel closed", not trial.hearing_panel.visible)
 
 	trial.queue_free()
 	trial = TrialScene.instantiate()
 	root.add_child(trial)
 	await process_frame
-	check("trial: Continue restores the answered hearing", trial.continue_game())
-	check("trial: the hearing answer survives the save",
-		trial.campaign.active_mission() == "A4" and trial.campaign.chosen("a4_hearing_1") == campaign_choice)
+	check("trial: Continue restores the hearing record", trial.continue_game())
+	check("trial: the answered rounds survive the save",
+		trial.campaign.active_mission() == "A4"
+		and trial.campaign.chosen("a4_hearing_1") == campaign_choice
+		and trial.campaign.chosen("a4_hearing_3") == "point")
+	check("trial: the used point survives the save",
+		trial.campaign.data.flags.get("point_used", false) == true
+		and trial.campaign.data.flags.get("point_available", false) == false)
 
 
 func _tap(interaction_id: String) -> Dictionary:
