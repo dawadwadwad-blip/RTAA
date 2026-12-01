@@ -14,21 +14,21 @@
 | Iteration 8 | `freebuff/gauntlet-gameplay-systems` — `tail` driver (Ghost Project); every v2 verb has one |
 | Iteration 9 | `freebuff/gauntlet-gameplay-systems` — `tail` gate/arrival grading and a bounded lost-sight window |
 | Iteration 10 | `freebuff/gauntlet-gameplay-systems` — the Ghost Project work zone is a corridor |
-| Iteration 11 (R-QG-01/R-GD-01/R-GD-02) | `codex/provider-neutral-quality-gates` — provider-neutral harness repair, Pilot ledger mapping and alternate route fixtures |
+| Iteration 11 (R-QG-01/R-GD-01/R-GD-02/R-GD-03) | `codex/provider-neutral-quality-gates` — provider-neutral harness repair, Pilot ledger mapping, alternate route and façade-row fixtures |
 | No coordination files existed | No `AGENTS.md`, no `ai_coordination/`, no task queue on any branch; this file establishes the convention |
 
 `freebuff/gauntlet-gameplay-systems` contains iteration 1 as its first commit, so it is the superset branch. `codex/godot-remote-gauntlet` is superseded but was left in place (no branch deletions).
 
 ## 1 December 2026 · R-QG-01, R-GD-01 and R-GD-02 checkpoint
 
-**Branch:** `codex/provider-neutral-quality-gates`, checkpoint on top of `dfba07e` (local; not pushed or merged). **EastMain:** SD-01 checkpoint `b372419` on `codex/rva-gis-east-main-dressing` on top of `f67a765`; the retry/test follow-up `2eacd92` is on `freebuff/rva-art-style-20261201`, which descends from `b372419`, alongside independent art-style work. Neither EastMain branch was merged or pushed.
+**Branch:** `codex/provider-neutral-quality-gates`, code checkpoint `b161fe7` on top of `880280d` (local; not pushed or merged); this documentation follows it. **EastMain:** SD-01 base `b372419` on `codex/rva-gis-east-main-dressing` on top of `f67a765`; the retry follow-up `2eacd92`, the porch UI test `7c565b4` and the old-save retry refinement `fbcc76e` are on `freebuff/rva-art-style-20261201`, which descends from `b372419` and also carries independent art-style commits `7c40252` and `8885456`. Neither EastMain branch was merged or pushed.
 
 ### R-QG-01 · harness validation and repair
 
 - `python -m unittest discover -s tests -p test_quality_gate.py -v` — 12 tests, `OK`.
 - First real `python tools/quality_gate.py` — exit 1: assets and fixtures passed, geo failed because `test_richmond_free_drive` imported the ambient Python without `numpy`.
 - Defect and repair: geo now uses the existing GIS Python (`--gis-python` / `RVA_GIS_PYTHON`, auto-discovered from `.tools/rva-gis-python` or `outputs/facades/venv`). A missing GIS interpreter or dependency reports `blocked`; a skipped GIS module is never a pass. Failure still outranks blocked.
-- Final `python tools/quality_gate.py` — exit 2: fixtures passed (109 + 321 checks), assets passed for committed references only, geo blocked. The assets gate listed 17 declared local generated assets (scene, meshes, façade chunks, route and verification data) as absent; none of them was verified. The report is `outputs/quality-gates/run-w21g9xey/summary.json` (local; not committed). The GIS Python has numpy 2.2.6, shapely 2.1.2 and pyproj 3.7.1; rasterio, laspy and scipy are absent, so the three building-height tests skip. No gate failed. Owner-machine GIS and performance evidence remain pending.
+- R-QG-01 validation run at `880280d` (before the R-GD-03 fixture work): `python tools/quality_gate.py` — exit 2: fixtures passed (109 + 321 checks), assets passed for committed references only, geo blocked. The assets gate listed 17 declared local generated assets (scene, meshes, façade chunks, route and verification data) as absent; none of them was verified. The report is `outputs/quality-gates/run-w21g9xey/summary.json` (local; not committed). The same three-gate result was reproduced at `b161fe7`; report `outputs/quality-gates/run-sli12mw9/summary.json` (local). The GIS Python has numpy 2.2.6, shapely 2.1.2 and pyproj 3.7.1; rasterio, laspy and scipy are absent, so the three building-height tests skip. No gate failed. Owner-machine GIS and performance evidence remain pending.
 
 ### R-GD-01 · Pilot ledger mapping
 
@@ -42,18 +42,24 @@
 - `run_systems.gd` `route_fixture_tests()` covers both junction commit windows, closed/reversed/bike-lane states, restore rejection, escort acquisition, both gates, arrival, repeat filing, restore, overspeed drop, lost-escort wait, missed gates and no-arrival parking.
 - `run_cases.gd`: 109/0; `run_systems.gd`: 321/0. Owner-machine GIS integration remains pending.
 
+### R-GD-03 · Façade row fixtures
+
+- Added `tests/fixtures/facade_layout_row.json`: a synthetic three-frontage Church Hill row (9.0 + 12.4 + 7.2 m; grades 12.0 / 12.4 / 11.7 m) with one reviewed bay, one unknown bay and procedural bays. It is authored test geometry, not surveyed imagery or a Godot capture.
+- `tools/facade_layout.py` now has `layout_row` / `validate_row` (shared party walls, cumulative offsets, explicit grade steps and row relief) and `opening_summary` (reviewed / inferred / unknown per bay; unknown evidence cannot assert a count). `validate_layout` re-checks the opening claims.
+- `python -m unittest discover -s tests -p test_facade_layout.py -v`: 18 tests, 0 failures. Real-world street imagery and Godot screenshots remain local validation.
+
 ### SD-01 · Day One Pledge (EastMain)
 
 - `day_one_pledge` is set atomically with `opening_start`, displayed once on camera, and listed in Ren's journal. It is distinct from `tour.pledge`. Existing v4 saves default the additive field to false without changing progress; a progressed v4 save is checked field-for-field, and Birdie's porch offers a retry for pre-Pledge saves.
 - `verify_pilot_opening.gd` passed: 536.52 m ascent/approach, 42.89 m curb, 339.1 m return; `day_one_pledge=true`, `day_one_pledge_distinct=true`; journal, progressed-v4 preservation, the real porch retry UI (debrief first, retry shown, pledge recorded once, option removed afterwards), repeat refusal and save failure retry. `RVA_OPENING_RELOAD=1` passed with `restored_on_launch=true`.
-- Checkpoint scope: `b372419` (codex branch) and `2eacd92` (art-style branch) are partial source deltas. The live EastMain tree still has 279 untracked paths, including `pilot_tour_rules.gd`, `pilot_session.gd`, `pilot_start.tscn` and `tools/verify_free_drive.gd`; the commit does not stand alone. The verifier ran against the full working tree. The four station-trial `.uid` files are generated and remain untracked, consistent with the live tree.
+- Checkpoint scope: `b372419` (codex branch) and `2eacd92` / `7c565b4` / `fbcc76e` (art-style branch) are partial source deltas. The live EastMain tree still has 367 untracked paths, including `pilot_tour_rules.gd`, `pilot_session.gd`, `pilot_start.tscn` and `tools/verify_free_drive.gd`; the commits do not stand alone. The verifier ran against the full working tree. The four station-trial `.uid` files are generated and remain untracked, consistent with the live tree.
 - The weekly budget, alliances, tattoos, vehicles, day/night, Chesterico, Waiver Audit and fifth ending remain unimplemented and uncarded.
 
 ### Next
 
-1. Review this branch and the separate EastMain SD-01 diff; do not auto-merge. The retry/test follow-up is on `freebuff/rva-art-style-20261201`; cherry-pick only after review.
+1. Review this branch and the separate EastMain SD-01 diff; do not auto-merge. The retry follow-up `2eacd92`, the porch UI test `7c565b4` and the old-save retry refinement `fbcc76e` are on `freebuff/rva-art-style-20261201`; cherry-pick only after review.
 2. Owner machine: install the existing GIS requirements if building-height evidence is required, then run `--profile local --record-baseline` on the unchanged verified build. Review the candidate before promoting it. The GIS Python is 3.10.16; the pinned scipy may require 3.11+, so prepare a matching GIS environment before installing.
-3. R-GD-03: add façade-layout fixtures for adjacent bays, differing grades and uncertain opening inference; run `test_facade_layout.py`. R-GD-04 follows. R-GD-05 remains owner-machine/dependent; its replay must verify migration, both first-porch choices, restore and movement.
+3. R-GD-04: extend project checks to classify declared GIS and bake dependencies separately from missing checked-in assets; run `test_godot_project_check.py`. R-GD-05 remains owner-machine/dependent; its replay must verify migration, both first-porch choices, restore and movement.
 
 ## Iteration 3
 
@@ -216,7 +222,7 @@ docs/Remote_Gauntlet_Modules.md, README.md, DEV_STATE.md, this file  updated
 | `python tools/godot_project_check.py` | PASS — 2 projects, 15 references; only the two expected local assets absent |
 | `python tools/facade_layout.py --width 9.0` | PASS — 3 bays, 9.0 m, 0 warnings |
 | `python -m unittest test_mission_contract` | 62 tests OK (17 → 24 → 31 → 38 → 44 → 52 → 62) |
-| `python -m unittest test_facade_layout` | 14 tests OK |
+| `python -m unittest discover -s tests -p test_facade_layout.py -v` | 18 tests OK (14 before R-GD-03) |
 | `python -m unittest test_godot_project_check` | 9 tests OK |
 | `python -m unittest discover -s tests -p 'test_*.py'` (with `GODOT` set) | exit 0 — **142 tests OK, 25 skipped**, no errors |
 
