@@ -30,10 +30,23 @@ Verification: `run_autumn.gd` 250 checks / 0 failures; `run_autumn_trial.gd` 93 
 
 The final documentation pass on the Freebuff branch is recorded at `ff83066`. Its Mara-era prototypes remain fixture references. Use [The Pilot](../docs/RVA_PILOT_STORY.md) and the [remote queue](../docs/Remote_Development_Queue.md) for active work.
 
+## Iteration 13 — signature set pieces
+
+Branch `freebuff/signature-setpieces`, cut from `main` at `b717033` so the traffic, Autumn and Winter branches are untouched.
+
+- Added `godot/gameplay_core/setpieces/`: a shared `RVASetPiece` core (objectives, difficulty table, checkpoints, receipts, telemetry), `RVASetPieceLedger` (one receipt per set piece, accumulated Trust/Scandal/displacement/flood/project/calendar effects), an authored raft route, and three rules objects — The Donor Retreat, Miss Birdie's House and The Craving.
+- Added three playable scenes with a shared presentation base (fixed 1/30 step, camera, HUD, unshaded palette primitives): `setpieces/retreat/retreat.tscn`, `setpieces/birdie/birdie.tscn`, `setpieces/craving/craving.tscn`.
+- Added `tests/run_setpieces.gd`, a deterministic input-driven playtester: six recorded positive playthroughs and four negative scenarios, plus replay hashes, checkpoint restore, save/reload, payout-once and exclusivity checks.
+- Extended `tools/quality_gate.py` with a `setpieces` gate (report, non-zero checks, all three prototypes, no failures) and added it to the remote profile without weakening existing gates. Four harness tests cover missing report, missing prototype, zero checks and the passing path.
+- Fixed three defects found by the suite: a failed `configure()` poisoning later calls, an injunction that cleared a boss attack without re-arming it, and checkpoints that saved only the shared core rather than the mission state. Raft pacing was retuned from 19.2 to 15.0 m/s after the flood outran a clean run.
+
+Verification (Godot 4.7.2, headless): `python3 -m unittest discover -s tests -p test_quality_gate.py -v` 13 tests OK; `python3 tools/quality_gate.py --gate setpieces` exit 0, gate passed; `run_setpieces.gd` 87 checks / 0 failures; all three scenes `--quit-after 120` exit 0 with no script errors. Report at `outputs/setpieces/report.json`. Nothing was rendered, so visual quality and feel are unverified; every route is synthetic. Integration contract and limitations are in [Signature_SetPieces.md](../docs/Signature_SetPieces.md).
+
 ## Checkpoints
 
 | Item | Value |
 | --- | --- |
+| Iteration 13 (this work) | `freebuff/signature-setpieces` — three playable set-piece prototypes, shared core, ledger and `setpieces` gate |
 | GitHub starting checkpoint | `codex/godot-station-trial` @ `f6829d9` (most advanced branch at the time; `main` is `1c2e448`) |
 | Iteration 1 | `codex/godot-remote-gauntlet` @ `edf755e` — work-order core |
 | Iteration 2 | `freebuff/gauntlet-gameplay-systems` @ `c2458f7` — systems |
@@ -249,6 +262,31 @@ The long-standing `tests/test_pilot_station.py` import error is fixed. `tools/pl
 3. Load `missions/slice_church_hill.json` with `RVAMissionCatalog.load_missions()`, `configure()` the director, then route input through `director.begin_current()` and the verb for the current job: `order.advance_stripe()` for stripe, `order.load_cargo()` + `order.select_method()` + `order.advance_delivery()` + `order.secure_load()` + `order.deliver_cargo()` for delivery, `order.select_method()` + `order.mark_site()` + `order.tick_swap()` for swap, `order.select_method()` + `order.fill_pothole()` + `order.reopen_approach()` for patch, and `order.select_method()` + `order.acquire_tail()` + `order.advance_tail()` for tail. Finish with `order.file()` / `director.note_filed()`.
 4. Add further slice jobs once their verb drivers exist; the director needs no code change for that.
 5. Run the shell commands at the top of `docs/Remote_Gauntlet_Modules.md` after integrating.
+
+## Procedural art assets (ART-01)
+
+Branch `freebuff/art-asset-factory`, based on the `main` checkpoint `b717033` rather than the set-piece branch, so the art library can merge independently.
+
+- `godot/gameplay_core/art/rva_asset_factory.gd` holds the palette (31 flat colours) and all asset data plus builders: 14 vehicles (Gladys, three campaign vehicles, ten ambient/bike), eight cast members, 24 street-furniture props, 22 civic props, four skeleton poses, eight vegetation assets, nine pedestrian presets and a material chart. `catalog()` is the only metadata source; it carries identifier, family, dimensions, provisional budget, collision requirement, licence and regeneration command.
+- Node contracts are stable and documented: `Wheel_FL/FR/RL/RR` grounded at `y = wheel_radius` with X-axis pivots, `DriverMarker`, `DoorMarker`, `CargoPointA/B`, `Collision`; characters share `LegL/LegR/Torso/ArmL/ArmR/Head/Hair/ShoeL/ShoeR` and named accessories.
+- `rva_animation_library.gd` adds 17 clips over those node names; `tools/build_art.gd` exports `outputs/art/catalog.json` + `index.md`; `tests/run_art_assets.gd` runs 77 headless checks; `tools/quality_gate.py --gate art-assets` validates the report.
+- Verification actually run: art suite 77/0, `--gate art-assets` passed, `--gate assets` passed, `--gate setpieces` still 87/0, harness unit tests 19/0. Measured 14 340 triangles for 90 assets and 200 pedestrians built in 36–56 ms.
+- Not done: no frame rendered; outlines/halftone are unimplemented reserved parameters; animations are placeholder transform tracks; no LOD/atlas/MultiMesh work; no printed-UI/theme system; assets are not wired into the playable scene and the traffic/driving consumers are unchanged; budgets are provisional.
+
+Exact next action for this branch: on the owner machine open `godot/gameplay_core/art/showcase/vehicles.tscn` (then the other seven showcases), capture fixed-camera images, and record which silhouettes fail at gameplay distance before promoting any budget or art-direction claim. After that, wire the factory into the existing driving and pedestrian consumers per ART-04 in the [remote queue](../docs/Remote_Development_Queue.md).
+
+## Procedural art assets (ART-01)
+
+Branch `freebuff/art-asset-factory`.
+
+- `godot/gameplay_core/art/rva_asset_factory.gd` holds the palette (31 flat colours) and all asset data plus builders: 14 vehicles (Gladys, three campaign vehicles, ten ambient/bike), eight cast members, 24 street-furniture props, 22 civic props, four skeleton poses, eight vegetation assets, nine pedestrian presets and a material chart. `catalog()` is the only metadata source; it carries identifier, family, dimensions, provisional budget, collision requirement, licence and regeneration command.
+- Node contracts are stable and documented: `Wheel_FL/FR/RL/RR` grounded at `y = wheel_radius` with X-axis pivots, `DriverMarker`, `DoorMarker`, `CargoPointA/B`, `Collision`; characters share `LegL/LegR/Torso/ArmL/ArmR/Head/Hair/ShoeL/ShoeR` and named accessories.
+- `rva_animation_library.gd` adds 17 clips over those node names; `tools/build_art.gd` exports `outputs/art/catalog.json` + `index.md`; `tests/run_art_assets.gd` runs 77 headless checks; `tools/quality_gate.py --gate art-assets` validates the report.
+- Verification actually run: art suite 77/0, `--gate art-assets` passed, `--gate assets` passed, harness unit tests 20/0 on the stacked branch. Measured 14 340 triangles for 90 assets and 200 pedestrians built in 36–56 ms.
+- `godot/gameplay_core/project.godot`: the art-only branch declares `run/main_scene="res://art/showcase/gallery.tscn"`; main had no main scene, so the existing `assets` gate failed on the untouched base. On the stacked branch that also carries the Autumn trial, traffic and set pieces, `autumn/autumn_trial.tscn` is the default main scene, with the Retreat set piece and the gallery directly runnable. Every configuration passes `--gate assets` and `--gate art-assets`; the main-scene line is the one intentional conflict between the PRs.
+- Not done: no frame rendered; outlines/halftone are unimplemented reserved parameters; animations are placeholder transform tracks; no LOD/atlas/MultiMesh work; no printed-UI/theme system; assets are not wired into the playable scene and the traffic/driving consumers are unchanged; budgets are provisional.
+
+Exact next action for this branch: on the owner machine open `godot/gameplay_core/art/showcase/vehicles.tscn` (then the other seven showcases), capture fixed-camera images, and record which silhouettes fail at gameplay distance before promoting any budget or art-direction claim. Then wire the factory into the existing driving and pedestrian consumers per ART-04 in the [remote queue](../docs/Remote_Development_Queue.md).
 
 ## Remaining deficiencies
 

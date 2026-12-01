@@ -15,11 +15,15 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENE = 'godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn'
-GATES = ('assets', 'fixtures', 'campaign', 'traffic', 'geo', 'gameplay', 'performance', 'visual')
+GATES = ('art-assets', 'assets', 'fixtures', 'campaign', 'traffic', 'geo', 'gameplay', 'performance', 'visual', 'setpieces')
+REMOTE_GATES = ('art-assets', 'assets', 'fixtures', 'campaign', 'traffic', 'geo', 'setpieces')
+SET_PIECES = ('retreat', 'birdie', 'craving')
 ERROR = re.compile(r'^\s*(?:SCRIPT ERROR:|ERROR:|Parse Error:|FAIL:)', re.M)
 # Logged by Godot's editor startup on a desktop without fontconfig. Headless
 # fixture suites do not use system fonts, so this alone is not a source failure.
 ENVIRONMENT_ONLY = re.compile(r'^\s*ERROR: Unable to load fontconfig, system font support is disabled\.$')
+ART_FAMILIES = ('vehicle', 'character', 'prop', 'civic', 'vegetation', 'skeleton', 'pedestrian', 'material')
+GATE_METHODS = {'art-assets': 'gate_art_assets'}
 
 
 def read(path):
@@ -170,6 +174,56 @@ class Runner:
             and benchmark.get('passed') is True and bool(acceptance) and all(acceptance.values())
         self.add('traffic', 'passed' if ok else 'failed', 'Portable lane-aware traffic, signals, stop signs, spawning, pedestrians, neighborhood density, time-of-day and distance LOD on a synthetic grid; no rendered or Richmond-geography validation.', 'Inspect outputs/traffic_sim/report.json; repair the graph, agents or benchmark, then validate a rendered build on the owner machine.', report=str(report.relative_to(self.root)) if report.is_file() else '', steps=[info])
 
+    def gate_setpieces(self):
+        if not self.ready('setpieces'): return
+        report = self.out/'setpieces.json'
+        ok, info = self.engine('setpieces', 'godot/gameplay_core', 'tests/run_setpieces.gd',
+                               env={'RVA_SETPIECE_REPORT': str(report)}, timeout=600)
+        data = read(report) if report.is_file() else {}
+        checks = data.get('checks')
+        failed = data.get('failures')
+        runs = data.get('playthroughs', [])
+        covered = {r.get('set_piece') for r in runs if isinstance(r, dict)}
+        playable = set(SET_PIECES) <= covered
+        valid = bool(report.is_file() and ok and isinstance(checks, int) and checks > 0 and not failed and playable)
+        self.add('setpieces', 'passed' if valid else 'failed',
+                 'Deterministic input-driven playthroughs cover all three set pieces.' if valid else
+                 'Set-piece report missing, empty, failing, or not covering all three prototypes.',
+                 'Inspect the set-piece log and report; repair the failing scenario or restore the report path.',
+                 checks=checks, failed=len(failed or []), playthroughs=len(runs),
+                 covered=sorted(covered), **info)
+
+    def gate_art_assets(self):
+        if not self.ready('art-assets'): return
+        report = self.out/'art-assets.json'
+        ok, info = self.engine('art-assets', 'godot/gameplay_core', 'tests/run_art_assets.gd',
+                               env={'RVA_ART_REPORT': str(report)}, timeout=600)
+        data = read(report) if report.is_file() else {}
+        checks = data.get('checks')
+        failed = data.get('failures')
+        assets = [a for a in data.get('assets', []) if isinstance(a, dict)]
+        groups = data.get('groups', {})
+        families = sorted({a.get('family') for a in assets})
+        licensed = all(isinstance(a.get('license'), str) and a['license'].strip() for a in assets)
+        regenerative = all('build_art.gd' in str(a.get('regeneration', '')) for a in assets)
+        benchmark = data.get('benchmark', {})
+        pedestrians = benchmark.get('pedestrian_ms')
+        budget_ms = benchmark.get('budget_ms')
+        triangles = benchmark.get('total_library_triangles', 0)
+        measured = isinstance(pedestrians, int) and isinstance(budget_ms, int) and 0 <= pedestrians <= budget_ms
+        valid = bool(report.is_file() and ok and isinstance(checks, int) and checks > 0
+                     and not failed and assets and licensed and regenerative
+                     and set(ART_FAMILIES) <= set(families) and measured
+                     and isinstance(triangles, int) and triangles > 0
+                     and groups and all(g.get('passed') for g in groups.values())
+                     and data.get('limitations'))
+        self.add('art-assets', 'passed' if valid else 'failed',
+                 'Procedural assets build deterministically within budget; look and feel remain unverified without rendered evidence.' if valid else
+                 'Art report missing, empty, failing, unlicensed, missing a family, or over its provisional budget.',
+                 'Inspect the art log and outputs/art/report.json; repair the factory, the suite or the catalogue.',
+                 checks=checks, failed=len(failed or []), assets=len(assets), families=families,
+                 triangles=triangles, pedestrian_ms=pedestrians, subjective='unverified', **info)
+
     def gate_geo(self):
         results = [self.tests(name, 'test_'+name+'.py') for name in ('richmond_free_drive', 'pilot_contract', 'pilot_building_heights')]
         self.add('geo', 'passed' if all(x[0] for x in results) else 'failed', 'Road topology, projection controls and building-height fixture tests; not proof of real-world facade accuracy.', 'Fix fixture failures or install existing GIS requirements; validate actual map on owner machine.', steps=[x[1] for x in results])
@@ -218,7 +272,7 @@ class Runner:
 
     def execute(self, gates):
         for gate in gates:
-            try: getattr(self, 'gate_'+gate)()
+            try: getattr(self, GATE_METHODS.get(gate, 'gate_'+gate))()
             except (OSError, ValueError, KeyError, TypeError) as e:
                 self.add(gate, 'failed', str(e)[:400], 'Inspect gate inputs and logs; fix and rerun.')
         return self.rows
@@ -239,7 +293,7 @@ def main(argv=None):
         godot = shutil.which(str(godot)) or str(Path(godot).resolve())
     parent = ROOT/'outputs/quality-gates'; parent.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='run-', dir=parent))
-    gates = list(dict.fromkeys(a.gate or (GATES if a.profile == 'local' else ('assets', 'fixtures', 'campaign', 'traffic', 'geo'))))
+    gates = list(dict.fromkeys(a.gate or (GATES if a.profile == 'local' else REMOTE_GATES)))
     if a.suite and 'gameplay' not in gates: p.error('--suite requires gameplay gate')
     if a.record_baseline and 'performance' not in gates: p.error('--record-baseline requires performance gate')
     rows = Runner(ROOT, out, godot, a.baseline.resolve(), a.record_baseline, a.suite or ()).execute(gates)
