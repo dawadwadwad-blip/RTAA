@@ -17,7 +17,7 @@ Ten foundational systems, all implemented and covered by deterministic tests:
 | Neighborhood traffic density | Per-district vehicle and pedestrian weights (Downtown, Shockoe Bottom, Church Hill, Carytown) |
 | Time-of-day population | Piecewise demand curve, morning/evening peaks, quiet small hours |
 | Distance-based detail | Near/mid/far tiers by focus distance; mid agents update every other tick, far agents freeze, distant agents cull |
-| Deterministic tests and benchmarks | 108 checks, a seeded replay hash, routing stability and a measured 240-tick benchmark |
+| Deterministic tests and benchmarks | 132 checks, a seeded replay hash, routing stability and a measured 240-tick benchmark |
 
 It is deliberately GTA-III-era traffic: lane-following cars on a fixed network, signal cycles, simple queueing and sidewalk pedestrians. It is not a rigid-body vehicle simulator and does not model player collisions, turning-traffic/pedestrian conflicts or visibility-based spawning.
 
@@ -103,7 +103,7 @@ Actual results on `freebuff/rva-traffic-pedestrians`:
 
 | Check | Result |
 | --- | --- |
-| `run_traffic.gd` | exit 0 — **108 checks, 0 failures**, 8/8 groups completed; report at `outputs/traffic_sim/report.json` |
+| `run_traffic.gd` | exit 0 — **132 checks, 0 failures** (including 31 adapter checks across three fixtures), 8/8 groups completed; report at `outputs/traffic_sim/report.json` |
 | Replay | 600 ticks, same seed: identical hash and counts (49 vehicles, 60 pedestrians); different seed diverges |
 | Benchmark | 105 vehicles + 245 pedestrians seeded, 240 ticks: **3,334 ms**, 13.89 ms/tick, 39.7 µs per agent update on the cloud CPU; 15 s budget |
 | `quality_gate.py --gate traffic` | exit 0 — `traffic: passed` (unchanged; the placement suite is separate) |

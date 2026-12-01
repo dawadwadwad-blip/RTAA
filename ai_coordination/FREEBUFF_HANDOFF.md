@@ -26,7 +26,7 @@ Branch `freebuff/pilot-autumn-gauntlet`, checkpoint `971b812` (built on `542a33e
 - Extended `tools/quality_gate.py` with a `campaign` gate in the remote default set. Remote gates assets, fixtures, campaign and geo all pass.
 - Production `pilot_campaign.gd`, its version-4 save and the Richmond scene are untouched. Carytown, Hanover/The Fan and the Festival Grounds are synthetic fixtures. No visual review was possible here.
 
-Verification: `run_autumn.gd` 250 checks / 0 failures; `run_autumn_trial.gd` 93 checks / 0 failures; `python tools/quality_gate.py --gate campaign` exit 0; harness unit tests OK. The full remote profile's assets, fixtures and campaign gates pass; `geo` needs the existing `requirements-gis.txt` environment (`numpy`). Integration steps and provisional decisions are in [Autumn_Campaign.md](../docs/Autumn_Campaign.md); owner-machine integration is R-AU-02.
+Verification: `run_autumn.gd` 250 checks / 0 failures; `run_autumn_trial.gd` 93 checks / 0 failures at that checkpoint (101 after the art wiring in ART-01); `python tools/quality_gate.py --gate campaign` exit 0; harness unit tests OK. The full remote profile's assets, fixtures and campaign gates pass; `geo` needs the existing `requirements-gis.txt` environment (`numpy`). Integration steps and provisional decisions are in [Autumn_Campaign.md](../docs/Autumn_Campaign.md); owner-machine integration is R-AU-02.
 
 The final documentation pass on the Freebuff branch is recorded at `ff83066`. Its Mara-era prototypes remain fixture references. Use [The Pilot](../docs/RVA_PILOT_STORY.md) and the [remote queue](../docs/Remote_Development_Queue.md) for active work.
 
@@ -215,8 +215,8 @@ docs/Remote_Gauntlet_Modules.md, README.md, DEV_STATE.md, this file  updated
 
 | Check | Result |
 | --- | --- |
-| `godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd` | exit 0 — **109 checks, 0 failures** |
-| `godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd` | exit 0 — **247 checks, 0 failures** (57 → 87 → 112 → 134 → 142 → 174 → 209 → 247) |
+| `godot --headless --path godot/gameplay_core --script res://tests/run_cases.gd` | exit 0 — **109 checks, 0 failures** at that checkpoint (156 now) |
+| `godot --headless --path godot/gameplay_core --script res://tests/run_systems.gd` | exit 0 — **247 checks, 0 failures** at that checkpoint (57 → 87 → 112 → 134 → 142 → 174 → 209 → 247; 267 now) |
 | `python tools/mission_contract.py` | PASS — 7 missions, corridor agreement, 10 cases |
 | `python tools/godot_project_check.py` | PASS — 2 projects, 15 references; only the two expected local assets absent |
 | `python tools/facade_layout.py --width 9.0` | PASS — 3 bays, 9.0 m, 0 warnings |
@@ -282,7 +282,7 @@ Branch `freebuff/art-asset-factory`.
 - `godot/gameplay_core/art/rva_asset_factory.gd` holds the palette (31 flat colours) and all asset data plus builders: 14 vehicles (Gladys, three campaign vehicles, ten ambient/bike), eight cast members, 24 street-furniture props, 22 civic props, four skeleton poses, eight vegetation assets, nine pedestrian presets and a material chart. `catalog()` is the only metadata source; it carries identifier, family, dimensions, provisional budget, collision requirement, licence and regeneration command.
 - Node contracts are stable and documented: `Wheel_FL/FR/RL/RR` grounded at `y = wheel_radius` with X-axis pivots, `DriverMarker`, `DoorMarker`, `CargoPointA/B`, `Collision`; characters share `LegL/LegR/Torso/ArmL/ArmR/Head/Hair/ShoeL/ShoeR` and named accessories.
 - `rva_animation_library.gd` adds 17 clips over those node names; `tools/build_art.gd` exports `outputs/art/catalog.json` + `index.md`; `tests/run_art_assets.gd` runs 77 headless checks; `tools/quality_gate.py --gate art-assets` validates the report.
-- Verification actually run: art suite 77/0, `--gate art-assets` passed, `--gate assets` passed, harness unit tests 25/0 on the final stacked tree (20/0 on the art+set-piece stack). Measured 14 340 triangles for 90 assets and 200 pedestrians built in 36–56 ms.
+- Verification actually run: art suite 77/0, `--gate art-assets` passed, `--gate assets` passed, harness unit tests 25/0 on the final stacked tree (20/0 on the art+set-piece stack). Measured 14 340 triangles for 90 assets and 200 pedestrians built in 36–56 ms. The portable Autumn trial suite is now 101 checks / 0 failures after the art wiring and the pedestal-art coverage guard, and `--gate campaign` passed on merged `main` at `ff2da73`.
 - `godot/gameplay_core/project.godot`: the art-only branch declares `run/main_scene="res://art/showcase/gallery.tscn"`; main had no main scene, so the existing `assets` gate failed on the untouched base. On the stacked branch that also carries the Autumn trial, traffic and set pieces, `autumn/autumn_trial.tscn` is the default main scene, with the Retreat set piece and the gallery directly runnable. Every configuration passes `--gate assets` and `--gate art-assets`; the main-scene line is the one intentional conflict between the PRs.
 - Not done: no frame rendered; outlines/halftone are unimplemented reserved parameters; animations are placeholder transform tracks; no LOD/atlas/MultiMesh work; no printed-UI/theme system; assets are wired into the portable Autumn trial only, and the traffic/driving consumers are unchanged; budgets are provisional.
 

@@ -1,6 +1,6 @@
 # Portable Autumn campaign (fixture)
 
-**Status:** implemented and verified headlessly on the Freebuff branch `freebuff/pilot-autumn-gauntlet` at `971b812`. Production integration and any visual/owner-machine verification remain pending. This is a portable gameplay fixture, not the Richmond build.
+**Status:** implemented and verified headlessly; merged into `main` at `ff2da73` (PR #31). Production integration and any visual/owner-machine verification remain pending. This is a portable gameplay fixture, not the Richmond build.
 
 ## What this is, and is not
 
@@ -19,7 +19,7 @@
 | [`autumn/public_comment.gd`](../godot/gameplay_core/autumn/public_comment.gd) | `RVAPublicComment`: seeded public-comment minigame with evidence/testimony variants, response effects, one Point of Order, transcript and save validation. |
 | [`autumn/presentation.gd`](../godot/gameplay_core/autumn/presentation.gd) | Configurable screen-print palette, paper/stamp style boxes and ink label helper. Presentation tokens only; no production art pipeline touched. |
 | [`tests/run_autumn.gd`](../godot/gameplay_core/tests/run_autumn.gd) | Deterministic campaign playtester: three full routes plus boundary/save/recovery checks and a compact JSON report. |
-| [`tests/run_autumn_trial.gd`](../godot/gameplay_core/tests/run_autumn_trial.gd) | Headless scene test: real Input actions, interaction range, choices through the same handler the buttons use, receipt/next, save/continue, and A2–A4 played through all three hearing rounds answered by pressing their buttons, including the Point of Order. |
+| [`tests/run_autumn_trial.gd`](../godot/gameplay_core/tests/run_autumn_trial.gd) | Headless scene test: real Input actions, interaction range, choices through the same handler the buttons use, receipt/next, save/continue, and A2–A4 played through all three hearing rounds answered by pressing their buttons, including the Point of Order. It also fails when any interaction node in the campaign has no pedestal asset. |
 | [`tools/quality_gate.py`](../tools/quality_gate.py) | New `campaign` gate runs both suites and rejects a report with zero checks or any failure. |
 
 ## Missions
@@ -66,12 +66,12 @@ python tools/quality_gate.py --gate campaign
 python tools/quality_gate.py                # remote profile: assets, fixtures, campaign, geo
 ```
 
-Actual results on `971b812`:
+Actual results on `main` at `ff2da73`:
 
 | Check | Result |
 | --- | --- |
 | `run_autumn.gd` | exit 0 — **250 checks, 0 failures**; report at `outputs/autumn_campaign/report.json` |
-| `run_autumn_trial.gd` | exit 0 — **93 checks, 0 failures** |
+| `run_autumn_trial.gd` | exit 0 — **101 checks, 0 failures** (includes the pedestal-art coverage guard) |
 | `python tools/quality_gate.py` | exit 0 — assets, fixtures, campaign, geo all `passed` |
 | `test_quality_gate.py` | OK |
 
