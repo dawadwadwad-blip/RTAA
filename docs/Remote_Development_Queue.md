@@ -12,6 +12,13 @@ Start from the repository default branch, `main`. Work on a task branch and cite
 | R-GD-06 | Owner-machine | Verify the full offline Windows package and inspect fixed player-height renders. Preserve the last verified archive and inspect both route branches. |
 | R-GD-07 | Owner-machine | Collect new in-bounds façade evidence and reopen held-out coverage only with verifiable source provenance and matching. Geographic expansion needs owner approval. |
 
+| ART-01 | Remote verified · owner review pending | Deterministic procedural art factory in `godot/gameplay_core/art` (90 assets, eight families), 17 shared animation clips, eight showcase scenes, catalogue exporter and a 77-check headless suite behind `python tools/quality_gate.py --gate art-assets`. No Blender and no third-party assets; outlines/halftone reserved but not rendered. See [Art_Asset_Factory.md](Art_Asset_Factory.md). |
+| ART-02 | Owner-machine | Open the eight `godot/gameplay_core/art/showcase/*.tscn` scenes, capture fixed-camera images and review silhouette, colour balance and gameplay-distance readability. Record what fails; do not treat the headless pass as visual acceptance. |
+| ART-03 | Ready · remote | Tune provisional triangle budgets and add LOD or cached-resource variants only after ART-02 shows a real cost problem; keep shared materials and the existing palette. |
+| ART-04 | Ready · remote | Wire `RVAArtFactory` vehicles, wheels, markers and pedestrian presets into the existing driving, traffic and pedestrian consumers behind their current interfaces; run the traffic gate and both fixture suites. The factory itself does not change those controllers. |
+| ART-05 | Owner review | Printed graphic and UI language (theme, dialogue panels, receipts, forms, posters) including a licensed font decision. Civic props currently provide flat printed surfaces only. |
+| ART-06 | Owner review | Screen-print shader pass for selective outlines and restrained halftone, reusing existing experimental shaders if present; the recorded outline/halftone parameters are inputs to that work. |
+
 The [Church Hill development backlog](Church_Hill_Sol_Next_100.md) contains local verification and capture work. Historical Unreal cards remain archival.
 
 ## Required quality gate workflow
