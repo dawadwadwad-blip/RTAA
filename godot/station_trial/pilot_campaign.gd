@@ -159,6 +159,14 @@ func listen(id: String) -> bool:
 	return persist(next)
 
 
+func record_day_one_pledge() -> bool:
+	if data.day_one_pledge:
+		return false
+	var next := data.duplicate(true)
+	next.day_one_pledge = true
+	return persist(next)
+
+
 func tour_action(action: String, district := "", value := "") -> bool:
 	if action == "track" and data.tour.active == district:
 		return true

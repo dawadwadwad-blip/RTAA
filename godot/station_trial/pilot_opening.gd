@@ -157,6 +157,8 @@ func talk(id: String) -> void:
 						story.option("Debrief the first listening visit", choose.bind("opening_debrief"))
 				_:
 					story.text.text += "\n\n" + objective()
+			if not campaign.data.day_one_pledge and campaign.data.opening.stage in ["started", "chosen", "loaded", "delivered"]:
+				story.option("Make the Day One Pledge on camera", pledge)
 		"bonnet":
 			story.display("Gladys · Battery inspection", "The battery is weak. Birdie's cables will get Gladys moving. Inspect first, collect the cables at her crate, then return here on foot.")
 			if campaign.data.opening.stage == "battery":
@@ -195,6 +197,20 @@ func meet() -> void:
 		story.display("Opening record pending", campaign.error)
 		return
 	choose("opening_meet")
+
+
+func pledge() -> void:
+	if not driver.on_foot:
+		story.display("Step out first", "Use Birdie's porch on foot.")
+		return
+	if campaign.data.day_one_pledge:
+		story.display("Day One · The Pledge", "The Day One Pledge is already recorded.")
+		return
+	if not campaign.record_day_one_pledge():
+		story.display("Pledge pending", campaign.error)
+		return
+	story.display("Day One · The Pledge",
+		"On camera, Ren makes the Day One Pledge: \"" + DAY_ONE_PLEDGE + "\"\n\n" + objective())
 
 
 func choose(action: String) -> void:

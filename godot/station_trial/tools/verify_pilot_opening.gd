@@ -465,6 +465,9 @@ func picture(name: String) -> void:
 
 
 func state_checks() -> bool:
+	for stale: String in ["user://p2-v1.cfg", "user://p2-v4-progressed.cfg", "user://p2-retry.cfg",
+			"user://p2-state-character.cfg", "user://p2-state-affordable.cfg"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(stale))
 	var old := CAMPAIGN.new("user://p2-v1.cfg")
 	var legacy: Dictionary = old.data.duplicate(true)
 	legacy.erase("opening")
@@ -478,18 +481,38 @@ func state_checks() -> bool:
 	old.free()
 	if not require(safe, "P1 campaign migration changed existing progress"):
 		return false
-	var blank := CAMPAIGN.new("user://p2-v4-no-pledge.cfg")
-	var legacy4: Dictionary = blank.data.duplicate(true)
-	legacy4.erase("day_one_pledge")
-	blank.free()
+	var progressed := CAMPAIGN.new("user://p2-v4-progressed.cfg")
+	for action in ["opening_begin", "opening_meet", "opening_inspect", "opening_cables", "opening_start", "porch_character", "opening_load"]:
+		if not require(progressed.act(action), "Could not prepare the progressed v4 save"):
+			progressed.free()
+			return false
+	var saved_v4 := progressed.data.duplicate(true)
+	saved_v4.erase("day_one_pledge")
+	var expected_v4 := saved_v4.duplicate(true)
+	expected_v4["day_one_pledge"] = false
 	var file4 := ConfigFile.new()
-	file4.set_value("pilot", "state", legacy4)
-	file4.save("user://p2-v4-no-pledge.cfg")
-	var old4 := CAMPAIGN.new("user://p2-v4-no-pledge.cfg")
-	var old4_safe: bool = old4.writable and not old4.data.day_one_pledge and not old4.data.tour.pledge
-	old4.free()
-	if not require(old4_safe, "An existing version 4 save did not default the Day One Pledge to false"):
+	file4.set_value("pilot", "state", saved_v4)
+	file4.save("user://p2-v4-progressed.cfg")
+	progressed.reload()
+	var progressed_safe: bool = progressed.writable and progressed.data == expected_v4 and not progressed.data.day_one_pledge
+	progressed.free()
+	if not require(progressed_safe, "A progressed version 4 save lost fields when the Day One Pledge field was added"):
 		return false
+	var retry := CAMPAIGN.new("user://p2-retry.cfg")
+	for action in ["opening_begin", "opening_meet", "opening_inspect", "opening_cables", "opening_start"]:
+		if not require(retry.act(action), "Could not prepare the Day One Pledge retry"):
+			retry.free()
+			return false
+	var retry_data: Dictionary = retry.data.duplicate(true)
+	retry_data.day_one_pledge = false
+	if not require(retry.persist(retry_data) and not retry.data.day_one_pledge, "Could not prepare a pre-Pledge save"):
+		retry.free()
+		return false
+	if not require(retry.record_day_one_pledge() and retry.data.day_one_pledge
+			and not retry.record_day_one_pledge(), "The porch retry did not record the Day One Pledge once"):
+		retry.free()
+		return false
+	retry.free()
 	for first in ["character", "affordable"]:
 		var state := CAMPAIGN.new("user://p2-state-" + first + ".cfg")
 		if not require(not state.data.day_one_pledge and not state.data.tour.pledge, "Day One Pledge or tour protections started set"):
@@ -534,6 +557,7 @@ func state_checks() -> bool:
 
 func require(condition: bool, message: String) -> bool:
 	if not condition:
+		print("FAIL: " + message)
 		fail(message)
 	return condition
 
