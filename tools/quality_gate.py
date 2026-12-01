@@ -15,7 +15,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENE = 'godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn'
-GATES = ('assets', 'fixtures', 'campaign', 'geo', 'gameplay', 'performance', 'visual')
+GATES = ('assets', 'fixtures', 'campaign', 'traffic', 'geo', 'gameplay', 'performance', 'visual')
 ERROR = re.compile(r'^\s*(?:SCRIPT ERROR:|ERROR:|Parse Error:|FAIL:)', re.M)
 # Logged by Godot's editor startup on a desktop without fontconfig. Headless
 # fixture suites do not use system fonts, so this alone is not a source failure.
@@ -160,6 +160,16 @@ class Runner:
         ok = all(x[0] for x in result) and assertions.get('failed') == 0 and int(assertions.get('checks', 0)) > 0
         self.add('campaign', 'passed' if ok else 'failed', 'Portable Autumn campaign playtester and interactive trial; the production Pilot save and scene are untouched.', 'Inspect the playtest report and repair the campaign data, state machine or trial scene.', report=str(report.relative_to(self.root)) if report.is_file() else '', steps=[x[1] for x in result])
 
+    def gate_traffic(self):
+        ok, info = self.engine('traffic', 'godot/gameplay_core', 'tests/run_traffic.gd')
+        report = self.root/'outputs/traffic_sim/report.json'
+        data = read(report) if report.is_file() else {}
+        benchmark = data.get('benchmark', {})
+        acceptance = data.get('acceptance', {})
+        ok = ok and int(data.get('checks', 0)) > 0 and data.get('failed') == 0 \
+            and benchmark.get('passed') is True and bool(acceptance) and all(acceptance.values())
+        self.add('traffic', 'passed' if ok else 'failed', 'Portable lane-aware traffic, signals, stop signs, spawning, pedestrians, neighborhood density, time-of-day and distance LOD on a synthetic grid; no rendered or Richmond-geography validation.', 'Inspect outputs/traffic_sim/report.json; repair the graph, agents or benchmark, then validate a rendered build on the owner machine.', report=str(report.relative_to(self.root)) if report.is_file() else '', steps=[info])
+
     def gate_geo(self):
         results = [self.tests(name, 'test_'+name+'.py') for name in ('richmond_free_drive', 'pilot_contract', 'pilot_building_heights')]
         self.add('geo', 'passed' if all(x[0] for x in results) else 'failed', 'Road topology, projection controls and building-height fixture tests; not proof of real-world facade accuracy.', 'Fix fixture failures or install existing GIS requirements; validate actual map on owner machine.', steps=[x[1] for x in results])
@@ -229,7 +239,7 @@ def main(argv=None):
         godot = shutil.which(str(godot)) or str(Path(godot).resolve())
     parent = ROOT/'outputs/quality-gates'; parent.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='run-', dir=parent))
-    gates = list(dict.fromkeys(a.gate or (GATES if a.profile == 'local' else ('assets', 'fixtures', 'campaign', 'geo'))))
+    gates = list(dict.fromkeys(a.gate or (GATES if a.profile == 'local' else ('assets', 'fixtures', 'campaign', 'traffic', 'geo'))))
     if a.suite and 'gameplay' not in gates: p.error('--suite requires gameplay gate')
     if a.record_baseline and 'performance' not in gates: p.error('--record-baseline requires performance gate')
     rows = Runner(ROOT, out, godot, a.baseline.resolve(), a.record_baseline, a.suite or ()).execute(gates)
