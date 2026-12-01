@@ -6,6 +6,7 @@ Use Python 3.11+ and the project's existing dependencies. No model/API calls, ne
 - Remote (Freebuff): `python tools/quality_gate.py`
 - Owner machine (Codex): `python tools/quality_gate.py --profile local`
 - Focused: `python tools/quality_gate.py --gate assets --gate fixtures`
+- Portable Autumn campaign: `python tools/quality_gate.py --gate campaign`
 - Focused local movement: `python tools/quality_gate.py --gate gameplay --suite walk`
 - Local performance baseline candidate: `python tools/quality_gate.py --gate performance --record-baseline`
 - Harness tests: `python -m unittest discover -s tests -p test_quality_gate.py -v`
@@ -17,6 +18,7 @@ Each invocation writes outputs/quality-gates/run-*/summary.json and detailed gat
 ## Gates
 
 - assets: existing godot_project_check; committed references checked, declared local omissions listed separately.
+- campaign: the portable Autumn campaign playtester and interactive trial scene in godot/gameplay_core. It requires the report to contain checks and no failures, and it never loads the Richmond scene or the production Pilot save. See [Autumn_Campaign.md](Autumn_Campaign.md).
 - fixtures: import portable gameplay core and run both Godot fixture suites. An import whose only engine error is the missing system-font diagnostic (`Unable to load fontconfig`) is recorded as an environment diagnostic and the suites still run; any other engine error fails the gate.
 - geo: existing road topology, projection control and building-height fixture tests. These do not establish ground truth for all buildings. Local gameplay verifies actual supported traversal; observed facade accuracy still needs source comparison.
 - gameplay: existing grouped source import/check/playtests plus Church Hill mobility check, or targeted existing playtest suites.

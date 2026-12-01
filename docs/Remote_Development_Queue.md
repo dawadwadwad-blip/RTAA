@@ -11,6 +11,8 @@ Start from the repository default branch, `main`. Work on a task branch and cite
 | R-GD-05 | Depends on R-GD-01 | Wire one reviewed portable work-order adapter into the playable Godot scene. Owner-machine replay must verify migration, both choices, restore and movement. |
 | R-GD-06 | Owner-machine | Verify the full offline Windows package and inspect fixed player-height renders. Preserve the last verified archive and inspect both route branches. |
 | R-GD-07 | Owner-machine | Collect new in-bounds façade evidence and reopen held-out coverage only with verifiable source provenance and matching. Geographic expansion needs owner approval. |
+| R-AU-01 | Remote verified · owner integration pending | Portable Autumn campaign in `godot/gameplay_core`: data-driven A1–A5, interactive trial scene, seeded public-comment hearing, save/recovery, deterministic playtester and `campaign` gate. Keep the production version-4 save authoritative; the fixture record is separate. See [Autumn_Campaign.md](Autumn_Campaign.md). |
+| R-AU-02 | Owner-machine | Wire the Autumn campaign into the playable station trial: map authored interactions to production NPC triggers, decide how engagement flags relate to the v4 profile, and verify movement, dialogue, both funding choices, save/recovery and the existing covenant. Visual review required; synthetic A2/A4/A5 locations stay synthetic until their maps exist. |
 
 The [Church Hill development backlog](Church_Hill_Sol_Next_100.md) contains local verification and capture work. Historical Unreal cards remain archival.
 

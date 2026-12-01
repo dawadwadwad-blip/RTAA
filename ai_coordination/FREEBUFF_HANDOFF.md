@@ -3,6 +3,17 @@
 **Agent:** Freebuff (Codebuff agent harness), cloud worktree without laptop access.
 **Godot available remotely:** 4.7.2 stable, downloaded to `/tmp` (not committed). Set `GODOT=/path/to/godot` to enable engine tests.
 
+## Iteration 11 — portable Autumn campaign
+
+Branch `freebuff/pilot-autumn-gauntlet`, checkpoint `d313e51` (built on `542a33e`, the R-GD-01 mapping work).
+
+- Added `godot/gameplay_core/autumn/`: authored A1–A5 campaign data, `RVAAutumnCampaign` (availability, interactions, once-only choices, effects, journal, calendar, versioned save/migration), an interactive synthetic trial scene, a seeded `RVAPublicComment` hearing, and configurable screen-print presentation tokens.
+- Added `tests/run_autumn.gd` (three genuine routes plus boundary/save/recovery checks) and `tests/run_autumn_trial.gd` (real Input movement, interaction range, choice handler, receipt, save/continue, hearing panel).
+- Extended `tools/quality_gate.py` with a `campaign` gate in the remote default set. Remote gates assets, fixtures, campaign and geo all pass.
+- Production `pilot_campaign.gd`, its version-4 save and the Richmond scene are untouched. Carytown, Hanover/The Fan and the Festival Grounds are synthetic fixtures. No visual review was possible here.
+
+Verification: `run_autumn.gd` 250 checks / 0 failures; `run_autumn_trial.gd` 35 checks / 0 failures; `python tools/quality_gate.py` exit 0; harness unit tests OK. Integration steps and provisional decisions are in [Autumn_Campaign.md](../docs/Autumn_Campaign.md); owner-machine integration is R-AU-02.
+
 The final documentation pass on the Freebuff branch is recorded at `ff83066`. Its Mara-era prototypes remain fixture references. Use [The Pilot](../docs/RVA_PILOT_STORY.md) and the [remote queue](../docs/Remote_Development_Queue.md) for active work.
 
 ## Checkpoints
@@ -15,7 +26,8 @@ The final documentation pass on the Freebuff branch is recorded at `ff83066`. It
 | Iteration 3 | `freebuff/gauntlet-gameplay-systems` — review cuts + `deliver` driver |
 | Iteration 8 | `freebuff/gauntlet-gameplay-systems` — `tail` driver (Ghost Project); every v2 verb has one |
 | Iteration 9 | `freebuff/gauntlet-gameplay-systems` — `tail` gate/arrival grading and a bounded lost-sight window |
-| Iteration 10 (this work) | `freebuff/gauntlet-gameplay-systems` — the Ghost Project work zone is a corridor |
+| Iteration 10 | `freebuff/gauntlet-gameplay-systems` — the Ghost Project work zone is a corridor |
+| Iteration 11 (this work) | `freebuff/pilot-autumn-gauntlet` @ `d313e51` — portable five-mission Autumn campaign, trial scene, hearing and gate |
 | No coordination files existed | No `AGENTS.md`, no `ai_coordination/`, no task queue on any branch; this file establishes the convention |
 
 `freebuff/gauntlet-gameplay-systems` contains iteration 1 as its first commit, so it is the superset branch. `codex/godot-remote-gauntlet` is superseded but was left in place (no branch deletions).
