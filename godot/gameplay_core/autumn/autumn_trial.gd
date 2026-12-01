@@ -39,6 +39,7 @@ var hearing_lines: Label
 var hearing_box: VBoxContainer
 var hearing
 var hearing_interaction := ""
+var hearing_buttons: Array = []
 
 var pedestals := {}
 var interactables: Array = []
@@ -467,6 +468,15 @@ func _hearing_challenge(interaction_id: String) -> String:
 
 
 func _open_hearing(interaction_id: String) -> Dictionary:
+	# The hearing presents an authored choice; it must not route around that
+	# choice's mission state, prerequisites or once-only rule.
+	var gate: Dictionary = campaign.interact(interaction_id)
+	if not bool(gate.get("ok")):
+		toast.text = String(gate.get("message", ""))
+		return {"ok": false, "message": toast.text}
+	if not String(campaign.chosen(interaction_id)).is_empty():
+		toast.text = "The record already holds that response."
+		return {"ok": false, "message": toast.text}
 	hearing_interaction = interaction_id
 	hearing = PublicComment.new(definition.get("public_comment", {}))
 	var seed_value := int(campaign.data.month) * 97 + int(campaign.data.journal.size())
@@ -486,13 +496,17 @@ func _render_hearing() -> void:
 		round.get("evidence", ""), round.get("testimony", "")]
 	for button in hearing_box.get_children():
 		button.queue_free()
+	hearing_buttons.clear()
 	for response in round.get("responses", []):
 		var button := Button.new()
 		button.text = String(response.get("label", ""))
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.set_meta("response_id", String(response.get("id", "")))
+		button.set_meta("campaign_choice", String(response.get("campaign_choice", "")))
 		button.pressed.connect(_answer_hearing.bind(String(response.get("id", "")),
 			String(response.get("campaign_choice", ""))))
 		hearing_box.add_child(button)
+		hearing_buttons.append(button)
 	var point: Dictionary = round.get("point_of_order", {})
 	if bool(round.get("can_point", false)) and hearing_interaction == "a4_hearing_3":
 		var point_button := Button.new()
@@ -527,12 +541,6 @@ func _point_of_order() -> Dictionary:
 		_save()
 		_refresh()
 	return applied
-
-
-## Test-only entry point for the hearing presentation; ordinary play reaches it
-## through an A4 hearing pedestal.
-func preview_hearing(interaction_id: String) -> Dictionary:
-	return _open_hearing(interaction_id)
 
 
 func file_receipt() -> Dictionary:

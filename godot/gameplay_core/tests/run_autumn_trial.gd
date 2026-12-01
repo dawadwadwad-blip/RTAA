@@ -112,11 +112,104 @@ func _run() -> void:
 	check("trial: Continue restores Trust", trial.campaign.trust("Church Hill") == 57)
 	check("trial: the UI sits under the canvas layer", trial.dialogue.get_parent() == trial.ui_root)
 
-	trial.preview_hearing("a4_hearing_1")
-	check("trial: the hearing panel opens", trial.hearing_panel.visible)
-	check("trial: the hearing offers responses", trial.hearing_box.get_child_count() >= 1)
+	# Reach the Block Party hearing through ordinary play: A2 and A3 are walked
+	# one pedestal at a time and filed with real receipts, not injected state.
+	for interaction in ["a2_arrive", "a2_skel_a", "a2_skel_b", "a2_ordinance"]:
+		_record(interaction)
+	check("trial: the ordinance grants a Point of Order",
+		trial.campaign.data.flags.get("point_available", false) == true)
+	check("trial: the A2 decision opens a dialogue", bool(_tap("a2_decide").get("ok")))
+	check("trial: the investigation choice is recorded", bool(_choose("investigate").get("ok")))
+	check("trial: A2 gets its receipt", bool(trial.file_receipt().get("ok")))
+	check("trial: the Listening Tour starts", trial.campaign.active_mission() == "A3")
+
+	for interaction in ["a3_wish_shockoe", "a3_fear_shockoe"]:
+		_record(interaction)
+	_tap("a3_promise_shockoe")
+	check("trial: the Shockoe compromise is recorded", bool(_choose("walking_access").get("ok")))
+	_record("a3_return_shockoe")
+	for interaction in ["a3_wish_church", "a3_fear_church"]:
+		_record(interaction)
+	_tap("a3_promise_church")
+	check("trial: the Church Hill compromise is recorded", bool(_choose("porch_care").get("ok")))
+	_record("a3_return_church")
+	check("trial: A3 gets its receipt", bool(trial.file_receipt().get("ok")))
+	check("trial: the Block Party Permit starts", trial.campaign.active_mission() == "A4")
+	check("trial: only the A4 pedestals are visible", _visible_count() == 9)
+
+	for interaction in ["a4_request", "a4_resident", "a4_business"]:
+		_record(interaction)
+	var early: Dictionary = _tap("a4_hearing_1")
+	check("trial: the hearing is locked before the ordinance is read", not bool(early.get("ok")))
+	check("trial: a locked hearing does not open its panel", not trial.hearing_panel.visible)
+	_record("a4_rule")
+	check("trial: the first round is still locked before the second", not bool(_tap("a4_hearing_2").get("ok")))
+
+	var trust_before: int = trial.campaign.trust("Carytown")
+	var scandal_before := int(trial.campaign.data.scandal)
+	var opened: Dictionary = _tap("a4_hearing_1")
+	check("trial: the hearing opens after the ordinance", bool(opened.get("ok")) and trial.hearing_panel.visible)
+	check("trial: the hearing offers the authored responses", trial.hearing_buttons.size() == 2)
 	check("trial: the hearing presents the ordinance item", trial.hearing_lines.text.contains("Item 4"))
+	var button: Button = trial.hearing_buttons[0]
+	var response_id := String(button.get_meta("response_id", ""))
+	var campaign_choice := String(button.get_meta("campaign_choice", ""))
+	check("trial: the hearing button carries its authored response",
+		not response_id.is_empty() and campaign_choice in ["cite", "promise"])
+
+	# Answer by pressing the button, so the signal wiring and the scene's hearing
+	# handler are what record the round.
+	button.pressed.emit()
+	await process_frame
+	check("trial: answering closes the hearing panel", not trial.hearing_panel.visible)
+	check("trial: the pressed button's choice is the recorded campaign choice",
+		trial.campaign.chosen("a4_hearing_1") == campaign_choice)
+	check("trial: the hearing objective is recorded",
+		trial.campaign.mission_state("A4").objectives.get("a4_hearing_1", false) == true)
+	var transcript: Array = trial.hearing.summary().transcript
+	check("trial: the transcript records the pressed response",
+		transcript.size() == 1 and String(transcript[0].get("response", "")) == response_id)
+	check("trial: the transcript keeps the campaign mapping",
+		String(transcript[0].get("campaign_choice", "")) == campaign_choice)
+	var expected_trust := trust_before + (2 if campaign_choice == "cite" else -2)
+	check("trial: the pressed choice applies its campaign effect",
+		trial.campaign.trust("Carytown") == expected_trust)
+	check("trial: the pressed choice applies its scandal",
+		int(trial.campaign.data.scandal) == scandal_before + (5 if campaign_choice == "promise" else 0))
+	check("trial: the answered hearing cannot be replayed",
+		not bool(trial.interact("a4_hearing_1").get("ok")))
+	check("trial: a refused replay leaves the panel closed", not trial.hearing_panel.visible)
+	check("trial: a refused replay does not change Trust", trial.campaign.trust("Carytown") == expected_trust)
+
+	check("trial: the next hearing round opens", bool(_tap("a4_hearing_2").get("ok")))
+	check("trial: the second round presents the curfew item", trial.hearing_lines.text.contains("Item 5"))
 	trial.hearing_panel.hide()
+
+	trial.queue_free()
+	trial = TrialScene.instantiate()
+	root.add_child(trial)
+	await process_frame
+	check("trial: Continue restores the answered hearing", trial.continue_game())
+	check("trial: the hearing answer survives the save",
+		trial.campaign.active_mission() == "A4" and trial.campaign.chosen("a4_hearing_1") == campaign_choice)
+
+
+func _tap(interaction_id: String) -> Dictionary:
+	trial.teleport_to(interaction_id)
+	return trial.interact_nearest()
+
+
+func _record(interaction_id: String) -> void:
+	var result: Dictionary = _tap(interaction_id)
+	check("trial: " + interaction_id + " records", bool(result.get("ok")))
+
+
+func _choose(choice_id: String) -> Dictionary:
+	for index in trial.choice_buttons.size():
+		var button: Button = trial.choice_buttons[index]
+		if String(button.get_meta("choice_id", "")) == choice_id:
+			return trial.choose(index)
+	return {"ok": false, "message": "No authored choice: " + choice_id}
 
 
 func _visible_count() -> int:
