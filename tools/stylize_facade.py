@@ -207,6 +207,25 @@ def luminance(surface: Surface) -> list[float]:
     return values
 
 
+def normalize_exposure(surface: Surface, low: float = 0.02, high: float = 0.98) -> Surface:
+    """Percentile luminance stretch so a shadowed crop still separates into inks."""
+    if not 0.0 <= low < high <= 1.0:
+        raise ValueError('Exposure percentiles must satisfy 0 <= low < high <= 1')
+    values = sorted(luminance(surface))
+    if not values:
+        return surface.copy()
+    floor = values[min(len(values) - 1, int(low * len(values)))]
+    ceiling = values[min(len(values) - 1, int(high * len(values)))]
+    if ceiling - floor < 0.02:
+        return surface.copy()
+    gain = 1.0 / (ceiling - floor)
+    result = surface.copy()
+    for y in range(surface.height):
+        for x in range(surface.width):
+            result.put(x, y, tuple(_clamp((channel / 255.0 - floor) * gain * 255.0) for channel in surface.pixel(x, y)))
+    return result
+
+
 def median_denoise(surface: Surface, radius: int = 1) -> Surface:
     if radius <= 0:
         return surface.copy()
@@ -224,6 +243,30 @@ def median_denoise(surface: Surface, radius: int = 1) -> Surface:
                         window[channel].append(color[channel])
             result.put(x, y, tuple(sorted(window[channel])[len(window[channel]) // 2] for channel in range(3)))
     return result
+
+
+def dominant_inks(surface: Surface, count: int = 8, bits: int = 5) -> list[tuple[int, int, int]]:
+    """The facade's own most common colours, coarsened into printable inks.
+
+    A shared project palette makes brick acquire unrelated foliage or vehicle
+    hues. Deriving the base inks from the wall itself keeps the observed masonry
+    and siding colours while still collapsing the photograph to a small set.
+    """
+    levels = (1 << bits) - 1
+    buckets: dict[int, int] = {}
+    for y in range(surface.height):
+        for x in range(surface.width):
+            red, green, blue = surface.pixel(x, y)
+            key = ((red * levels // 255) << 2 * bits) | ((green * levels // 255) << bits) | (blue * levels // 255)
+            buckets[key] = buckets.get(key, 0) + 1
+    ordered = sorted(buckets.items(), key=lambda item: (-item[1], item[0]))
+    inks = []
+    for key, _count in ordered[:count]:
+        red = ((key >> 2 * bits) & levels) * 255 // levels
+        green = ((key >> bits) & levels) * 255 // levels
+        blue = (key & levels) * 255 // levels
+        inks.append((red, green, blue))
+    return inks or [(128, 128, 128)]
 
 
 def quantize(surface: Surface, ink_palette: list[tuple[int, int, int]]) -> Surface:
@@ -337,6 +380,7 @@ DEFAULT_STYLIZER = {
     'halftone_strength': 0.18,
     'paper_amount': 0.10,
     'desaturate': 0.06,
+    'normalize': True,
 }
 
 
@@ -359,9 +403,17 @@ def load_profile(path: Path, variant: str = 'D') -> tuple[dict, list[tuple[int, 
     return stylizer, palette, ink
 
 
-def stylize(surface: Surface, profile: dict, palette: list[tuple[int, int, int]], ink: tuple[int, int, int]) -> tuple[Surface, dict]:
+def stylize(surface: Surface, profile: dict, palette: list[tuple[int, int, int]], ink: tuple[int, int, int],
+            palette_mode: str = 'project') -> tuple[Surface, dict]:
     source_colors = len({surface.pixel(x, y) for y in range(surface.height) for x in range(surface.width)})
-    working = median_denoise(source_desaturate := desaturate(surface, profile['desaturate']), int(profile['median_radius']))
+    normalized = normalize_exposure(surface) if profile.get('normalize', True) else surface
+    working = median_denoise(source_desaturate := desaturate(normalized, profile['desaturate']), int(profile['median_radius']))
+    if palette_mode == 'dominant':
+        # This wall's own colours lead. Black and paper anchors keep sashes and trim
+        # separate so a shadowed crop still reads as architecture.
+        palette = dominant_inks(working, 8) + [(20, 19, 21), (246, 238, 223), ink]
+    elif palette_mode != 'project':
+        raise ValueError(f'Unknown palette mode {palette_mode}')
     working = quantize(working, palette)
     edges = sobel_edges(working)
     working, edge_coverage = linework(working, edges, ink, float(profile['edge_threshold']), float(profile['line_strength']))
@@ -375,10 +427,12 @@ def stylize(surface: Surface, profile: dict, palette: list[tuple[int, int, int]]
         'source_colors': source_colors,
         'output_colors': output_colors,
         'palette_inks': len(palette),
+        'palette_mode': palette_mode,
         'edge_coverage': round(edge_coverage, 5),
         'source_sha256': surface.hexdigest(),
         'output_sha256': working.hexdigest(),
         'desaturated': source_desaturate.hexdigest() != surface.hexdigest(),
+        'exposure_normalized': normalized.hexdigest() != surface.hexdigest(),
         'profile': {key: profile[key] for key in sorted(profile)},
     }
     return working, metrics
@@ -391,11 +445,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--report', type=Path)
     parser.add_argument('--profiles', type=Path, default=Path(__file__).resolve().parents[1] / 'godot/station_trial/art_style/profiles.json')
     parser.add_argument('--style', default='D', choices=['B', 'C', 'D'])
+    parser.add_argument('--palette', default='dominant', choices=['dominant', 'project'],
+                        help='dominant keeps each wall its own colour; project uses the shared ink set')
     arguments = parser.parse_args(argv)
     try:
         profile, palette, ink = load_profile(arguments.profiles, arguments.style)
         surface = read_png(arguments.input)
-        result, metrics = stylize(surface, profile, palette, ink)
+        result, metrics = stylize(surface, profile, palette, ink, arguments.palette)
         metrics['style'] = arguments.style
         metrics['profiles'] = str(arguments.profiles)
     except (OSError, PngError, ValueError) as error:

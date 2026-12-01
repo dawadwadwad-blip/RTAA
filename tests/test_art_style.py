@@ -132,6 +132,41 @@ class StylizerTest(unittest.TestCase):
         self.assertNotEqual(cleaned.pixel(10, 10), (255, 255, 255))
         self.assertEqual(cleaned.pixel(12, 12), surface.pixel(12, 12))
 
+    def test_dominant_inks_keep_the_wall_its_own_colour(self) -> None:
+        surface = synthetic_facade()
+        inks = stylize_facade.dominant_inks(surface, 6)
+        self.assertTrue(inks)
+        # The defect being guarded against is green/teal supremacy; a neutral dark
+        # sash ink is legitimate on a brick wall.
+        greenish = [ink for ink in inks if ink[1] > ink[0] and ink[1] > ink[2]]
+        self.assertEqual(greenish, [], 'brick must not acquire a green or teal ink')
+        self.assertTrue(any(ink[0] > ink[1] and ink[0] > ink[2] for ink in inks),
+                        'the wall keeps at least one red-dominant ink')
+
+    def test_dominant_palette_does_not_tint_foliage_into_masonry(self) -> None:
+        surface = synthetic_facade()
+        result, metrics = stylize_facade.stylize(surface, self.profile, self.palette, self.ink, 'dominant')
+        self.assertEqual(metrics['palette_mode'], 'dominant')
+        for x, y in ((20, 10), (6, 30), (40, 55)):
+            red, green, blue = result.pixel(x, y)
+            self.assertGreaterEqual(red, green, f'pixel {x},{y} drifted cool: {result.pixel(x, y)}')
+
+    def test_project_palette_mode_is_rejected_when_unknown(self) -> None:
+        with self.assertRaises(ValueError):
+            stylize_facade.stylize(synthetic_facade(8, 8), self.profile, self.palette, self.ink, 'random')
+
+    def test_exposure_normalization_lifts_a_shadowed_crop(self) -> None:
+        dark = stylize_facade.Surface(16, 16, bytearray([18, 16, 22] * 256))
+        for x in range(16):
+            for y in range(8):
+                dark.put(x, y, (30, 28, 36))
+        lifted = stylize_facade.normalize_exposure(dark)
+        before = sum(stylize_facade.luminance(dark)) / 256
+        after = sum(stylize_facade.luminance(lifted)) / 256
+        self.assertGreater(after, before)
+        flat = stylize_facade.Surface(8, 8, bytearray([90, 90, 90] * 64))
+        self.assertEqual(stylize_facade.normalize_exposure(flat).pixels, flat.pixels)
+
     def test_matrix_shape(self) -> None:
         document = json.loads(PROFILES.read_text(encoding='utf-8'))
         self.assertEqual(set(document['stylizer_variants']), {'B', 'C', 'D'})

@@ -103,8 +103,10 @@ These are artistic judgements, not test output, and they need independent review
    sound for Jackson Ward are gameplay-side and unbuilt.
 6. **Printed graphic design is unbuilt.** No municipal forms, mission notices,
    dialogue portraits or Compromise Map styling exist yet.
-7. **The Python stylizer has only run on synthetic fixtures.** It has not processed
-   a real facade photograph in this pass; the owner's cache is local.
+7. **The stylizer's real-photo sample is small and light overall.** It processed the
+   four cached Church Hill crops described below. Bright trim prints near paper
+   white and halftone multiplies the ink base into several hundred unique values, so
+   the printed result is brighter and more tonal than a strict spot-colour poster.
 8. **World-scale gameplay, performance and visual gates were not run.** The
    provider-neutral harness is present and its available targeted gates pass
    (`--gate assets --gate fixtures`), but the gameplay, performance and visual gates
@@ -113,6 +115,31 @@ These are artistic judgements, not test output, and they need independent review
 9. **Frame-time evidence is single-machine.** One GPU, one run per variant, 96
    samples each. The p95 spread within a variant is larger than the spread between
    variants, so only the draw-call conclusion is treated as robust.
+
+## Facade stylization on real crops
+
+The deterministic stylizer was run on four cached Church Hill facade crops from the
+local asset cache (`godot/station_trial/assets/church_hill_facades/*.png`,
+Mapillary sources attributed in the facade runtime label). Same command as above with
+`tools/stylize_facade.py --input <crop> --output <png> --report <json>`; outputs are in
+`outputs/art_style/facade-stylize/`, which is git-ignored with the rest of the local
+evidence.
+
+The first pass used the shared project ink set and produced a real defect: red brick
+acquired green and teal in its window glass, because foliage and vehicle inks were
+competing for dark pixels. The repair derives each wall's base palette from its own
+dominant colours and keeps only black, paper and the linework ink shared. A second
+defect appeared in shadowed crops: the whole wall collapsed into one muddy tone. The
+repair stretches luminance to the 2nd–98th percentile before quantizing.
+
+Result after both repairs: brick stays brick, cream trim stays cream, sashes stay
+dark, and the openings survive. Measured ink base is 11 colours (8 dominant plus
+black, paper and linework); reported unique output colours range 587–2,764 after the
+halftone screen, with architectural edge coverage 0.12–0.21 of the crop.
+
+This is not proof that the pipeline reconstructs real architecture: the crops are
+rectified wall patches, not whole buildings, and no projection, scale or alignment
+check was performed here.
 
 ## Handoff for the local agent
 
