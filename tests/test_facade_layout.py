@@ -124,7 +124,7 @@ class FacadeLayoutTest(unittest.TestCase):
         row = facade.layout_row(fixture["frontages"], self.rules, fixture["district"])
         self.assertEqual([step["step_m"] for step in row["grade_steps"]], [0.4, -0.7])
         self.assertAlmostEqual(row["relief_m"], 0.7, places=6)
-        self.assertEqual([plan["entrance_elevation_m"] for plan in row["buildings"]],
+        self.assertEqual([plan["grade_m"] for plan in row["buildings"]],
                          [12.0, 12.4, 11.7])
         with self.assertRaises(ValueError):
             facade.layout_row([{"building_id": "no-grade", "width_m": 9.0}],
@@ -138,9 +138,11 @@ class FacadeLayoutTest(unittest.TestCase):
         self.assertEqual([evidence["count"] for evidence in openings[0]["reviewed"]], [2])
         self.assertTrue(all(evidence["source"] == "reviewed"
                             for evidence in openings[0]["reviewed"]))
+        self.assertEqual(row["buildings"][0]["bays"][0]["window_count"], 2)
         self.assertEqual(openings[1]["status"], "unknown")
         self.assertEqual([evidence["bay"] for evidence in openings[1]["unknown"]], [1])
         self.assertTrue(all(evidence["count"] == 0 for evidence in openings[1]["unknown"]))
+        self.assertEqual(row["buildings"][1]["bays"][1]["window_count"], 0)
         self.assertEqual(openings[2]["status"], "inferred")
         self.assertTrue(all(evidence["source"] == "procedural"
                             for evidence in openings[2]["inferred"]))
@@ -155,20 +157,46 @@ class FacadeLayoutTest(unittest.TestCase):
             facade.opening_summary(row["buildings"][2],
                                    [{"bay": 99, "status": "unknown"}])
 
-    def test_row_validator_catches_tampered_party_and_grade_claims(self):
+    def test_row_validator_catches_tampered_claims(self):
         fixture = facade.load_json(FIXTURE)
-        row = facade.layout_row(fixture["frontages"], self.rules, fixture["district"])
+
+        def reload_row():
+            return facade.layout_row(fixture["frontages"], self.rules, fixture["district"])
+
+        row = reload_row()
         row["buildings"][0]["bays"][-1]["side_windows"] = True
         self.assertTrue(any("party wall" in problem
                             for problem in facade.validate_row(row, self.rules)))
-        row = facade.layout_row(fixture["frontages"], self.rules, fixture["district"])
+        row = reload_row()
         row["grade_steps"][0]["step_m"] = 9.0
         self.assertTrue(any("grade steps" in problem
                             for problem in facade.validate_row(row, self.rules)))
-        row = facade.layout_row(fixture["frontages"], self.rules, fixture["district"])
+        row = reload_row()
         row["buildings"][0]["openings"]["reviewed"][0]["source"] = "procedural"
         self.assertTrue(any("reviewed" in problem for problem in facade.validate_layout(
             row["buildings"][0], 9.0, self.rules)))
+        row = reload_row()
+        del row["buildings"][0]["grade_m"]
+        self.assertTrue(any("grade" in problem for problem in facade.validate_row(row, self.rules)))
+        row = reload_row()
+        row["buildings"][1] = "broken"
+        self.assertTrue(any("plan object" in problem
+                            for problem in facade.validate_row(row, self.rules)))
+        row = reload_row()
+        row["relief_m"] = 99.0
+        self.assertTrue(any("relief" in problem for problem in facade.validate_row(row, self.rules)))
+        row = reload_row()
+        row["party_walls"][0]["left"] = "wrong"
+        self.assertTrue(any("identities" in problem
+                            for problem in facade.validate_row(row, self.rules)))
+        row = reload_row()
+        row["buildings"][1]["openings"]["inferred"][0]["status"] = "reviewed"
+        self.assertTrue(any("inferred" in problem for problem in facade.validate_layout(
+            row["buildings"][1], row["buildings"][1]["width_m"], self.rules)))
+        row = reload_row()
+        row["buildings"][0]["bays"][0]["window_count"] = 9
+        self.assertTrue(any("window_count" in problem for problem in facade.validate_layout(
+            row["buildings"][0], row["buildings"][0]["width_m"], self.rules)))
 
 
 if __name__ == "__main__":

@@ -187,6 +187,8 @@ def opening_summary(plan, evidence):
             inferred.append({**row, "source": "inferred"})
         else:
             unknown.append({**row, "source": "unknown"})
+    for row in reviewed + inferred + unknown:
+        plan["bays"][row["bay"]]["window_count"] = row["count"]
     if len(reviewed) == len(plan["bays"]):
         status = "reviewed"
     elif reviewed:
@@ -225,7 +227,6 @@ def layout_row(frontages, rules, district):
         plan = layout(width, rules, building_id, district,
                       shared_left=index > 0, shared_right=index < len(frontages) - 1)
         plan["grade_m"] = round(float(grade), 6)
-        plan["entrance_elevation_m"] = round(float(grade), 6)
         plan["openings"] = opening_summary(plan, frontage.get("openings", []))
         if plan["openings"]["unknown"]:
             warnings.append(f"{building_id}: uncertain_openings")
@@ -257,6 +258,8 @@ def validate_layout(plan, width_m, rules):
     bays = plan.get("bays")
     if not isinstance(bays, list) or not bays:
         return ["a plan needs at least one bay"]
+    if any(not isinstance(bay, dict) for bay in bays):
+        return ["every bay must be an object"]
     if plan.get("bay_count") != len(bays):
         problems.append("bay_count must match the bay list")
     total = sum(bay["width_m"] for bay in bays)
@@ -277,64 +280,122 @@ def validate_layout(plan, width_m, rules):
         problems.append("provenance.source must record procedural generation")
     openings = plan.get("openings")
     if openings is not None:
-        if not isinstance(openings, dict) or openings.get("status") not in (
-                "reviewed", "partial", "inferred", "unknown"):
-            problems.append("openings must carry a known status")
+        if not isinstance(openings, dict):
+            problems.append("openings must be an object")
         else:
-            rows = [row for group in ("reviewed", "inferred", "unknown")
-                    for row in openings.get(group, [])]
-            if any(not isinstance(row, dict) or not isinstance(row.get("bay"), int)
-                   for row in rows):
-                problems.append("opening rows must name a bay")
-            elif sorted(row["bay"] for row in rows) != list(range(len(bays))):
-                problems.append("openings must classify every bay exactly once")
-            if any(not isinstance(row, dict) or row.get("status") != "reviewed"
-                   or row.get("source") != "reviewed"
-                   for row in openings.get("reviewed", [])):
-                problems.append("reviewed openings need reviewed evidence")
-            if any(not isinstance(row, dict) or row.get("status") != "unknown"
-                   or row.get("count") != 0
-                   for row in openings.get("unknown", [])):
-                problems.append("unknown openings cannot assert a count")
+            groups = {"reviewed": openings.get("reviewed", []),
+                      "inferred": openings.get("inferred", []),
+                      "unknown": openings.get("unknown", [])}
+            if any(not isinstance(rows, list) for rows in groups.values()):
+                problems.append("opening groups must be lists")
+            else:
+                rows = []
+                for group, group_rows in groups.items():
+                    for row in group_rows:
+                        if not isinstance(row, dict):
+                            problems.append(f"openings.{group} rows must be objects")
+                            continue
+                        rows.append(row)
+                        if row.get("status") != group:
+                            problems.append(f"openings.{group} rows must carry {group} status")
+                        source = row.get("source")
+                        if group == "reviewed" and source != "reviewed":
+                            problems.append("reviewed openings need reviewed evidence")
+                        elif group == "inferred" and source not in ("inferred", "procedural"):
+                            problems.append("inferred openings need inferred or procedural evidence")
+                        elif group == "unknown" and source != "unknown":
+                            problems.append("unknown openings need unknown evidence")
+                        if group == "unknown" and row.get("count") != 0:
+                            problems.append("unknown openings cannot assert a count")
+                if any(not isinstance(row.get("bay"), int) for row in rows):
+                    problems.append("opening rows must name a bay")
+                elif sorted(row["bay"] for row in rows) != list(range(len(bays))):
+                    problems.append("openings must classify every bay exactly once")
+                for row in rows:
+                    bay_index = row.get("bay")
+                    if (isinstance(bay_index, int) and 0 <= bay_index < len(bays)
+                            and bays[bay_index].get("window_count") != row.get("count")):
+                        problems.append("bay window_count must match its opening evidence")
+                        break
+                if groups["reviewed"] and len(groups["reviewed"]) == len(bays):
+                    expected_status = "reviewed"
+                elif groups["reviewed"]:
+                    expected_status = "partial"
+                elif groups["unknown"]:
+                    expected_status = "unknown"
+                else:
+                    expected_status = "inferred"
+                if openings.get("status") != expected_status:
+                    problems.append("openings.status must match the bay evidence")
     return problems
 
 
 def validate_row(row, rules):
-    """Re-check a generated row, including party walls and grade steps."""
+    """Re-check a generated row, including party walls, grades and openings."""
     problems = []
     buildings = row.get("buildings")
     if not isinstance(buildings, list) or not buildings:
         return ["a row needs at least one building"]
     total = 0.0
+    running = 0.0
+    expected_offsets = []
+    grades = []
     for index, plan in enumerate(buildings):
         if not isinstance(plan, dict):
             problems.append(f"building {index} is not a plan object")
+            grades.append(None)
             continue
-        total += plan.get("width_m", 0.0)
-        if not number(plan.get("grade_m")):
+        width = plan.get("width_m")
+        if not number(width) or width <= 0:
+            problems.append(f"building {index} has no positive width")
+            width = 0.0
+        total += width
+        grade = plan.get("grade_m")
+        if not number(grade):
             problems.append(f"building {index} has no finite grade")
-        problems.extend(validate_layout(plan, plan.get("width_m", 0.0), rules))
+        grades.append(grade if number(grade) else None)
+        problems.extend(validate_layout(plan, width, rules))
         bays = plan.get("bays")
         if not isinstance(bays, list) or not bays:
             continue
-        first, last = bays[0], bays[-1]
-        if index > 0 and (not first["party_wall"] or first["side_windows"]):
+        if index > 0 and (not bays[0].get("party_wall") or bays[0].get("side_windows")):
             problems.append(f"building {index} does not treat its left edge as a party wall")
-        if index < len(buildings) - 1 and (not last["party_wall"] or last["side_windows"]):
+        if index < len(buildings) - 1 and (not bays[-1].get("party_wall")
+                                          or bays[-1].get("side_windows")):
             problems.append(f"building {index} does not treat its right edge as a party wall")
+        if index < len(buildings) - 1:
+            running += width
+            expected_offsets.append(round(running, 6))
     if abs(total - row.get("total_width_m", -1.0)) > 1e-6:
         problems.append("row total width does not match the buildings")
-    expected_offsets = []
-    running = 0.0
-    for plan in buildings[:-1]:
-        running += plan["width_m"]
-        expected_offsets.append(round(running, 6))
-    if [wall.get("offset_m") for wall in row.get("party_walls", [])] != expected_offsets:
-        problems.append("party-wall offsets do not match the frontages")
-    expected_steps = [round(buildings[i]["grade_m"] - buildings[i - 1]["grade_m"], 6)
-                      for i in range(1, len(buildings))]
-    if [step.get("step_m") for step in row.get("grade_steps", [])] != expected_steps:
-        problems.append("grade steps do not match the adjacent grades")
+    walls = row.get("party_walls")
+    if not isinstance(walls, list):
+        problems.append("party_walls must be a list")
+    else:
+        expected_ids = [(buildings[i].get("building_id"), buildings[i + 1].get("building_id"))
+                        for i in range(len(buildings) - 1)
+                        if isinstance(buildings[i], dict) and isinstance(buildings[i + 1], dict)]
+        actual_ids = [(wall.get("left"), wall.get("right"))
+                      for wall in walls if isinstance(wall, dict)]
+        if actual_ids != expected_ids:
+            problems.append("party-wall identities do not match the adjacent buildings")
+        if [wall.get("offset_m") for wall in walls if isinstance(wall, dict)] != expected_offsets:
+            problems.append("party-wall offsets do not match the frontages")
+    steps = row.get("grade_steps")
+    if not isinstance(steps, list):
+        problems.append("grade_steps must be a list")
+    else:
+        expected_steps = [round(grades[i] - grades[i - 1], 6) for i in range(1, len(grades))
+                          if grades[i] is not None and grades[i - 1] is not None]
+        actual_steps = [step.get("step_m") for step in steps if isinstance(step, dict)]
+        if actual_steps != expected_steps:
+            problems.append("grade steps do not match the adjacent grades")
+    if grades and all(grade is not None for grade in grades):
+        relief = round(max(grades) - min(grades), 6)
+        if not number(row.get("relief_m")) or abs(row["relief_m"] - relief) > 1e-6:
+            problems.append("row relief does not match the grades")
+    else:
+        problems.append("row relief cannot be checked without every grade")
     return problems
 
 
