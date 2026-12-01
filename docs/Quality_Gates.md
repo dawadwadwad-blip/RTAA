@@ -43,3 +43,11 @@ Never edit shared thresholds or baseline without an explicit rationale and owner
 ## Implementation verification
 
 Eight harness unit tests were executed in a separate Python environment using synthetic fixtures and actual child-process exits. All passed. The GitHub checkout, installed Godot and generated owner-machine scene were unavailable in that environment; no fresh engine, geographic, screenshot or frame benchmark has been claimed. The next backlog item is the owner-machine baseline run.
+
+## Local integration
+
+The harness source follows GitHub PR #27, commit `dfba07e`. On the local Windows branch, the asset checker distinguishes declared generated inputs from missing checked-in resources, run-local temporary directories isolate tests and saves, and skipped GIS tests report blocked. The fixture project is present on the GitHub integration line. The Windows checkout also carries the pinned PR #27 portable fixture project as a standalone Godot project. Checkouts without it report the fixture gate blocked. Captures use a unique output directory per gate invocation, leaving the approved comparison images intact.
+
+The first local baseline candidate completed the full cold and warm route on Windows with OpenGL Compatibility. Cold median, p95 and maximum were 35.535, 40.074 and 235.367 ms. Warm values were 36.213, 41.841 and 113.503 ms. Both laps had four intervals over 100 ms. These are measurements of the current local demo and its recorded scene hash. The candidate remains review-only. [Performance candidate](../outputs/quality-gates/run-cx8sqf2o/performance.json)
+
+Owner-machine checks passed assets, portable fixtures and the geographic fixture groups. The focused population gameplay gate also passed. The fixed-camera gate rendered four comparable views and flagged three for graphics-memory increases. No pixel-change threshold was exceeded. The gate kept its review outcome and retained the existing baseline. [Objective checks](../outputs/quality-gates/run-npri8te_/summary.json) · [Population gate](../outputs/quality-gates/run-6r1lb64n/summary.json) · [Fixed-camera review](../outputs/quality-gates/run-cx8sqf2o/visual.json)

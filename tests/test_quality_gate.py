@@ -48,6 +48,8 @@ class GateTests(unittest.TestCase):
         self.assertIsNone(q.regressions(sample(20), sample(20, 'different')))
 
     def test_visual_change_is_review_not_pass(self):
+        q.write(self.root/'data/visual_regression.json', {'baseline': 'reference'})
+        q.write(self.root/'reference/render-report.json', [])
         def fake(name, args, **kw):
             q.write(Path(args[-1]), {'pass': True, 'reviewed_image_count': 1, 'counts': {'review': 1}})
             return True, {}
@@ -55,6 +57,22 @@ class GateTests(unittest.TestCase):
             self.r.gate_visual()
         self.assertEqual(self.r.rows[0]['status'], 'review')
         self.assertEqual(self.r.rows[0]['subjective'], 'unverified')
+
+    def test_skipped_geo_dependency_is_blocked(self):
+        with patch.object(self.r, 'tests', side_effect=[
+            (True, {'tests_run': 8}),
+            (True, {'tests_run': 6}),
+            (False, {'blocked': True, 'tests_skipped': 3}),
+        ]):
+            self.r.gate_geo()
+        self.assertEqual(self.r.rows[0]['status'], 'blocked')
+
+    def test_missing_visual_baseline_does_not_run_capture(self):
+        q.write(self.root/'data/visual_regression.json', {'baseline': 'missing'})
+        with patch.object(self.r, 'ready', return_value=True), patch.object(self.r, 'py') as run:
+            self.r.gate_visual()
+        run.assert_not_called()
+        self.assertEqual(self.r.rows[0]['status'], 'blocked')
 
     def test_no_tests_cannot_pass(self):
         (self.root/'tests').mkdir()

@@ -82,7 +82,8 @@ class Runner:
         self.env = {k: v for k, v in os.environ.items() if not k.upper().startswith('RVA_')}
         # Fresh isolated saves; never touch a developer's normal game profile.
         self.env.update(APPDATA=str(out/'user'), XDG_DATA_HOME=str(out/'user'), XDG_CONFIG_HOME=str(out/'config'))
-        for p in ('user', 'config'):
+        self.env.update(TEMP=str(out/'tmp'), TMP=str(out/'tmp'), TMPDIR=str(out/'tmp'))
+        for p in ('user', 'config', 'tmp'):
             (out/p).mkdir(parents=True, exist_ok=True)
 
     def add(self, gate, status, reason, action='', **extra):
@@ -108,7 +109,11 @@ class Runner:
         ok, info = self.py(name, ['-m', 'unittest', 'discover', '-s', 'tests', '-p', pattern, '-v'])
         log = (self.out/info['log']).read_text(encoding='utf-8', errors='replace') if (self.out/info['log']).exists() else ''
         count = re.search(r'Ran (\d+) tests?', log)
-        ok = ok and bool(count and int(count.group(1)) > 0) and not re.search(r'skipped=\d+|\bskipped\s+[\'\"]', log)
+        skipped = re.search(r'skipped=(\d+)', log)
+        info['tests_run'] = int(count.group(1)) if count else 0
+        info['tests_skipped'] = int(skipped.group(1)) if skipped else 0
+        info['blocked'] = ok and info['tests_skipped'] > 0
+        ok = ok and info['tests_run'] > 0 and not info['blocked']
         return ok, info
 
     def engine(self, name, project, script, *, render=False, env=None, timeout=180):
@@ -132,6 +137,10 @@ class Runner:
         self.add('assets', 'passed' if ok else 'failed', 'Checked committed resource references; local generated assets are separate.', 'Repair missing committed references; regenerate declared local assets for local gates.' if not ok or missing else '', missing_local=missing, **info)
 
     def gate_fixtures(self):
+        if not (self.root / 'godot/gameplay_core/project.godot').is_file():
+            self.add('fixtures', 'blocked', 'Portable gameplay fixture project is absent from this checkout.',
+                     'Run this gate on the Godot integration branch or a checkout containing gameplay_core.')
+            return
         if not self.ready('fixtures'): return
         result = [self.run('core-import', [self.godot, '--headless', '--path', 'godot/gameplay_core', '--import'], engine=True)]
         if result[0][0]:
@@ -140,7 +149,9 @@ class Runner:
 
     def gate_geo(self):
         results = [self.tests(name, 'test_'+name+'.py') for name in ('richmond_free_drive', 'pilot_contract', 'pilot_building_heights')]
-        self.add('geo', 'passed' if all(x[0] for x in results) else 'failed', 'Road topology, projection controls and building-height fixture tests; not proof of real-world facade accuracy.', 'Fix fixture failures or install existing GIS requirements; validate actual map on owner machine.', steps=[x[1] for x in results])
+        status = ('failed' if any(not ok and not info.get('blocked') for ok, info in results)
+                  else 'blocked' if any(info.get('blocked') for _, info in results) else 'passed')
+        self.add('geo', status, 'Road topology, projection controls and building-height fixture tests; not proof of real-world facade accuracy.', 'Fix fixture failures or install existing GIS requirements; validate actual map on owner machine.', steps=[x[1] for x in results])
 
     def gate_gameplay(self):
         if not self.ready('gameplay', world=True): return
@@ -175,14 +186,22 @@ class Runner:
     def gate_visual(self):
         if not self.ready('visual', world=True, render=True): return
         report = self.out/'visual.json'
-        ok, info = self.py('visual', ['tools/richmond_visual_regression.py', '--render', '--output', str(report)], timeout=1200)
+        config = read(self.root/'data/visual_regression.json')
+        baseline = self.root/config['baseline']
+        if not (baseline/'render-report.json').is_file():
+            self.add('visual', 'blocked', 'Configured visual baseline is missing.',
+                     'Recover the approved fixed-camera baseline on the owner machine.')
+            return
+        candidate = self.root/'outputs/facades/church_hill/quality-gates'/self.out.name
+        ok, info = self.py('visual', ['tools/richmond_visual_regression.py', '--render',
+                                    '--candidate', str(candidate), '--output', str(report)], timeout=1200)
         data = read(report) if report.exists() else {}
         counts = data.get('counts', {})
         if not ok or not data.get('pass') or not data.get('reviewed_image_count'):
             status = 'failed'
         else:
             status = 'review' if counts.get('review') else 'passed'
-        self.add('visual', status, 'Fixed-camera comparison; artistic and geographic resemblance are not automatically verified.', 'Inspect changed/incomparable views using existing visual rules; retain independent visual review.', counts=counts, subjective='unverified', **info)
+        self.add('visual', status, 'Fixed-camera comparison; artistic and geographic resemblance are not automatically verified.', 'Inspect changed/incomparable views using existing visual rules; retain independent visual review.', counts=counts, captures=str(candidate.relative_to(self.root)), subjective='unverified', **info)
 
     def execute(self, gates):
         for gate in gates:
