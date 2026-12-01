@@ -140,6 +140,10 @@ func begin() -> void:
 		"Drive up North 21st from Grace to Broad. Follow Broad east to North 23rd, turn south to Grace, then head west toward 22nd. Park by Birdie's porch and approach on foot. Grace has no prepared driving link between 21st and 22nd.\n\n" + objective())
 
 
+static func retry_available(stage: String, pledged: bool) -> bool:
+	return not pledged and stage in PLEDGE_RETRY_STAGES
+
+
 func talk(id: String) -> void:
 	story.current = "opening_" + id
 	match id:
@@ -158,7 +162,7 @@ func talk(id: String) -> void:
 						story.option("Debrief the first listening visit", choose.bind("opening_debrief"))
 				_:
 					story.text.text += "\n\n" + objective()
-			if not campaign.data.day_one_pledge and campaign.data.opening.stage in PLEDGE_RETRY_STAGES:
+			if retry_available(campaign.data.opening.stage, campaign.data.day_one_pledge):
 				story.option("Make the Day One Pledge on camera", pledge)
 		"bonnet":
 			story.display("Gladys · Battery inspection", "The battery is weak. Birdie's cables will get Gladys moving. Inspect first, collect the cables at her crate, then return here on foot.")

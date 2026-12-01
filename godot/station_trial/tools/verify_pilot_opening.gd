@@ -607,6 +607,14 @@ func state_checks() -> bool:
 			state.free()
 			return false
 		state.free()
+	for stage in ["started", "chosen", "loaded", "delivered"]:
+		if not require(OPENING.retry_available(stage, false) and not OPENING.retry_available(stage, true),
+				"Day One Pledge retry predicate is wrong for " + stage):
+			return false
+	for stage in ["unstarted", "meet", "battery", "inspected", "cables"]:
+		if not require(not OPENING.retry_available(stage, false),
+				"Day One Pledge retry was offered too early at " + stage):
+			return false
 	return true
 
 
