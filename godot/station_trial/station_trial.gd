@@ -336,7 +336,7 @@ func update_camera(amount: float) -> void:
 	camera.look_at(to_global(truck.position + forward * 12.0 + Vector3.UP * 3.6))
 
 
-func add_lighting() -> void:
+func add_lighting() -> WorldEnvironment:
 	var world := WorldEnvironment.new()
 	var atmosphere := Environment.new()
 	var sky := Sky.new()
@@ -363,6 +363,7 @@ func add_lighting() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 85.0
 	add_child(sun)
+	return world
 
 
 func material(color: Color) -> StandardMaterial3D:
@@ -533,3 +534,4 @@ func update_hud() -> void:
 	speedometer.text = "%d mph   ·   %d FPS" % [roundi(absf(speed) * 2.23694), Engine.get_frames_per_second()]
 	if not sun.shadow_enabled:
 		speedometer.text += "   ·   Low"
+

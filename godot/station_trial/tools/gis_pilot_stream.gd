@@ -3,6 +3,8 @@ extends Node3D
 ## Radius-based scene loading. The index stores paths, so packing the world
 ## scene does not load the terrain textures, building meshes or road paths.
 
+signal cell_ready(path: String, layer: Node3D)
+
 @export var cells: Array[Dictionary] = []
 @export var preview_focus := Vector3.ZERO
 @export var load_radius_m := 385.0
@@ -25,6 +27,11 @@ func set_focus(at: Vector3) -> void:
 
 func loaded_paths() -> Array:
 	return _resident.keys()
+
+
+func resident_layer(path: String) -> Node3D:
+	var layer: Variant = _resident.get(path)
+	return layer if layer is Node3D else null
 
 
 func pending_count() -> int:
@@ -138,3 +145,4 @@ func _add(path: String, asset: PackedScene) -> void:
 	var layer := asset.instantiate()
 	add_child(layer)
 	_resident[path] = layer
+	cell_ready.emit(path, layer)

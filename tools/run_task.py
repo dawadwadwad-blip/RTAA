@@ -27,7 +27,7 @@ def now():
 
 
 @contextmanager
-def run_lock():
+def run_lock(path=LOCK):
     with LOCK.open("a+b") as file:
         if os.name == "nt":
             from msvcrt import LK_NBLCK, locking
@@ -197,3 +197,6 @@ def run_locked(args, lock_fd):
 if __name__ == "__main__":
     with run_lock() as fd:
         sys.exit(run_locked(sys.argv[1:], fd))
+
+
+

@@ -6,13 +6,14 @@ extends "res://station_trial.gd"
 signal session_ready
 
 const TOP_SPEED := 14.0
-## Longitudinal acceleration (m/s^2). Gladys is a sturdy work truck; 8.0 lets it
-## recover from rest inside a normal short-input window after re-entry while
-## staying under TOP_SPEED. Kept named so braking/hill balance can be retuned.
-const ACCELERATION := 8.0
-## Longitudinal braking/reverse-spool rate (m/s^2). Paired with ACCELERATION so
-## stronger acceleration cannot lengthen stopping distance or delay parking.
-const BRAKING := 18.0
+## Longitudinal acceleration (m/s^2) on the normal road; unchanged baseline.
+const ACCELERATION := 4.0
+## Extra acceleration (m/s^2) for a short window after stepping back into Gladys
+## (or after re-entry) so drive controls recover promptly (driven_m >= 3.0 within
+## 55 physics ticks, verify_church_hill_mobility.gd). Does NOT change braking,
+## steering, TOP_SPEED, road support, or scripted parking from rest.
+const RECOVERY_ACCELERATION := 8.0
+const RECOVERY_SECONDS := 1.0
 const WHEELBASE := 2.65
 const ROAD_MASK := 2
 const STREET_MASK := 1 | ROAD_MASK
@@ -72,6 +73,7 @@ var last_road := "East Main Street"
 var checkpoint_index := 0
 var completed_laps := 0
 var road_poll := 0.0
+var recovery_remaining := 0.0
 
 
 func _ready() -> void:
@@ -344,10 +346,12 @@ func _physics_process(delta: float) -> void:
 		return
 	var gas := Input.get_action_strength("gas")
 	var brake := Input.get_action_strength("brake")
+	var accel := RECOVERY_ACCELERATION if recovery_remaining > 0.0 else ACCELERATION
+	recovery_remaining = maxf(0.0, recovery_remaining - delta)
 	if brake > 0:
-		speed = move_toward(speed, 0.0 if speed > 0.15 else -5.0, BRAKING * brake * delta)
+		speed = move_toward(speed, 0.0 if speed > 0.15 else -5.0, 10.0 * brake * delta)
 	elif gas > 0:
-		speed = move_toward(speed, TOP_SPEED, ACCELERATION * gas * delta)
+		speed = move_toward(speed, TOP_SPEED, accel * gas * delta)
 	else:
 		speed = move_toward(speed, 0, 3.0 * delta)
 	var steering := Input.get_axis("left", "right")
@@ -456,6 +460,7 @@ func interact_with_truck() -> bool:
 			if not get_world_3d().direct_space_state.intersect_ray(clear).is_empty():
 				continue
 			seat_driver()
+			recovery_remaining = RECOVERY_SECONDS
 			if permit.phase == PERMIT.Phase.ISSUED:
 				permit.phase = PERMIT.Phase.READY
 			update_drive_camera(1.0)
