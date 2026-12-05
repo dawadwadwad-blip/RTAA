@@ -534,4 +534,3 @@ func update_hud() -> void:
 	speedometer.text = "%d mph   ·   %d FPS" % [roundi(absf(speed) * 2.23694), Engine.get_frames_per_second()]
 	if not sun.shadow_enabled:
 		speedometer.text += "   ·   Low"
-

@@ -701,3 +701,5 @@ func update_hud() -> void:
 	speedometer.text = "%s · %d FPS%s" % [pace, Engine.get_frames_per_second(), " · Low" if sun != null and not sun.shadow_enabled else ""]
 	controls.text = ("WASD / arrows  Walk    Right drag  Look    E  Enter truck    R  Reset    F2  Graphics" if on_foot
 		else "WASD / arrows  Drive    S  Brake / reverse    E  Exit when stopped    R  Reset    F2  Graphics")
+
+
