@@ -5,7 +5,7 @@ Start from the repository default branch, `main`. Work on a task branch and cite
 | ID | Status | Work and verification |
 | --- | --- | --- |
 | R-GD-01 | Ready · remote | Compare the portable Work Order lifecycle with the playable campaign ledger. Keep The Pilot's Ren Marlowe campaign and save format authoritative. Add mapping fixtures for saved choice, repeat interaction and relaunch. Run both gameplay-core Godot fixture suites. |
-| R-GD-02 | Ready · remote | Exercise the Freebuff road-state, escort and arrival rules against an additional authored route fixture. Keep integration with Richmond GIS for the owner-machine run. Run `run_systems.gd`. |
+| R-GD-02 | Remote verified · real-map pending | Authored closure route fixture and `run_systems.gd` checks cover a road closure before arrival, a rejected wrong arrival point and one valid completion. Real-map integration remains owner-machine work. Run `run_systems.gd`. |
 | R-GD-03 | Ready · remote | Add façade layout fixtures for adjacent bays, differing grades and uncertain opening inference. Run `test_facade_layout.py`. Real-world street imagery and Godot screenshots require local validation. |
 | R-GD-04 | Ready · remote | Extend project checks to classify declared GIS and bake dependencies separately from missing checked-in assets. Run `test_godot_project_check.py`. |
 | R-GD-05 | Depends on R-GD-01 | Wire one reviewed portable work-order adapter into the playable Godot scene. Owner-machine replay must verify migration, both choices, restore and movement. |

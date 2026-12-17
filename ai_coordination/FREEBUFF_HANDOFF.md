@@ -3,6 +3,20 @@
 **Agent:** Freebuff (Codebuff agent harness), cloud worktree without laptop access.
 **Godot available remotely:** 4.7.2 stable, downloaded to `/tmp` (not committed). Set `GODOT=/path/to/godot` to enable engine tests.
 
+## Iteration 15 — R-GD-02 closure route fixture
+
+Branch `freebuff/r-gd-02-route-closure`, cut from `main` (`47cc962`), separate from the R-GD-04 checker commit.
+
+- Checked the existing fixtures first: `road_segments.json` covers three road-state segments, and the shipped `M15` escort already covers gates, missed gates and in-band/out-of-band arrival. Added one new authored fixture, `godot/gameplay_core/tests/fixtures/road_closure_route.json`, containing a three-segment road graph, a closure at `j_closure_split`, a valid bypass segment, a wrong arrival point at 90 m and a complete escort mission from 10 m to 120 m.
+- Extended `godot/gameplay_core/tests/run_systems.gd` with `closure_route_tests()` (19 checks). The closure is armed, waits for its junction, lands before arrival and blocks cars, foot and both directions, while the bypass stays open. The escort clears the gate at 60 m but does not arrive or complete at the 90 m wrong arrival point, cannot file there, then completes on the valid route at 120 m and files exactly once.
+- No traffic integration code was touched. No merge.
+
+Verification (Godot 4.7.2 headless, Linux binary under `/tmp/godot472`, not committed):
+
+- `Godot_v4.7.2-stable_linux.x86_64 --headless --path godot/gameplay_core --script res://tests/run_systems.gd` → exit 0, **286 checks, 0 failures** (267 before, 19 new closure-route checks).
+
+Real-map validation remains pending on the owner machine: the fixture is synthetic, and no Richmond GIS export, rendered scene or traffic integration was exercised.
+
 ## Iteration 12 — traffic and pedestrians
 
 Branch `freebuff/rva-traffic-pedestrians`, checkpoint `83d7ebd`.
