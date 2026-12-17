@@ -51,3 +51,9 @@ Never edit shared thresholds or baseline without an explicit rationale and owner
 ## Verification status
 
 A fresh Codex Cloud checkout passed the harness unit tests and the assets, Godot fixture and geographic fixture gates. The local gameplay, performance and visual gates require the separately prepared Church Hill demo. Complete the owner-machine baseline run in the [remote queue](Remote_Development_Queue.md#required-quality-gate-workflow).
+
+## Checkpoint evidence template
+
+For every task record task ID, base and resulting commit, branch, changed paths, environment (Godot/Python and hardware for rendered tests), exact commands, exit codes, report paths, selected/omitted gates, failures and repair attempts, and next action. Distinguish source inspection, headless fixture pass, real-map integration pass, rendered visual review and owner gameplay acceptance. Never infer a later tier from an earlier one.
+
+For performance comparisons record route, resolution/render settings, machine/GPU, cold/warm conditions and measured frame-time statistics; use existing approved thresholds only. For facade review retain matched camera/reference provenance and assess silhouette, openings, depth and recognizability, not pixel similarity alone. Keep private/local assets and full logs out of Git. Record compact results in DEV_STATE.md or the relevant task card; link existing reports rather than duplicating them.
