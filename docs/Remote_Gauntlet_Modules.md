@@ -167,8 +167,8 @@ Integration: feed the graph from the pilot street export (`tools/pilot_street_gr
 
 Parses `project.godot`, every committed `.tscn`/`.tres` `ext_resource path=` and every `res://` literal in `.gd` files, then resolves each path.
 
-- **Defect** → exit 1: a committed file references something that is not in the repository.
-- **Expected absence** → warning: paths under `godot/station_trial/assets/` (exports, `.glb`, `route.json`) plus `assets/`, which are produced locally and gitignored.
+- **Defect** → exit 1: a committed file references something that is not in the repository. These are listed in `missing_checked_in_assets` with their owning file.
+- **Declared local dependency** → warning, grouped by kind in `local_dependencies`: `gis` (`rva_gis/`, `route.json`), `bake` (`church_hill_facades/`), `generated` (`pilot_work_orders_data.gd`), `export` (`richmond_free_drive/`, `shockoe.glb`, audit renders), `reports` (declared local report outputs) and `local` for caller-supplied prefixes. These are expected absences, not defects.
 - A logic project with no scenes legitimately has no `run/main_scene`; that is not a defect.
 
 Report: `reports/godot_project_check.json`. Options: `--project DIR` (repeatable), `--local-prefix PREFIX`.

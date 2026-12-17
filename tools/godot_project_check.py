@@ -14,13 +14,24 @@ RES_LITERAL = re.compile(r'"(res://[^"]+)"')
 MAIN_SCENE = re.compile(r'^run/main_scene="([^"]+)"$', re.MULTILINE)
 FEATURES = re.compile(r"^config/features=PackedStringArray\(([^)]*)\)", re.MULTILINE)
 
-## Files under these prefixes are produced locally (exports, Blender output) and
-## are intentionally absent from the repository. They are warnings, not defects.
-DEFAULT_LOCAL_PREFIXES = (
-    "assets/rva_gis/", "assets/church_hill_facades/",
-    "audit_renders/", "../../outputs/richmond_free_drive/",
-    "assets/route.json", "assets/shockoe.glb", "pilot_work_orders_data.gd",
+## Files under these prefixes are produced locally (GIS exports, facade bakes,
+## report outputs) and are intentionally absent from the repository. They are
+## declared dependencies, not missing checked-in assets.
+DEFAULT_LOCAL_DEPENDENCIES = {
+    "gis": ("assets/rva_gis/", "assets/route.json"),
+    "bake": ("assets/church_hill_facades/",),
+    "generated": ("pilot_work_orders_data.gd",),
+    "export": ("../../outputs/richmond_free_drive/", "audit_renders/", "assets/shockoe.glb"),
+    "reports": (
+        "../../outputs/autumn_campaign/report.json",
+        "../../outputs/traffic_sim/report.json",
+        "../../outputs/traffic_sim/scene_report.json",
+    ),
+}
+DEFAULT_LOCAL_PREFIXES = tuple(
+    prefix for prefixes in DEFAULT_LOCAL_DEPENDENCIES.values() for prefix in prefixes
 )
+LOCAL_DEPENDENCY_KINDS = ("gis", "bake", "generated", "export", "reports", "local")
 SKIP_PARTS = {".godot"}
 SOURCE_SUFFIXES = (".tscn", ".tres", ".gd")
 
@@ -46,6 +57,17 @@ def references(path):
     return sorted(set(pattern.findall(text)))
 
 
+def local_dependency_kind(relative, repo_relative, local_prefixes):
+    """Classify an absent reference as a declared local dependency, if it is one."""
+    candidates = (relative, repo_relative)
+    for kind, prefixes in DEFAULT_LOCAL_DEPENDENCIES.items():
+        if any(candidate.startswith(prefix) for candidate in candidates for prefix in prefixes):
+            return kind
+    if any(candidate.startswith(prefix) for candidate in candidates for prefix in local_prefixes):
+        return "local"
+    return ""
+
+
 def project_sources(project_directory):
     found = []
     for suffix in SOURCE_SUFFIXES:
@@ -64,6 +86,8 @@ def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
         "files_checked": 0,
         "references_checked": 0,
         "missing_local_assets": [],
+        "local_dependencies": {kind: [] for kind in LOCAL_DEPENDENCY_KINDS},
+        "missing_checked_in_assets": [],
         "problems": [],
     }
     if not project_file.is_file():
@@ -92,12 +116,15 @@ def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
             if target.exists():
                 continue
             repo_relative = target.relative_to(ROOT).as_posix() if target.is_relative_to(ROOT) else relative
-            candidates = (relative, repo_relative)
-            if any(candidate.startswith(prefix) for candidate in candidates for prefix in local_prefixes):
+            kind = local_dependency_kind(relative, repo_relative, local_prefixes)
+            if kind:
                 if relative not in result["missing_local_assets"]:
                     result["missing_local_assets"].append(relative)
+                if relative not in result["local_dependencies"][kind]:
+                    result["local_dependencies"][kind].append(relative)
             else:
                 owner = path.relative_to(project_directory).as_posix()
+                result["missing_checked_in_assets"].append({"owner": owner, "reference": reference})
                 result["problems"].append(f"{owner} references a missing file: {reference}")
     return result
 
@@ -127,8 +154,11 @@ def main():
     for result in results:
         print(f"{result['project']}: {result['files_checked']} files, "
               f"{result['references_checked']} references")
-        for asset in result["missing_local_assets"]:
-            print(f"  local-only asset absent (expected): {asset}")
+        for kind in LOCAL_DEPENDENCY_KINDS:
+            for asset in result["local_dependencies"][kind]:
+                print(f"  local {kind} dependency absent (expected): {asset}")
+        for missing in result["missing_checked_in_assets"]:
+            print(f"  missing checked-in asset: {missing['reference']} ({missing['owner']})")
         for problem in result["problems"]:
             print("FAIL: " + problem)
             problems += 1
@@ -136,7 +166,7 @@ def main():
     write_json(Path(args.report), {
         "projects": results,
         "problem_count": problems,
-        "note": "local-only assets are listed as expected absences, not defects",
+        "note": "declared local dependencies are expected absences; missing_checked_in_assets are defects",
     })
     if problems:
         print(f"{problems} broken reference(s).", file=sys.stderr)

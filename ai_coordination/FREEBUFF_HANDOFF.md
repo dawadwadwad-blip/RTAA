@@ -3,6 +3,25 @@
 **Agent:** Freebuff (Codebuff agent harness), cloud worktree without laptop access.
 **Godot available remotely:** 4.7.2 stable, downloaded to `/tmp` (not committed). Set `GODOT=/path/to/godot` to enable engine tests.
 
+## Iteration 14 — R-GD-04 project check categories
+
+Branch `freebuff/194d52b2fe1c7f972eff4336`.
+
+- Extended `tools/godot_project_check.py` to classify declared local dependencies in `local_dependencies` (`gis`, `bake`, `generated`, `export`, `reports` and caller `local`) and list broken committed references in `missing_checked_in_assets` (owner and reference). Existing fields such as `missing_local_assets` and `problems`, the report schema, and exit codes 0/1/3 stay compatible.
+- Used the existing local dependency declarations plus the three report output paths already declared by the autumn and traffic fixtures; no broad ignore prefix was added.
+- Added fixture projects under `tests/fixtures/godot_project_check/` for a complete project, a missing GIS export, a missing façade bake and a typo in a checked-in resource path. The typo fixture is still reported as a failure and exits 1.
+- Updated the sample report at `reports/godot_project_check.json`, the module documentation and the remote queue status.
+
+Verification (this environment has `python3`, not `python`; equivalent commands were run with `python3`):
+
+- `python3 -m unittest discover -s tests -p test_godot_project_check.py -v` → exit 0, 14 tests OK (9 before, 5 fixture/CLI tests added).
+- `python3 tools/godot_project_check.py` → exit 0, PASS: 2 project(s), 0 problems; local GIS, bake, generated, export and report dependencies listed separately.
+- `python3 tools/quality_gate.py --gate assets` → exit 0, `assets` passed; report at `outputs/quality-gates/run-sphznfsc/summary.json`.
+- `python3 -m unittest discover -s tests -p test_quality_gate.py` → exit 0, 25 tests OK.
+- `python3 tools/godot_project_check.py --project tests/fixtures/godot_project_check/typo_checked_in_path` → confirmed by CLI unit test: exit 1, 1 problem referencing `res://data/entery.json`.
+
+Local GIS, façade bake and rendered assets are still absent here; no playable scene, Godot engine suite or owner-machine validation was run or implied. No gameplay or local build evidence changed.
+
 ## Iteration 12 — traffic and pedestrians
 
 Branch `freebuff/rva-traffic-pedestrians`, checkpoint `83d7ebd`.
