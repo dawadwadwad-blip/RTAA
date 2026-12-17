@@ -41,3 +41,8 @@ Before opening the playable project, run `python tools/compile_pilot_work_orders
 The source checkout includes lightweight art and source fixtures. The full Richmond scene requires the separately prepared offline GIS bundle and generated bake. These are excluded from GitHub along with photos, caches and packaged builds. Report any test requiring these dependencies as local-only.
 
 The UE5 plugin under `Plugins/RVACivic` and the Unreal audit and integration references are legacy. Mara Bell’s earlier campaign and v2 mission records are legacy design and fixture references. See the [legacy index](docs/Legacy_Unreal.md) for both.
+
+## Resume in a fresh AI conversation
+
+Read [AGENTS.md](AGENTS.md), the quick resume in [DEV_STATE.md](DEV_STATE.md), and the [remote queue](docs/Remote_Development_Queue.md). Check recent commits, active branches and agent ownership; select the highest-priority unblocked task. Read only relevant architecture/story/source files, implement a bounded change, run applicable quality gates, checkpoint and update the existing state/queue. Continue independently within the zero-additional-cost budget; ask the owner only for consequential decisions, genuine blockers or visual/gameplay acceptance. Do not restart the project or infer local validation from remote fixtures.
+

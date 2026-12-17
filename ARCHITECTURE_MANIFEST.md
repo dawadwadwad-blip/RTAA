@@ -70,3 +70,9 @@ Copy [Plugins/RVACivic](Plugins/RVACivic) into the UE5 C++ project and enable it
 ### Verification gate
 
 Compile the plugin with UnrealBuildTool and UnrealHeaderTool in the target editor version. In PIE, cross the reputation and enforcement thresholds on two Runtime Data Layers. Verify a slow and a fast Chaos vehicle, an attached paint marker, a repaired pothole, a towable that releases after five seconds, a compost burst with an occluding wall and effect cleanup on pawn destruction. The standalone tests compile the policy calculations and check their numeric gates. The editor build and physics behavior require that PIE run.
+
+## Integration guardrails
+
+Keep station_trial as the production scene/save authority and gameplay_core as the portable fixture boundary. Integrate one bounded adapter at a time; preserve existing save compatibility, player controls and offline startup. Use opt-in/default-off switches for experimental runtime integration when practical, and keep rollback paths. Avoid parallel writers to shared scenes, campaign state or generated assets.
+
+For visual work, validate geometry and provenance before scaling; prefer reusable architectural components, measured LOD/instancing and cached offline assets. Preserve collision and navigation independently of experimental visual meshes. The current art direction is authoritative; GTA III is a minimum fidelity reference, not a requirement to imitate its style. No additional paid dependencies.

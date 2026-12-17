@@ -1,5 +1,14 @@
 # RVA development state
 
+## Quick resume (documentation audit, 2026-12-17)
+
+- Active: Godot 4.7.2, offline station_trial; The Pilot story and production v4 save are authoritative. Scope: Church Hill/Shockoe; no expansion without owner review.
+- Last recorded owner checkpoint: 15841d96efade20ea8e90eb5fe2daf375fb2041a. This is historical evidence, not a fresh local run.
+- Playable: driving, walking, saved route choices, contacts and work orders. Portable Autumn, traffic, art and set-piece systems exist separately; production integration is not established by fixture tests.
+- Critical gaps: real-map traffic/pedestrian integration, held-out facade reconstruction (zero usable results in the recorded 40-building study), local visual/performance baseline and campaign integration.
+- Next: check current branches/ownership, then choose from the remote queue. Suggested parallel priorities: bounded traffic integration preparation, facade layout tests, and owner-machine baseline/visual review. Do not claim local acceptance without local assets and evidence.
+- No new game tests or owner-machine checks were run for this documentation update. Reconcile subsequent commits and handoffs before acting.
+
 ## Engine and source
 
 Godot 4.7.2 is authoritative. The playable project is `godot/station_trial/project.godot`. It starts at `pilot_start.tscn` and loads the offline Richmond Free Drive scene from a prepared GIS build. The current art target is late PS2 to early PS3, with geographically recognizable individual façades and rooflines. See [The Pilot](docs/RVA_PILOT_STORY.md) and the [screen-printed Richmond experiment](docs/Richmond_Screen_Print_Experiment.md).

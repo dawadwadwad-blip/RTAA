@@ -36,3 +36,11 @@ All new cards follow [Quality Gates](Quality_Gates.md). Before marking a task co
 | R-QG-01 | Verified in Codex Cloud | The harness unit tests and remote assets, fixtures and geo gates passed with Godot 4.7.2 and the pinned GIS requirements. Repeat these checks for future integration changes. |
 | R-QG-02 | Owner-machine · pending | On unchanged verified Church Hill demo, run `python tools/quality_gate.py --profile local --record-baseline`; review screenshot and route evidence; explicitly approve performance baseline before promotion. Run local comparison again. |
 | R-QG-03 | Ready · remote | Freebuff: select next unblocked remote card; run applicable targeted gates and task tests, repair/retest, checkpoint and record pending local gates. Repeat until blocked or quota reached. |
+
+## Selection and ownership
+
+Suggested priority (reconcile against current branches before claiming): unblock the playable baseline (R-QG-02/R-GD-06), advance bounded traffic integration (R-TR-02), and improve facade evidence/layout (R-GD-03/R-GD-07). These can proceed independently if paths and local output trees do not overlap. R-TR-02 remains owner-machine acceptance work; source-only adapter preparation may be split into a bounded remote card with deterministic fixtures, a default-off integration path where appropriate, and explicit pending real-map checks. Do not relabel it complete on fixture evidence.
+
+Next, prioritize production work-order integration (R-GD-01 then R-GD-05) and Autumn integration over adding more disconnected prototypes. ART-03 is conditional on measured ART-02 cost, regardless of its existing Ready label.
+
+For each claimed card record: ID, status, agent/branch, base commit, owned paths, dependencies, acceptance criteria, exact commands, results/report path, checkpoint commit, remaining local checks and next action. Use ready / claimed / blocked / remote verified / owner review pending / accepted; preserve historical statuses and evidence. Release ownership at checkpoint or quota exhaustion. Never duplicate another agent's active work.
