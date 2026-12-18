@@ -31,9 +31,10 @@ func _initialize() -> void:
 	block_tests()
 	tail_tests()
 	road_tests()
+	closure_route_tests()
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
-		print("PASS: slice sequencing, Hill Climb hauling and authored road states.")
+		print("PASS: slice sequencing, Hill Climb hauling and authored road and route states.")
 	quit(0 if failures == 0 else 1)
 
 
@@ -883,3 +884,85 @@ func road_tests() -> void:
 	check("road: rejects an unknown state in a save",
 		not restored.restore({"states": {"seg_main_east_1": "party_time"}, "pending": {}}))
 	check("road: a rejected save keeps the graph", restored.state("seg_main_east_1") == "closed")
+
+
+func closure_route_tests() -> void:
+	var fixture = Catalog.load_json(FIXTURES + "/road_closure_route.json")
+	check("closure route: the authored fixture loads",
+		fixture is Dictionary and bool(fixture.get("fixture", false)))
+	if not fixture is Dictionary:
+		return
+	var mission: Dictionary = fixture["escort"]
+	check("closure route: the escort mission validates", Catalog.validate(mission).is_empty())
+
+	var graph := {"segments": fixture["segments"]}
+	var road = RoadState.new()
+	check("closure route: the authored segments configure",
+		road.configure(graph) and road.segment_ids().size() == 3)
+	var closure: Dictionary = fixture["closure"]
+	var closed_segment := String(closure["segment"])
+	var valid_segment := String(closure["valid_segment"])
+	check("closure route: the closed approach starts open",
+		road.state(closed_segment) == "normal" and road.allows(closed_segment, "car")
+			and road.traversable(closed_segment, true))
+	check("closure route: the bypass starts open",
+		road.state(valid_segment) == "normal" and road.allows(valid_segment, "car")
+			and road.traversable(valid_segment, true))
+
+	check("closure route: closing the approach arms at its junction",
+		road.set_state(closed_segment, String(closure["state"]))
+			and road.pending_state(closed_segment) == "closed")
+	check("closure route: the closure is not applied before the junction",
+		road.state(closed_segment) == "normal")
+	check("closure route: a foreign junction applies nothing",
+		road.commit("j_trailer_yard") == 0)
+	check("closure route: the closure lands before arrival",
+		road.commit(String(closure["junction"])) == 1
+			and road.state(closed_segment) == "closed")
+	check("closure route: the closed approach refuses every mode and direction",
+		not road.allows(closed_segment, "car") and not road.allows(closed_segment, "foot")
+			and not road.traversable(closed_segment, true)
+			and not road.traversable(closed_segment, false))
+	check("closure route: the bypass stays open for the valid route",
+		road.state(valid_segment) == "normal" and road.allows(valid_segment, "car")
+			and road.traversable(valid_segment, true))
+
+	var campaign = CampaignState.new()
+	var order = WorkOrder.new()
+	check("closure route: the escort begins on the authored route",
+		order.begin(mission, campaign) and order.select_method("Kind")
+			and order.acquire_tail("closure_route_load", 0.0, 0.0, 0.0))
+
+	var wrong_arrival := float(fixture["wrong_arrival"]["along_m"])
+	while float(order.snapshot()["convoy_along_m"]) + 0.000001 < wrong_arrival:
+		var convoy := float(order.snapshot()["convoy_along_m"])
+		var next := minf(convoy + 5.0 * 0.5, wrong_arrival)
+		var delta := (next - convoy) / 5.0
+		order.advance_tail(next - 10.0, 0.0, 5.0, delta)
+	var wrong: Dictionary = order.snapshot()
+	check("closure route: the yard gate is observed before the wrong arrival point",
+		int(wrong["gates_cleared"]) == 1 and absf(float(wrong["convoy_along_m"]) - wrong_arrival) < 0.000001)
+	check("closure route: the wrong arrival point does not complete the escort",
+		not bool(wrong["destination_reached"]) and order.phase_name() == "WORKING"
+			and not order.objectives_met())
+	check("closure route: an unfinished escort cannot file at the wrong point",
+		not order.file(campaign, {"helped_households": 1}) and not campaign.is_resolved("R-GD-02"))
+
+	while float(order.snapshot()["convoy_along_m"]) + 0.000001 < 120.0:
+		var convoy := float(order.snapshot()["convoy_along_m"])
+		var next := minf(convoy + 5.0 * 0.5, 120.0)
+		var delta := (next - convoy) / 5.0
+		order.advance_tail(next - 10.0, 0.0, 5.0, delta)
+	var valid: Dictionary = order.snapshot()
+	check("closure route: the valid route arrives and completes once",
+		bool(valid["destination_reached"]) and order.phase_name() == "COMPLETE"
+			and order.objectives_met() and int(valid["gates_cleared"]) == 1)
+	check("closure route: the closure remains authoritative after arrival",
+		road.state(closed_segment) == "closed" and road.state(valid_segment) == "normal")
+	check("closure route: the valid completion files once",
+		order.file(campaign, {"helped_households": 1}) and campaign.is_resolved("R-GD-02")
+			and campaign.completed_work_orders == 1
+			and not order.file(campaign, {"helped_households": 1}))
+	check("closure route: a second completion does not file again",
+		campaign.completed_work_orders == 1
+			and not WorkOrder.new().file(campaign, {"helped_households": 1}))

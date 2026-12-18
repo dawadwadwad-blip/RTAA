@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "fixture": true,
+  "label": "SYNTHETIC TEST FIXTURE — authored escort route with a road closure before arrival and a wrong arrival point. Not the pilot street graph.",
+  "segments": [
+    {"id": "seg_water_street", "junction": "j_closure_split", "state": "normal"},
+    {"id": "seg_bypass_lane", "junction": "j_closure_split", "state": "normal"},
+    {"id": "seg_trailer_approach", "junction": "j_trailer_yard", "state": "normal"}
+  ],
+  "closure": {
+    "segment": "seg_water_street",
+    "junction": "j_closure_split",
+    "state": "closed",
+    "valid_segment": "seg_bypass_lane"
+  },
+  "wrong_arrival": {"along_m": 90.0},
+  "escort": {
+    "schema_version": 1,
+    "mission_id": "R-GD-02",
+    "title": "Authored closure route fixture",
+    "district": "Shockoe Bottom",
+    "verb": "tail",
+    "offered_methods": ["Kind"],
+    "depends_on": [],
+    "zone": {
+      "id": "closure_route_corridor",
+      "shape": "corridor",
+      "from_along_m": 0.0,
+      "to_along_m": 120.0,
+      "center_lateral_m": 0.0,
+      "half_width_m": 4.0,
+      "degraded_half_width_m": 2.0,
+      "requires_vest": true,
+      "requires_cones": true
+    },
+    "objectives": [
+      {"id": "pick_up_the_load", "kind": "acquire_tail", "target": "closure_route_load"},
+      {"id": "observe_the_yard_gate", "kind": "tail_gate", "gate": "gate_yard"},
+      {"id": "arrive_at_the_trailer", "kind": "tail_destination"}
+    ],
+    "verb_config": {
+      "direction": "ascending_along",
+      "spawn_along_m": 0.0,
+      "stop_speed_mps": 0.8,
+      "convoy_speed_mps": 5.0,
+      "max_tail_speed_mps": 10.0,
+      "lost_wait_s": 4.0,
+      "min_gap_m": 5.0,
+      "max_gap_m": 20.0,
+      "acquire_lateral_m": 2.5,
+      "target": {"id": "closure_route_load", "along_m": 10.0, "lateral_m": 0.0},
+      "gates": [
+        {"id": "gate_yard", "along_m": 60.0}
+      ],
+      "destination": {"along_m": 120.0}
+    }
+  }
+}
