@@ -3,6 +3,25 @@
 **Agent:** Freebuff (Codebuff agent harness), cloud worktree without laptop access.
 **Godot available remotely:** 4.7.2 stable, downloaded to `/tmp` (not committed). Set `GODOT=/path/to/godot` to enable engine tests.
 
+## Iteration 14 — SP-03 Birdie production slice
+
+Branch `freebuff/sp03-birdie-house`, cut fresh from `main` (`47cc962`). Implements Miss Birdie's House only; no traffic, façade, map or other set-piece changes.
+
+- Traced the Pilot outcome path: `pilot_campaign.gd` writes one version-4 `"pilot"` state into the ConfigFile save, validates the full candidate in `persist()`, and marks one-time effects in `events` (for example `commit_outcome` uses `franklin_bay`). `RVASetPieceLedger.record(receipt, mutually_exclusive_ids)` is the existing one-payout receipt/effect path.
+- Added `godot/station_trial/pilot_birdie.gd`, a Birdie-only adapter. It accepts only a complete `rva-setpiece-receipt/1` receipt for `setpiece_birdie` with an authored decision/outcome and completed required objectives. It applies the receipt's authored effects through the same ledger buckets once (ledger payload matches `RVASetPieceLedger.save()`), updates campaign Trust/Scandal/calendar, and rejects duplicate or conflicting outcomes without changing state or bytes.
+- `pilot_campaign.gd` now keeps the receipt/ledger in the authoritative version-4 Pilot save under the optional `setpieces` field. Existing version-4 saves without the field load unchanged and receive an empty ledger default in memory. No version bump, no parallel campaign save. `pilot_birdie.gd` is included in the Windows package script list.
+- Made `rva_setpiece_birdie.gd` and `rva_setpiece_ledger.gd` loadable from the production project for the production test (relative core preload, no class-name dependency in the ledger) with no behavior change.
+- Added `godot/station_trial/tools/verify_pilot_birdie.gd`: deterministic end-to-end interaction through Birdie's public methods and the real `pilot_profiles.gd`/`pilot_campaign.gd` save path. Covers all three outcomes in separate temporary profiles, premature/incomplete/failed/foreign receipts, duplicate and conflicting outcomes on fresh reloaded instances, byte-identical rejection, and an existing version-4 save without the new field still loading and accepting a Birdie outcome while preserving its legacy bay outcome.
+
+Verification:
+
+- `godot --headless --path godot/station_trial --script res://tools/verify_pilot_birdie.gd` — 70 checks, 0 failures; exit 0. Report: `outputs/sp03_birdie/report.json`.
+- `python tools/quality_gate.py --gate setpieces --gate campaign` — exit 0; setpieces passed (87 checks, 6 playthroughs, all three prototypes), campaign passed. Note: a fresh worktree needs `godot --headless --path godot/gameplay_core --import` once before the setpieces gate, as the class cache is local and untracked.
+- `python -m unittest discover -s tests -p test_quality_gate.py -v` — 25 tests OK.
+- `python tools/compile_pilot_work_orders.py` generated the gitignored `godot/station_trial/pilot_work_orders_data.gd` needed to load `pilot_campaign.gd` locally.
+
+Not verified: no rendered frame, no real-map GIS build or playthrough; the Birdie scene is not yet placed in the production Richmond world, and its sound/tone/feel remain owner-machine work. Balance values were reused unchanged, not rebalanced.
+
 ## Iteration 12 — traffic and pedestrians
 
 Branch `freebuff/rva-traffic-pedestrians`, checkpoint `83d7ebd`.
@@ -46,7 +65,8 @@ Verification (Godot 4.7.2, headless): `python3 -m unittest discover -s tests -p 
 
 | Item | Value |
 | --- | --- |
-| Iteration 13 (this work) | `freebuff/signature-setpieces` — three playable set-piece prototypes, shared core, ledger and `setpieces` gate |
+| Iteration 14 (this work) | `freebuff/sp03-birdie-house` @ `627bc69` — Birdie-only production adapter, version-4 Pilot save receipt/ledger field and 70-check end-to-end test |
+| Iteration 13 | `freebuff/signature-setpieces` — three playable set-piece prototypes, shared core, ledger and `setpieces` gate |
 | GitHub starting checkpoint | `codex/godot-station-trial` @ `f6829d9` (most advanced branch at the time; `main` is `1c2e448`) |
 | Iteration 1 | `codex/godot-remote-gauntlet` @ `edf755e` — work-order core |
 | Iteration 2 | `freebuff/gauntlet-gameplay-systems` @ `c2458f7` — systems |

@@ -59,6 +59,17 @@ The suite drives six recorded positive playthroughs (`retreat_timely`, `retreat_
 
 Coverage includes: the shared lifecycle, receipt shape and difficulty table; route geometry and sections; flood pursuit, rescue timing and duplicate rescue prevention; timely and late floodgate outcomes and their flood/displacement consequences; capsize and anchor recovery; the evidence gate and all three mutually exclusive outcomes; boss telegraph, wrong evidence, one injunction per phase and phase escalation; haul clearance, waypoint enforcement and refused premature delivery; machine targeting, removal, hospital fallback, meter failure, seated screen and restart; duplicate treatment; ledger payout-once and exclusivity; checkpoint, save and reload; and replay determinism for all three.
 
+## Production slice — Miss Birdie's House (SP-03)
+
+`godot/station_trial/pilot_birdie.gd` is the Birdie-only adapter for the production Pilot campaign. `pilot_campaign.record_birdie(receipt)` validates the authored receipt, records it through the same ledger receipt/effect buckets exactly once, updates campaign Trust/Scandal/calendar, and persists the receipt in the authoritative version-4 Pilot save under the optional `setpieces` field. Existing version-4 saves without that field still load. Duplicate, conflicting, premature, incomplete, failed and foreign-set-piece receipts are rejected without changing state or save bytes.
+
+```
+godot --headless --path godot/station_trial --script res://tools/verify_pilot_birdie.gd
+python tools/quality_gate.py --gate setpieces --gate campaign
+```
+
+Targeted check: 70 checks / 0 failures. Setpieces gate: 87 checks / 0 failures. Campaign gate: passed. These are headless checks only; no rendered frame, real-map placement or in-game playthrough exists yet.
+
 ## Limitations
 
 - **No rendered frame exists.** Lighting, layering, readability and the woodcut wave effect are unverified; the scenes have only been built and smoke-run headless.
