@@ -21,6 +21,9 @@ Verification:
 - `godot --headless --path godot/station_trial --script res://tools/verify_birdie_entry_exit.gd` — 14 checks, 0 failures; exit 0. Report: `outputs/sp03_birdie/entry_exit_report.json`.
 - `godot --headless --path godot/station_trial --script res://tools/verify_birdie_map_entry.gd` — 14 checks, 0 failures; exit 0. Report: `outputs/sp03_birdie/map_entry_report.json`.
 - `python tools/verify_birdie_package.py` — PASS; staged Birdie files checked and both Birdie tests pass from the packaged `res://setpieces` layout.
+- `godot --headless --path godot/station_trial --script res://tools/verify_birdie_packaged_map.gd` — 16 checks, 0 failures; exit 0 (source with cooked GIS assets).
+- Packaged PCK (`Godot.exe --headless --main-pack Richmond-Free-Drive.pck --script res://tools/verify_birdie_packaged_map.gd`) — 16 checks, 0 failures; exit 0, `layout: packaged`.
+- Packaged PCK standalone entry (`--script res://tools/verify_birdie_entry_exit.gd`) — 14 checks, 0 failures; exit 0.
 - `python -m unittest discover -s tests -p test_quality_gate.py -v` — 25 tests OK.
 - `python tools/compile_pilot_work_orders.py` generated the gitignored `godot/station_trial/pilot_work_orders_data.gd` needed to load `pilot_campaign.gd` locally.
 
@@ -31,7 +34,12 @@ Verification:
 - Added `godot/station_trial/tools/verify_birdie_map_entry.gd` — 14 checks, 0 failures, exit 0. It uses parsed key input on the real map UI, bridge, overlay and campaign, with a minimal host fixture because external GIS world assets are absent from this worktree. Report: `outputs/sp03_birdie/map_entry_report.json`.
 - Added `tools/verify_birdie_package.py` — PASS, exit 0. It runs the production `stage_project` on a minimal world fixture, verifies every Birdie file is staged, then runs both Birdie tests headless from a staged project that has only the packaged `res://setpieces` path. This is a staged check, not a full portable ZIP build; the full build still needs the external GIS world assets.
 
-Not verified: no rendered frame, no real-map GIS build or playthrough; the Birdie scene is not yet placed in the production Richmond world, and its sound/tone/feel remain owner-machine work. Balance values were reused unchanged, not rebalanced.
+- Added `godot/station_trial/tools/verify_birdie_packaged_map.gd`, which runs the real production session (`pilot_start.tscn` → New Game → cooked `richmond_free_drive.tscn` → `M` Compromise Map → **Enter Miss Birdie's House** → keys 1–5 → `F` refuse → `Enter` return to map). From source with cooked GIS assets: 16 checks, 0 failures, exit 0. Report: `outputs/sp03_birdie/packaged_map_report.json`.
+- Built the real portable ZIP with the production packager: `tools/package_richmond_free_drive.py --output outputs/sp03_birdie/portable/RVA-Richmond-Free-Drive-Birdie-Windows.zip`. Result: passed, 242 layers, 205,059,191 bytes, SHA-256 `38436a9860af12d6fd7a5c53f1d1fec892247c17d224a9e567ee523a12442936`. The cooked GIS world/façade assets were taken from the matching sibling `RTAA-R-TR-02` snapshot and the saved GIS source GeoJSON files from `RTAA-EastMain`; they are gitignored and not committed.
+- Ran the packaged PCK with the portable `Godot.exe` (`--headless --main-pack Richmond-Free-Drive.pck --script res://tools/verify_birdie_packaged_map.gd`): 16 checks, 0 failures, exit 0, `layout: packaged`, scene `res://setpieces/birdie/birdie_scene.gd`. Church Hill Trust 50 → 60, Scandal 0 → 0, month 0 → 1; the reopened map title reads `Compromise Map · 0 / 2 signatures · October · Scandal 0`, map text shows `Trust · 60 / 60 required` and `Outcome recorded · refused`, and the HUD/save notice shows the updated campaign summary. Report: `outputs/sp03_birdie/packaged_map_report.json` (the PCK run rewrote this report with `layout: packaged`).
+- Ran the standalone entry test from the packaged PCK too: 14 checks, 0 failures, exit 0.
+
+Not verified: no rendered frame or owner visual/feel review; this is a headless packaged run, not a rendered Windows playthrough. The cooked assets used for the package came from a sibling worktree snapshot because they are absent from this branch's clean checkout; the package build is reproducible only while those gitignored assets (or the saved GIS snapshot needed to cook them) are present. Balance values were reused unchanged, not rebalanced.
 
 ## Iteration 12 — traffic and pedestrians
 
