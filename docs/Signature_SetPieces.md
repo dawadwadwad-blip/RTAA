@@ -61,14 +61,16 @@ Coverage includes: the shared lifecycle, receipt shape and difficulty table; rou
 
 ## Production slice — Miss Birdie's House (SP-03)
 
-`godot/station_trial/pilot_birdie.gd` is the Birdie-only adapter for the production Pilot campaign. `pilot_campaign.record_birdie(receipt)` validates the authored receipt, records it through the same ledger receipt/effect buckets exactly once, updates campaign Trust/Scandal/calendar, and persists the receipt in the authoritative version-4 Pilot save under the optional `setpieces` field. Existing version-4 saves without that field still load. Duplicate, conflicting, premature, incomplete, failed and foreign-set-piece receipts are rejected without changing state or save bytes.
+`godot/station_trial/pilot_birdie.gd` is the Birdie-only adapter for the production Pilot campaign. `pilot_campaign.record_birdie(receipt)` validates the authored receipt, records it through the same ledger receipt/effect buckets exactly once, updates campaign Trust/Scandal/calendar, and persists the receipt in the authoritative version-4 Pilot save under the optional `setpieces` field.
+
+**Save version decision (deliberate, documented):** the Pilot save version stays at 4. The new `setpieces` field is optional and additive, so no version bump or migration is needed: `reload()` fills an empty ledger default when an older version-4 save lacks the field, and `valid()` keeps accepting version 4. Existing version-4 saves without that field load unchanged, keep their legacy bay outcome, and still accept a Birdie outcome. Duplicate, conflicting, premature, incomplete, failed and foreign-set-piece receipts are rejected without changing state or save bytes.
 
 ```
 godot --headless --path godot/station_trial --script res://tools/verify_pilot_birdie.gd
 python tools/quality_gate.py --gate setpieces --gate campaign
 ```
 
-Targeted check: 89 checks / 0 failures. Setpieces gate: 87 checks / 0 failures. Campaign gate: passed. These are headless checks only; no rendered frame, real-map placement or in-game playthrough exists yet. The targeted check includes save-failure retry for a failed temp write, an unreadable target, and a forced failed final rename: each leaves state, bytes and receipts unchanged, and a retry applies the reward once and rejects replay. It also verifies every authored effect reaches campaign state and survives a fresh reload for all three outcomes: Trust/Scandal/month in top-level fields, displacement and rail_alignment project flags in the saved `setpieces.effects` ledger bucket.
+Targeted check: 89 checks / 0 failures. Setpieces gate: 87 checks / 0 failures. Campaign gate: passed. These are headless checks only; no rendered frame, real-map placement or in-game playthrough exists yet. The targeted check includes the pre-change version-4 save case and save-failure retry for a failed temp write, an unreadable target, and a forced failed final rename: each leaves state, bytes and receipts unchanged, and a retry applies the reward once and rejects replay. It also verifies every authored effect reaches campaign state and survives a fresh reload for all three outcomes: Trust/Scandal/month in top-level fields, displacement and rail_alignment project flags in the saved `setpieces.effects` ledger bucket.
 
 ## Limitations
 
