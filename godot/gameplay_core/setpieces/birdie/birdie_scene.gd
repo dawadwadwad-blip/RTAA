@@ -87,7 +87,9 @@ func _sync() -> void:
 func _hud() -> String:
 	if mission == null:
 		return ""
-	var lines := ["MISS BIRDIE'S HOUSE — 1-5 evidence  C condemn  F refuse  M move  E objection  P injunction  R restart"]
+	var lines := ["MISS BIRDIE'S HOUSE",
+		"1-5 evidence  C condemn  F refuse  M move",
+		"E objection  P injunction  R restart"]
 	match mission.mode:
 		"decision":
 			var reviewed: Array = mission.reviewed.keys()
