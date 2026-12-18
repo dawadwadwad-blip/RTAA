@@ -70,6 +70,8 @@ godot --headless --path godot/station_trial --script res://tools/verify_pilot_bi
 python tools/quality_gate.py --gate setpieces --gate campaign
 ```
 
+Standalone source-run entry/exit flow: `godot --path godot/station_trial res://pilot_birdie_entry.tscn` loads a review Pilot profile, enters the existing Birdie scene with Enter, records the completed outcome once through `pilot_campaign.record_birdie`, and exits back to the profile summary with Enter. It does not place the scene in the Richmond map or portable package. Headless entry/exit check: `godot --headless --path godot/station_trial --script res://tools/verify_birdie_entry_exit.gd` (14 checks / 0 failures; parsed key input, not physical keys). Report: `outputs/sp03_birdie/entry_exit_report.json`.
+
 Targeted check: 89 checks / 0 failures. Setpieces gate: 87 checks / 0 failures. Campaign gate: passed. These are headless checks only; no rendered frame, real-map placement or in-game playthrough exists yet. The targeted check includes the pre-change version-4 save case and save-failure retry for a failed temp write, an unreadable target, and a forced failed final rename: each leaves state, bytes and receipts unchanged, and a retry applies the reward once and rejects replay. It also verifies every authored effect reaches campaign state and survives a fresh reload for all three outcomes: Trust/Scandal/month in top-level fields, displacement and rail_alignment project flags in the saved `setpieces.effects` ledger bucket.
 
 ## Limitations

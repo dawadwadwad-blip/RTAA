@@ -1,4 +1,4 @@
-extends "res://setpieces/rva_setpiece_scene_base.gd"
+extends "../rva_setpiece_scene_base.gd"
 
 ## Miss Birdie's House — playable view.
 ##
@@ -8,9 +8,9 @@ extends "res://setpieces/rva_setpiece_scene_base.gd"
 ## the same stage into a flatbed strip where the house must clear three posted
 ## heights and every waypoint before it can be delivered.
 
-const Mission := preload("res://setpieces/rva_setpiece_birdie.gd")
+const Mission := preload("../rva_setpiece_birdie.gd")
 
-var mission: RVASetPieceBirdie
+var mission: Mission
 var world: Node3D
 var house: MeshInstance3D
 var boss_figure: MeshInstance3D
