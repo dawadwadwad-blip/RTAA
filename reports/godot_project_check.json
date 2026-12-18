@@ -1,5 +1,5 @@
 {
-  "note": "local-only assets are listed as expected absences, not defects",
+  "note": "declared local dependencies are expected absences; missing_checked_in_assets are defects",
   "problem_count": 0,
   "projects": [
     {
@@ -7,27 +7,89 @@
         "4.7",
         "GL Compatibility"
       ],
-      "files_checked": 7,
-      "main_scene": null,
-      "missing_local_assets": [],
+      "files_checked": 51,
+      "local_dependencies": {
+        "bake": [],
+        "export": [],
+        "generated": [],
+        "gis": [],
+        "local": [],
+        "reports": [
+          "../../outputs/autumn_campaign/report.json",
+          "../../outputs/traffic_sim/report.json",
+          "../../outputs/traffic_sim/scene_report.json"
+        ]
+      },
+      "main_scene": "res://autumn/autumn_trial.tscn",
+      "missing_checked_in_assets": [],
+      "missing_local_assets": [
+        "../../outputs/autumn_campaign/report.json",
+        "../../outputs/traffic_sim/report.json",
+        "../../outputs/traffic_sim/scene_report.json"
+      ],
       "problems": [],
       "project": "gameplay_core",
-      "references_checked": 18
+      "references_checked": 99
     },
     {
       "features": [
         "4.7",
         "GL Compatibility"
       ],
-      "files_checked": 3,
-      "main_scene": "res://station_trial.tscn",
+      "files_checked": 57,
+      "local_dependencies": {
+        "bake": [
+          "assets/church_hill_facades/facades.tscn",
+          "assets/church_hill_facades/",
+          "assets/church_hill_facades/manifest.json",
+          "assets/church_hill_facades/roof_review.json",
+          "assets/church_hill_facades/chunks",
+          "assets/church_hill_facades/chunks/"
+        ],
+        "export": [
+          "assets/shockoe.glb",
+          "../../outputs/richmond_free_drive/streets.json",
+          "../../outputs/richmond_free_drive/verification.json",
+          "audit_renders/"
+        ],
+        "generated": [
+          "pilot_work_orders_data.gd"
+        ],
+        "gis": [
+          "assets/rva_gis/pilot/richmond_free_drive.tscn",
+          "assets/route.json",
+          "assets/rva_gis/pilot/east_main_night_shift.tscn",
+          "assets/rva_gis/pilot/free_drive_",
+          "assets/rva_gis/meshes",
+          "assets/rva_gis/pilot"
+        ],
+        "local": [],
+        "reports": []
+      },
+      "main_scene": "res://pilot_start.tscn",
+      "missing_checked_in_assets": [],
       "missing_local_assets": [
-        "godot/station_trial/assets/route.json",
-        "godot/station_trial/assets/shockoe.glb"
+        "assets/church_hill_facades/facades.tscn",
+        "assets/rva_gis/pilot/richmond_free_drive.tscn",
+        "pilot_work_orders_data.gd",
+        "assets/route.json",
+        "assets/shockoe.glb",
+        "../../outputs/richmond_free_drive/streets.json",
+        "assets/rva_gis/pilot/east_main_night_shift.tscn",
+        "assets/rva_gis/pilot/free_drive_",
+        "assets/church_hill_facades/",
+        "assets/rva_gis/meshes",
+        "assets/rva_gis/pilot",
+        "assets/church_hill_facades/manifest.json",
+        "assets/church_hill_facades/roof_review.json",
+        "assets/church_hill_facades/chunks",
+        "assets/church_hill_facades/chunks/",
+        "../../outputs/richmond_free_drive/verification.json",
+        "audit_renders/"
       ],
       "problems": [],
       "project": "station_trial",
-      "references_checked": 4
+      "references_checked": 120
     }
   ]
 }

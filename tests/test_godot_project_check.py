@@ -1,9 +1,14 @@
+import io
+import json
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "tests/fixtures/godot_project_check"
 sys.path.insert(0, str(ROOT / "tools"))
 import godot_project_check as checker
 
@@ -109,6 +114,58 @@ class GodotProjectCheckTest(unittest.TestCase):
         result = self.check(prefixes=("assets/",))
         self.assertEqual(result["problems"], [])
         self.assertEqual(result["missing_local_assets"], ["assets/street.glb"])
+        self.assertEqual(result["local_dependencies"]["local"], ["assets/street.glb"])
+        self.assertEqual(result["missing_checked_in_assets"], [])
+
+    def test_fixture_complete_project_has_no_problems(self):
+        result = checker.check_project(FIXTURES / "complete")
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["missing_local_assets"], [])
+        self.assertEqual(result["missing_checked_in_assets"], [])
+        self.assertEqual(sum(len(items) for items in result["local_dependencies"].values()), 0)
+
+    def test_fixture_missing_gis_export_is_a_local_dependency(self):
+        result = checker.check_project(FIXTURES / "missing_gis_export")
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["missing_checked_in_assets"], [])
+        expected = ["assets/rva_gis/pilot/richmond_free_drive.tscn"]
+        self.assertEqual(result["missing_local_assets"], expected)
+        self.assertEqual(result["local_dependencies"]["gis"], expected)
+        self.assertEqual(result["local_dependencies"]["bake"], [])
+
+    def test_fixture_missing_facade_bake_is_a_local_dependency(self):
+        result = checker.check_project(FIXTURES / "missing_facade_bake")
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["missing_checked_in_assets"], [])
+        expected = ["assets/church_hill_facades/facades.tscn"]
+        self.assertEqual(result["missing_local_assets"], expected)
+        self.assertEqual(result["local_dependencies"]["bake"], expected)
+        self.assertEqual(result["local_dependencies"]["gis"], [])
+
+    def test_fixture_typo_in_checked_in_path_is_a_problem(self):
+        result = checker.check_project(FIXTURES / "typo_checked_in_path")
+        self.assertEqual(result["problems"], [
+            "main.gd references a missing file: res://data/entery.json",
+        ])
+        self.assertEqual(result["missing_checked_in_assets"], [
+            {"owner": "main.gd", "reference": "res://data/entery.json"},
+        ])
+        self.assertEqual(result["missing_local_assets"], [])
+        self.assertEqual(sum(len(items) for items in result["local_dependencies"].values()), 0)
+
+    def test_fixture_typo_still_exits_nonzero_with_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "report.json"
+            argv = ["godot_project_check.py", "--project", str(FIXTURES / "typo_checked_in_path"),
+                    "--report", str(report)]
+            with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                code = checker.main()
+            self.assertEqual(code, 1)
+            data = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(data["problem_count"], 1)
+            self.assertEqual(data["projects"][0]["missing_checked_in_assets"], [
+                {"owner": "main.gd", "reference": "res://data/entery.json"},
+            ])
 
     def test_reference_outside_allowed_prefixes_still_fails(self):
         self.write("main.tscn", '[ext_resource type="PackedScene" path="res://art/missing.glb" id="2"]\n')
