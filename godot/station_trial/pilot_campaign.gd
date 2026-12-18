@@ -17,6 +17,8 @@ var data: Dictionary
 var error := ""
 var writable := true
 var save_path := SAVE_PATH
+# Optional test hook for the final rename; production uses DirAccess directly.
+var rename_file := Callable()
 
 
 func _init(path: String = SAVE_PATH) -> void:
@@ -142,7 +144,16 @@ func persist(candidate: Dictionary) -> bool:
 	if not candidate.outcome.is_empty():
 		config.set_value("franklin_loading_bay", "outcome", candidate.outcome)
 	var temporary := save_path + ".tmp"
-	if config.save(temporary) != OK or DirAccess.rename_absolute(temporary, save_path) != OK:
+	if config.save(temporary) != OK:
+		error = "Could not save the local record. Try again."
+		save_failed.emit(error)
+		return false
+	var renamed: int
+	if rename_file.is_valid():
+		renamed = int(rename_file.call(temporary, save_path))
+	else:
+		renamed = DirAccess.rename_absolute(temporary, save_path)
+	if renamed != OK:
 		error = "Could not save the local record. Try again."
 		save_failed.emit(error)
 		return false

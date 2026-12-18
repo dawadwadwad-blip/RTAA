@@ -323,22 +323,29 @@ func _save_failure_case() -> void:
 	var unreadable := "user://sp03_birdie_unreadable_target"
 	DirAccess.make_dir_recursive_absolute(unreadable)
 	_save_failure_mode_case("unreadable_target", unreadable)
+	# Failed final rename: the temp file saves, but the final rename is forced to fail.
+	_save_failure_mode_case("rename_failure", "", true)
 
 
-func _save_failure_mode_case(label: String, bad_path: String) -> void:
+func _save_failure_mode_case(label: String, bad_path: String, fail_rename := false) -> void:
 	var profile_path: String = PROFILES.new(FOLDER, EXISTING).create()
 	var campaign = CAMPAIGN.new(profile_path)
 	var receipt: Dictionary = _play_birdie("refuse")
 	var before_data: Dictionary = campaign.data.duplicate(true)
 	var before_bytes := FileAccess.get_file_as_bytes(profile_path)
 	var real_path: String = campaign.save_path
-	campaign.save_path = bad_path
+	if fail_rename:
+		campaign.rename_file = func(_from: String, _to: String) -> int: return FAILED
+	else:
+		campaign.save_path = bad_path
 	var failed: bool = not campaign.record_birdie(receipt)
 	var error_text: String = campaign.error
+	var temp_written := FileAccess.file_exists(real_path + ".tmp") if fail_rename else false
 	var unchanged: bool = campaign.data == before_data \
 		and FileAccess.get_file_as_bytes(profile_path) == before_bytes \
 		and campaign.setpiece_receipt("setpiece_birdie").is_empty()
 	campaign.save_path = real_path
+	campaign.rename_file = Callable()
 	var retried: bool = campaign.record_birdie(receipt)
 	var once: bool = int(campaign.data.trust["Church Hill"]) == 60 \
 		and int(campaign.data.scandal) == 0 and int(campaign.data.month) == 1 \
@@ -353,10 +360,14 @@ func _save_failure_mode_case(label: String, bad_path: String) -> void:
 	fresh.free()
 	check("save failure (" + label + "): failed write is rejected without changing state or bytes",
 		failed and not error_text.is_empty() and unchanged)
+	if fail_rename:
+		check("save failure (" + label + "): the temp write completed before the forced rename failure",
+			temp_written)
 	check("save failure (" + label + "): retry applies the reward once and replay is rejected",
 		retried and once and reloaded and replay_rejected)
 	evidence["save_failure_retry"]["modes"][label] = {
 		"failed": failed, "error": error_text, "state_and_bytes_unchanged": unchanged,
+		"temp_written_before_failure": temp_written,
 		"retry_saved": retried, "reward_once": once, "reloaded": reloaded,
 		"replay_rejected": replay_rejected,
 	}
