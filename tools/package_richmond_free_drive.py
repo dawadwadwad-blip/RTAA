@@ -17,13 +17,18 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENE = "assets/rva_gis/pilot/richmond_free_drive.tscn"
-SCRIPTS = ("free_drive.gd", "church_hill_lawn.gdshader", "on_foot.gd", "franklin_permit.gd", "pilot_campaign.gd", "pilot_birdie.gd", "pilot_story.gd",
+SCRIPTS = ("free_drive.gd", "church_hill_lawn.gdshader", "on_foot.gd", "franklin_permit.gd", "pilot_campaign.gd", "pilot_birdie.gd",
+           "pilot_birdie_bridge.gd", "pilot_birdie_entry.gd", "pilot_birdie_entry.tscn", "pilot_story.gd",
            "pilot_opening.gd", "pilot_profiles.gd", "pilot_checkpoints.gd", "pilot_session.gd", "pilot_start.tscn",
            "pilot_tour_rules.gd", "pilot_work_orders_data.gd", "pilot_tour.gd", "pilot_map.gd",
            "facade_runtime.gd", "tools/facade_showcase.gd", "tools/roof_inspector.gd", "tools/roof_review_overlay.gd",
            "station_trial.gd", "tools/gis_pilot_stream.gd",
            "tools/gis_east_main.gd", "tools/verify_franklin_permit.gd", "tools/verify_free_drive.gd",
-           "tools/verify_pilot_opening.gd", "tools/verify_pilot_session.gd", "tools/verify_north21_mobility.gd")
+           "tools/verify_pilot_opening.gd", "tools/verify_pilot_session.gd", "tools/verify_north21_mobility.gd",
+           "tools/verify_birdie_entry_exit.gd", "tools/verify_birdie_map_entry.gd")
+SETPIECES = ("setpieces/rva_setpiece_core.gd", "setpieces/rva_setpiece_birdie.gd",
+             "setpieces/rva_setpiece_ledger.gd", "setpieces/rva_setpiece_scene_base.gd",
+             "setpieces/birdie/birdie_scene.gd", "setpieces/birdie/birdie.tscn")
 CHARACTER_MODEL = "assets/mara/worker.glb"
 CHARACTER_NOTICES = "assets/mara/Character Notices.txt"
 LAYER = re.compile(r'"res://(assets/rva_gis/pilot/(?:cells_[\d_]+|free_drive_[a-f0-9]+)/[\w-]+\.scn)"')
@@ -65,6 +70,10 @@ M opens the local Compromise Map. Offer a Church Hill or Shockoe promise,
 collect its borrowed work kit, complete the work and request both resident
 reviews. Publish the protections, request each signature in person, then
 ratify the local covenant at the Franklin neighborhood register.
+On the Church Hill page, choose Enter Miss Birdie's House to play the set piece.
+Use 1-5 for evidence and C, F or M for the decision. Finishing records one
+outcome in the Pilot save; returning to the map shows updated Trust, Scandal
+and month.
 F6 cycles the original Church Hill baseline, photographic/fallback layer,
 limited hybrid experiment and photo-informed procedural templates when the
 optional Church Hill facade pilot is included. Original collision is retained.
@@ -100,6 +109,14 @@ def stage_project(source, stage):
         destination = stage / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source / relative, destination)
+    gameplay_core = source.parent / "gameplay_core"
+    for relative in SETPIECES:
+        origin = gameplay_core / relative
+        if not origin.is_file():
+            raise FileNotFoundError("Missing Birdie set-piece content: " + str(origin))
+        destination = stage / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(origin, destination)
     facade_dir = source / "assets/church_hill_facades"
     if (facade_dir / "index.json").is_file():
         index = json.loads((facade_dir / "index.json").read_bytes())

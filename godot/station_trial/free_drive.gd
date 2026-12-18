@@ -22,6 +22,7 @@ const STORY := preload("res://pilot_story.gd")
 const OPENING := preload("res://pilot_opening.gd")
 const CHECKPOINTS := preload("res://pilot_checkpoints.gd")
 const TOUR := preload("res://pilot_tour.gd")
+const BIRDIE_BRIDGE := preload("res://pilot_birdie_bridge.gd")
 const FACADES := preload("res://facade_runtime.gd")
 const SCHOOL_LAWN := preload("res://church_hill_lawn.gdshader")
 const SCHOOL_LAWN_BOUNDS := Rect2(-11, -44, 45, 70)
@@ -46,6 +47,7 @@ var save_notice_until := 0
 var tour: Node
 var facades: Node
 var tour_status: Label
+var birdie_bridge: Node
 var input_resume_frame := 0
 var on_foot := false
 var walk_yaw := 0.0
@@ -398,6 +400,16 @@ func show_save_message(message: String) -> void:
 		save_notice_until = Time.get_ticks_msec() + 5000
 
 
+func enter_birdie_house(return_to_map := false) -> bool:
+	if not is_instance_valid(birdie_bridge):
+		birdie_bridge = BIRDIE_BRIDGE.new()
+		birdie_bridge.host = self
+		birdie_bridge.campaign = campaign
+		birdie_bridge.map = tour.map if tour != null else null
+		add_child(birdie_bridge)
+	return birdie_bridge.enter(return_to_map)
+
+
 func sync_cargo() -> void:
 	walker.set_parcel(campaign.data.opening.parcel or not campaign.data.tour.cargo.is_empty())
 
@@ -408,6 +420,8 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(birdie_bridge) and is_instance_valid(birdie_bridge.entry):
+		return
 	if on_foot and event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 		walk_yaw = wrapf(walk_yaw - event.relative.x * 0.005, -PI, PI)
 

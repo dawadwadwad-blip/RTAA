@@ -2,6 +2,8 @@ extends Node
 ## Offline map drawn from the same cooked nodes and edges used by the truck.
 
 const RULES := preload("res://pilot_tour_rules.gd")
+const MONTHS := ["September", "October", "November", "December", "January", "February",
+	"March", "April", "May", "June", "July", "August"]
 
 class Streets extends Control:
 	var network: Dictionary
@@ -159,7 +161,8 @@ func select(name: String) -> void:
 		drawing.sites[district] = Vector2(at.x, at.z)
 	drawing.queue_redraw()
 	var data: Dictionary = tour.campaign.data
-	title.text = "Compromise Map · %d / 2 local signatures" % RULES.signatures(data)
+	title.text = "Compromise Map · %d / 2 signatures · %s · Scandal %d" % [
+		RULES.signatures(data), MONTHS[data.month], data.scandal]
 	if name == "Local covenant":
 		text.text = "Protections\nKeep shared access clear. Displace no household through these local promises.\n\n" + (
 			"Protections published." if data.tour.pledge else "Publish the protections before requesting signatures.")
@@ -183,6 +186,19 @@ func select(name: String) -> void:
 		for id: String in definition.choices:
 			button(definition.choices[id].title, tour.offer_dialog.bind(name, id))
 	button("Track " + name, track.bind(name))
+	if name == "Church Hill":
+		var receipt: Dictionary = tour.campaign.setpiece_receipt("setpiece_birdie")
+		if receipt.is_empty():
+			text.text += "\n\nMiss Birdie's House · Enter and take one decision."
+			button("Enter Miss Birdie's House", enter_birdie)
+		else:
+			text.text += "\n\nMiss Birdie's House · Outcome recorded · " + String(receipt.get("outcome", ""))
+			button("Enter Miss Birdie's House (recorded)", enter_birdie)
+
+
+func enter_birdie() -> void:
+	close()
+	tour.driver.enter_birdie_house(true)
 
 
 func track(district: String) -> void:

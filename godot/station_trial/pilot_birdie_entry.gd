@@ -9,12 +9,16 @@ signal exited(outcome: String)
 
 const CAMPAIGN := preload("res://pilot_campaign.gd")
 const PROFILES := preload("res://pilot_profiles.gd")
-const BIRDIE_SCENE_PATH := "res://../gameplay_core/setpieces/birdie/birdie_scene.gd"
+const BIRDIE_SCENE_PATHS := ["res://setpieces/birdie/birdie_scene.gd",
+	"res://../gameplay_core/setpieces/birdie/birdie_scene.gd"]
 const REVIEW_FOLDER := "user://pilot_birdie_review"
 const REVIEW_LEGACY := "user://pilot_birdie_review/legacy.cfg"
 
 var profile_path := ""
 var campaign
+var external_campaign: Node = null
+var map_mode := false
+var owns_campaign := true
 var encounter: Node3D
 var phase := "entry"
 var last_outcome := ""
@@ -26,7 +30,26 @@ var body: Label
 var prompt: Label
 
 
+## Starts the Birdie scene from the production world/map with the live campaign.
+## The overlay runs even when its host world is paused for the encounter.
+static func launch_from_map(host: Node, live_campaign: Node, on_exit := Callable()) -> Node:
+	var overlay = new()
+	overlay.external_campaign = live_campaign
+	overlay.map_mode = true
+	overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	if on_exit.is_valid():
+		overlay.exited.connect(on_exit)
+	host.add_child(overlay)
+	return overlay
+
+
 func _ready() -> void:
+	if external_campaign != null:
+		campaign = external_campaign
+		owns_campaign = false
+		_build_ui()
+		_enter_scene()
+		return
 	if profile_path.is_empty():
 		var profiles = PROFILES.new(REVIEW_FOLDER, REVIEW_LEGACY)
 		profile_path = profiles.create()
@@ -46,9 +69,9 @@ func _load_campaign() -> void:
 
 
 func _exit_tree() -> void:
-	if campaign != null:
+	if owns_campaign and campaign != null:
 		campaign.free()
-		campaign = null
+	campaign = null
 
 
 func _build_ui() -> void:
@@ -116,12 +139,25 @@ func _show_entry() -> void:
 func _enter_scene() -> void:
 	if campaign == null or not campaign.writable:
 		last_error = campaign.error if campaign != null else "The profile could not be loaded."
-		_show_entry()
+		if map_mode:
+			exited.emit("")
+			queue_free()
+		else:
+			_show_entry()
 		return
-	var scene_script = load(BIRDIE_SCENE_PATH)
+	var scene_script: Script = null
+	for path: String in BIRDIE_SCENE_PATHS:
+		if ResourceLoader.exists(path):
+			scene_script = load(path) as Script
+			if scene_script != null:
+				break
 	if scene_script == null:
 		last_error = "The Miss Birdie scene is unavailable."
-		_show_entry()
+		if map_mode:
+			exited.emit("")
+			queue_free()
+		else:
+			_show_entry()
 		return
 	last_outcome = ""
 	last_error = ""
@@ -159,9 +195,40 @@ func _exit_scene() -> void:
 	if encounter != null:
 		encounter.queue_free()
 		encounter = null
+	if map_mode:
+		var outcome := last_outcome
+		layer.visible = false
+		campaign = null
+		exited.emit(outcome)
+		queue_free()
+		return
 	_load_campaign()
 	_show_entry()
 	exited.emit(last_outcome)
+
+
+func _input(event: InputEvent) -> void:
+	if not map_mode or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var key := (event as InputEventKey).physical_keycode
+	if key == KEY_F10:
+		# Keep the session pause menu from opening over the Birdie scene.
+		get_viewport().set_input_as_handled()
+		return
+	if key != KEY_ESCAPE:
+		return
+	if phase == "result":
+		get_viewport().set_input_as_handled()
+		get_tree().quit()
+	elif phase == "playing":
+		get_viewport().set_input_as_handled()
+		if encounter != null:
+			encounter.queue_free()
+			encounter = null
+		layer.visible = false
+		campaign = null
+		exited.emit("")
+		queue_free()
 
 
 func _process(_delta: float) -> void:
