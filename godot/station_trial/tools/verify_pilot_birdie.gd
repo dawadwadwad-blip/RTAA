@@ -35,6 +35,7 @@ func _initialize() -> void:
 		_finish()
 		return
 	_existing_save_case()
+	_save_failure_case()
 	var receipts := {}
 	for spec: Dictionary in OUTCOMES:
 		receipts[spec.outcome] = _outcome_run(spec)
@@ -272,6 +273,50 @@ func _existing_save_case() -> void:
 	}
 	reloaded.free()
 	loaded.free()
+
+
+func _save_failure_case() -> void:
+	var profile_path: String = PROFILES.new(FOLDER, EXISTING).create()
+	var campaign = CAMPAIGN.new(profile_path)
+	var receipt: Dictionary = _play_birdie("refuse")
+	var before_data: Dictionary = campaign.data.duplicate(true)
+	var before_bytes := FileAccess.get_file_as_bytes(profile_path)
+	var real_path: String = campaign.save_path
+	campaign.save_path = "user://sp03_birdie_fail_case/missing/save.cfg"
+	var failed: bool = not campaign.record_birdie(receipt)
+	var state_unchanged: bool = campaign.data == before_data
+	var bytes_unchanged: bool = FileAccess.get_file_as_bytes(profile_path) == before_bytes
+	var no_receipt: bool = campaign.setpiece_receipt("setpiece_birdie").is_empty()
+	check("save failure: a failed write returns false and reports an error",
+		failed and not campaign.error.is_empty())
+	check("save failure: a failed write leaves campaign state unchanged", state_unchanged)
+	check("save failure: a failed write leaves the existing profile bytes unchanged", bytes_unchanged)
+	check("save failure: a failed write leaves no receipt in memory", no_receipt)
+	campaign.save_path = real_path
+	var retried: bool = campaign.record_birdie(receipt)
+	check("save failure: retrying the same receipt saves successfully",
+		retried and campaign.error.is_empty())
+	check("save failure: the retry applies the authored reward exactly once",
+		int(campaign.data.trust["Church Hill"]) == 60 and int(campaign.data.scandal) == 0
+		and int(campaign.data.month) == 1 and campaign.setpiece_receipt("setpiece_birdie") == receipt)
+	campaign.free()
+	var fresh = CAMPAIGN.new(profile_path)
+	check("save failure: a fresh instance reloads the once-only outcome",
+		fresh.writable and fresh.setpiece_receipt("setpiece_birdie") == receipt
+		and int(fresh.data.trust["Church Hill"]) == 60)
+	var snapshot: Dictionary = fresh.data.duplicate(true)
+	var saved_bytes := FileAccess.get_file_as_bytes(profile_path)
+	var replay: bool = not fresh.record_birdie(receipt)
+	check("save failure: replay after the successful retry is rejected",
+		replay and fresh.data == snapshot
+		and FileAccess.get_file_as_bytes(profile_path) == saved_bytes)
+	evidence["save_failure_retry"] = {
+		"failed_write_rejected": failed, "failed_write_state_unchanged": state_unchanged,
+		"failed_write_bytes_unchanged": bytes_unchanged, "failed_write_no_receipt": no_receipt,
+		"retry_saved": retried, "trust_after_retry": int(fresh.data.trust["Church Hill"]),
+		"replay_rejected_after_retry": replay,
+	}
+	fresh.free()
 
 
 func _play_birdie(choice: String) -> Dictionary:
