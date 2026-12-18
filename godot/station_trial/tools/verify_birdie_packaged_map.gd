@@ -66,6 +66,7 @@ func run() -> void:
 	check("map: M opens the Compromise Map on Church Hill",
 		map.is_open and map.page == "Church Hill"
 		and map.title.text.contains("Scandal %d" % before_scandal))
+	await capture("01_map_before")
 	var button: Button = null
 	for candidate: Button in map.actions.get_children():
 		if candidate.text == "Enter Miss Birdie's House":
@@ -89,6 +90,14 @@ func run() -> void:
 		entry.encounter != null and entry.encounter.mission != null
 		and entry.encounter.mission.core.status == "active"
 		and entry.encounter.mission.mode == "decision")
+	var visible_host_layers := 0
+	for node in driver.find_children("*", "CanvasLayer", true, false):
+		if not entry.is_ancestor_of(node) and (node as CanvasLayer).visible:
+			visible_host_layers += 1
+	check("map entry: the host HUD is hidden while Birdie is on screen",
+		visible_host_layers == 0 and not driver.program_status.is_visible_in_tree()
+		and not map.canvas.visible and not session.game_hint.is_visible_in_tree())
+	await capture("02_birdie_decision")
 	for code: Key in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]:
 		await key(code)
 	check("play: five evidence keys review every piece", entry.encounter.mission.all_reviewed())
@@ -115,11 +124,15 @@ func run() -> void:
 		and int(saved.data.month) == before_month + 1)
 	saved.free()
 	evidence["result_screen"] = entry.body.text
+	await capture("03_birdie_result")
 	await key(KEY_ENTER)
 	await ticks(10)
 	check("return: the world restores and the map reopens",
 		not is_instance_valid(bridge.entry) and session.world.process_mode == Node.PROCESS_MODE_INHERIT
 		and not driver.session_locked and map.is_open and map.page == "Church Hill")
+	check("return: the host HUD is visible again",
+		driver.program_status.is_visible_in_tree() and map.canvas.visible
+		and session.game_hint.is_visible_in_tree())
 	check("return: the map shows updated Trust, Scandal and month",
 		map.title.text.contains("Scandal %d" % before_scandal)
 		and map.title.text.contains("October")
@@ -134,6 +147,7 @@ func run() -> void:
 	evidence["map_text_after"] = map.text.text
 	evidence["hud_status_after"] = driver.program_status.text
 	evidence["save_notice"] = driver.save_notice.text
+	await capture("04_map_after")
 	evidence["trust_before"] = before_trust
 	evidence["trust_after"] = int(campaign.data.trust["Church Hill"])
 	evidence["scandal_before"] = before_scandal
@@ -144,6 +158,21 @@ func run() -> void:
 	await ticks(4)
 	_cleanup()
 	_finish()
+
+
+func capture(name: String) -> void:
+	var directory := OS.get_environment("RVA_BIRDIE_CAPTURE")
+	if directory.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	await process_frame
+	await process_frame
+	RenderingServer.force_draw()
+	await RenderingServer.frame_post_draw
+	var shot := root.get_texture().get_image()
+	if shot != null and shot.save_png(directory.path_join(name + ".png")) == OK:
+		if not evidence.has("captures"):
+			evidence["captures"] = []
+		evidence["captures"].append(name + ".png")
 
 
 func world_disabled(world: Node) -> bool:
@@ -194,8 +223,8 @@ func _finish() -> void:
 		"failures": failures,
 		"evidence": evidence,
 		"limitations": [
-			"Headless only: input is parsed InputEventKey traffic, not physical key presses.",
-			"No rendered frame exists, so visual and feel acceptance is still owner review.",
+			"Input is parsed InputEventKey traffic, not physical key presses.",
+			"Visual and feel acceptance is still owner review; set RVA_BIRDIE_CAPTURE to a folder to save rendered frames.",
 		],
 	}
 	var target := OS.get_environment("RVA_BIRDIE_PACKAGED_MAP_REPORT")

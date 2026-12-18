@@ -14,6 +14,7 @@ var map: Node
 var entry: Node
 var return_to_map := false
 var pause_target: Node
+var hidden_hud: Array[CanvasLayer] = []
 
 
 func enter(return_to_map_screen := false) -> bool:
@@ -32,6 +33,7 @@ func enter(return_to_map_screen := false) -> bool:
 	return_to_map = return_to_map_screen
 	pause_target = host.get_parent() if host.get_parent() != null else host
 	pause_target.process_mode = Node.PROCESS_MODE_DISABLED
+	_hide_host_hud()
 	if host.get("session_locked") != null:
 		host.set("session_locked", true)
 	entry = ENTRY.launch_from_map(host, campaign, _finished)
@@ -45,6 +47,7 @@ func _finished(outcome: String) -> void:
 			Input.action_release(action)
 	if pause_target != null:
 		pause_target.process_mode = Node.PROCESS_MODE_INHERIT
+	_restore_host_hud()
 	if host.get("session_locked") != null:
 		host.set("session_locked", false)
 	if host.get("input_resume_frame") != null:
@@ -61,3 +64,21 @@ func _finished(outcome: String) -> void:
 		map.select("Church Hill")
 	return_to_map = false
 	returned.emit(outcome)
+
+
+func _hide_host_hud() -> void:
+	hidden_hud.clear()
+	# Hide every HUD layer already on screen (the world HUD, the map and the
+	# session menu hint). The Birdie overlay is created after this call.
+	for node in host.get_tree().root.find_children("*", "CanvasLayer", true, false):
+		var layer := node as CanvasLayer
+		if layer != null and layer.visible:
+			layer.visible = false
+			hidden_hud.append(layer)
+
+
+func _restore_host_hud() -> void:
+	for layer: CanvasLayer in hidden_hud:
+		if is_instance_valid(layer):
+			layer.visible = true
+	hidden_hud.clear()

@@ -66,10 +66,18 @@ func _build_hud() -> void:
 	hud = Label.new()
 	hud.position = Vector2(18.0, 14.0)
 	hud.add_theme_font_size_override("font_size", 15)
-	hud.add_theme_color_override("font_color", PALETTE["ink"])
-	hud.add_theme_color_override("font_shadow_color", PALETTE["paper"])
+	hud.add_theme_color_override("font_color", PALETTE["paper"])
+	hud.add_theme_color_override("font_shadow_color", PALETTE["ink"])
 	hud.add_theme_constant_override("shadow_offset_x", 1)
 	hud.add_theme_constant_override("shadow_offset_y", 1)
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color(PALETTE["ink"], 0.86)
+	panel.set_corner_radius_all(4)
+	panel.content_margin_left = 12
+	panel.content_margin_right = 12
+	panel.content_margin_top = 9
+	panel.content_margin_bottom = 9
+	hud.add_theme_stylebox_override("normal", panel)
 	layer.add_child(hud)
 
 
