@@ -284,6 +284,7 @@ func _save_failure_case() -> void:
 	var real_path: String = campaign.save_path
 	campaign.save_path = "user://sp03_birdie_fail_case/missing/save.cfg"
 	var failed: bool = not campaign.record_birdie(receipt)
+	var campaign_error: String = campaign.error
 	var state_unchanged: bool = campaign.data == before_data
 	var bytes_unchanged: bool = FileAccess.get_file_as_bytes(profile_path) == before_bytes
 	var no_receipt: bool = campaign.setpiece_receipt("setpiece_birdie").is_empty()
@@ -314,9 +315,51 @@ func _save_failure_case() -> void:
 		"failed_write_rejected": failed, "failed_write_state_unchanged": state_unchanged,
 		"failed_write_bytes_unchanged": bytes_unchanged, "failed_write_no_receipt": no_receipt,
 		"retry_saved": retried, "trust_after_retry": int(fresh.data.trust["Church Hill"]),
-		"replay_rejected_after_retry": replay,
+		"replay_rejected_after_retry": replay, "error": campaign_error,
+		"modes": {},
 	}
 	fresh.free()
+	# Unreadable target: a directory at the save path makes ConfigFile.load fail before any write.
+	var unreadable := "user://sp03_birdie_unreadable_target"
+	DirAccess.make_dir_recursive_absolute(unreadable)
+	_save_failure_mode_case("unreadable_target", unreadable)
+
+
+func _save_failure_mode_case(label: String, bad_path: String) -> void:
+	var profile_path: String = PROFILES.new(FOLDER, EXISTING).create()
+	var campaign = CAMPAIGN.new(profile_path)
+	var receipt: Dictionary = _play_birdie("refuse")
+	var before_data: Dictionary = campaign.data.duplicate(true)
+	var before_bytes := FileAccess.get_file_as_bytes(profile_path)
+	var real_path: String = campaign.save_path
+	campaign.save_path = bad_path
+	var failed: bool = not campaign.record_birdie(receipt)
+	var error_text: String = campaign.error
+	var unchanged: bool = campaign.data == before_data \
+		and FileAccess.get_file_as_bytes(profile_path) == before_bytes \
+		and campaign.setpiece_receipt("setpiece_birdie").is_empty()
+	campaign.save_path = real_path
+	var retried: bool = campaign.record_birdie(receipt)
+	var once: bool = int(campaign.data.trust["Church Hill"]) == 60 \
+		and int(campaign.data.scandal) == 0 and int(campaign.data.month) == 1 \
+		and campaign.setpiece_receipt("setpiece_birdie") == receipt
+	campaign.free()
+	var fresh = CAMPAIGN.new(profile_path)
+	var reloaded: bool = fresh.writable and int(fresh.data.trust["Church Hill"]) == 60 \
+		and fresh.setpiece_receipt("setpiece_birdie") == receipt
+	var saved_bytes := FileAccess.get_file_as_bytes(profile_path)
+	var replay_rejected: bool = not fresh.record_birdie(receipt) \
+		and FileAccess.get_file_as_bytes(profile_path) == saved_bytes
+	fresh.free()
+	check("save failure (" + label + "): failed write is rejected without changing state or bytes",
+		failed and not error_text.is_empty() and unchanged)
+	check("save failure (" + label + "): retry applies the reward once and replay is rejected",
+		retried and once and reloaded and replay_rejected)
+	evidence["save_failure_retry"]["modes"][label] = {
+		"failed": failed, "error": error_text, "state_and_bytes_unchanged": unchanged,
+		"retry_saved": retried, "reward_once": once, "reloaded": reloaded,
+		"replay_rejected": replay_rejected,
+	}
 
 
 func _play_birdie(choice: String) -> Dictionary:
@@ -353,6 +396,10 @@ func _cleanup() -> void:
 		DirAccess.remove_absolute(EXISTING)
 	if FileAccess.file_exists(EXISTING + ".tmp"):
 		DirAccess.remove_absolute(EXISTING + ".tmp")
+	if FileAccess.file_exists("user://sp03_birdie_unreadable_target.tmp"):
+		DirAccess.remove_absolute("user://sp03_birdie_unreadable_target.tmp")
+	if DirAccess.dir_exists_absolute("user://sp03_birdie_unreadable_target"):
+		DirAccess.remove_absolute("user://sp03_birdie_unreadable_target")
 
 
 func check(label: String, condition: bool) -> bool:

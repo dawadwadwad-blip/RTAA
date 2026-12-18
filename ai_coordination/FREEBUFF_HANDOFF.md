@@ -12,10 +12,11 @@ Branch `freebuff/sp03-birdie-house`, cut fresh from `main` (`47cc962`). Implemen
 - `pilot_campaign.gd` now keeps the receipt/ledger in the authoritative version-4 Pilot save under the optional `setpieces` field. Existing version-4 saves without the field load unchanged and receive an empty ledger default in memory. No version bump, no parallel campaign save. `pilot_birdie.gd` is included in the Windows package script list.
 - Made `rva_setpiece_birdie.gd` and `rva_setpiece_ledger.gd` loadable from the production project for the production test (relative core preload, no class-name dependency in the ledger) with no behavior change.
 - Added `godot/station_trial/tools/verify_pilot_birdie.gd`: deterministic end-to-end interaction through Birdie's public methods and the real `pilot_profiles.gd`/`pilot_campaign.gd` save path. Covers all three outcomes in separate temporary profiles, premature/incomplete/failed/foreign receipts, duplicate and conflicting outcomes on fresh reloaded instances, byte-identical rejection, and an existing version-4 save without the new field still loading and accepting a Birdie outcome while preserving its legacy bay outcome.
+- Added save-failure retry coverage: a failed temp write (missing directory) and an unreadable target (directory at the save path) both leave campaign state, save bytes and in-memory receipts unchanged; restoring the path and retrying the same receipt saves once, reloads once, and rejects replay. Auditor review found no failure path that loses or doubles the reward; the post-temp-write rename failure is safe by inspection (`data = candidate` only runs after the rename succeeds) but is not forced in the committed test because Windows could not trigger it cleanly.
 
 Verification:
 
-- `godot --headless --path godot/station_trial --script res://tools/verify_pilot_birdie.gd` — 70 checks, 0 failures; exit 0. Report: `outputs/sp03_birdie/report.json`.
+- `godot --headless --path godot/station_trial --script res://tools/verify_pilot_birdie.gd` — 80 checks, 0 failures; exit 0. Report: `outputs/sp03_birdie/report.json`.
 - `python tools/quality_gate.py --gate setpieces --gate campaign` — exit 0; setpieces passed (87 checks, 6 playthroughs, all three prototypes), campaign passed. Note: a fresh worktree needs `godot --headless --path godot/gameplay_core --import` once before the setpieces gate, as the class cache is local and untracked.
 - `python -m unittest discover -s tests -p test_quality_gate.py -v` — 25 tests OK.
 - `python tools/compile_pilot_work_orders.py` generated the gitignored `godot/station_trial/pilot_work_orders_data.gd` needed to load `pilot_campaign.gd` locally.
@@ -65,7 +66,7 @@ Verification (Godot 4.7.2, headless): `python3 -m unittest discover -s tests -p 
 
 | Item | Value |
 | --- | --- |
-| Iteration 14 (this work) | `freebuff/sp03-birdie-house` @ `627bc69` — Birdie-only production adapter, version-4 Pilot save receipt/ledger field and 70-check end-to-end test |
+| Iteration 14 (this work) | `freebuff/sp03-birdie-house` — Birdie-only production adapter, version-4 Pilot save receipt/ledger field, 80-check end-to-end test and save-failure review |
 | Iteration 13 | `freebuff/signature-setpieces` — three playable set-piece prototypes, shared core, ledger and `setpieces` gate |
 | GitHub starting checkpoint | `codex/godot-station-trial` @ `f6829d9` (most advanced branch at the time; `main` is `1c2e448`) |
 | Iteration 1 | `codex/godot-remote-gauntlet` @ `edf755e` — work-order core |
