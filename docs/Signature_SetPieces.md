@@ -68,7 +68,7 @@ godot --headless --path godot/station_trial --script res://tools/verify_pilot_bi
 python tools/quality_gate.py --gate setpieces --gate campaign
 ```
 
-Targeted check: 83 checks / 0 failures. Setpieces gate: 87 checks / 0 failures. Campaign gate: passed. These are headless checks only; no rendered frame, real-map placement or in-game playthrough exists yet. The targeted check includes save-failure retry for a failed temp write, an unreadable target, and a forced failed final rename: each leaves state, bytes and receipts unchanged, and a retry applies the reward once and rejects replay.
+Targeted check: 89 checks / 0 failures. Setpieces gate: 87 checks / 0 failures. Campaign gate: passed. These are headless checks only; no rendered frame, real-map placement or in-game playthrough exists yet. The targeted check includes save-failure retry for a failed temp write, an unreadable target, and a forced failed final rename: each leaves state, bytes and receipts unchanged, and a retry applies the reward once and rejects replay. It also verifies every authored effect reaches campaign state and survives a fresh reload for all three outcomes: Trust/Scandal/month in top-level fields, displacement and rail_alignment project flags in the saved `setpieces.effects` ledger bucket.
 
 ## Limitations
 

@@ -15,9 +15,13 @@ const MAX_TICKS := 6000
 const FOLDER := "user://sp03_birdie_profiles"
 const EXISTING := "user://sp03_birdie_existing.cfg"
 const OUTCOMES := [
-	{"choice": "condemn", "outcome": "condemned", "trust": -12, "scandal": 2, "calendar": 1},
-	{"choice": "refuse", "outcome": "refused", "trust": 10, "scandal": 0, "calendar": 1},
-	{"choice": "relocate", "outcome": "relocated", "trust": 4, "scandal": 0, "calendar": 2},
+		{"choice": "condemn", "outcome": "condemned", "trust": -12, "displacement": 1,
+		"rail_alignment": "approved", "scandal": 2, "calendar": 1},
+	{"choice": "refuse", "outcome": "refused", "trust": 10, "displacement": 0,
+		"rail_alignment": "refused", "scandal": 0, "calendar": 1},
+	{"choice": "relocate", "outcome": "relocated", "trust": 4, "displacement": 0,
+		"rail_alignment": "approved_with_relocation", "scandal": 0, "calendar": 2},
+
 ]
 
 var checks := 0
@@ -90,6 +94,12 @@ func _outcome_run(spec: Dictionary) -> Dictionary:
 		int(campaign.data.scandal) == clampi(int(base.scandal) + int(spec.scandal), 0, 100))
 	check(String(spec.outcome) + ": calendar cost applies the authored effect once",
 		int(campaign.data.month) == clampi(int(base.month) + int(spec.calendar), 0, 11))
+	var authored: Dictionary = receipt.get("effects", {})
+	var saved_effects: Dictionary = campaign.setpiece_ledger().get("effects", {})
+	check(String(spec.outcome) + ": every authored effect reaches campaign state",
+		_ledger_matches_authored(saved_effects, authored)
+		and int(saved_effects.get("displacement", -1)) == int(spec.displacement)
+		and String(saved_effects.get("project", {}).get("rail_alignment", "")) == String(spec.rail_alignment))
 	var config := ConfigFile.new()
 	check(String(spec.outcome) + ": the production ConfigFile save exists",
 		config.load(path) == OK and config.has_section_key("pilot", "state"))
@@ -104,6 +114,12 @@ func _outcome_run(spec: Dictionary) -> Dictionary:
 	check(String(spec.outcome) + ": a fresh instance reloads the saved outcome",
 		fresh.writable and fresh.data.duplicate(true) == snapshot
 		and fresh.setpiece_receipt("setpiece_birdie") == receipt)
+	var reloaded_effects: Dictionary = fresh.setpiece_ledger().get("effects", {})
+	check(String(spec.outcome) + ": every authored effect survives relaunch in campaign state",
+		_ledger_matches_authored(reloaded_effects, authored)
+		and int(fresh.data.trust["Church Hill"]) == int(snapshot.trust["Church Hill"])
+		and int(fresh.data.scandal) == int(snapshot.scandal)
+		and int(fresh.data.month) == int(snapshot.month))
 	var replay := fresh.record_birdie(receipt)
 	check(String(spec.outcome) + ": replaying the same receipt is rejected",
 		not replay and not fresh.error.is_empty() and fresh.data == snapshot)
@@ -115,6 +131,12 @@ func _outcome_run(spec: Dictionary) -> Dictionary:
 		"saved_version": int(stored.get("version", 0)),
 		"trust_church_hill": int(fresh.data.trust["Church Hill"]),
 		"scandal": int(fresh.data.scandal), "month": int(fresh.data.month),
+		"authored_effects": authored.duplicate(true),
+		"campaign_state_after_relaunch": {
+			"trust_church_hill": int(fresh.data.trust["Church Hill"]),
+			"scandal": int(fresh.data.scandal), "month": int(fresh.data.month),
+			"ledger_effects": reloaded_effects.duplicate(true),
+		},
 		"duplicate_rejected": not replay,
 	})
 	fresh.free()
@@ -396,6 +418,25 @@ func _play_birdie(choice: String) -> Dictionary:
 			guard += 1
 		mission.deliver()
 	return (mission.receipt_data as Dictionary).duplicate(true) if mission.receipt_data is Dictionary else {}
+
+
+func _ledger_matches_authored(saved: Dictionary, authored: Dictionary) -> bool:
+	for key: Variant in authored:
+		var name := String(key)
+		if name in ["scandal", "displacement", "calendar"]:
+			if int(saved.get(name, -99999)) != int(authored[key]):
+				return false
+		elif name == "trust":
+			for neighborhood: Variant in authored[key]:
+				if int(saved.get("trust", {}).get(String(neighborhood), -99999)) != int(authored[key][neighborhood]):
+					return false
+		elif name == "project" or name == "flood":
+			for entry: Variant in authored[key]:
+				if saved.get(name, {}).get(String(entry)) != authored[key][entry]:
+					return false
+		else:
+			return false
+	return true
 
 
 func _cleanup() -> void:

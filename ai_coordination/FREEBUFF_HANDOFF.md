@@ -16,7 +16,7 @@ Branch `freebuff/sp03-birdie-house`, cut fresh from `main` (`47cc962`). Implemen
 
 Verification:
 
-- `godot --headless --path godot/station_trial --script res://tools/verify_pilot_birdie.gd` — 83 checks, 0 failures; exit 0. Report: `outputs/sp03_birdie/report.json`.
+- `godot --headless --path godot/station_trial --script res://tools/verify_pilot_birdie.gd` — 89 checks, 0 failures; exit 0. Report: `outputs/sp03_birdie/report.json`. Per-outcome evidence confirms every authored effect reaches campaign state and survives a fresh reload: condemn (Trust -12 → 38, Scandal 2, month 1, displacement 1, rail_alignment approved), refuse (Trust +10 → 60, Scandal 0, month 1, displacement 0, rail_alignment refused), relocate (Trust +4 → 54, Scandal 0, month 2, displacement 0, rail_alignment approved_with_relocation). Trust/Scandal/month are top-level campaign fields; displacement/project are accumulated in the saved `setpieces.effects` ledger bucket.
 - `python tools/quality_gate.py --gate setpieces --gate campaign` — exit 0; setpieces passed (87 checks, 6 playthroughs, all three prototypes), campaign passed. Note: a fresh worktree needs `godot --headless --path godot/gameplay_core --import` once before the setpieces gate, as the class cache is local and untracked.
 - `python -m unittest discover -s tests -p test_quality_gate.py -v` — 25 tests OK.
 - `python tools/compile_pilot_work_orders.py` generated the gitignored `godot/station_trial/pilot_work_orders_data.gd` needed to load `pilot_campaign.gd` locally.
@@ -66,7 +66,7 @@ Verification (Godot 4.7.2, headless): `python3 -m unittest discover -s tests -p 
 
 | Item | Value |
 | --- | --- |
-| Iteration 14 (this work) | `freebuff/sp03-birdie-house` — Birdie-only production adapter, version-4 Pilot save receipt/ledger field, 83-check end-to-end test and forced save-failure retry proof |
+| Iteration 14 (this work) | `freebuff/sp03-birdie-house` — Birdie-only production adapter, version-4 Pilot save receipt/ledger field, 89-check end-to-end test, forced save-failure retry proof and per-outcome effect/relaunch evidence |
 | Iteration 13 | `freebuff/signature-setpieces` — three playable set-piece prototypes, shared core, ledger and `setpieces` gate |
 | GitHub starting checkpoint | `codex/godot-station-trial` @ `f6829d9` (most advanced branch at the time; `main` is `1c2e448`) |
 | Iteration 1 | `codex/godot-remote-gauntlet` @ `edf755e` — work-order core |
