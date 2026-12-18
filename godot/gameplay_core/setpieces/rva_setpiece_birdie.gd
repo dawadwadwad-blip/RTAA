@@ -11,7 +11,7 @@ extends RefCounted
 ## Nothing here is a shooter: the boss is procedural, resolved with evidence and
 ## one injunction per phase, and the relocation is an arcade manoeuvre job.
 
-const Core := preload("res://setpieces/rva_setpiece_core.gd")
+const Core := preload("rva_setpiece_core.gd")
 
 const TOPICS := ["alignment", "statistics", "birdie", "objections", "alternatives"]
 const DECISIONS := ["condemn", "refuse", "relocate"]
@@ -19,7 +19,7 @@ const OUTCOMES := {"condemn": "condemned", "refuse": "refused", "relocate": "rel
 const BOSS_HEALTH := 100.0
 const RELOCATION_COLLISION_LIMIT := 3
 
-var core: RVASetPiece
+var core: Core
 var mode := "decision"
 var reviewed := {}
 var chosen := ""
@@ -341,7 +341,7 @@ func _effects() -> Dictionary:
 
 func _finish(result: String) -> Dictionary:
 	core.complete("resolve")
-	var receipt := core.finish(result, _effects())
+	var receipt: Dictionary = core.finish(result, _effects())
 	receipt_data = receipt
 	if not receipt.is_empty():
 		receipt["decision"] = chosen
@@ -437,7 +437,7 @@ func state_hash() -> int:
 
 
 func summary() -> Dictionary:
-	var summary := core.summary()
+	var summary: Dictionary = core.summary()
 	summary["mode"] = mode
 	summary["decision"] = chosen
 	summary["reviewed"] = reviewed.keys()

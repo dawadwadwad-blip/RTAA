@@ -1,6 +1,8 @@
 class_name RVASetPieceLedger
 extends RefCounted
 
+const Core := preload("rva_setpiece_core.gd")
+
 ## Campaign-facing record of set-piece outcomes.
 ##
 ## One receipt per set piece, so an outcome cannot be replayed for a second
@@ -31,7 +33,7 @@ func record(receipt: Dictionary, mutually_exclusive_ids: Array = []) -> bool:
 	var set_piece_id := String(receipt.get("set_piece", ""))
 	if set_piece_id.is_empty() or receipts.has(set_piece_id):
 		return false
-	if String(receipt.get("schema", "")) != RVASetPiece.RECEIPT_SCHEMA:
+	if String(receipt.get("schema", "")) != Core.RECEIPT_SCHEMA:
 		return false
 	var outcome := String(receipt.get("outcome", ""))
 	if outcome.is_empty():

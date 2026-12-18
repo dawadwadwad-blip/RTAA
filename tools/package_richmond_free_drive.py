@@ -17,7 +17,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENE = "assets/rva_gis/pilot/richmond_free_drive.tscn"
-SCRIPTS = ("free_drive.gd", "church_hill_lawn.gdshader", "on_foot.gd", "franklin_permit.gd", "pilot_campaign.gd", "pilot_story.gd",
+SCRIPTS = ("free_drive.gd", "church_hill_lawn.gdshader", "on_foot.gd", "franklin_permit.gd", "pilot_campaign.gd", "pilot_birdie.gd", "pilot_story.gd",
            "pilot_opening.gd", "pilot_profiles.gd", "pilot_checkpoints.gd", "pilot_session.gd", "pilot_start.tscn",
            "pilot_tour_rules.gd", "pilot_work_orders_data.gd", "pilot_tour.gd", "pilot_map.gd",
            "facade_runtime.gd", "tools/facade_showcase.gd", "tools/roof_inspector.gd", "tools/roof_review_overlay.gd",

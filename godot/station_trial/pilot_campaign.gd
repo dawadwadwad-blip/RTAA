@@ -7,6 +7,7 @@ signal save_failed(message: String)
 
 const VERSION := 4
 const TOUR := preload("res://pilot_tour_rules.gd")
+const BIRDIE := preload("res://pilot_birdie.gd")
 const MONTHS := ["September", "October", "November", "December", "January", "February",
 	"March", "April", "May", "June", "July", "August"]
 const DISTRICTS := ["Church Hill", "Shockoe Bottom", "Downtown", "Jackson Ward",
@@ -32,7 +33,7 @@ func fresh() -> Dictionary:
 		"outcome": "", "hearing": "", "point": false, "point_used": false,
 		"opening": {"stage": "unstarted", "first": "", "parcel": false},
 		"session": {"label": "Legacy game", "checkpoint": "east_main", "saved_unix": 0},
-		"tour": TOUR.fresh()}
+		"tour": TOUR.fresh(), "setpieces": BIRDIE.fresh_ledger()}
 
 
 func reload() -> void:
@@ -63,6 +64,10 @@ func reload() -> void:
 			stored = stored.duplicate(true)
 			stored.tour = TOUR.fresh()
 			stored.version = VERSION
+		if stored is Dictionary and not stored.has("setpieces"):
+			# Older version-4 saves predate the optional set-piece ledger.
+			stored = stored.duplicate(true)
+			stored.setpieces = BIRDIE.fresh_ledger()
 		if not valid(stored):
 			writable = false
 			error = "This save needs a compatible campaign version."
@@ -110,6 +115,8 @@ func valid(value: Variant) -> bool:
 	if not value.session.get("saved_unix") is int or value.session.saved_unix < 0:
 		return false
 	if not TOUR.valid(value.tour) or (value.opening.parcel and not value.tour.cargo.is_empty()):
+		return false
+	if value.has("setpieces") and not BIRDIE.valid_ledger(value.setpieces):
 		return false
 	return true
 
@@ -174,6 +181,30 @@ func commit_outcome(outcome: String) -> bool:
 	next.session.checkpoint = "franklin"
 	next.trust["Shockoe Bottom"] = clampi(next.trust["Shockoe Bottom"] + (4 if outcome == "keep" else 2), 0, 100)
 	return persist(next)
+
+
+## Records Miss Birdie's House through the authored receipt/effect path once.
+## The Pilot save stays authoritative and keeps its existing version 4 format.
+func record_birdie(receipt: Dictionary) -> bool:
+	error = ""
+	var next := data.duplicate(true)
+	var problem: String = BIRDIE.record(next, receipt)
+	if not problem.is_empty():
+		error = problem
+		return false
+	return persist(next)
+
+
+func setpiece_receipt(id: String) -> Dictionary:
+	var ledger: Dictionary = data.get("setpieces", {})
+	var receipts: Dictionary = ledger.get("receipts", {})
+	var receipt: Variant = receipts.get(id, {})
+	return (receipt as Dictionary).duplicate(true) if receipt is Dictionary else {}
+
+
+func setpiece_ledger() -> Dictionary:
+	var ledger: Variant = data.get("setpieces", {})
+	return (ledger as Dictionary).duplicate(true) if ledger is Dictionary else {}
 
 
 func act(id: String) -> bool:
