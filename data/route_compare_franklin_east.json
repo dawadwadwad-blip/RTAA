@@ -1,0 +1,99 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "franklin_east",
+  "description": "East Franklin from N 28th toward N 29th.",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 1.35,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 60,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Hoods",
+      "label": "Hoods",
+      "position": [
+        341.896,
+        48.91,
+        383.881
+      ],
+      "target": [
+        354.323,
+        51.52,
+        374.576
+      ],
+      "fov": 38
+    },
+    {
+      "name": "Cornice",
+      "label": "Cornice",
+      "position": [
+        348.512,
+        49.0,
+        391.642
+      ],
+      "target": [
+        359.821,
+        52.5,
+        378.909
+      ],
+      "fov": 43
+    },
+    {
+      "name": "Twins",
+      "label": "Twins",
+      "position": [
+        369.552,
+        49.25,
+        406.951
+      ],
+      "target": [
+        384.002,
+        52.8,
+        396.694
+      ],
+      "fov": 42
+    },
+    {
+      "name": "Corner",
+      "label": "Corner",
+      "position": [
+        391.257,
+        49.45,
+        427.877
+      ],
+      "target": [
+        393.926,
+        52.45,
+        408.335
+      ],
+      "fov": 43
+    }
+  ]
+}

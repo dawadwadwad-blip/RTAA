@@ -25,6 +25,7 @@ func build() -> Node3D:
 			_: _row(n,w,h)
 		# The kit culls by mesh bounds. Keep each lot within its own range.
 		_flush_lot()
+	_east_block()
 	return root
 
 func _flush_lot() -> void:
@@ -287,3 +288,134 @@ func _church_joinery() -> void:
 		face([p,left,right],INK)
 		bar(left,right,RED,0.18,0.23)
 	box("paint:#ffbb62",Vector3(0,2.98,2.67),Vector3(0.22,0.21,0.26))
+
+# East Franklin, N 28th toward N 29th. See docs/Franklin_East.md.
+func _east_block() -> void:
+	var corner := Vector2(349.236,371.332)
+	var joint := Vector2(354.264,374.948)
+	var next := Vector2(358.926,378.321)
+	_terrace(corner,joint,48.07,55.55,"street_green")
+	_terrace(joint,next,48.28,55.59,"paint:#734537")
+	var w := _wall(next,Vector2(365.204,382.836),48.42,9.72,"broad_bay_brick")
+	_fretwork_house(w)
+	# The alley reveals the east masonry return. Keep its openings unspecified.
+	_wall(Vector2(365.204,382.836),Vector2(381.115,360.770),48.42,9.72,"broad_bay_brick")
+	_flush_lot()
+	_duplex()
+
+func _cornice(w: float,h: float,brackets: bool) -> void:
+	var drop := 0.76 if brackets else 0.32
+	band(w,h-drop,STONE,0.09,0.22)
+	band(w,h-0.11,WHITE,0.16,0.46)
+	band(w,h,STONE,0.06,0.54)
+	var count := ceili(w/0.29)
+	for i in count:
+		box(WHITE,Vector3(w*((i+0.5)/count-0.5),h-0.24,0.24),Vector3(0.094,0.12,0.18))
+	if brackets:
+		for i in 8:
+			var x := (i-3.5)*w/7.33
+			box(WHITE,Vector3(x,h-0.47,0.16),Vector3(0.145,0.56,0.25))
+			bar(Vector3(x,h-0.66,0.17),Vector3(x,h-0.20,0.41),STONE,0.105,0.14)
+
+func _raised_porch(w: float,profile: Dictionary) -> void:
+	var span: Array = profile.porch_span
+	var width := w*(float(span[1])-float(span[0]))
+	var x := w*((float(span[0])+float(span[1]))/2-0.5)
+	var depth: float = profile.porch_depth_m
+	var rise: float = profile.deck_rise_m
+	profile.built_up_porch = true
+	profile.stair_rails = true
+	profile.porch_post_caps = true
+	profile_porch(w,0,profile)
+	box(RED,Vector3(x,-0.48,depth/2),Vector3(width,0.94,depth))
+	_solid(Vector3(x,rise/2-0.48,depth/2),Vector3(width,rise+0.96,depth))
+	var run := ceili(rise/0.18)*0.21
+	for stair: float in profile.entry_stairs:
+		var sx := w*(stair-0.5)
+		box("coping",Vector3(sx,-0.48,depth+run/2),Vector3(profile.entry_width_m,0.9,run))
+		_solid(Vector3(sx,rise/2-0.5,depth+run/2),Vector3(profile.entry_width_m,rise+1.0,run))
+
+func _terrace(a: Vector2,b: Vector2,grade: float,roof: float,door_paint: String) -> void:
+	var h := roof-grade
+	var w := _wall(a,b,grade,h,RED)
+	var entry := -w*0.32
+	box(RED,Vector3(entry,h/2,0.08),Vector3(w*0.329,h,0.145))
+	_cornice(w,h,false)
+	for i in 3:
+		var x := (i-1)*0.32*w
+		for sill in [1.19,4.30]:
+			if i == 0 and sill<2: continue
+			var height := 1.96 if sill<2 else 1.86
+			var offset := 0.125 if i == 0 else 0.0
+			pane(x,sill,height,0.91,"turret_stone",false,false,false,"sash_reflection_low",offset,true)
+			box("paint:#c9ae85",Vector3(x,sill+height+0.10,0.145+offset),Vector3(1.12,0.17,0.16))
+			box(STONE,Vector3(x,sill-0.055,0.14+offset),Vector3(1.06,0.11,0.23))
+	var old := frame
+	frame = old.translated_local(Vector3(0,0,0.13))
+	_door(entry,0.91,2.46)
+	box(door_paint,Vector3(entry,1.92,0.29),Vector3(0.94,2.01,0.04))
+	for y in [1.43,2.37]:
+		box("wood_joint",Vector3(entry,y,0.311),Vector3(0.76,0.81,0.021))
+		box(door_paint,Vector3(entry,y,0.33),Vector3(0.67,0.72,0.025))
+	frame = old
+	_raised_porch(w,{"porch_span":[0.013,0.347],"porch_depth_m":1.47,
+		"porch_eave_m":3.66,"deck_rise_m":0.91,"porch_rise_m":0.52,"hip_porch":true,
+		"post_count":2,"entry_stairs":[0.18],"entry_width_m":1.56,
+		"curved_porch_brackets":true,"porch_fretwork":true})
+
+func _fretwork_house(w: float) -> void:
+	_cornice(w,9.72,true)
+	for i in 3:
+		var x := w*0.31*(i-1)
+		_sash(x,5.36,2.25,1.07,false,false)
+		box(WHITE,Vector3(x,7.76,0.17),Vector3(1.57,0.26,0.25))
+		if i<2: _sash(x,1.42,2.58,1.06,false,false)
+	var entry := w*0.31
+	box(WHITE,Vector3(entry,2.69,0.11),Vector3(1.68,3.10,0.18))
+	box(INK,Vector3(entry,3.98,0.23),Vector3(1.42,0.34,0.09))
+	for side: float in [-1.0,1.0]:
+		var x := entry+side*0.35
+		box("wood_joint",Vector3(x,2.44,0.22),Vector3(0.68,2.52,0.08))
+		box(INK,Vector3(x,2.92,0.28),Vector3(0.46,1.26,0.052))
+		box(WHITE,Vector3(x,1.77,0.28),Vector3(0.47,0.73,0.05))
+	_raised_porch(w,{"porch_span":[0.01,0.99],"porch_depth_m":2.08,
+		"porch_eave_m":4.49,"deck_rise_m":1.16,"porch_rise_m":0.37,
+		"porch_posts":[0.04,0.34,0.66,0.96],"entry_stairs":[0.81],"entry_width_m":1.88,
+		"rail_span":[0.04,0.66],"curved_porch_brackets":true,"porch_fretwork":true,
+		"turned_porch_posts":true,"standing_seam_porch":true})
+	for x in [-0.46*w,-0.16*w,0.16*w,0.46*w]:
+		for side: float in [-1.0,1.0]:
+			if absf(x+side*0.62)>w/2: continue
+			for i in 5:
+				var px: float = x+side*(0.12+i*0.105)
+				var drop := 0.49-0.082*i
+				box(WHITE,Vector3(px,4.24-drop/2,2.025),Vector3(0.044,drop,0.064))
+			bar(Vector3(x,3.69,2.02),Vector3(x+side*0.59,4.19,2.02),WHITE,0.057,0.07)
+
+func _duplex() -> void:
+	# Both fronts lie on one line. A continuous porch and roof bridge the split
+	# in the source footprints. Only the front of 2814 needs a height correction.
+	var west := Vector2(379.668,393.279)
+	var east := Vector2(388.395,399.566)
+	var w := _wall(west,east,48.55,9.55,RED)
+	var half := w/2
+	var split := west.distance_to(Vector2(383.489,396.020))-half
+	band(w,7.92,"paint:#876654",0.115,0.32)
+	box(RED,Vector3((split-half)/2,8.25,-1.57),Vector3(half+split,2.60,3.14))
+	shingle_slope(Vector3(-half,7.94,0.25),Vector3(half,7.94,0.25),
+		Vector3(-half,9.64,0.08),Vector3(half,9.64,0.08),true)
+	for side: float in [-1.0,1.0]:
+		var center := side*(half-1.75)
+		storefront_bay(w,0,9.55,RED,{"center":0.5+center/w,"width":3.31/w,
+			"bottom":0.442,"eave":0.832,"front_width_fraction":0.415,
+			"depth_m":0.96,"window_sill":0.55,"window_height":0.205,
+			"front_eave_offset_m":0.0,"both_returns":true,"front_sash_fraction":0.68,
+			"cornice":"#977260","hood_rise_m":1.83})
+		_sash(side*1.01,5.25,1.96,0.97,false,false)
+		_sash(side*2.76,1.36,2.41,0.89,false,false)
+		_door(side*1.08,1.01,2.89)
+	_raised_porch(w,{"porch_span":[0.24,0.76],"porch_depth_m":2.01,"porch_eave_m":4.18,
+		"deck_rise_m":1.01,"porch_posts":[0.25,0.5,0.75],"entry_stairs":[0.40,0.60],
+		"entry_width_m":1.61,"rail_spans":[[0.25,0.32],[0.68,0.75]],"hip_porch":true})
+	_wall(east,Vector2(401.18,381.84),48.55,9.55,RED)
+	_flush_lot()
