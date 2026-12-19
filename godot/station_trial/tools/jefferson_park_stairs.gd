@@ -1,283 +1,222 @@
 extends Node3D
-## Final-game-detail Jefferson Park stairs & bluff overlook slice built directly from
-## cooked GIS centerlines and 3DEP elevations (data/jefferson_park_stairs_route.json).
-## Matched to the 408 Cedar St base reference photo (3646.jpg) and handoff spec:
-##   - Procedural FastNoiseLite/course PBR textures (weathered concrete, split-face
-##     segmental blocks, running-bond Richmond brick, wood bench grain)
-##   - 408 Cedar St base: wide concrete sidewalk apron, concrete stairs with nosings,
-##     5-tier stepped buff block walls with caps & base greenery tufts, spear-top black
-##     wrought-iron picket fence, slim pipe handrails + lower center divider rail,
-##     and left-curb sign post assembly
-##   - All 4 stair flights with uniform lift, tread nosings, side curbs, and smooth
-##     collision ramps + sloped landing approach wedges
-##   - Middle landing: running-bond curved brick wall with end piers, limestone coping,
-##     park bench with armrests, and classic fluted green lamp post with acorn globe
-##   - Upper overlook plaza: twin benches with armrests, paired lamps, park bin, marker
-##     plaque, planting bed, and spear-top bluff guardrail
-##   - Multi-lobe organic hillside tree canopies and shrub clusters flanking the climb.
-## Does not rebuild map tiles or modify existing local edits.
-
-const ROUTE_JSON_PATH := "res://../../data/jefferson_park_stairs_route.json"
+## Cooked Richmond Free Drive overlay. GIS provides the centerline and grade.
+## Details are modeled interpretations of 3614ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“3618 and 3647, not survey data.
 const WALK_LAYER := 1
 const SIDEWALK_LAYER := 8
-
 const PATH_WIDTH := 2.4
 const STAIR_WIDTH := 2.5
 const MAX_RISER_M := 0.175
 const SURFACE_OFFSET_M := 0.16
 const STAIR_LIFT_M := 0.62
-const HANDRAIL_HEIGHT_M := 0.92
-
-var _mat_concrete_a: StandardMaterial3D
-var _mat_concrete_b: StandardMaterial3D
-var _mat_nosing: StandardMaterial3D
-var _mat_sidewalk: StandardMaterial3D
-var _mat_block_wall: StandardMaterial3D
-var _mat_block_cap: StandardMaterial3D
-var _mat_iron_black: StandardMaterial3D
-var _mat_brick_wall: StandardMaterial3D
-var _mat_coping: StandardMaterial3D
-var _mat_lamp_post: StandardMaterial3D
-var _mat_globe_warm: StandardMaterial3D
-var _mat_wood_slat: StandardMaterial3D
-var _mat_trunk: StandardMaterial3D
-var _mat_foliage_dark: StandardMaterial3D
-var _mat_foliage_mid: StandardMaterial3D
-var _mat_foliage_bright: StandardMaterial3D
-var _mat_mulch: StandardMaterial3D
-var _mat_sign_face: StandardMaterial3D
-var _mat_no_parking_face: StandardMaterial3D
-var _mat_plaque: StandardMaterial3D
-
+const UP := Vector3.UP
+const ROUTE := "../../data/jefferson_park_stairs_route.json"
+var grain: Texture2D
+var stone_shader := Shader.new()
+var _mat_concrete_a: Material
+var _mat_concrete_b: Material
+var _mat_nosing: Material
+var _mat_sidewalk: Material
+var _mat_iron_black: Material
+var masonry: Material
+var cap: Material
+var green: Material
+var glass: Material
+var seam: Material
+var bark: Material
+var groups := {}
 
 func _ready() -> void:
-	_init_materials()
-	var data := _load_route_data()
-	if data.is_empty():
-		push_warning("JeffersonParkStairs: could not load route data from " + ROUTE_JSON_PATH)
+	var path := ProjectSettings.globalize_path("res://").path_join(ROUTE).simplify_path()
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary or data.source_manifest_sha256 != get_parent().get_meta("source_manifest_sha256"):
+		push_error("Jefferson Park requires the matching cooked route and manifest")
 		return
+	_materials()
 	_build_slice(data)
+	_winter_edge()
+	_flush()
+	var stream = get_parent().get_node("GISLayers")
+	stream.cell_ready.connect(_dress)
+	for key in stream.loaded_paths():
+		_dress(key,stream.resident_layer(key))
 
+func _materials() -> void:
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.33
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	var img := noise.get_seamless_image(512,512)
+	img.generate_mipmaps()
+	grain = ImageTexture.create_from_image(img)
+	stone_shader.code = """
+shader_type spatial;
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform vec4 tint : source_color;
+uniform float grit;
+uniform float metal;
+varying vec3 pos;
+varying vec3 axis;
+void vertex(){
+	pos = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+	axis = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+}
+void fragment(){
+	vec2 p = abs(axis.y) > 0.65 ? pos.xz : vec2(pos.x+pos.z, pos.y);
+	float large = texture(grain,p*0.046).r;
+	float aggregate = texture(grain,p*0.72).r;
+	float dirt = texture(grain,p*0.012).r;
+	float fleck = smoothstep(0.65,0.91,aggregate);
+	float patina = smoothstep(0.27,0.65,large*0.55+dirt*0.45);
+	ALBEDO = tint.rgb * (0.88+patina*0.12+grit*0.29*(aggregate-0.47)) + vec3(0.029*fleck*grit);
+	ROUGHNESS = 0.89 - metal*0.52;
+	METALLIC = metal;
+}
+"""
+	_mat_concrete_a = _finish("635f58")
+	_mat_concrete_b = _finish("595750")
+	_mat_nosing = _finish("767068",1.35)
+	_mat_sidewalk = _finish("605b52")
+	masonry = _finish("6a5849",1.28)
+	cap = _finish("827566",1.18)
+	_mat_iron_black = _finish("242628",0.16,0.55)
+	seam = _finish("302d27",0.4)
+	green = _finish("125649",0.12,0.28)
+	bark = _finish("413932",0.46)
+	glass = StandardMaterial3D.new()
+	glass.albedo_color = Color("c3d3ce")
+	glass.roughness = 0.32
 
-func _make_noise_texture(seed_val: int, freq: float, base_col: Color, var_col: Color, w: int = 128, h: int = 128) -> ImageTexture:
-	var n := FastNoiseLite.new()
-	n.seed = seed_val
-	n.frequency = freq
-	n.fractal_octaves = 3
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	for y in range(h):
-		for x in range(w):
-			var t := clampf(n.get_noise_2d(float(x), float(y)) * 0.5 + 0.5, 0.0, 1.0)
-			img.set_pixel(x, y, base_col.lerp(var_col, t))
-	return ImageTexture.create_from_image(img)
+func _finish(tint: String, grit := 1.0, metal := 0.0) -> Material:
+	var mat := ShaderMaterial.new()
+	mat.shader = stone_shader
+	mat.set_shader_parameter("grain",grain)
+	mat.set_shader_parameter("tint",Color(tint))
+	mat.set_shader_parameter("grit",grit)
+	mat.set_shader_parameter("metal",metal)
+	return mat
 
+func _dress(key: String, layer: Node3D) -> void:
+	if not (key.ends_with("terrain_630_126.scn") or key.ends_with("terrain_504_126.scn")):
+		return
+	var ground := layer.get_node_or_null("Ground") as MeshInstance3D
+	if not ground or ground.has_node("ParkGrass"):
+		return
+	# Reuse the resident surface exactly. The feathered pass only draws on
+	# the park slope. No terrain collision, height data or source tile changes.
+	var cover := MeshInstance3D.new()
+	cover.name = "ParkGrass"
+	var arrays := ground.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var local_indices := PackedInt32Array()
+	for i in range(0,indices.size(),3):
+		var v := ground.to_global(points[indices[i]])
+		var xz := Vector2(v.x,v.z)
+		if ((xz-Vector2(-80,-495))/Vector2(35,47)).length_squared() > 1.0 and ((xz-Vector2(-110,-474))/Vector2(43,25)).length_squared() > 1.0:
+			continue
+		local_indices.append(indices[i])
+		local_indices.append(indices[i+1])
+		local_indices.append(indices[i+2])
+	if local_indices.is_empty():
+		cover.free()
+		return
+	arrays[Mesh.ARRAY_INDEX] = local_indices
+	var patch := ArrayMesh.new()
+	patch.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	cover.mesh = patch
+	cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = Shader.new()
+	mat.shader.code = """
+shader_type spatial;
+render_mode depth_draw_never;
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+varying vec2 p;
+void vertex(){p=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;}
+void fragment(){
+	float d=length((p-vec2(-80.,-495.))/vec2(31.,43.));
+	float b=length((p-vec2(-110.,-474.))/vec2(39.,21.));
+	float edge=min(d,b);
+	if(edge>1.) discard;
+	float a=texture(grain,p*0.013).r;
+	float m=texture(grain,p*0.092).r;
+	float n=texture(grain,p*0.73).r;
+	float t=smoothstep(0.29,0.69,a*0.52+m*0.29+n*0.19);
+	ALBEDO=mix(vec3(0.095,0.053,0.028),vec3(0.067,0.112,0.024),t)*(0.46+m*0.58+n*0.45);
+	EMISSION=vec3(0.068,0.063,0.022)*(0.36+t*0.84+n*0.54);
+	ROUGHNESS=1.;
+	ALPHA=1.-smoothstep(0.84,1.,edge);
+}
+"""
+	mat.set_shader_parameter("grain",grain)
+	cover.material_override = mat
+	ground.add_child(cover)
 
-func _make_course_texture(seed_val: int, base_col: Color, alt_col: Color, mortar_col: Color, rows: int, cols: int, stagger: bool) -> ImageTexture:
-	var n := FastNoiseLite.new()
-	n.seed = seed_val
-	n.frequency = 0.09
-	var w := 128
-	var h := 128
-	var row_h := float(h) / float(rows)
-	var col_w := float(w) / float(cols)
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	for y in range(h):
-		var r := int(floor(float(y) / row_h))
-		var ry := fmod(float(y), row_h)
-		var x_off := (col_w * 0.5) if (stagger and (r % 2 == 1)) else 0.0
-		for x in range(w):
-			var fx := float(x) + x_off
-			var rx := fmod(fx, col_w)
-			if ry < 2.0 or rx < 2.0:
-				img.set_pixel(x, y, mortar_col)
-			else:
-				var cell_hash := fmod(sin(float(r) * 12.9898 + floor(fx / col_w) * 78.233) * 43758.5453, 1.0)
-				cell_hash = absf(cell_hash)
-				var noise_t := clampf(n.get_noise_2d(float(x), float(y)) * 0.35 + 0.5, 0.0, 1.0)
-				var c := base_col.lerp(alt_col, cell_hash * 0.65 + noise_t * 0.35)
-				img.set_pixel(x, y, c)
-	return ImageTexture.create_from_image(img)
+# Shared batches retain round silhouettes without a separate draw per post or stone.
+func _piece(mesh: Mesh, xform: Transform3D, mat: Material) -> void:
+	if not groups.has(mat):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		groups[mat] = st
+	groups[mat].append_from(mesh,0,xform)
 
+func _flush() -> void:
+	for mat in groups:
+		var node := MeshInstance3D.new()
+		node.mesh = groups[mat].commit()
+		node.material_override = mat
+		node.visibility_range_end = 90.0 if mat == bark else 110.0
+		if mat == bark:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
+	groups.clear()
 
-func _make_wood_texture() -> ImageTexture:
-	var n := FastNoiseLite.new()
-	n.seed = 41
-	n.frequency = 0.06
-	var img := Image.create(128, 64, false, Image.FORMAT_RGBA8)
-	var c0 := Color(0.35, 0.22, 0.13)
-	var c1 := Color(0.46, 0.30, 0.18)
-	for y in range(64):
-		for x in range(128):
-			var streak := sin(float(y) * 0.55 + n.get_noise_2d(float(x), float(y)) * 3.0) * 0.5 + 0.5
-			img.set_pixel(x, y, c0.lerp(c1, streak))
-	return ImageTexture.create_from_image(img)
+func _box(p: Vector3, size: Vector3, mat: Material, basis := Basis.IDENTITY) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	_piece(mesh,Transform3D(basis,p),mat)
 
+func _pipe(a: Vector3, b: Vector3, r: float, mat: Material, end := -1.0, sides := 12) -> void:
+	var mesh := CylinderMesh.new()
+	mesh.radial_segments = sides
+	mesh.rings = 1
+	mesh.height = a.distance_to(b)
+	mesh.bottom_radius = r
+	mesh.top_radius = r if end < 0 else end
+	_piece(mesh,Transform3D(Basis(Quaternion(UP,a.direction_to(b))),(a+b)*0.5),mat)
 
-func _make_speed_limit_texture() -> ImageTexture:
-	var img := Image.create(64, 80, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0.92, 0.92, 0.90))
-	for i in range(64):
-		for b in range(3):
-			img.set_pixel(i, b, Color(0.10, 0.10, 0.11))
-			img.set_pixel(i, 79 - b, Color(0.10, 0.10, 0.11))
-	for j in range(80):
-		for b in range(3):
-			img.set_pixel(b, j, Color(0.10, 0.10, 0.11))
-			img.set_pixel(63 - b, j, Color(0.10, 0.10, 0.11))
-	# Simple dark header/numeral bars so the 408 Cedar St sign reads cleanly at distance
-	for y in range(14, 24):
-		for x in range(14, 50):
-			if (x / 4) % 2 == 0 or y < 17:
-				img.set_pixel(x, y, Color(0.12, 0.12, 0.13))
-	for y in range(36, 66):
-		for x in range(15, 29):
-			if y < 41 or (y > 49 and y < 54) or y > 61 or (y <= 51 and x > 24) or (y >= 51 and x < 19):
-				img.set_pixel(x, y, Color(0.10, 0.10, 0.11))
-		for x in range(35, 49):
-			if y < 41 or (y > 49 and y < 54) or y > 61 or (y <= 51 and x < 39) or (y >= 51 and x > 44):
-				img.set_pixel(x, y, Color(0.10, 0.10, 0.11))
-	return ImageTexture.create_from_image(img)
+func _solid(p: Vector3, size: Vector3, basis := Basis.IDENTITY) -> void:
+	var sb := StaticBody3D.new()
+	sb.collision_layer = WALK_LAYER
+	sb.collision_mask = 0
+	sb.transform = Transform3D(basis,p)
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	col.shape = box
+	sb.add_child(col)
+	add_child(sb)
 
-
-func _make_no_parking_texture() -> ImageTexture:
-	var img := Image.create(48, 64, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0.93, 0.93, 0.91))
-	var border := Color(0.72, 0.12, 0.12)
-	for x in range(48):
-		for b in range(2):
-			img.set_pixel(x, b, border)
-			img.set_pixel(x, 63 - b, border)
-	for y in range(64):
-		for b in range(2):
-			img.set_pixel(b, y, border)
-			img.set_pixel(47 - b, y, border)
-	var cx := 24.0
-	var cy := 22.0
-	for y in range(6, 38):
-		for x in range(8, 40):
-			var dx := float(x) - cx
-			var dy := float(y) - cy
-			var d := sqrt(dx * dx + dy * dy)
-			if (d >= 10.5 and d <= 13.5) or (d < 12.0 and absf(dx - dy) < 2.1):
-				img.set_pixel(x, y, border)
-	for y in range(46, 51):
-		for x in range(12, 36):
-			img.set_pixel(x, y, border)
-	return ImageTexture.create_from_image(img)
-
-
-func _init_materials() -> void:
-	var conc_tex := _make_noise_texture(11, 0.14, Color(0.60, 0.58, 0.53), Color(0.73, 0.70, 0.65))
-	var conc_dark_tex := _make_noise_texture(17, 0.16, Color(0.54, 0.52, 0.48), Color(0.66, 0.63, 0.58))
-	var block_tex := _make_course_texture(23, Color(0.63, 0.56, 0.45), Color(0.71, 0.64, 0.53), Color(0.36, 0.32, 0.27), 8, 4, true)
-	var brick_tex := _make_course_texture(31, Color(0.52, 0.26, 0.20), Color(0.62, 0.33, 0.25), Color(0.74, 0.70, 0.63), 10, 4, true)
-	var wood_tex := _make_wood_texture()
-	var sign_tex := _make_speed_limit_texture()
-	var no_park_tex := _make_no_parking_texture()
-
-	_mat_concrete_a = StandardMaterial3D.new()
-	_mat_concrete_a.albedo_texture = conc_tex
-	_mat_concrete_a.uv1_scale = Vector3(1.4, 0.6, 1.0)
-	_mat_concrete_a.roughness = 0.92
-
-	_mat_concrete_b = StandardMaterial3D.new()
-	_mat_concrete_b.albedo_texture = conc_dark_tex
-	_mat_concrete_b.uv1_scale = Vector3(1.4, 0.6, 1.0)
-	_mat_concrete_b.roughness = 0.94
-
-	_mat_nosing = StandardMaterial3D.new()
-	_mat_nosing.albedo_color = Color(0.76, 0.73, 0.67)
-	_mat_nosing.roughness = 0.86
-
-	_mat_sidewalk = StandardMaterial3D.new()
-	_mat_sidewalk.albedo_texture = conc_tex
-	_mat_sidewalk.uv1_scale = Vector3(2.0, 2.0, 2.0)
-	_mat_sidewalk.roughness = 0.90
-
-	_mat_block_wall = StandardMaterial3D.new()
-	_mat_block_wall.albedo_texture = block_tex
-	_mat_block_wall.uv1_scale = Vector3(1.2, 1.0, 1.0)
-	_mat_block_wall.roughness = 0.93
-
-	_mat_block_cap = StandardMaterial3D.new()
-	_mat_block_cap.albedo_color = Color(0.73, 0.67, 0.56)
-	_mat_block_cap.roughness = 0.88
-
-	_mat_iron_black = StandardMaterial3D.new()
-	_mat_iron_black.albedo_color = Color(0.08, 0.09, 0.10)
-	_mat_iron_black.metallic = 0.74
-	_mat_iron_black.roughness = 0.36
-
-	_mat_brick_wall = StandardMaterial3D.new()
-	_mat_brick_wall.albedo_texture = brick_tex
-	_mat_brick_wall.uv1_scale = Vector3(1.2, 0.9, 1.0)
-	_mat_brick_wall.roughness = 0.90
-
-	_mat_coping = StandardMaterial3D.new()
-	_mat_coping.albedo_color = Color(0.80, 0.77, 0.71)
-	_mat_coping.roughness = 0.84
-
-	_mat_lamp_post = StandardMaterial3D.new()
-	_mat_lamp_post.albedo_color = Color(0.07, 0.24, 0.16)
-	_mat_lamp_post.metallic = 0.60
-	_mat_lamp_post.roughness = 0.34
-
-	_mat_globe_warm = StandardMaterial3D.new()
-	_mat_globe_warm.albedo_color = Color(1.0, 0.94, 0.76)
-	_mat_globe_warm.emission_enabled = true
-	_mat_globe_warm.emission = Color(1.0, 0.84, 0.50)
-	_mat_globe_warm.emission_energy_multiplier = 2.4
-	_mat_globe_warm.roughness = 0.15
-
-	_mat_wood_slat = StandardMaterial3D.new()
-	_mat_wood_slat.albedo_texture = wood_tex
-	_mat_wood_slat.roughness = 0.80
-
-	_mat_trunk = StandardMaterial3D.new()
-	_mat_trunk.albedo_color = Color(0.29, 0.21, 0.15)
-	_mat_trunk.roughness = 0.95
-
-	_mat_foliage_dark = StandardMaterial3D.new()
-	_mat_foliage_dark.albedo_color = Color(0.14, 0.29, 0.12)
-	_mat_foliage_dark.roughness = 0.90
-
-	_mat_foliage_mid = StandardMaterial3D.new()
-	_mat_foliage_mid.albedo_color = Color(0.20, 0.38, 0.16)
-	_mat_foliage_mid.roughness = 0.88
-
-	_mat_foliage_bright = StandardMaterial3D.new()
-	_mat_foliage_bright.albedo_color = Color(0.27, 0.46, 0.19)
-	_mat_foliage_bright.roughness = 0.86
-
-	_mat_mulch = StandardMaterial3D.new()
-	_mat_mulch.albedo_color = Color(0.24, 0.18, 0.13)
-	_mat_mulch.roughness = 0.97
-
-	_mat_sign_face = StandardMaterial3D.new()
-	_mat_sign_face.albedo_texture = sign_tex
-	_mat_sign_face.roughness = 0.45
-
-	_mat_no_parking_face = StandardMaterial3D.new()
-	_mat_no_parking_face.albedo_texture = no_park_tex
-	_mat_no_parking_face.roughness = 0.45
-
-	_mat_plaque = StandardMaterial3D.new()
-	_mat_plaque.albedo_color = Color(0.32, 0.25, 0.15)
-	_mat_plaque.metallic = 0.62
-	_mat_plaque.roughness = 0.40
-
-
-func _load_route_data() -> Dictionary:
-	var candidates := [
-		ProjectSettings.globalize_path(ROUTE_JSON_PATH),
-		"C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RTAA-EastMain/data/jefferson_park_stairs_route.json",
-	]
-	for p in candidates:
-		if FileAccess.file_exists(p):
-			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
-			if typeof(parsed) == TYPE_DICTIONARY:
-				return parsed
-	return {}
+func _rail(a: Vector3, b: Vector3) -> void:
+	var axis := a.direction_to(b)
+	var flat := axis.slide(UP).normalized()
+	var count := maxi(2,ceili(a.distance_to(b)/1.95)+1)
+	for i in count:
+		var p := a.lerp(b,float(i)/(count-1))
+		_pipe(p+UP*0.075,p+UP*0.99,0.025,_mat_iron_black)
+		_pipe(p+UP*0.107,p+UP*0.144,0.061,_mat_iron_black,0.038)
+		_pipe(p+UP*0.93,p+UP*1.025,0.04,_mat_iron_black)
+		_pipe(p+UP*0.985-axis*0.065,p+UP*0.985+axis*0.065,0.038,_mat_iron_black)
+	_pipe(a+UP*0.985,b+UP*0.985,0.03,_mat_iron_black)
+	for sign_value in [-1.0,1.0]:
+		var p := (a if sign_value < 0 else b)+UP*0.985
+		var q: Vector3 = p+flat*(0.23*sign_value)
+		_pipe(p,q,0.03,_mat_iron_black)
+		for i in 5:
+			var t := (i+1)*PI/10.0
+			var tip: Vector3 = q+flat*(0.07*sign_value*sin(t))-UP*0.07*(1-cos(t))
+			var prev: Vector3 = q+flat*(0.07*sign_value*sin(t-PI/10.0))-UP*0.07*(1-cos(t-PI/10.0))
+			_pipe(prev,tip,0.031,_mat_iron_black)
+		_pipe(q+flat*(0.07*sign_value)-UP*0.07,q+flat*(0.07*sign_value)-UP*0.135,0.03,_mat_iron_black,0.021)
 
 
 func _vec3(arr: Array) -> Vector3:
@@ -298,77 +237,64 @@ func _slice_north_branch(pts: Array) -> Array:
 
 
 func _build_slice(data: Dictionary) -> void:
-	var ways: Array = data.get("ways", [])
-	for w_var in ways:
-		var w: Dictionary = w_var
-		var wid := int(w.get("osm_id", 0))
-		var hw := str(w.get("highway", "footway"))
-		var raw_pts: Array = w.get("points_xyz", [])
-		if raw_pts.size() < 2:
-			continue
-		var pts: Array = []
-		if wid == 365615594:
-			pts = _slice_north_branch(raw_pts)
-		else:
-			for p_var in raw_pts:
-				pts.append(_vec3(p_var))
+	# Endpoint heights are shared by the slabs and flight ramps. Leave a level
+	# turn at each change of bearing instead of stacking ramps across the treads.
+	var ways: Array = data.ways
+	var mid := _vec3(data.middle_landing_xyz)
+	var street := _vec3(data.bottom_sidewalk_xyz)
+	var upper := _vec3(data.upper_overlook_xyz)
+	var lift := Vector3.UP * (STAIR_LIFT_M - SURFACE_OFFSET_M)
+	var path := _slice_north_branch(ways[7].points_xyz)
+	path.insert(4, Vector3(-82.0,42.59,-504.0))
+	path[5] = Vector3(-85.55,41.99,-498.2)
+	path.insert(6,Vector3(-84.6,41.71,-492.5))
+	path[3].y += 0.10
+	path[2].y += 0.12
+	path[1] = upper.lerp(path[2], 0.61)
+	path[1].y = upper.y
+	_build_footway(365615594, path)
+	_build_overlook_pad(upper, 3.8, SURFACE_OFFSET_M)
 
-		if hw == "steps":
-			_build_stair_flight(wid, pts, STAIR_LIFT_M)
-		else:
-			_build_footway(wid, pts)
+	_build_overlook_pad(path.back(), 1.5, SURFACE_OFFSET_M)
+	# The cross slope rises into the outer tread at the first and last flights.
+	# Keep the landing and sidewalk fixed and carry the clearance into the approaches.
+	var extra := Vector3.UP * 0.48
+	var knee := _vec3(ways[5].points_xyz[0])
+	_build_overlook_pad(knee+extra, 1.05, STAIR_LIFT_M)
+	_build_middle_landing_wall_and_lamp(mid)
+	for i in [1,3,4,5]:
+		var a := _vec3(ways[i].points_xyz[0])
+		var b := _vec3(ways[i].points_xyz[1])
+		var axis := (b-a).slide(Vector3.UP).normalized()
+		if i == 5 or i == 1:
+			a += extra
+			b += extra
+		if i == 4:
+			b += extra
+		if i == 3:
+			b -= axis * 2.22
+		if i == 4:
+			a += axis * 2.22
+			b -= axis * 1.04
+		if i == 5:
+			a += axis * 0.7
+		_build_stair_flight(int(ways[i].osm_id), [a,b], STAIR_LIFT_M)
+	var bend: Array = []
+	for p in ways[2].points_xyz:
+		bend.append(_vec3(p) + lift)
+	bend[0] += extra
+	var corner: Vector3 = bend[1]
+	var enter := corner.move_toward(bend[0], 2.4)
+	var leave := corner.move_toward(bend[2], 2.4)
+	var curve := [bend[0], enter]
+	for i in range(1, 6):
+		var t := float(i) / 6.0
+		curve.append(enter.bezier_interpolate(enter.lerp(corner,0.67),leave.lerp(corner,0.67),leave,t))
+	curve.append_array([leave,bend[2]])
+	_build_footway(365615589, curve)
 
-	var mid_pos := _vec3(data.get("middle_landing_xyz", [-110.043, 31.091, -466.628]))
-	var bot_sw := _vec3(data.get("bottom_sidewalk_xyz", [-149.40, 20.94, -484.20]))
-	var upper_pos := _vec3(data.get("upper_overlook_xyz", [-66.986, 44.644, -524.004]))
-
-	_build_sidewalk_apron(bot_sw, Vector3(-155.001, 20.536 + SURFACE_OFFSET_M, -483.367))
-	# Smooth connector ramps bridging footways seamlessly to stair flights and landing pads
-	_build_connector_ramp(Vector3(-139.20, 21.57 + SURFACE_OFFSET_M, -484.18), Vector3(-137.133, 21.701 + STAIR_LIFT_M, -484.283), STAIR_WIDTH)
-	_build_connector_ramp(Vector3(-128.583, 25.048 + STAIR_LIFT_M, -483.218), Vector3(-126.90, 25.49 + SURFACE_OFFSET_M, -481.45), STAIR_WIDTH)
-	_build_connector_ramp(Vector3(-117.90, 27.95 + SURFACE_OFFSET_M, -471.90), Vector3(-116.239, 28.394 + STAIR_LIFT_M, -470.152), STAIR_WIDTH)
-	_build_connector_ramp(Vector3(-116.239, 28.394 + STAIR_LIFT_M, -470.152), Vector3(-112.30, 31.091 + STAIR_LIFT_M, -467.91), STAIR_WIDTH)
-	_build_connector_ramp(Vector3(-88.301, 40.131 + STAIR_LIFT_M, -471.353), Vector3(-84.50, 40.19 + SURFACE_OFFSET_M, -471.63), STAIR_WIDTH)
-	_build_connector_ramp(Vector3(-71.648, 43.979 + SURFACE_OFFSET_M, -520.138), Vector3(-69.30, 44.644 + SURFACE_OFFSET_M, -522.58), PATH_WIDTH)
-
-	_build_middle_landing_wall_and_lamp(mid_pos)
-	_build_overlook_pad(Vector3(-82.71, 40.209, -471.764), 2.3, SURFACE_OFFSET_M)
-	_build_upper_overlook(upper_pos)
-
-	var bluff_grp := Node3D.new()
-	bluff_grp.name = "BluffCanopy"
-	add_child(bluff_grp)
-	_add_hillside_tree(bluff_grp, Vector3(-74.5, 42.8, -514.0), 6.2, 0)
-	_add_hillside_tree(bluff_grp, Vector3(-62.0, 45.1, -518.5), 6.8, 1)
-	_add_hillside_tree(bluff_grp, Vector3(-78.0, 41.2, -486.0), 6.5, 0)
-	_add_hillside_tree(bluff_grp, Vector3(-89.5, 39.2, -478.0), 6.0, 1)
-	_add_hillside_tree(bluff_grp, Vector3(-96.0, 35.4, -464.5), 5.6, 0)
-	_add_hillside_tree(bluff_grp, Vector3(-104.5, 33.1, -460.0), 6.0, 1)
-	_add_hillside_tree(bluff_grp, Vector3(-121.0, 27.6, -462.5), 5.5, 0)
-	_add_hillside_tree(bluff_grp, Vector3(-131.5, 24.4, -474.0), 5.8, 1)
-
-
-func _add_box_with_collision(parent: Node3D, node_name: String, size: Vector3, xform: Transform3D, mat: Material, layer: int) -> void:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
-	mi.material_override = mat
-	mi.transform = xform
-	parent.add_child(mi)
-
-	var sb := StaticBody3D.new()
-	sb.name = node_name + "_Col"
-	sb.collision_layer = layer
-	sb.collision_mask = 0
-	sb.transform = xform
-	var cs := CollisionShape3D.new()
-	var sh := BoxShape3D.new()
-	sh.size = size
-	cs.shape = sh
-	sb.add_child(cs)
-	parent.add_child(sb)
+	_build_footway(365615593, [_vec3(ways[6].points_xyz[0])+lift+extra,path.back()])
+	_build_footway(365615587, [street - Vector3.UP*SURFACE_OFFSET_M, _vec3(ways[1].points_xyz[0])+lift+extra])
 
 
 func _basis_along(a: Vector3, b: Vector3) -> Basis:
@@ -380,28 +306,11 @@ func _basis_along(a: Vector3, b: Vector3) -> Basis:
 	return Basis(right, up, -fwd)
 
 
-func _build_connector_ramp(a: Vector3, b: Vector3, width: float) -> void:
-	var seg_len := (b - a).length()
-	if seg_len < 0.1:
-		return
-	var basis := _basis_along(a, b)
-	var thick := 0.48
-	var mid := (a + b) * 0.5 - basis.y * (thick * 0.5)
-	_add_box_with_collision(
-		self,
-		"ConnectorRamp",
-		Vector3(width + 0.10, thick, seg_len + 0.45),
-		Transform3D(basis, mid),
-		_mat_sidewalk,
-		WALK_LAYER
-	)
-
-
 func _build_footway(wid: int, pts: Array) -> void:
 	var grp := Node3D.new()
 	grp.name = "Footway_" + str(wid)
 	add_child(grp)
-	var thickness := 0.64
+	var thickness := 1.65
 	var width := 3.2 if wid == 365615587 else PATH_WIDTH
 	for i in range(pts.size() - 1):
 		var a: Vector3 = pts[i] + Vector3(0.0, SURFACE_OFFSET_M, 0.0)
@@ -411,301 +320,42 @@ func _build_footway(wid: int, pts: Array) -> void:
 		if seg_len < 0.05:
 			continue
 		var basis := _basis_along(a, b)
+		if i > 0:
+			var incoming := _basis_along(pts[i-1], pts[i])
+			var fan := ImmediateMesh.new()
+			fan.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _mat_sidewalk)
+			for sign_value in [-1.0, 1.0]:
+				var p := incoming.x * (width * 0.5 * float(sign_value))
+				var q := basis.x * (width * 0.5 * float(sign_value))
+				fan.surface_set_normal(Vector3.UP)
+				fan.surface_add_vertex(a)
+				fan.surface_add_vertex(a + (q if p.cross(q).y > 0 else p))
+				fan.surface_add_vertex(a + (p if p.cross(q).y > 0 else q))
+			fan.surface_end()
+			var infill := MeshInstance3D.new()
+			infill.mesh = fan
+			grp.add_child(infill)
+		# Shallow transverse joints keep the long poured sections legible.
+		var panels := maxi(1, roundi(seg_len / 2.0))
+		for n in range(1, panels):
+			_box(a.lerp(b, float(n)/panels), Vector3(width-0.02, 0.005, 0.018), seam, basis)
+		if wid == 365615594 and i in [4,5]:
+			for side in [-1.0,1.0]:
+				var edge: Vector3 = basis.x*side*1.18
+				_rail(a+edge,b+edge)
+				_box((a+b)*0.5+edge-UP*0.25,Vector3(0.14,0.76,seg_len),_mat_concrete_b,basis)
+				_solid((a+b)*0.5+edge+UP*0.44,Vector3(0.09,0.9,seg_len),basis)
+		if wid == 365615589:
+			_box((a+b)*0.5+basis.x*1.18-UP*0.32,Vector3(0.15,0.79,seg_len+0.08),_mat_concrete_b,basis)
 		var mid := (a + b) * 0.5 - basis.y * (thickness * 0.5)
-		_add_box_with_collision(
-			grp,
-			"Slab_" + str(i),
-			Vector3(width, thickness, seg_len + 0.34),
-			Transform3D(basis, mid),
-			_mat_sidewalk,
-			WALK_LAYER
-		)
-
-
-func _build_sidewalk_apron(sw_pos: Vector3, path_start: Vector3) -> void:
-	var grp := Node3D.new()
-	grp.name = "SidewalkApron_EMarshallCedar"
-	add_child(grp)
-	var a := sw_pos
-	var b := path_start
-	var basis := _basis_along(a, b)
-	var seg_len := (b - a).length()
-	var mid := (a + b) * 0.5 - basis.y * 0.25
-	_add_box_with_collision(
-		grp,
-		"Apron",
-		Vector3(4.0, 0.50, seg_len + 1.8),
-		Transform3D(basis, mid),
-		_mat_sidewalk,
-		SIDEWALK_LAYER | WALK_LAYER
-	)
-	# Subtle granite curb lip along the outer Cedar St edge (matches 3646.jpg)
-	var curb := MeshInstance3D.new()
-	var cbm := BoxMesh.new()
-	cbm.size = Vector3(0.20, 0.16, seg_len + 1.8)
-	curb.mesh = cbm
-	curb.material_override = _mat_concrete_b
-	curb.transform = Transform3D(basis, (a + b) * 0.5 - basis.x * 2.02 - basis.y * 0.06)
-	grp.add_child(curb)
-
-
-func _add_speed_limit_sign(parent: Node3D, base_pos: Vector3, basis: Basis) -> void:
-	var sign_root := Node3D.new()
-	sign_root.name = "SpeedLimit25Sign"
-	sign_root.transform = Transform3D(basis, base_pos)
-	parent.add_child(sign_root)
-
-	var post := MeshInstance3D.new()
-	var pm := CylinderMesh.new()
-	pm.top_radius = 0.024
-	pm.bottom_radius = 0.026
-	pm.height = 2.65
-	post.mesh = pm
-	post.material_override = _mat_iron_black
-	post.position = Vector3(0.0, 1.325, 0.0)
-	sign_root.add_child(post)
-
-	var plate := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.56, 0.72, 0.025)
-	plate.mesh = bm
-	plate.material_override = _mat_sign_face
-	plate.position = Vector3(0.0, 2.22, 0.02)
-	sign_root.add_child(plate)
-
-	var np_plate := MeshInstance3D.new()
-	var nbm := BoxMesh.new()
-	nbm.size = Vector3(0.36, 0.48, 0.024)
-	np_plate.mesh = nbm
-	np_plate.material_override = _mat_no_parking_face
-	np_plate.position = Vector3(0.0, 1.56, 0.02)
-	sign_root.add_child(np_plate)
-
-
-func _add_fence_segment(parent: Node3D, base_pos: Vector3, basis: Basis, length_m: float, height_m: float) -> void:
-	for ry in [0.10, height_m - 0.06]:
-		var rail := MeshInstance3D.new()
-		var rbm := BoxMesh.new()
-		rbm.size = Vector3(length_m, 0.032, 0.032)
-		rail.mesh = rbm
-		rail.material_override = _mat_iron_black
-		rail.transform = Transform3D(basis, base_pos + Vector3(0.0, ry, 0.0))
-		parent.add_child(rail)
-
-	var count := maxi(2, int(round(length_m / 0.18)))
-	var total := count + 1
-	var p_mesh := BoxMesh.new()
-	p_mesh.size = Vector3(0.022, height_m, 0.022)
-	var spear_mesh := CylinderMesh.new()
-	spear_mesh.top_radius = 0.002
-	spear_mesh.bottom_radius = 0.020
-	spear_mesh.height = 0.075
-
-	var p_mm := MultiMesh.new()
-	p_mm.transform_format = MultiMesh.TRANSFORM_3D
-	p_mm.mesh = p_mesh
-	p_mm.instance_count = total
-
-	var s_mm := MultiMesh.new()
-	s_mm.transform_format = MultiMesh.TRANSFORM_3D
-	s_mm.mesh = spear_mesh
-	s_mm.instance_count = total
-
-	for i in range(total):
-		var u := (float(i) / float(count) - 0.5) * length_m
-		p_mm.set_instance_transform(i, Transform3D(basis, base_pos + basis.x * u + Vector3(0.0, height_m * 0.5, 0.0)))
-		s_mm.set_instance_transform(i, Transform3D(basis, base_pos + basis.x * u + Vector3(0.0, height_m + 0.035, 0.0)))
-
-	var p_mmi := MultiMeshInstance3D.new()
-	p_mmi.multimesh = p_mm
-	p_mmi.material_override = _mat_iron_black
-	parent.add_child(p_mmi)
-
-	var s_mmi := MultiMeshInstance3D.new()
-	s_mmi.multimesh = s_mm
-	s_mmi.material_override = _mat_iron_black
-	parent.add_child(s_mmi)
-
-
-func _add_park_bench(parent: Node3D, node_name: String, pos: Vector3, yaw_rad: float) -> void:
-	var bench := Node3D.new()
-	bench.name = node_name
-	bench.position = pos
-	bench.rotation.y = yaw_rad
-	parent.add_child(bench)
-
-	var seat := MeshInstance3D.new()
-	var sbm := BoxMesh.new()
-	sbm.size = Vector3(1.68, 0.06, 0.48)
-	seat.mesh = sbm
-	seat.material_override = _mat_wood_slat
-	seat.position = Vector3(0.0, 0.45, 0.0)
-	bench.add_child(seat)
-
-	var back := MeshInstance3D.new()
-	var bbm := BoxMesh.new()
-	bbm.size = Vector3(1.68, 0.44, 0.06)
-	back.mesh = bbm
-	back.material_override = _mat_wood_slat
-	back.position = Vector3(0.0, 0.72, -0.22)
-	back.rotation.x = -0.18
-	bench.add_child(back)
-
-	for sx in [-0.70, 0.70]:
-		var leg := MeshInstance3D.new()
-		var lbm := BoxMesh.new()
-		lbm.size = Vector3(0.06, 0.45, 0.44)
-		leg.mesh = lbm
-		leg.material_override = _mat_iron_black
-		leg.position = Vector3(sx, 0.225, 0.0)
-		bench.add_child(leg)
-
-		var arm := MeshInstance3D.new()
-		var abm := BoxMesh.new()
-		abm.size = Vector3(0.055, 0.045, 0.42)
-		arm.mesh = abm
-		arm.material_override = _mat_iron_black
-		arm.position = Vector3(sx, 0.64, -0.02)
-		bench.add_child(arm)
-
-
-func _add_park_bin(parent: Node3D, pos: Vector3) -> void:
-	var bin := Node3D.new()
-	bin.name = "ParkBin"
-	bin.position = pos
-	parent.add_child(bin)
-
-	var body := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.22
-	cm.bottom_radius = 0.20
-	cm.height = 0.76
-	body.mesh = cm
-	body.material_override = _mat_lamp_post
-	body.position = Vector3(0.0, 0.38, 0.0)
-	bin.add_child(body)
-
-	var rim := MeshInstance3D.new()
-	var rm := CylinderMesh.new()
-	rm.top_radius = 0.24
-	rm.bottom_radius = 0.24
-	rm.height = 0.05
-	rim.mesh = rm
-	rim.material_override = _mat_iron_black
-	rim.position = Vector3(0.0, 0.77, 0.0)
-	bin.add_child(rim)
-
-
-func _add_marker_plaque(parent: Node3D, pos: Vector3, yaw_rad: float) -> void:
-	var mk := Node3D.new()
-	mk.name = "ParkMarkerPlaque"
-	mk.position = pos
-	mk.rotation.y = yaw_rad
-	parent.add_child(mk)
-
-	var post := MeshInstance3D.new()
-	var pm := CylinderMesh.new()
-	pm.top_radius = 0.032
-	pm.bottom_radius = 0.038
-	pm.height = 1.15
-	post.mesh = pm
-	post.material_override = _mat_lamp_post
-	post.position = Vector3(0.0, 0.575, 0.0)
-	mk.add_child(post)
-
-	var board := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.66, 0.42, 0.04)
-	board.mesh = bm
-	board.material_override = _mat_plaque
-	board.position = Vector3(0.0, 1.18, 0.0)
-	board.rotation.x = -0.62
-	mk.add_child(board)
-
-
-func _add_shrub_cluster(parent: Node3D, pos: Vector3, scale_f: float, variant: int) -> void:
-	var mat := _mat_foliage_mid if (variant % 3 == 0) else (_mat_foliage_dark if (variant % 3 == 1) else _mat_foliage_bright)
-	for lobe in range(2):
-		var shrub := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = (0.78 if lobe == 0 else 0.56) * scale_f
-		sm.height = (1.22 if lobe == 0 else 0.92) * scale_f
-		sm.radial_segments = 10
-		sm.rings = 6
-		shrub.mesh = sm
-		shrub.material_override = mat if lobe == 0 else _mat_foliage_bright
-		var off := Vector3(0.0, 0.40 * scale_f, 0.0) if lobe == 0 else Vector3(0.45 * scale_f, 0.30 * scale_f, 0.25 * scale_f)
-		shrub.position = pos + off
-		parent.add_child(shrub)
-
-
-func _add_hillside_tree(parent: Node3D, pos: Vector3, height_f: float, variant: int) -> void:
-	var tree := Node3D.new()
-	tree.position = pos
-	parent.add_child(tree)
-
-	var trunk := MeshInstance3D.new()
-	var tm := CylinderMesh.new()
-	tm.top_radius = 0.13
-	tm.bottom_radius = 0.22
-	tm.height = height_f * 0.50
-	trunk.mesh = tm
-	trunk.material_override = _mat_trunk
-	trunk.position = Vector3(0.0, height_f * 0.25, 0.0)
-	tree.add_child(trunk)
-
-	var mats := [_mat_foliage_dark, _mat_foliage_mid, _mat_foliage_bright]
-	var offsets := [
-		Vector3(0.0, height_f * 0.64, 0.0),
-		Vector3(height_f * 0.16, height_f * 0.58, height_f * 0.10),
-		Vector3(-height_f * 0.14, height_f * 0.60, -height_f * 0.12),
-	]
-	var radii := [0.30, 0.22, 0.24]
-	for i in range(3):
-		var crown := MeshInstance3D.new()
-		var cm := SphereMesh.new()
-		cm.radius = height_f * radii[i]
-		cm.height = height_f * radii[i] * 1.65
-		cm.radial_segments = 11
-		cm.rings = 6
-		crown.mesh = cm
-		crown.material_override = mats[(i + variant) % 3]
-		crown.position = offsets[i]
-		tree.add_child(crown)
-
-
-func _build_stepped_block_retaining_walls(parent: Node3D, base_center: Vector3, fwd_h: Vector3, right: Vector3, h_basis: Basis) -> void:
-	var tier_heights := [1.65, 1.38, 1.12, 0.85, 0.58]
-	var seg_w := 1.15
-	var wall_t := 0.44
-	for side in [-1.0, 1.0]:
-		var sx := float(side)
-		for t_idx in range(tier_heights.size()):
-			var wh: float = tier_heights[t_idx]
-			var out_dist := STAIR_WIDTH * 0.5 + 0.18 + seg_w * (float(t_idx) + 0.5)
-			var back_shift := -0.05 + 0.04 * float(t_idx)
-			var center_p: Vector3 = base_center + fwd_h * back_shift + right * (sx * out_dist) + Vector3(0.0, wh * 0.5 - 0.25, 0.0)
-			_add_box_with_collision(
-				parent,
-				"BlockWall_" + str(int(sx)) + "_" + str(t_idx),
-				Vector3(seg_w + 0.04, wh + 0.50, wall_t),
-				Transform3D(h_basis, center_p),
-				_mat_block_wall,
-				WALK_LAYER
-			)
-			var cap := MeshInstance3D.new()
-			var cbm := BoxMesh.new()
-			cbm.size = Vector3(seg_w + 0.06, 0.08, wall_t + 0.05)
-			cap.mesh = cbm
-			cap.material_override = _mat_block_cap
-			cap.transform = Transform3D(h_basis, center_p + Vector3(0.0, wh * 0.5 + 0.21, 0.0))
-			parent.add_child(cap)
-			if t_idx >= 1:
-				var f_base := center_p + Vector3(0.0, wh * 0.5 + 0.25, 0.0)
-				_add_fence_segment(parent, f_base, h_basis, seg_w, 0.88)
-			# Small greenery tufts along the base of the retaining wall (matches 3646.jpg)
-			if t_idx % 2 == 0:
-				_add_shrub_cluster(parent, center_p - fwd_h * 0.34 - Vector3(0.0, wh * 0.5, 0.0), 0.28, t_idx + int(sx > 0))
+		_walk_surface(grp,a,b,width)
+		var slab := MeshInstance3D.new()
+		var shape := BoxMesh.new()
+		shape.size = Vector3(width, thickness, seg_len + 0.12)
+		slab.mesh = shape
+		slab.material_override = _mat_sidewalk
+		slab.transform = Transform3D(basis,mid)
+		grp.add_child(slab)
 
 
 func _build_stair_flight(wid: int, pts: Array, lift_m: float) -> void:
@@ -735,7 +385,7 @@ func _build_stair_flight(wid: int, pts: Array, lift_m: float) -> void:
 	var tread := run_len / float(step_count)
 
 	var tread_mm := BoxMesh.new()
-	tread_mm.size = Vector3(STAIR_WIDTH, riser + 0.52, tread + 0.06)
+	tread_mm.size = Vector3(STAIR_WIDTH, riser + 2.35, tread + 0.06)
 	var nose_mm := BoxMesh.new()
 	nose_mm.size = Vector3(STAIR_WIDTH + 0.02, 0.032, 0.055)
 	var even_count := (step_count + 1) / 2
@@ -789,112 +439,34 @@ func _build_stair_flight(wid: int, pts: Array, lift_m: float) -> void:
 	var slope_len := (b - a).length()
 	var s_basis := _basis_along(a, b)
 	for side in [-1.0, 1.0]:
-		var curb := MeshInstance3D.new()
-		var cbm := BoxMesh.new()
-		cbm.size = Vector3(0.16, 0.62, slope_len + 0.34)
-		curb.mesh = cbm
-		curb.material_override = _mat_concrete_b
-		var c_mid: Vector3 = (a + b) * 0.5 + right * (float(side) * (STAIR_WIDTH * 0.5 + 0.08)) - Vector3(0.0, 0.20, 0.0)
-		curb.transform = Transform3D(s_basis, c_mid)
-		grp.add_child(curb)
+		var c_mid := (a+b)*0.5 + right*(float(side)*(STAIR_WIDTH*0.5+0.08)) - UP*1.10
+		_box(c_mid, Vector3(0.16,2.42,slope_len+0.34),_mat_concrete_b,s_basis)
 
-	var ramp_thick := 0.64
-	var ramp_mid := (a + b) * 0.5 - s_basis.y * (ramp_thick * 0.5)
-	var sb := StaticBody3D.new()
-	sb.name = "Ramp_Col"
-	sb.collision_layer = WALK_LAYER
-	sb.collision_mask = 0
-	sb.transform = Transform3D(s_basis, ramp_mid)
-	var cs := CollisionShape3D.new()
-	var sh := BoxShape3D.new()
-	sh.size = Vector3(STAIR_WIDTH + 0.16, ramp_thick, slope_len + 0.95)
-	cs.shape = sh
-	sb.add_child(cs)
-	grp.add_child(sb)
+	_walk_surface(grp, a, b, STAIR_WIDTH)
 
-	var post_count := maxi(2, int(ceil(run_len / 2.2)) + 1)
-	var post_mesh := CylinderMesh.new()
-	post_mesh.top_radius = 0.025
-	post_mesh.bottom_radius = 0.028
-	post_mesh.height = HANDRAIL_HEIGHT_M + 0.12
-	var rail_mesh := BoxMesh.new()
-	rail_mesh.size = Vector3(0.046, 0.046, slope_len + 0.24)
 
-	var total_posts := post_count * 2
-	var post_mm := MultiMesh.new()
-	post_mm.transform_format = MultiMesh.TRANSFORM_3D
-	post_mm.mesh = post_mesh
-	post_mm.instance_count = total_posts
 
-	var collar_mesh := CylinderMesh.new()
-	collar_mesh.top_radius = 0.052
-	collar_mesh.bottom_radius = 0.062
-	collar_mesh.height = 0.045
-	var collar_mm := MultiMesh.new()
-	collar_mm.transform_format = MultiMesh.TRANSFORM_3D
-	collar_mm.mesh = collar_mesh
-	collar_mm.instance_count = total_posts
-
-	var p_cursor := 0
-	for side in [-1.0, 1.0]:
-		var rail_offset: Vector3 = right * (float(side) * (STAIR_WIDTH * 0.5 + 0.04))
-		for p_idx in range(post_count):
-			var t := float(p_idx) / float(post_count - 1)
-			var base: Vector3 = a.lerp(b, t) + rail_offset
-			post_mm.set_instance_transform(p_cursor, Transform3D(Basis.IDENTITY, base + Vector3(0.0, (HANDRAIL_HEIGHT_M - 0.12) * 0.5, 0.0)))
-			collar_mm.set_instance_transform(p_cursor, Transform3D(Basis.IDENTITY, base + Vector3(0.0, 0.022, 0.0)))
-			p_cursor += 1
-
-		var top_rail := MeshInstance3D.new()
-		top_rail.mesh = rail_mesh
-		top_rail.material_override = _mat_iron_black
-		top_rail.transform = Transform3D(s_basis, (a + b) * 0.5 + rail_offset + Vector3(0.0, HANDRAIL_HEIGHT_M, 0.0))
-		grp.add_child(top_rail)
-
-	var post_mmi := MultiMeshInstance3D.new()
-	post_mmi.multimesh = post_mm
-	post_mmi.material_override = _mat_iron_black
-	grp.add_child(post_mmi)
-
-	var collar_mmi := MultiMeshInstance3D.new()
-	collar_mmi.multimesh = collar_mm
-	collar_mmi.material_override = _mat_iron_black
-	grp.add_child(collar_mmi)
-
+	for side in [-1.0,1.0]:
+		var offset: Vector3 = right*side*1.31
+		_rail(a+offset,b+offset)
+		_solid((a+b)*0.5+offset+UP*0.42,Vector3(0.08,0.94,slope_len),s_basis)
 	if wid == 365615588:
-		_build_stepped_block_retaining_walls(grp, a, fwd_h, right, h_basis)
-		_add_speed_limit_sign(grp, a - fwd_h * 2.1 - right * 2.6, h_basis)
-		var low_a := a - right * 0.48
-		var low_b := a.lerp(b, 0.45) - right * 0.48
-		var low_basis := _basis_along(low_a, low_b)
-		var low_len := (low_b - low_a).length()
-		for t in [0.0, 0.5, 1.0]:
-			var lp := MeshInstance3D.new()
-			lp.mesh = post_mesh
-			lp.material_override = _mat_iron_black
-			lp.position = low_a.lerp(low_b, t) + Vector3(0.0, (HANDRAIL_HEIGHT_M - 0.12) * 0.5, 0.0)
-			grp.add_child(lp)
-		var lr := MeshInstance3D.new()
-		var lrm := BoxMesh.new()
-		lrm.size = Vector3(0.042, 0.042, low_len + 0.14)
-		lr.mesh = lrm
-		lr.material_override = _mat_iron_black
-		lr.transform = Transform3D(low_basis, (low_a + low_b) * 0.5 + Vector3(0.0, HANDRAIL_HEIGHT_M, 0.0))
-		grp.add_child(lr)
+		_cedar(a,fwd_h,right,h_basis)
 
-		for s_idx in range(4):
-			var st := 0.18 + float(s_idx) * 0.24
-			var p_mid := a.lerp(b, st)
-			_add_shrub_cluster(grp, p_mid - right * (STAIR_WIDTH * 0.5 + 1.8 + float(s_idx % 2) * 0.6), 1.15 + float(s_idx % 2) * 0.35, s_idx)
-			_add_shrub_cluster(grp, p_mid + right * (STAIR_WIDTH * 0.5 + 1.9 + float((s_idx + 1) % 2) * 0.7), 1.20 + float((s_idx + 1) % 2) * 0.30, s_idx + 1)
-		_add_hillside_tree(grp, a.lerp(b, 0.45) - right * 4.8, 6.4, 0)
-		_add_hillside_tree(grp, a.lerp(b, 0.75) + right * 4.5, 5.8, 1)
-		_add_hillside_tree(grp, a.lerp(b, 0.90) - right * 5.2, 7.0, 1)
-	elif wid == 365615590 or wid == 365615591:
-		for s_idx in range(3):
-			var p_mid := a.lerp(b, 0.25 + float(s_idx) * 0.30)
-			_add_shrub_cluster(grp, p_mid - right * 3.1, 1.10, s_idx + wid)
-			_add_shrub_cluster(grp, p_mid + right * 3.2, 1.15, s_idx + wid + 1)
+
+func _walk_surface(parent: Node3D, a: Vector3, b: Vector3, width: float) -> void:
+	# Adjacent slopes share a height. Only collide with the top face, so
+	# the capsule cannot catch the end of the next slab below its feet.
+	var r := (b-a).cross(Vector3.UP).normalized() * (width * 0.5)
+	var sh := ConcavePolygonShape3D.new()
+	sh.set_faces(PackedVector3Array([a-r,b-r,b+r,a-r,b+r,a+r]))
+	var body := StaticBody3D.new()
+	body.collision_layer = WALK_LAYER | SIDEWALK_LAYER
+	body.collision_mask = 0
+	var col := CollisionShape3D.new()
+	col.shape = sh
+	body.add_child(col)
+	parent.add_child(body)
 
 
 func _build_overlook_pad(pos: Vector3, radius: float, y_offset: float) -> void:
@@ -903,175 +475,168 @@ func _build_overlook_pad(pos: Vector3, radius: float, y_offset: float) -> void:
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = radius
 	cyl.bottom_radius = radius + 0.14
-	cyl.height = 0.52
+	cyl.height = 2.2
 	cyl.radial_segments = 24
 	pad.mesh = cyl
 	pad.material_override = _mat_sidewalk
-	pad.position = Vector3(pos.x, pos.y + y_offset - 0.26, pos.z)
+	pad.position = Vector3(pos.x, pos.y + y_offset - 1.1, pos.z)
 	add_child(pad)
 
 	var sb := StaticBody3D.new()
-	sb.collision_layer = WALK_LAYER
+	sb.collision_layer = SIDEWALK_LAYER | WALK_LAYER
 	sb.collision_mask = 0
-	sb.position = pad.position
+	sb.position = pad.position + Vector3.UP*0.84
 	var cs := CollisionShape3D.new()
 	var sh := CylinderShape3D.new()
-	sh.radius = radius
+	sh.radius = radius * 0.96
 	sh.height = 0.52
 	cs.shape = sh
 	sb.add_child(cs)
 	add_child(sb)
 
 
-func _build_upper_overlook(pos: Vector3) -> void:
-	var grp := Node3D.new()
-	grp.name = "UpperOverlook_Details"
-	add_child(grp)
-	_build_overlook_pad(pos, 3.8, SURFACE_OFFSET_M)
-	_add_park_bench(grp, "OverlookBench_W", pos + Vector3(-1.75, SURFACE_OFFSET_M, -1.05), deg_to_rad(32.0))
-	_add_park_bench(grp, "OverlookBench_E", pos + Vector3(1.55, SURFACE_OFFSET_M, -1.25), deg_to_rad(-28.0))
-	_add_park_bin(grp, pos + Vector3(2.65, SURFACE_OFFSET_M, -0.55))
-	_add_marker_plaque(grp, pos + Vector3(-2.55, SURFACE_OFFSET_M, -0.35), deg_to_rad(45.0))
-	_add_park_lamp(grp, "OverlookLamp_W", pos + Vector3(-2.85, SURFACE_OFFSET_M, -1.85))
-	_add_park_lamp(grp, "OverlookLamp_E", pos + Vector3(2.65, SURFACE_OFFSET_M, -2.05))
-	# Low mulch planting bed behind benches
-	var bed := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(4.2, 0.14, 1.1)
-	bed.mesh = bm
-	bed.material_override = _mat_mulch
-	bed.position = pos + Vector3(0.0, SURFACE_OFFSET_M + 0.02, -2.55)
-	grp.add_child(bed)
-	_add_shrub_cluster(grp, pos + Vector3(-1.2, SURFACE_OFFSET_M, -2.55), 0.58, 0)
-	_add_shrub_cluster(grp, pos + Vector3(1.1, SURFACE_OFFSET_M, -2.55), 0.54, 2)
 
-	var rim_r := 3.65
-	for i in range(5):
-		var a0 := deg_to_rad(200.0 + float(i) * 28.0)
-		var a1 := deg_to_rad(200.0 + float(i + 1) * 28.0)
-		var p0 := Vector3(pos.x + cos(a0) * rim_r, pos.y + SURFACE_OFFSET_M, pos.z + sin(a0) * rim_r)
-		var p1 := Vector3(pos.x + cos(a1) * rim_r, pos.y + SURFACE_OFFSET_M, pos.z + sin(a1) * rim_r)
-		_add_fence_segment(grp, (p0 + p1) * 0.5, _basis_along(p0, p1).rotated(Vector3.UP, PI * 0.5), p0.distance_to(p1), 0.96)
-
-
-func _add_park_lamp(parent: Node3D, node_name: String, base_pos: Vector3) -> void:
-	var lamp := Node3D.new()
-	lamp.name = node_name
-	lamp.position = base_pos
-	parent.add_child(lamp)
-
-	var plinth := MeshInstance3D.new()
-	var pm := CylinderMesh.new()
-	pm.top_radius = 0.13
-	pm.bottom_radius = 0.23
-	pm.height = 0.70
-	plinth.mesh = pm
-	plinth.material_override = _mat_lamp_post
-	plinth.position = Vector3(0.0, 0.35, 0.0)
-	lamp.add_child(plinth)
-
-	var ring := MeshInstance3D.new()
-	var rm := CylinderMesh.new()
-	rm.top_radius = 0.16
-	rm.bottom_radius = 0.14
-	rm.height = 0.08
-	ring.mesh = rm
-	ring.material_override = _mat_lamp_post
-	ring.position = Vector3(0.0, 0.72, 0.0)
-	lamp.add_child(ring)
-
-	var pole := MeshInstance3D.new()
-	var pbm := CylinderMesh.new()
-	pbm.top_radius = 0.055
-	pbm.bottom_radius = 0.095
-	pbm.height = 3.05
-	pole.mesh = pbm
-	pole.material_override = _mat_lamp_post
-	pole.position = Vector3(0.0, 0.70 + 1.525, 0.0)
-	lamp.add_child(pole)
-
-	var globe := MeshInstance3D.new()
-	var gm := SphereMesh.new()
-	gm.radius = 0.24
-	gm.height = 0.60
-	globe.mesh = gm
-	globe.material_override = _mat_globe_warm
-	globe.position = Vector3(0.0, 4.08, 0.0)
-	lamp.add_child(globe)
-
-	var finial := MeshInstance3D.new()
-	var fm := CylinderMesh.new()
-	fm.top_radius = 0.015
-	fm.bottom_radius = 0.075
-	fm.height = 0.12
-	finial.mesh = fm
-	finial.material_override = _mat_lamp_post
-	finial.position = Vector3(0.0, 4.42, 0.0)
-	lamp.add_child(finial)
-
-	var glow := OmniLight3D.new()
-	glow.light_color = Color(1.0, 0.85, 0.55)
-	glow.light_energy = 1.5
-	glow.omni_range = 10.0
-	glow.position = Vector3(0.0, 4.08, 0.0)
-	lamp.add_child(glow)
-
+func _lamp(p: Vector3) -> void:
+	# Turned base, fluted shaft, bell, frosted acorn and finial (3616).
+	var profile := [[0.0,0.24],[0.07,0.24],[0.09,0.21],[0.16,0.20],[0.22,0.17],[0.31,0.135],[0.40,0.102],[0.43,0.115],[0.46,0.115],[0.49,0.076],[3.06,0.055],[3.09,0.088],[3.13,0.088],[3.24,0.14],[3.42,0.175],[3.46,0.19],[3.49,0.19],[3.51,0.16],[3.69,0.206],[3.82,0.214],[3.86,0.225],[3.89,0.206],[3.98,0.12],[4.01,0.048],[4.075,0.032],[4.105,0.002]]
+	for i in range(1,profile.size()):
+		var a: Array = profile[i-1]
+		var b: Array = profile[i]
+		_pipe(p+UP*a[0],p+UP*b[0],a[1],glass if i>=16 and i<=22 else green,b[1],32)
+	for i in 16:
+		var r := Vector3.RIGHT.rotated(UP,TAU*i/16)
+		_pipe(p+r*0.074+UP*0.47,p+r*0.055+UP*3.06,0.008,green,0.005,6)
+		_pipe(p+r*0.137+UP*3.24,p+r*0.175+UP*3.42,0.012,green,0.014,6)
+		_pipe(p+r*0.177+UP*0.18,p+r*0.103+UP*0.40,0.016,green,0.009,6)
+	_solid(p+UP*1.72,Vector3(0.29,3.44,0.29))
 
 func _build_middle_landing_wall_and_lamp(center: Vector3) -> void:
-	var grp := Node3D.new()
-	grp.name = "MiddleLanding_WallAndLamp"
-	add_child(grp)
-	var base_y := center.y + STAIR_LIFT_M
+	_build_overlook_pad(center,2.25,STAIR_LIFT_M)
+	var p := center+UP*STAIR_LIFT_M
+	# A staggered, open bond under a continuous ring of jointed coping.
+	for row in 4:
+		for i in 12:
+			if row > 0 and row < 3 and (i+row)%3 == 1:
+				continue
+			var angle := deg_to_rad(236.0+float(i)*5.65+float(row%2)*2.3)
+			var r := Vector3(cos(angle),0,sin(angle))
+			var pos := p+r*(3.56-row*0.04)+UP*(0.105+row*0.207)
+			_box(pos,Vector3(0.34,0.197,0.47),masonry if (i+row)%3 else cap,Basis.looking_at(r))
+	for i in 12:
+		var angle := deg_to_rad(236.0+i*5.65)
+		var r := Vector3(cos(angle),0,sin(angle))
+		_box(p+r*3.46+UP*0.883,Vector3(0.335,0.11,0.53),cap,Basis.looking_at(r))
+	for i in 4:
+		var angle := deg_to_rad(242.0+i*17.0)
+		var r := Vector3(cos(angle),0,sin(angle))
+		_solid(p+r*3.5+UP*0.42,Vector3(1.05,0.96,0.46),Basis.looking_at(r))
+		_box(p+r*3.48-UP*1.15,Vector3(1.10,2.32,0.44),masonry,Basis.looking_at(r))
+	_box(p+Vector3(0,-0.83,-2.12),Vector3(3.8,1.64,2.35),_mat_sidewalk)
+	_solid(p+Vector3(0,-0.31,-2.12),Vector3(3.8,0.60,2.35))
+	for z in [-1.58,0.0,1.58]:
+		_box(p+Vector3(0,0.002,z),Vector3(3.05 if z else 4.41,0.006,0.018),seam)
+	_box(p+UP*0.002,Vector3(0.018,0.007,4.45),seam)
+	var lamp := p+Vector3(2.09,0.47,-3.13)
+	_pipe(lamp-UP*0.85,lamp,0.43,_mat_concrete_b,0.36)
+	_lamp(lamp)
+	var drain := p+Vector3(1.43,0.01,-2.65)
+	_box(drain,Vector3(0.52,0.04,0.48),_mat_iron_black)
+	for i in 9:
+		_box(drain+Vector3((i-4)*0.053,0.026,0),Vector3(0.023,0.015,0.41),masonry)
+	# Low stepped cheek on the outside of the departing flight.
+	var end := Vector3(-116.239,29.014,-470.152)
+	var dir := (end-p).slide(UP).normalized()
+	var lateral := -dir.cross(UP)
+	for i in 13:
+		var q := (p+dir*2.22).lerp(end,float(i)/13)+lateral*1.62
+		_box(q-UP*0.54,Vector3(0.43,1.85,0.42),masonry,Basis.looking_at(dir))
+		_box(q+UP*0.422,Vector3(0.48,0.095,0.417),cap,Basis.looking_at(dir))
 
-	_build_overlook_pad(center, 2.45, STAIR_LIFT_M)
+func _cedar(a: Vector3, fwd: Vector3, right: Vector3, basis: Basis) -> void:
+	for side in [-1.0,1.0]:
+		for i in 5:
+			var p: Vector3 = a+right*side*(1.93+1.08*i)
+			var h := 1.7-i*0.29
+			_solid(p+UP*(h*0.5-1.0),Vector3(1.08,h+2.0,0.48),basis)
+			_box(p-UP*1.9,Vector3(1.08,3.7,0.45),masonry,basis)
+			for row in range(8-i):
+				var y := h-row*0.244
+				_box(p+UP*(y-0.12)-fwd*0.019*row,Vector3(1.075,0.232,0.49),masonry if row%3 else cap,basis)
+			_box(p+UP*(h+0.047),Vector3(1.081,0.094,0.53),cap,basis)
+			if i >= 1:
+				for j in 7:
+					var base := p+UP*h+right*(j-3)*0.15
+					_pipe(base,base+UP*0.82,0.013,_mat_iron_black,-1,6)
+				_box(p+UP*(h+0.72),Vector3(1.09,0.033,0.035),_mat_iron_black,basis)
+	# Broad concrete apron divided into poured panels at Cedar.
+	var street := Vector3(-149.4,20.94,-484.2)
+	var along := _basis_along(street,a)
+	for i in [-1.0,1.0]:
+		var width := 3.9 if i < 0 else 1.20
+		var at: Vector3 = street.lerp(a,0.70)+along.x*i*(1.60+width*0.5)
+		var size := Vector3(width,1.65,street.distance_to(a)*0.60)
+		_box(at-along.y*0.83,size,_mat_sidewalk,along)
+		_solid(at-along.y*0.83,size,along)
+		for j in 3:
+			_box(at+along.z*(j-1.0)*2.1,Vector3(width,0.008,0.018),seam,along)
 
-	var segs := 10
-	var radius := 2.95
-	var start_deg := 235.0
-	var end_deg := 305.0
-	var wall_h := 1.02
-	var wall_t := 0.40
-	for i in range(segs):
-		var t0 := float(i) / float(segs)
-		var t1 := float(i + 1) / float(segs)
-		var ang0 := deg_to_rad(lerpf(start_deg, end_deg, t0))
-		var ang1 := deg_to_rad(lerpf(start_deg, end_deg, t1))
-		var p0 := Vector3(center.x + cos(ang0) * radius, base_y, center.z + sin(ang0) * radius)
-		var p1 := Vector3(center.x + cos(ang1) * radius, base_y, center.z + sin(ang1) * radius)
-		var seg_len := p0.distance_to(p1)
-		var basis := _basis_along(p0, p1)
-		var mid := (p0 + p1) * 0.5 + Vector3(0.0, wall_h * 0.5 - 0.14, 0.0)
-		_add_box_with_collision(
-			grp,
-			"CurvedWallSeg_" + str(i),
-			Vector3(wall_t, wall_h + 0.28, seg_len + 0.08),
-			Transform3D(basis, mid),
-			_mat_brick_wall,
-			WALK_LAYER
-		)
-		var cap := MeshInstance3D.new()
-		var cbm := BoxMesh.new()
-		cbm.size = Vector3(wall_t + 0.10, 0.10, seg_len + 0.10)
-		cap.mesh = cbm
-		cap.material_override = _mat_coping
-		cap.transform = Transform3D(basis, (p0 + p1) * 0.5 + Vector3(0.0, wall_h - 0.07, 0.0))
-		grp.add_child(cap)
+	# The curb side tapers into the existing pedestrian pavement.
+	var wedge := SurfaceTool.new()
+	wedge.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var from := street+along.x*1.60
+	var join := street.lerp(a,0.4)+along.x*1.60
+	var edge := join+along.x*1.20
+	for v in [from,join,edge, edge,join,from, from,edge,edge-UP*1.6, from,edge-UP*1.6,from-UP*1.6]:
+		wedge.add_vertex(v)
+	wedge.generate_normals()
+	var fillet := MeshInstance3D.new()
+	fillet.mesh = wedge.commit()
+	fillet.material_override = _mat_sidewalk
+	add_child(fillet)
+	var curb_body := StaticBody3D.new()
+	curb_body.collision_layer = WALK_LAYER
+	var col := CollisionShape3D.new()
+	var sh := ConcavePolygonShape3D.new()
+	sh.backface_collision = true
+	sh.set_faces(PackedVector3Array([from,join,edge]))
+	col.shape = sh
+	curb_body.add_child(col)
+	add_child(curb_body)
+	var post := street.lerp(a,0.48)-along.x*2.4
+	_pipe(post-UP*0.2,post+UP*2.84,0.029,_mat_iron_black)
+	_box(post+UP*2.50,Vector3(0.57,0.76,0.04),_mat_iron_black,basis)
+	_box(post+UP*2.50-fwd*0.024,Vector3(0.53,0.72,0.02),glass,basis)
+	for part in [["SPEED\nLIMIT",2.66,0.0031],["25",2.35,0.0062]]:
+		var label := Label3D.new()
+		label.text = part[0]
+		label.pixel_size = part[2]
+		label.font_size = 36
+		label.outline_size = 0
+		label.modulate = Color("15191b")
+		label.transform = Transform3D(basis,post+UP*part[1]-fwd*0.038)
+		add_child(label)
 
-	# Brick end piers with limestone caps finishing both ends of the curved wall arc
-	for end_deg_v in [start_deg, end_deg]:
-		var ea := deg_to_rad(end_deg_v)
-		var pier_pos := Vector3(center.x + cos(ea) * radius, base_y + wall_h * 0.5 - 0.10, center.z + sin(ea) * radius)
-		_add_box_with_collision(grp, "WallPier_" + str(int(end_deg_v)), Vector3(0.56, wall_h + 0.36, 0.56), Transform3D(Basis.IDENTITY, pier_pos), _mat_brick_wall, WALK_LAYER)
-		var pcap := MeshInstance3D.new()
-		var pbm := BoxMesh.new()
-		pbm.size = Vector3(0.64, 0.11, 0.64)
-		pcap.mesh = pbm
-		pcap.material_override = _mat_coping
-		pcap.position = Vector3(pier_pos.x, base_y + wall_h + 0.08, pier_pos.z)
-		grp.add_child(pcap)
-
-	_add_park_bench(grp, "LandingBench", Vector3(center.x, base_y, center.z - 2.05), 0.0)
-
-	var lamp_ang := deg_to_rad(270.0)
-	var lamp_base := Vector3(center.x + cos(lamp_ang) * (radius + 0.08), base_y, center.z + sin(lamp_ang) * (radius + 0.08))
-	_add_park_lamp(grp, "LandingLamp_270", lamp_base)
+# Sparse winter framing at the breaks in the hillside. One bark batch,
+# no individual branch colliders or alpha cards.
+func _winter_edge() -> void:
+	var locations := [Vector3(-89,39.89,-502), Vector3(-77,41.87,-498), Vector3(-90,39.70,-490), Vector3(-78,41.81,-481), Vector3(-89,38.77,-465), Vector3(-99,35.66,-480), Vector3(-104,30.95,-462), Vector3(-108,33.11,-476), Vector3(-116,25.70,-462), Vector3(-120,26.61,-468), Vector3(-124,25.81,-479), Vector3(-128,24.80,-475), Vector3(-132,24.60,-488), Vector3(-134,22.91,-479), Vector3(-136,22.51,-489), Vector3(-139,21.06,-478),]
+	for i in locations.size():
+		# Leave the inside of the lower switchback clear of the follow camera.
+		if i == 10:
+			continue
+		var p: Vector3 = locations[i]
+		var height := 5.9+1.55*cos(i*2.4)
+		var axis := Vector3(sin(i)*0.14,1,cos(i*1.7)*0.13)
+		var crown := p+axis*height
+		_pipe(p,crown,0.135,bark,0.027,8)
+		for j in 8:
+			var base := p.lerp(crown,0.30+j*0.08)
+			var side := Vector3.RIGHT.rotated(UP,i+j*2.4)
+			var elbow := base+side*(1.4-j*0.09)+UP*(0.62+j*0.08)
+			var tip := elbow+UP*1.45+side*0.58
+			_pipe(base,elbow,0.055,bark,0.027,6)
+			_pipe(elbow,tip,0.029,bark,0.006,6)
+			for k in (1 if i in [2,4,6,8,10,12,15] else 3):
+				var origin := elbow.lerp(tip,k*0.32)
+				var fork := side.rotated(UP,(k-1)*1.33)
+				_pipe(origin,origin+fork*0.87+UP*(0.62+0.31*k),0.016,bark,0.003,5)
