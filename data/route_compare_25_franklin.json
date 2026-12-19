@@ -1,0 +1,114 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "north_25_franklin",
+  "description": "North 25th south to Franklin and east toward Libby Hill.",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 1.35,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 60,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Patrick",
+      "label": "Patrick",
+      "position": [
+        202.8,
+        48.55,
+        27.244
+      ],
+      "target": [
+        215.866,
+        55,
+        41.361
+      ],
+      "fov": 61
+    },
+    {
+      "name": "Cottage",
+      "label": "Cottage",
+      "position": [
+        128.234,
+        40.4,
+        125.086
+      ],
+      "target": [
+        140.301,
+        42,
+        130.777
+      ],
+      "fov": 41
+    },
+    {
+      "name": "Gable",
+      "label": "Gable",
+      "position": [
+        193.456,
+        46.25,
+        266.89
+      ],
+      "target": [
+        207.906,
+        51.4,
+        256.633
+      ],
+      "fov": 48
+    },
+    {
+      "name": "Bays",
+      "label": "Bays",
+      "position": [
+        250.337,
+        47.95,
+        314.267
+      ],
+      "target": [
+        264.335,
+        51.55,
+        306.2
+      ],
+      "fov": 51
+    },
+    {
+      "name": "Row",
+      "label": "Row",
+      "position": [
+        336.112,
+        48.86,
+        383.142
+      ],
+      "target": [
+        346.635,
+        51.15,
+        369.791
+      ],
+      "fov": 44
+    }
+  ]
+}

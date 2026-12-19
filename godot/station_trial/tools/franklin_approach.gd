@@ -1,0 +1,289 @@
+extends "res://tools/grace_crossing.gd"
+## Street faces only. See docs/Franklin_Approach.md for image matches.
+const FRONTS := [
+	[215,Vector2(219.994,35.657),Vector2(211.15,46.25),46.96,61.485],
+	[125,Vector2(143.013,126.718),Vector2(136.711,134.14),38.88,46.254],
+	[2604,Vector2(204.956,254.401),Vector2(210.172,258.589),46.64,56.455],
+	[2700,Vector2(259.85,303.073),Vector2(264.659,306.939),46.59,57.34],
+	[2702,Vector2(264.659,306.939),Vector2(269.65,310.954),46.71,57.25],
+	[2800,Vector2(339.19,364.089),Vector2(344.409,367.843),47.57,55.38],
+	[2802,Vector2(344.409,367.843),Vector2(349.236,371.332),47.80,55.34]
+]
+const TILE := "paint:#8c4432"
+const INK := "dark_store_glass"
+
+func build() -> Node3D:
+	root = Node3D.new()
+	root.name = "FranklinApproach"
+	for lot in FRONTS:
+		var n: int = lot[0]
+		var h: float = lot[4]-lot[3]
+		var w := _wall(lot[1],lot[2],lot[3],h,WHITE if n == 125 else RED)
+		match n:
+			215: _church(w,h)
+			125: _cottage(w,h)
+			_: _row(n,w,h)
+		# The kit culls by mesh bounds. Keep each lot within its own range.
+		_flush_lot()
+	return root
+
+func _flush_lot() -> void:
+	for key: String in boxes:
+		bake_boxes(key,boxes[key])
+	bake_triangles(triangles,false)
+	bake_triangles(flat_triangles,true)
+	boxes.clear()
+	triangles.clear()
+	flat_triangles.clear()
+
+func _door(x: float,y: float,height: float) -> void:
+	box(WHITE,Vector3(x,y+height/2,0.1),Vector3(1.21,height,0.14))
+	box("street_green",Vector3(x,y+height/2-0.18,0.19),Vector3(1.02,height-0.36,0.09))
+	box(INK,Vector3(x,y+height-0.22,0.20),Vector3(1.01,0.28,0.07))
+	for dx in [-0.23,0.23]:
+		for dy in [0.45,1.36]:
+			box("shutter",Vector3(x+dx,y+dy,0.25),Vector3(0.35,0.57 if dy<1 else 0.96,0.03))
+
+func _cottage(w: float,h: float) -> void:
+	for j in 43:
+		band(w,h-0.12-j*0.17,"paint:#c6c3b8",0.022,0.071)
+	for i in 4:
+		var x := w*(i-1.5)*0.25
+		for y in [1.01,4.16]:
+			if i == 0 and y<2: continue
+			_sash(x,y,1.57,0.89,false,false)
+			for offset in [-0.145,0.145]:
+				box(WHITE,Vector3(x+offset,y+0.78,0.18),Vector3(0.027,1.55,0.03))
+			for lift in [0.39,1.17]:
+				box(WHITE,Vector3(x,y+lift,0.18),Vector3(0.88,0.025,0.03))
+	_door(-0.375*w,0.60,2.27)
+	band(w,6.38,WHITE,0.19,0.36)
+	quad(Vector3(-w/2,6.45,0.28),Vector3(w/2,6.45,0.28),
+		Vector3(-w/2,h+0.12,0.06),Vector3(w/2,h+0.12,0.06),TILE)
+	box(RED,Vector3(1.02,h+0.39,-0.67),Vector3(0.69,1.07,0.67))
+	box("coping",Vector3(1.02,h+0.94,-0.67),Vector3(0.81,0.14,0.76))
+	_wall(Vector2(136.711,134.14),Vector2(140.546,137.37),38.88,h,WHITE)
+
+func _row(n: int,w: float,h: float) -> void:
+	var paired := n >= 2800
+	var east := n in [2702,2802]
+	var sign_x := -1.0 if east else 1.0
+	var entry := sign_x*w*0.315
+	var deck := 1.05 if paired else 1.23
+	var eave := h-0.35 if paired else h-1.6
+	var upper := 4.57 if paired else 5.39
+	var wh := 1.83 if paired else 2.17
+	if n in [2700,2702]:
+		var bay := {"center":0.5-sign_x*0.217,"width":0.53,"bottom":4.4/h,
+			"eave":eave/h,"front_eave_offset_m":0.0,"front_width_fraction":0.43,
+			"depth_m":0.94,"window_sill":upper/h,"window_height":wh/h,
+			"front_sash_fraction":0.68,"both_returns":true,"cornice":"#ad7961"}
+		if n == 2700: bay.cone_rise_m = 2.38
+		storefront_bay(w,0,h,RED,bay)
+		_sash(entry,upper,wh,0.96,false,false)
+	else:
+		for i in 3:
+			_sash(w*(i-1)*0.315,upper,wh,0.91,false,false)
+		for y in [eave-0.13,eave+0.12]:
+			band(w,y,WHITE,0.14,0.37)
+		for i in 16:
+			box(STONE,Vector3((i-7.5)*w/16,eave,0.15),Vector3(0.09,0.23,0.24))
+		if n == 2604:
+			shingle_slope(Vector3(-w/2,eave,0.29),Vector3(w/2,eave,0.29),
+				Vector3(-w/2,h,0.07),Vector3(w/2,h,0.07),true)
+			_gable(0,eave,1.55,1.78,0.39,WHITE)
+			_rose(eave+0.63,0.30,0.43)
+	for x in [-sign_x*w*0.315,0.0]:
+		_sash(x,deck+0.19,2.07 if paired else 2.45,0.94,false,false)
+	_door(entry,deck,2.52 if paired else 2.89)
+	var span := [0.62,1.0] if paired else [0.01,0.99]
+	if paired and east: span = [0.0,0.38]
+	var depth := 1.52 if paired else 2.06
+	var porch := {"porch_span":span,"deck_rise_m":deck,"porch_depth_m":depth,
+		"porch_eave_m":3.85 if paired else 4.31,"built_up_porch":true,"hip_porch":paired,
+		"post_count":2 if paired else 4,"entry_steps":entry/w+0.5,
+		"entry_width_m":1.86,"stair_rails":true,"porch_fretwork":paired}
+	if not paired: porch.rail_span = [0.34,0.97] if east else [0.03,0.66]
+	profile_porch(w,0,porch)
+	var base_w := w*(0.37 if paired else 0.98)
+	box(RED,Vector3(entry if paired else 0,-0.58,depth/2),Vector3(base_w,1.24,depth))
+	box("coping",Vector3(entry,-0.58,depth+0.46),Vector3(1.86,1.20,0.94))
+	_solid(Vector3(entry if paired else 0,deck/2-0.35,depth/2),Vector3(w*(0.37 if paired else 0.98),deck+0.7,depth))
+
+func _solid(pos: Vector3,size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.transform = frame*Transform3D(Basis.IDENTITY,pos)
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	col.shape = shape
+	body.add_child(col)
+	own(body)
+
+func _gable(x: float,y: float,r: float,rise: float,z: float,trim: String) -> void:
+	var peak := Vector3(x,y+rise,z)
+	var l := Vector3(x-r,y,z)
+	var b := Vector3(x+r,y,z)
+	face([l,b,peak],RED)
+	bar(l,peak,trim,0.15,0.21)
+	bar(peak,b,trim,0.15,0.21)
+
+func _rose(y: float,r: float,z: float) -> void:
+	var center := Vector3(0,y,z)
+	for i in 20:
+		var a := center+Vector3(cos(i*PI/10),sin(i*PI/10),0)*r
+		var b := center+Vector3(cos((i+1)*PI/10),sin((i+1)*PI/10),0)*r
+		face([center,a,b],INK)
+		bar(a,b,STONE,0.07,0.09)
+		if i%5 == 0: bar(center,a,STONE,0.035,0.04)
+
+func _lancet(x: float,y: float,r: float,h: float,z: float) -> void:
+	box(INK,Vector3(x,y+h/2,z),Vector3(2*r,h,0.08))
+	var peak := Vector3(x,y+h+r*1.44,z)
+	var spring := Vector3(x,y+h,z)
+	box("iron",Vector3(x,y+h/2,z+0.08),Vector3(0.07,h,0.08))
+	for side: float in [-1.0,1.0]:
+		var a := spring+Vector3.RIGHT*r*side
+		var b := spring+Vector3(side*r*0.74,r*0.80,0)
+		face([spring,a,b],INK)
+		face([spring,b,peak],INK)
+		bar(a,b,"iron",0.11,0.19)
+		bar(b,peak,"iron",0.11,0.19)
+		bar(a,a-Vector3.UP*h,"iron",0.11,0.19)
+		bar(spring,a,"iron",0.08,0.16)
+		bar(spring,b,"iron",0.08,0.16)
+	box(STONE,Vector3(x,y-0.05,z),Vector3(2*r+0.19,0.15,0.23))
+
+func _church(w: float,h: float) -> void:
+	var half := w/2
+	_gable(0,h-0.17,half,4.24,0.09,"coping")
+	_lancet(0,3.65,1.01,2.67,0.27)
+	_lancet(0,9.23,0.89,2.82,0.27)
+	_gable(0,7.09,1.59,1.77,0.42,"coping")
+	_tower(w,h)
+	_church_joinery()
+	# A cross flight on each side rises to the shared upper doorway.
+	var deck := 3.59
+	# A gallery behind the descending flights links all three portals.
+	var gallery := Vector3(0,deck/2-0.17,0.55)
+	var support := Vector3(10.66,deck+0.34,1.10)
+	box(RED,gallery,support)
+	_solid(gallery,support)
+	box(STONE,Vector3(0,deck-0.08,0.55),Vector3(10.74,0.16,1.14))
+	for side: float in [-1.0,1.0]:
+		var edge := Vector3(side*5.3,deck,1.08)
+		var top := edge+Vector3.UP*0.94
+		detail_rod(top,top-Vector3.RIGHT*side*2.66,"iron",0.067)
+		detail_rod(top,top+Vector3.FORWARD*1.02,"iron",0.067)
+		for i in 14:
+			var foot := edge-Vector3.RIGHT*side*i*0.20
+			detail_rod(foot,foot+Vector3.UP*0.94,"iron",0.035)
+	box(RED,Vector3(0,1.55,1.25),Vector3(5.04,4.0,2.50))
+	box(STONE,Vector3(0,deck-0.09,1.29),Vector3(5.17,0.18,2.58))
+	_solid(Vector3(0,1.55,1.25),Vector3(5.04,4.09,2.50))
+	box(STONE,Vector3(0,0.11,2.52),Vector3(5.16,0.22,0.16))
+	for side: float in [-1.0,1.0]:
+		_lancet(side*4.28,3.83,0.78,2.09,0.19)
+		_lancet(side*4.28,10.29,0.43,0.55,0.19)
+		for offset: float in [1.58,half-0.24]:
+			var x: float = offset*side
+			var top := h+3.82-offset*0.58
+			box(RED,Vector3(x,top/2,0.25),Vector3(0.54,top,0.54))
+			for y in [7.12,12.06,top]:
+				box("coping",Vector3(x,y,0.31),Vector3(0.65,0.22,0.66))
+			turned_detail(Vector3(x,top+0.66,0.23),1.23,0.24,0.023,"roof")
+		detail_rod(Vector3(side*2.46,deck+0.92,1.05),Vector3(side*2.46,deck+0.92,2.41),"iron",0.064)
+		for j in 18:
+			var rise := deck*(18-j)/18
+			var x: float = side*(2.64+j*0.24)
+			var size := Vector3(0.24,rise+0.46,1.35)
+			var center := Vector3(x,rise/2-0.23,1.78)
+			box(RED,center,size)
+			box(STONE,Vector3(x,rise-0.035,1.78),Vector3(0.255,0.08,1.46))
+			if j%3 == 0:
+				_solid(center+Vector3.RIGHT*side*0.24,Vector3(0.72,rise+0.46,1.35))
+			detail_rod(Vector3(x,rise,2.42),Vector3(x,rise+0.94,2.42),"iron",0.038)
+		var elbow := Vector3(side*2.64,deck+0.94,2.42)
+		detail_rod(elbow,Vector3(side*6.72,1.14,2.42),"iron",0.069)
+		detail_rod(elbow,Vector3(0,deck+0.94,2.42),"iron",0.069)
+		for i in 11:
+			var p := Vector3(side*i*0.24,deck,2.42)
+			detail_rod(p,p+Vector3.UP*0.94,"iron",0.04)
+
+func _tower(w: float,h: float) -> void:
+	var slate := "turret_slate"
+	# The front gable continues into the short stepped belfry.
+	var y := h+2.85
+	for level in 3:
+		var width := 3.20-level*0.36
+		var top := y+level*0.99
+		box(RED,Vector3(0,top,-0.58),Vector3(width,1.52,1.66))
+		box(slate,Vector3(0,top+0.76,-0.58),Vector3(width+0.1,0.085,1.77))
+	_gable(0,y+2.72,1.28,1.37,0.28,slate)
+	for side: float in [-1.0,1.0]:
+		var a := Vector3(side*1.39,y+2.62,0.42)
+		var b := Vector3(0,y+4.12,0.42)
+		quad(a,b,a+Vector3.FORWARD*1.94,b+Vector3.FORWARD*1.94,slate)
+		var lip := Vector3(side*w/2,h-0.12,0.04)
+		var peak := Vector3(0,h+4.06,0.04)
+		quad(lip,peak,lip+Vector3.FORWARD*31.9,peak+Vector3.FORWARD*31.9,slate)
+		# Retain the cooked footprint under both roof slopes.
+		var end := Vector3(0,h+4.06,-31.86)
+		face([end,Vector3(0,h-0.12,-31.86),lip+Vector3.FORWARD*31.9],RED)
+		for i in 6:
+			var x := side*(1.97+i*0.81)
+			var crest := h+3.45-absf(x)*0.61
+			var a1 := Vector3(x-0.30,crest-0.34,0.19)
+			var b1 := Vector3(x,crest,0.19)
+			var c1 := Vector3(x+0.30,crest-0.34,0.19)
+			bar(a1,b1,RED,0.11,0.16)
+			bar(b1,c1,RED,0.11,0.16)
+			bar(c1,c1-Vector3.UP*0.38,RED,0.12,0.16)
+	for j in 2:
+		var low := h-0.36 if j == 0 else y+1.72
+		var height := 0.46 if j == 0 else 1.11
+		_lancet(0,low,0.52,height,0.36)
+		for i in range(10 if j == 0 else 16):
+			var t := i*0.105
+			box("iron",Vector3(0,low+t,0.50),Vector3(0.95-maxf(0,t-height)*1.22,0.046,0.075))
+	var metal := "paint:#c6ad77"
+	box(metal,Vector3(0,y+4.93,0.42),Vector3(0.12,1.71,0.13))
+	box(metal,Vector3(0,y+5.21,0.42),Vector3(1.05,0.12,0.13))
+
+func _church_joinery() -> void:
+	# Three dark double doors with separate pointed transoms.
+	for x: float in [-4.28,0.0,4.28]:
+		var z := 0.39 if x == 0 else 0.30
+		var height := 2.64 if x == 0 else 2.32
+		for side: float in [-1.0,1.0]:
+			var px := x+side*0.386
+			box("iron",Vector3(px,3.61+height/2,z),Vector3(0.747,height,0.11))
+			box(INK,Vector3(px,3.60+height/2,z+0.063),Vector3(0.55,height-0.39,0.04))
+			box("iron",Vector3(x+side*0.12,4.64,z+0.137),Vector3(0.043,0.23,0.063))
+		box("paint:#f7c16b",Vector3(x,4.14+height+1.06,z+0.09),Vector3(0.12,0.21,0.13))
+	for i in 3:
+		for j in 4:
+			var x := (i-1)*0.54
+			var y := 9.58+j*0.66
+			box("paint:#60798b" if (i+j)%2 else "paint:#667c71",Vector3(x,y,0.35),Vector3(0.50,0.60,0.03))
+			detail_rod(Vector3(x-0.21,y-0.27,0.39),Vector3(x+0.21,y+0.27,0.39),"iron",0.02)
+			detail_rod(Vector3(x+0.21,y-0.27,0.39),Vector3(x-0.21,y+0.27,0.39),"iron",0.02)
+	for side: float in [-1.0,1.0]:
+		box("iron",Vector3(side*0.41,1.27,2.57),Vector3(0.80,2.32,0.12))
+		box(INK,Vector3(side*0.41,1.13,2.65),Vector3(0.56,1.70,0.05))
+		box(STONE,Vector3(side*1.61,1.58,2.55),Vector3(0.77,1.21,0.11))
+		box("iron",Vector3(side*1.61,0.92,2.58),Vector3(0.90,0.09,0.18))
+		for i in 8:
+			var a := i*PI/8
+			var b := (i+1)*PI/8
+			var p := Vector3(side*1.61,2.18,2.61)
+			face([p,p+Vector3(cos(a),sin(a),0)*0.38,p+Vector3(cos(b),sin(b),0)*0.38],STONE)
+	for i in 14:
+		var a := i*PI/14
+		var b := (i+1)*PI/14
+		var p := Vector3(0,2.42,2.56)
+		var left := p+Vector3(cos(a)*0.91,sin(a)*0.24,0)
+		var right := p+Vector3(cos(b)*0.91,sin(b)*0.24,0)
+		face([p,left,right],INK)
+		bar(left,right,RED,0.18,0.23)
+	box("paint:#ffbb62",Vector3(0,2.98,2.67),Vector3(0.22,0.21,0.26))

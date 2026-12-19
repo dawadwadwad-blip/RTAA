@@ -2,7 +2,8 @@ extends "res://tools/richmond_street_details.gd"
 ## Original kit geometry only. See docs/Broad_Terrace.md and docs/Broad_East.md for reference mapping.
 const CELL := "buildings_rva_church_hill_ep000_nm001.scn"
 const PRIOR := ["facade_751156502.scn", "facade_751156426.scn",
-	"facade_751156423.scn", "facade_751156431.scn"]
+	"facade_751156423.scn", "facade_751156431.scn",
+	"facade_751156476.scn", "facade_751156560.scn", "facade_751156572.scn"]
 # Street-facing edge endpoints in local XZ, grade, shell ridge, and roof treatment.
 const HOUSES := [
 	[2601, Vector2(323.2379,72.4812), Vector2(318.6617,68.8657), 50.57, 59.993, true],
@@ -27,6 +28,8 @@ static func install(stream: Node) -> void:
 			var row := new().build_row()
 			layer.add_child(row)
 			row.global_transform = Transform3D.IDENTITY
+			row.add_child(preload("res://tools/grace_crossing.gd").new().build())
+			row.add_child(preload("res://tools/franklin_approach.gd").new().build())
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
 		apply.call(path, stream.resident_layer(path))
