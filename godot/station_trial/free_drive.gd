@@ -84,6 +84,7 @@ func _ready() -> void:
 	for path: String in survey_stream.loaded_paths():
 		tone_school_lawn(path, survey_stream.resident_layer(path))
 		attach_hill_architecture(path, survey_stream.resident_layer(path))
+	preload("res://tools/broad_terrace.gd").install(survey_stream)
 	register_keyboard()
 	var interactions := {&"vehicle_interact": KEY_E, &"permit_keep": KEY_1, &"permit_close": KEY_2}
 	for action: StringName in interactions:

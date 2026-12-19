@@ -1,0 +1,84 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "east_broad_2601_2607",
+  "description": "East Broad, cooked edge 204588078/5. West corner, row and transfer house.",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 1.35,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 60,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Corner",
+      "label": "Corner",
+      "position": [
+        322.2,
+        52.3,
+        54.4
+      ],
+      "target": [
+        323,
+        55.95,
+        72
+      ],
+      "fov": 54
+    },
+    {
+      "name": "Row",
+      "label": "Row",
+      "position": [
+        338.8,
+        52.45,
+        60.8
+      ],
+      "target": [
+        328.6,
+        55.35,
+        76.7
+      ],
+      "fov": 49
+    },
+    {
+      "name": "Transfer",
+      "label": "Transfer",
+      "position": [
+        347.8,
+        52.35,
+        75.1
+      ],
+      "target": [
+        335.0,
+        55.25,
+        81.8
+      ],
+      "fov": 52
+    }
+  ]
+}
