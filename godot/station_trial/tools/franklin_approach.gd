@@ -26,6 +26,7 @@ func build() -> Node3D:
 		# The kit culls by mesh bounds. Keep each lot within its own range.
 		_flush_lot()
 	_east_block()
+	_park_corner()
 	return root
 
 func _flush_lot() -> void:
@@ -419,3 +420,116 @@ func _duplex() -> void:
 		"entry_width_m":1.61,"rail_spans":[[0.25,0.32],[0.68,0.75]],"hip_porch":true})
 	_wall(east,Vector2(401.18,381.84),48.55,9.55,RED)
 	_flush_lot()
+
+# The three lots east of the previous pair have terrain but no baked shell.
+# Use the projected front edge as the porch edge, inset the living volume.
+func _park_corner() -> void:
+	var a := Vector2(385.78,403.20)
+	var b := Vector2(391.27,407.15)
+	var c := Vector2(395.52,410.22)
+	var d := Vector2(400.90,414.09)
+	var axis := (c-a).normalized()
+	var inset := Vector2(axis.y,-axis.x)*2.14
+	var width := _wall(a+inset,c+inset,48.32,9.56,RED)
+	var split := a.distance_to(b)-width/2
+	# The shallower east rear wing steps in at the yard.
+	_mass(-width/2,split,24.17,9.56,RED)
+	_mass(split,width/2,11.88,9.56,RED)
+	_mass(split,width/2-1.56,24.17,9.56,RED,11.88)
+	_cornice(width,9.56,true)
+	band(width,9.18,"paint:#c0aa8e",0.41,0.24)
+	for side in 2:
+		var lo := -width/2 if side==0 else split
+		var hi := split if side==0 else width/2
+		for i in 3:
+			var x := lerpf(lo,hi,0.16+i*0.34)
+			_sash(x,5.23,2.25,0.91,false,false)
+			box(STONE,Vector3(x,7.58,0.14),Vector3(1.15,0.16,0.16))
+			if i == (2 if side==0 else 0):
+				_door(x,1.28,2.89)
+			else:
+				_sash(x,1.56,2.46,0.95,false,false)
+	var joint := (split+width/2)/width
+	_raised_porch(width,{"porch_span":[0.005,0.995],"porch_depth_m":2.14,
+		"porch_eave_m":4.51,"deck_rise_m":1.28,"porch_rise_m":0.42,
+		"porch_posts":[0.02,0.27,joint-0.175,joint,joint+0.15,0.98],
+		"entry_stairs":[joint-0.093,joint+0.071],"entry_width_m":1.67,
+		"rail_spans":[[0.02,joint-0.175],[joint+0.15,0.98]],
+		"curved_porch_brackets":true,"standing_seam_porch":true})
+	_front_garden(-width/2,split-2.05,2.04)
+	_front_garden(split+1.92,width/2,2.04)
+	for x: float in [-width/2+0.26,split,width/2-0.26]:
+		for i in 6:
+			var px := x+0.1*i
+			bar(Vector3(px,4.05+i*0.055,2.11),Vector3(px,4.44,2.11),WHITE,0.048,0.075)
+	_flush_lot()
+
+	var w := _wall(c+inset,d+inset,48.22,7.24,"broad_bay_brick")
+	_mass(-w/2,w/2,11.88,7.24,"broad_bay_brick")
+	band(w,7.19,STONE,0.18,0.41)
+	var half := w/2+0.14
+	for edge: float in [0.21,-12.09]:
+		shingle_slope(Vector3(-half,7.24,edge),Vector3(half,7.24,edge),
+			Vector3(-half,8.89,-2.92),Vector3(half,8.89,-2.92),true)
+	for side: float in [-1,1]:
+		var x := side*w/2
+		face([Vector3(x,7.22,0),Vector3(x,8.89,-2.92),Vector3(x,7.22,-11.88)],"broad_bay_brick")
+	var offset := -w*0.21
+	_gable(offset,7.2,1.38,1.4,0.235,WHITE)
+	for side: float in [-1,1]:
+		var eave := Vector3(offset+side*1.38,7.22,0.23)
+		face([eave,Vector3(offset,8.6,0.23),Vector3(offset,8.6,-2.32)],"turret_slate")
+	var hub := Vector3(offset,7.76,0.276)
+	for i in 16:
+		var v := Vector3(cos(i*PI/8),sin(i*PI/8),0)*0.286
+		var u := v.rotated(Vector3.BACK,PI/8)
+		face([hub,hub+v,hub+u],INK)
+		bar(hub+v,hub+u,WHITE,0.065,0.065)
+		if i%2==0: bar(hub,hub+v,WHITE,0.03,0.03)
+	for x: float in [offset-0.48,offset+0.48,2.17]:
+		_sash(x,4.95,1.65,0.87,false,false)
+	for x: float in [-2.08,0]:
+		_sash(x,1.85,1.95,1.08,false,false)
+	_door(2.16,1.41,2.51)
+	_raised_porch(w,{"porch_span":[0.018,0.982],"porch_depth_m":2.14,
+		"porch_eave_m":4.18,"deck_rise_m":1.41,"porch_rise_m":0.38,
+		"porch_posts":[0.04,0.72,0.96],"entry_stairs":[0.826],"entry_width_m":1.63,
+		"rail_span":[0.04,0.72],"hip_porch":true})
+	for x: float in [-w*0.46,w*0.22,w*0.46]:
+		box(RED,Vector3(x,1.74,2.05),Vector3(0.42,0.78,0.44))
+		box(STONE,Vector3(x,2.17,2.05),Vector3(0.48,0.12,0.48))
+		box(WHITE,Vector3(x,3.17,2.05),Vector3(0.29,1.94,0.28))
+	_gable(2.16,4.14,1.02,0.63,2.25,WHITE)
+	face([Vector3(1.18,4.14,2.28),Vector3(3.14,4.14,2.28),Vector3(2.16,4.74,2.28)],STONE)
+	_front_garden(-w/2,1.26,2.04)
+	for i in 6:
+		box(RED,Vector3(3.11,1.24-i*0.18,2.31+i*0.25),Vector3(0.22,0.53,0.28))
+	_wall(d+inset,Vector2(409.1,402.72),48.22,7.24,"broad_bay_brick")
+	for x in [1.42,3.32]:
+		_sash(x,4.85,1.41,0.91,false,false)
+	_sash(3.32,2.23,1.25,0.96,false,false)
+	box(STONE,Vector3(0.13,0.87,0.12),Vector3(1.08,2.25,0.14))
+	box("street_green",Vector3(0.13,0.79,0.21),Vector3(0.91,2.1,0.07))
+	_flush_lot()
+
+func _mass(left: float,right: float,depth: float,height: float,finish: String,start := 0.0) -> void:
+	var center := Vector3((left+right)/2,height/2-0.51,-(start+depth)/2)
+	var size := Vector3(right-left,height+1,depth-start)
+	box(finish,center,size)
+	box("turret_slate",Vector3(center.x,height,center.z),Vector3(size.x,0.07,size.z))
+	_solid(center,size)
+
+func _front_garden(left: float,right: float,depth: float) -> void:
+	var length := right-left
+	var x := (left+right)/2
+	box(RED,Vector3(x,0.48,2.16),Vector3(length,1.45,0.12))
+	box("paint:#546538",Vector3(x,-0.25,2.14+depth/2),Vector3(length,0.54,depth))
+	box(RED,Vector3(x,-0.15,2.14+depth),Vector3(length,0.43,0.15))
+	box("coping",Vector3(x,0.075,2.14+depth),Vector3(length,0.07,0.17))
+	var n := ceili(length/0.79)
+	for i in n:
+		var px := left+length*(i+0.5)/n
+		var radius := 0.49+0.1*cos(i*1.9)
+		preload("res://tools/libby_planting.gd").mound(self,Vector3(px,0.2,2.78+0.18*sin(i)),
+			Vector3(0.56,radius,0.51),"paint:#395634" if i%3 else "paint:#68763a")
+	_solid(Vector3(x,-0.18,2.14+depth/2),Vector3(length,0.51,depth))
