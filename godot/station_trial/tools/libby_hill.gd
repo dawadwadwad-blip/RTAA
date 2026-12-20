@@ -25,6 +25,11 @@ static func install(stream: Node) -> void:
 			if _clear_shell(layer):
 				park._office()
 			park._grove()
+			var vista := new()
+			vista.name = "TobaccoRow"
+			park.add_child(vista)
+			preload("res://tools/libby_vista.gd").build(vista)
+			vista._finish()
 			park._finish()
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
@@ -272,9 +277,22 @@ func _grove() -> void:
 	_prop(TREE,Vector3(327,45.279,458),3,1.43)
 	_prop(TREE,Vector3(322,45.117,476),4,1.35)
 	_prop(TREE,Vector3(343,46.2,471),1,1.57)
-	_prop(TREE,Vector3(285,38.484,436),3,1.65)
-	_prop(TREE,Vector3(276,35.863,444),0,1.37)
-	_prop(TREE,Vector3(268,33.855,455),4,1.22)
+	_prop(TREE,Vector3(288,38.01,420),3,1.32)
+	_prop(TREE,Vector3(278,37.99,450),0,1.27)
+	# Leave both sightlines open above the turn in the cobbled path.
+	_prop(TREE,Vector3(282,36.54,415),0,1.61)
+	_prop(TREE,Vector3(277,35.70,421),3,1.36)
+	_prop(TREE,Vector3(263,33.27,430),2,1.19)
+	_prop(TREE,Vector3(251,30.9,425),4,1.28)
+	_prop(TREE,Vector3(247,30.15,431),5,1.06)
+	_prop(TREE,Vector3(257,32.14,457),2,1.44)
+	_prop(TREE,Vector3(255,32.93,467),4,1.08)
+	_prop(TREE,Vector3(250,30.88,479),1,1.67)
+	_prop(TREE,Vector3(244,28.55,484),3,1.47)
+	_prop(TREE,Vector3(245,29.21,496),2,1.82)
+	_prop(TREE,Vector3(241,31.05,455),3,1.6)
+	_prop(TREE,Vector3(244,31.52,461),5,1.52)
+	_prop(TREE,Vector3(268,34.9,460),4,1.03)
 	_prop(TREE,Vector3(278,39.814,471),2,1.53)
 	_prop(TREE,Vector3(266,34.257,478),2,1.31)
 	_prop(TREE,Vector3(285,40.757,490),3,1.2)
@@ -284,7 +302,7 @@ func _grove() -> void:
 	_prop(BENCH,Vector3(320,45.205,459),-1.02,1)
 	_prop(BENCH,Vector3(336,46.048,418),-1.95,1)
 	_prop(LAMP,Vector3(321,45.157,434),0,1)
-	_prop(LAMP,Vector3(301,43.224,458),0,1)
+	_prop(LAMP,Vector3(281,37.64,431),0,1)
 	_prop(LAMP,Vector3(298,44.588,477),0,1)
 	_prop(LAMP,Vector3(315,45.637,408),0,1)
 	_prop(LAMP,Vector3(311,46.638,383),0,1)
@@ -327,12 +345,12 @@ void fragment(){
 	if(m.a<0.5) discard;
 	float n = texture(grain,p/42.).r;
 	float grit = texture(grain,p/3.).r;
-	vec3 lawn = mix(vec3(.028,.065,.019),vec3(.15,.175,.045),n);
+	vec3 lawn = mix(vec3(.039,.087,.024),vec3(.18,.215,.06),n);
 	vec3 base = mix(lawn,vec3(.06,.058,.055),m.r);
 	base = mix(base,vec3(.32,.282,.23),m.g);
 	vec2 tile = fract(p*vec2(3.,5.));
 	float joint = smoothstep(0.,.09,min(tile.x,tile.y));
-	base = mix(base,vec3(.12,.099,.082)*(.75+joint*.4),m.b);
+	base = mix(base,vec3(.23,.159,.107)*(.54+joint*.6),m.b);
 	ALBEDO = base*(.63+.34*n+.4*grit);
 	ROUGHNESS = .96;
 }
@@ -352,14 +370,14 @@ void fragment(){
 	ground.add_child(lawn)
 
 const PATHS := """<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1536" viewBox="232 350 154 154">
-<polygon fill="black" points="239,359 297,359 384,431 380,504 244,504"/>
+<polygon fill="black" points="239,359 297,359 384,431 380,504 232,504 232,422"/>
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
 
 <polyline id="w266956768_lime" stroke="lime" stroke-width="5.85" points="313.63,521.79 310.82,517.27 309.25,515.05 307.68,512.82 302.83,505.53 301.23,497.97 301.41,490.82 304.25,478.72 308.1,468.44 314.5,457.14 322.35,445.53 327.25,437.06 328.49,430.65 328.91,426.7 329.43,422.08 327.1,414.86 319.81,404.65 317.1,398.13 316.86,393.83 317.0,388.11 319.3,382.8 322.13,379.14 327.79,371.77"/>
 <polyline id="w266956768_red" stroke="red" stroke-width="5.4" points="313.63,521.79 310.82,517.27 309.25,515.05 307.68,512.82 302.83,505.53 301.23,497.97 301.41,490.82 304.25,478.72 308.1,468.44 314.5,457.14 322.35,445.53 327.25,437.06 328.49,430.65 328.91,426.7 329.43,422.08 327.1,414.86 319.81,404.65 317.1,398.13 316.86,393.83 317.0,388.11 319.3,382.8 322.13,379.14 327.79,371.77"/>
 <polyline id="w266956769_blue" stroke="blue" stroke-width="3" points="251.76,458.6 258.77,455.21 266.87,445.24 269.18,440.14 271.27,432.88 272.67,420.97 271.63,408.73 269.19,397.54 267.73,390.72 267.36,383.93 268.29,379.34 270.84,375.61 275.23,374.37 277.92,374.98 280.65,375.6 284.67,378.14 288.48,383.92 295.27,396.38 299.39,403.3 304.03,409.57 310.66,416.52 317.34,421.85 322.72,424.43 325.36,425.39 328.91,426.7"/>
 <polyline id="w266956770_blue" stroke="blue" stroke-width="1.2" points="328.49,430.65 324.08,430.07 316.54,428.28 302.09,427.24 292.39,427.58 284.63,430.23 280.18,434.54 277.04,438.63 272.65,446.48 266.76,452.81 258.77,455.21"/>
-<polyline id="w266956771_blue" stroke="blue" stroke-width="1.4" points="324.08,430.07 311.06,433.4 297.95,437.89 289.84,442.54 285.05,446.69 281.52,454.06 279.77,461.28 278.79,466.36 278.47,474.89 280.2,481.83 286.41,497.63 293.2,514.66 299.29,525.68 300.66,525.61"/>
+<polyline id="w266956771_lime" stroke="lime" stroke-width="1.95" points="324.08,430.07 311.06,433.4 297.95,437.89 289.84,442.54 285.05,446.69 281.52,454.06 279.77,461.28 278.79,466.36 278.47,474.89 280.2,481.83 286.41,497.63 293.2,514.66 299.29,525.68 300.66,525.61"/>
 <polyline id="w1044800613_lime" stroke="lime" stroke-width="1.45" points="328.91,426.7 354.6,438.63"/>
 <polyline id="w1044800614_lime" stroke="lime" stroke-width="1.4" points="357.03,436.87 358.07,436.85 359.06,437.14 359.92,437.72 360.56,438.54 360.93,439.49 360.98,440.56 360.7,441.58 360.11,442.48 359.28,443.13 358.28,443.51 357.21,443.56 356.16,443.25 355.26,442.64 354.61,441.78 354.25,440.75 354.25,439.66 354.6,438.63 355.21,437.8 356.05,437.19 357.03,436.87"/>
 <polyline id="w1044800615_lime" stroke="lime" stroke-width="1.45" points="324.06,510.36 328.85,507.26 386.89,434.18"/>
