@@ -1,0 +1,99 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "libby_hill",
+  "description": "Upper park walk from East Franklin along the overlook.",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 1.35,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 60,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Arrival",
+      "label": "Arrival",
+      "position": [
+        322,
+        48.68,
+        380
+      ],
+      "target": [
+        305,
+        48,
+        393
+      ],
+      "fov": 59
+    },
+    {
+      "name": "Gazebo",
+      "label": "Gazebo",
+      "position": [
+        317,
+        48,
+        403
+      ],
+      "target": [
+        305,
+        48.6,
+        394
+      ],
+      "fov": 55
+    },
+    {
+      "name": "Bend",
+      "label": "Bend",
+      "position": [
+        326,
+        47.1,
+        421
+      ],
+      "target": [
+        313,
+        44,
+        441
+      ],
+      "fov": 65
+    },
+    {
+      "name": "Outlook",
+      "label": "Outlook",
+      "position": [
+        308.6,
+        46.75,
+        462
+      ],
+      "target": [
+        279,
+        40,
+        460
+      ],
+      "fov": 60
+    }
+  ]
+}
