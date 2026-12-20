@@ -1,0 +1,99 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "main_street_station_review",
+  "description": "Street-level review of the Main Street Station headhouse and west approach.",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1440,
+    900
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.42,
+    0.72,
+    0.53
+  ],
+  "sun_energy": 0.66,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 60,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Tower",
+      "label": "Tower",
+      "position": [
+        -694.72998046875,
+        7.74846506118774,
+        -293.320007324219
+      ],
+      "target": [
+        -696.0,
+        21.7484645843506,
+        -322.0
+      ],
+      "fov": 74
+    },
+    {
+      "name": "Steps",
+      "label": "Steps",
+      "position": [
+        -706.140014648438,
+        7.81806898117065,
+        -307.470001220703
+      ],
+      "target": [
+        -697.0,
+        12.8180694580078,
+        -322.0
+      ],
+      "fov": 66
+    },
+    {
+      "name": "Facade",
+      "label": "Facade",
+      "position": [
+        -709.049987792969,
+        7.78783178329468,
+        -304.480010986328
+      ],
+      "target": [
+        -697.0,
+        20.7878322601318,
+        -322.0
+      ],
+      "fov": 86
+    },
+    {
+      "name": "Approach",
+      "label": "Approach",
+      "position": [
+        -742.869995117188,
+        9.28972244262695,
+        -332.619995117188
+      ],
+      "target": [
+        -692.0,
+        20.289722442627,
+        -328.0
+      ],
+      "fov": 56
+    }
+  ]
+}

@@ -21,6 +21,7 @@ const EDGE := "turret_copper_edge"
 const SLATE := "turret_slate"
 
 static func install(stream: Node) -> void:
+	preload("res://tools/station_finish.gd").install(stream)
 	preload("res://tools/libby_hill.gd").install(stream)
 	var apply := func(path: String, layer: Node3D):
 		if path.get_file() in PRIOR:
