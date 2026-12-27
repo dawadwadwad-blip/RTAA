@@ -400,6 +400,9 @@ func show_save_message(message: String) -> void:
 		save_notice_until = Time.get_ticks_msec() + 5000
 
 
+## Mission 12 entry from free drive. The default return keeps the player in
+## free drive with the vehicle, walking and camera state restored. The map
+## passes true to reopen its Church Hill page after the mission.
 func enter_birdie_house(return_to_map := false) -> bool:
 	if not is_instance_valid(birdie_bridge):
 		birdie_bridge = BIRDIE_BRIDGE.new()
@@ -408,6 +411,14 @@ func enter_birdie_house(return_to_map := false) -> bool:
 		birdie_bridge.map = tour.map if tour != null else null
 		add_child(birdie_bridge)
 	return birdie_bridge.enter(return_to_map)
+
+
+func birdie_mission_active() -> bool:
+	return is_instance_valid(birdie_bridge) and birdie_bridge.active()
+
+
+func cancel_birdie_mission() -> bool:
+	return is_instance_valid(birdie_bridge) and birdie_bridge.cancel()
 
 
 func sync_cargo() -> void:

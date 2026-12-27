@@ -26,7 +26,7 @@ SCRIPTS = ("free_drive.gd", "church_hill_lawn.gdshader", "on_foot.gd", "franklin
            "tools/gis_east_main.gd", "tools/verify_franklin_permit.gd", "tools/verify_free_drive.gd",
            "tools/verify_pilot_opening.gd", "tools/verify_pilot_session.gd", "tools/verify_north21_mobility.gd",
            "tools/verify_birdie_entry_exit.gd", "tools/verify_birdie_map_entry.gd",
-           "tools/verify_birdie_packaged_map.gd")
+           "tools/verify_birdie_mission_flow.gd", "tools/verify_birdie_packaged_map.gd")
 SETPIECES = ("setpieces/rva_setpiece_core.gd", "setpieces/rva_setpiece_birdie.gd",
              "setpieces/rva_setpiece_ledger.gd", "setpieces/rva_setpiece_scene_base.gd",
              "setpieces/birdie/birdie_scene.gd", "setpieces/birdie/birdie.tscn")

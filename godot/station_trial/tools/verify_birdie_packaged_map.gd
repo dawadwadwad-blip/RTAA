@@ -275,7 +275,105 @@ func run_branch(branch: Dictionary) -> void:
 	branch_evidence["hud_status_after"] = driver.program_status.text
 	branch_evidence["save_notice"] = driver.save_notice.text
 	branch_evidence["captures"] = branch_captures.duplicate()
+	if id == "refuse":
+		await direct_free_drive_flow()
 	await close_branch()
+
+
+## Proves the direct Mission 12 free-drive entry/exit path on the real world:
+## cancel restores the player, vehicle, camera and HUD; a replay after the
+## completed save is rejected without changing save bytes; result Esc exits
+## back to free drive.
+func direct_free_drive_flow() -> void:
+	map.close()
+	await ticks(4)
+	var before_state := free_drive_state(driver)
+	var before_bytes := FileAccess.get_file_as_bytes(session.active_path)
+	var returns: Array = []
+	var states: Array = []
+	var bridge: Node = driver.birdie_bridge
+	var on_return := func(outcome: String) -> void:
+		returns.append(outcome)
+		states.append(free_drive_state(driver))
+	bridge.returned.connect(on_return)
+	check("direct free drive: entry starts Mission 12", driver.enter_birdie_house(false))
+	await ticks(8)
+	var direct_entry: Node = bridge.entry
+	check("direct free drive: entry pauses the world and hides the host HUD",
+		world_disabled(session.world) and driver.session_locked
+		and is_instance_valid(direct_entry) and direct_entry.phase == "playing"
+		and not map.is_open and not driver.program_status.is_visible_in_tree())
+	if not is_instance_valid(direct_entry):
+		return
+	await key(KEY_1)
+	await key(KEY_ESCAPE)
+	await ticks(10)
+	check("direct free drive: cancel saves nothing and restores player and vehicle state",
+		returns == [""] and not is_instance_valid(bridge.entry)
+		and session.world.process_mode == Node.PROCESS_MODE_INHERIT
+		and not driver.session_locked and not map.is_open
+		and driver.program_status.is_visible_in_tree() and session.game_hint.is_visible_in_tree()
+		and not states.is_empty() and same_drive_state(before_state, states.back())
+		and FileAccess.get_file_as_bytes(session.active_path) == before_bytes)
+	if not check("direct free drive: replay entry after the completed save starts",
+			driver.enter_birdie_house(false)):
+		return
+	await ticks(8)
+	direct_entry = bridge.entry
+	for code: Key in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]:
+		await key(code)
+	await key(KEY_F)
+	await ticks(8)
+	check("direct free drive: duplicate outcome is rejected without another payout",
+		is_instance_valid(direct_entry) and direct_entry.phase == "result"
+		and direct_entry.heading.text.contains("Not recorded")
+		and direct_entry.last_error.contains("already recorded")
+		and FileAccess.get_file_as_bytes(session.active_path) == before_bytes
+		and int(campaign.data.trust["Church Hill"]) == 60)
+	await key(KEY_ESCAPE)
+	await ticks(10)
+	check("direct free drive: result Esc returns to free drive with state restored",
+		returns == ["", "refused"] and not is_instance_valid(bridge.entry)
+		and session.world.process_mode == Node.PROCESS_MODE_INHERIT
+		and not driver.session_locked and not map.is_open
+		and driver.program_status.is_visible_in_tree()
+		and not states.is_empty() and same_drive_state(before_state, states.back()))
+	branch_evidence["direct_free_drive"] = {"returns": returns, "checks": "cancel, replay, result Esc"}
+
+
+func free_drive_state(host: Node) -> Dictionary:
+	return {
+		"body_transform": host.body.global_transform,
+		"body_velocity": host.body.velocity,
+		"walker_transform": host.walker.global_transform,
+		"camera_transform": host.camera.global_transform,
+		"camera_current": host.camera.current,
+		"speed": host.speed,
+		"yaw": host.yaw,
+		"on_foot": host.on_foot,
+		"walk_yaw": host.walk_yaw,
+	}
+
+
+func same_drive_state(a: Dictionary, b: Dictionary) -> bool:
+	if b.is_empty():
+		return false
+	for key: String in ["body_transform", "walker_transform", "camera_transform"]:
+		var ta: Transform3D = a[key]
+		var tb: Transform3D = b[key]
+		if ta.origin.distance_to(tb.origin) > 0.0001:
+			return false
+		if ta.basis.x.distance_to(tb.basis.x) > 0.0001 \
+				or ta.basis.y.distance_to(tb.basis.y) > 0.0001 \
+				or ta.basis.z.distance_to(tb.basis.z) > 0.0001:
+			return false
+	if (a["body_velocity"] as Vector3).distance_to(b["body_velocity"] as Vector3) > 0.0001:
+		return false
+	for key: String in ["speed", "yaw", "walk_yaw"]:
+		if absf(float(a[key]) - float(b[key])) > 0.0001:
+			return false
+	return bool(a["camera_current"]) == bool(b["camera_current"]) \
+		and bool(a["on_foot"]) == bool(b["on_foot"])
 
 
 func play_lawsuit(entry: Node) -> void:

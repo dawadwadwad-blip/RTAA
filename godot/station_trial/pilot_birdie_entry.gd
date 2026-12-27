@@ -174,7 +174,7 @@ func _show_result(saved: bool) -> void:
 	heading.text = "Miss Birdie's House · Outcome saved" if saved else "Miss Birdie's House · Not recorded"
 	if campaign == null or campaign.data.is_empty():
 		body.text = last_error
-		prompt.text = "Enter  Exit     Esc  Quit"
+		prompt.text = "Enter  Exit     Esc  Exit"
 		return
 	var ledger: Dictionary = campaign.setpiece_ledger()
 	var effects: Dictionary = ledger.get("effects", {})
@@ -188,10 +188,43 @@ func _show_result(saved: bool) -> void:
 	if not saved and not last_error.is_empty():
 		text += "\n\n" + last_error
 	body.text = text
-	prompt.text = "Enter  Exit Birdie's house     Esc  Quit"
+	prompt.text = "Enter  Exit Birdie's house     Esc  Exit"
+
+
+## Cancels a playing encounter or exits a completed result safely.
+func cancel() -> bool:
+	if phase == "playing":
+		_cancel_play()
+		return true
+	if phase == "result":
+		_exit_scene()
+		return true
+	return false
+
+
+func _cancel_play() -> void:
+	if phase != "playing":
+		return
+	if encounter != null:
+		encounter.queue_free()
+		encounter = null
+	recording = false
+	last_outcome = ""
+	if map_mode:
+		layer.visible = false
+		campaign = null
+		phase = "closed"
+		exited.emit("")
+		queue_free()
+		return
+	_load_campaign()
+	last_error = "Cancelled without saving."
+	_show_entry()
 
 
 func _exit_scene() -> void:
+	if phase == "closed":
+		return
 	if encounter != null:
 		encounter.queue_free()
 		encounter = null
@@ -199,6 +232,7 @@ func _exit_scene() -> void:
 		var outcome := last_outcome
 		layer.visible = false
 		campaign = null
+		phase = "closed"
 		exited.emit(outcome)
 		queue_free()
 		return
@@ -208,27 +242,23 @@ func _exit_scene() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not map_mode or not event is InputEventKey or not event.pressed or event.echo:
+	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var key := (event as InputEventKey).physical_keycode
-	if key == KEY_F10:
+	if key == KEY_F10 and map_mode:
 		# Keep the session pause menu from opening over the Birdie scene.
 		get_viewport().set_input_as_handled()
 		return
 	if key != KEY_ESCAPE:
 		return
-	if phase == "result":
+	if phase == "playing":
+		# Cancel back to the caller without recording an outcome.
 		get_viewport().set_input_as_handled()
-		get_tree().quit()
-	elif phase == "playing":
+		cancel()
+	elif phase == "result":
+		# Exit safely after the outcome is saved; never close the host game.
 		get_viewport().set_input_as_handled()
-		if encounter != null:
-			encounter.queue_free()
-			encounter = null
-		layer.visible = false
-		campaign = null
-		exited.emit("")
-		queue_free()
+		cancel()
 
 
 func _process(_delta: float) -> void:
@@ -250,11 +280,14 @@ func _process(_delta: float) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if phase == "playing":
+	if phase == "playing" or phase == "closed":
 		return
 	var key := (event as InputEventKey).physical_keycode
 	if key == KEY_ESCAPE:
-		get_tree().quit()
+		if not map_mode and phase == "entry":
+			get_tree().quit()
+		else:
+			cancel()
 	else:
 		if key == KEY_ENTER or key == KEY_KP_ENTER:
 			if phase == "entry":
