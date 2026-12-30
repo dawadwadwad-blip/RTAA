@@ -125,9 +125,53 @@ def expanded_neighborhood_scope(old_surface, expanded_surface, existing_extent_e
     existing_nearest = existing_heights(nearest_e, nearest_n)
     expanded_nearest = surface_heights(expanded_surface, nearest_e, nearest_n)
     distance = np.hypot(ge - nearest_e, gn - nearest_n)
-    weight = np.maximum(0.0, 1.0 - distance / blend_m)
-    heights = base + (existing_nearest - expanded_nearest) * weight
+    # Terrain join: inside the old coverage the old height is kept exactly. In
+    # a blend_m metre band outside it the expanded DEM is blended into a linear
+    # continuation of the old terrain. The continuation uses the slope of the
+    # old boundary grid cells, and the weight has zero slope at both ends, so
+    # the new terrain leaves the old terrain with the same slope it has inside
+    # and eases into the expanded DEM without a seam kink. The old terrain is
+    # not touched.
+    heights = base + (existing_nearest - expanded_nearest) * np.maximum(
+        0.0, 1.0 - distance / blend_m)
     heights[inside] = existing_nearest[inside]
+    gw, gh = float(east[0]), float(north[0])
+    ib_w = int(round((ext_west - gw) / step))
+    ib_e = int(round((ext_east - gw) / step))
+    jr_n = int(round((gh - ext_north) / step_n))
+    jr_s = int(round((gh - ext_south) / step_n))
+    aligned = (abs(gw + ib_w * step - ext_west) < 1e-4
+               and abs(gw + ib_e * step - ext_east) < 1e-4
+               and abs(gh - jr_n * step_n - ext_north) < 1e-4
+               and abs(gh - jr_s * step_n - ext_south) < 1e-4)
+    band = (~inside) & (distance > 0.0) & (distance < blend_m)
+    if aligned and np.any(band):
+        boundary = existing_nearest
+        rows, cols = boundary.shape
+        r_idx = np.clip(np.arange(rows), jr_n, jr_s - 1)
+        c_idx = np.clip(np.arange(cols), ib_w, ib_e - 1)
+        west_slope = 0.5 * ((boundary[r_idx, ib_w + 1] - boundary[r_idx, ib_w])
+                            + (boundary[r_idx + 1, ib_w + 1] - boundary[r_idx + 1, ib_w])) / step
+        east_slope = 0.5 * ((boundary[r_idx, ib_e] - boundary[r_idx, ib_e - 1])
+                            + (boundary[r_idx + 1, ib_e] - boundary[r_idx + 1, ib_e - 1])) / step
+        north_slope = 0.5 * ((boundary[jr_n, c_idx] - boundary[jr_n + 1, c_idx])
+                             + (boundary[jr_n, c_idx + 1] - boundary[jr_n + 1, c_idx + 1])) / step_n
+        south_slope = 0.5 * ((boundary[jr_s, c_idx] - boundary[jr_s - 1, c_idx])
+                             + (boundary[jr_s, c_idx + 1] - boundary[jr_s - 1, c_idx + 1])) / step_n
+        br = np.clip(np.rint((gh - gn) / step_n).astype(int), jr_n, jr_s)
+        bc = np.clip(np.rint((ge - gw) / step).astype(int), ib_w, ib_e)
+        extension = boundary[br, bc].copy()
+        rr, cc = np.indices(ge.shape)
+        west_out = ge < ext_west - 1e-9
+        east_out = ge > ext_east + 1e-9
+        north_out = gn < ext_south - 1e-9
+        south_out = gn > ext_north + 1e-9
+        extension = np.where(west_out, extension + west_slope[rr] * (ge - ext_west), extension)
+        extension = np.where(east_out, extension + east_slope[rr] * (ge - ext_east), extension)
+        extension = np.where(north_out, extension + south_slope[cc] * (ext_south - gn), extension)
+        extension = np.where(south_out, extension + north_slope[cc] * (gn - ext_north), extension)
+        weight = (1.0 - np.clip(distance / blend_m, 0.0, 1.0) ** 2) ** 2
+        heights[band] = base[band] + weight[band] * (extension[band] - base[band])
     bounds = (float(east[0]), float(north[-1]), float(east[-1]), float(north[0]))
     return Surface(heights, bounds, step, step_n)
 
