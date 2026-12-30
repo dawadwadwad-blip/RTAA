@@ -3,6 +3,11 @@
 Avoids loading the 15+ MB raw GIS geojson at runtime by pre-indexing nodes,
 directed car/foot permissions, freeway flags, and street names into a compact
 integer-indexed graph under godot/station_trial/assets/rva_gis/pilot/rva_gps_graph.json.
+
+The generation_hash fingerprints every input that can change routing:
+scene manifest, metro_drive.json, FreeDrive.network, and the OSM direction /
+access tags of every way that contributes an edge. A stale graph therefore
+fails GPSRouter.verify_generation() even when only OSM permissions changed.
 """
 
 from collections import deque
@@ -29,6 +34,8 @@ FLAG_FOOT_FWD = 4
 FLAG_FOOT_BWD = 8
 FLAG_FREEWAY = 16
 
+FREEWAY_HIGHWAYS = ("motorway", "motorway_link")
+
 
 def _extract_scene_network(scene_path: Path) -> tuple[dict, str]:
     txt = scene_path.read_text(encoding="utf-8")
@@ -49,22 +56,56 @@ def _extract_scene_network(scene_path: Path) -> tuple[dict, str]:
     return json.loads(txt[start + len("network = "):end].strip()), manifest_sha
 
 
+def _load_raw_ways(path: Path = RAW_ROADS_PATH) -> dict[int, dict]:
+    """Load OSM way metadata. The raw road file is required: without it one-way
+    and access tags cannot be evaluated and every metro way would silently
+    degrade to two-way car access."""
+    if not path.exists():
+        raise FileNotFoundError(
+            "Raw OSM road data is required to build the GPS graph (one-way and access rules): " + str(path))
+    raw_geojson = json.loads(path.read_text(encoding="utf-8"))
+    raw_ways: dict[int, dict] = {}
+    for feat in raw_geojson.get("features", []):
+        props = feat.get("properties", {})
+        if "osm_id" in props:
+            raw_ways[int(props["osm_id"])] = props
+    return raw_ways
+
+
 def _quant_key(x: float, z: float) -> tuple[int, int]:
     return (round(x * 10.0), round(z * 10.0))
 
 
-def build_graph() -> dict:
-    base_net, manifest_sha = _extract_scene_network(SCENE_PATH)
-    metro_bytes = METRO_PATH.read_bytes()
-    metro = json.loads(metro_bytes.decode("utf-8"))
-    raw_ways = {}
-    if RAW_ROADS_PATH.exists():
-        raw_geojson = json.loads(RAW_ROADS_PATH.read_text(encoding="utf-8"))
-        for feat in raw_geojson.get("features", []):
-            props = feat.get("properties", {})
-            if "osm_id" in props:
-                raw_ways[int(props["osm_id"])] = props
+def _osm_flags(tags: dict) -> int:
+    fwd_modes, bwd_modes = permitted_directions(tags)
+    flags = 0
+    if "car" in fwd_modes:
+        flags |= FLAG_CAR_FWD
+    if "car" in bwd_modes:
+        flags |= FLAG_CAR_BWD
+    if "foot" in fwd_modes:
+        flags |= FLAG_FOOT_FWD
+    if "foot" in bwd_modes:
+        flags |= FLAG_FOOT_BWD
+    if tags.get("highway") in FREEWAY_HIGHWAYS:
+        flags |= FLAG_FREEWAY
+        flags &= ~(FLAG_FOOT_FWD | FLAG_FOOT_BWD)
+    return flags
 
+
+def _raw_permission_signature(way_ids: list[int], raw_ways: dict[int, dict]) -> dict[str, int]:
+    """Routing-relevant OSM permissions per way, used in generation_hash."""
+    signature: dict[str, int] = {}
+    for way_id in sorted(set(way_ids)):
+        raw_props = raw_ways.get(way_id)
+        if raw_props:
+            signature[str(way_id)] = _osm_flags(raw_props.get("tags", {}))
+    return signature
+
+
+def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: bytes, metro: dict,
+                             raw_ways: dict[int, dict]) -> dict:
+    """Pure graph construction from already loaded sources (deterministic)."""
     nodes: list[list[float]] = []
     id_to_idx: dict[str, int] = {}
     pos_to_idx: dict[tuple[int, int], int] = {}
@@ -117,7 +158,7 @@ def build_graph() -> dict:
             flags |= FLAG_CAR_BWD | FLAG_FOOT_BWD
         if raw_props:
             tags = raw_props.get("tags", {})
-            if tags.get("highway") in ("motorway", "motorway_link"):
+            if tags.get("highway") in FREEWAY_HIGHWAYS:
                 flags |= FLAG_FREEWAY
                 flags &= ~(FLAG_FOOT_FWD | FLAG_FOOT_BWD)
         length = math.hypot(nodes[v][0] - nodes[u][0], nodes[v][1] - nodes[u][1])
@@ -132,24 +173,14 @@ def build_graph() -> dict:
     for w in metro.get("ways", []):
         way_id = int(w["id"])
         hw = str(w.get("hw", "residential"))
-        is_freeway = bool(w.get("freeway", False)) or hw in ("motorway", "motorway_link")
+        is_freeway = bool(w.get("freeway", False)) or hw in FREEWAY_HIGHWAYS
         raw_props = raw_ways.get(way_id)
-        if raw_props:
-            tags = raw_props.get("tags", {})
-            fwd_modes, bwd_modes = permitted_directions(tags)
-            flags = 0
-            if "car" in fwd_modes:
-                flags |= FLAG_CAR_FWD
-            if "car" in bwd_modes:
-                flags |= FLAG_CAR_BWD
-            if "foot" in fwd_modes:
-                flags |= FLAG_FOOT_FWD
-            if "foot" in bwd_modes:
-                flags |= FLAG_FOOT_BWD
-        else:
-            flags = FLAG_CAR_FWD | FLAG_CAR_BWD
-            if not is_freeway:
-                flags |= FLAG_FOOT_FWD | FLAG_FOOT_BWD
+        if raw_props is None:
+            raise ValueError(
+                f"Metro way {way_id} has no OSM metadata; one-way and access rules cannot be evaluated. "
+                "Do not guess permissions: rebuild metro_drive.json from rva_roads.geojson.")
+        tags = raw_props.get("tags", {})
+        flags = _osm_flags(tags)
         if is_freeway:
             flags |= FLAG_FREEWAY
             flags &= ~(FLAG_FOOT_FWD | FLAG_FOOT_BWD)
@@ -207,10 +238,12 @@ def build_graph() -> dict:
         nodes = new_nodes
         edges = new_edges
 
+    raw_permissions = _raw_permission_signature([e[5] for e in edges], raw_ways)
     gen_hasher = hashlib.sha256()
     gen_hasher.update(manifest_sha.encode("utf-8"))
     gen_hasher.update(metro_bytes)
     gen_hasher.update(json.dumps(base_net, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+    gen_hasher.update(json.dumps(raw_permissions, sort_keys=True, separators=(",", ":")).encode("utf-8"))
     generation_hash = gen_hasher.hexdigest()
 
     destinations = [
@@ -237,6 +270,14 @@ def build_graph() -> dict:
         "edges": edges,
         "destinations": destinations,
     }
+
+
+def build_graph() -> dict:
+    base_net, manifest_sha = _extract_scene_network(SCENE_PATH)
+    metro_bytes = METRO_PATH.read_bytes()
+    metro = json.loads(metro_bytes.decode("utf-8"))
+    raw_ways = _load_raw_ways(RAW_ROADS_PATH)
+    return build_graph_from_sources(base_net, manifest_sha, metro_bytes, metro, raw_ways)
 
 
 def main() -> None:

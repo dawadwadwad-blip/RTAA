@@ -2,6 +2,9 @@ extends RefCounted
 ## Lightweight GPS router operating on a compact integer-indexed road graph.
 ## Supports one-way streets, vehicle/foot restrictions, closed streets,
 ## turn-by-turn guidance, deviation detection, and off-main-thread A* queries.
+## Start snapping requires a usable outgoing arc; destination snapping requires
+## a usable incoming arc. Per-call closure options are merged with the router's
+## persistent closures in both the synchronous and the worker-thread paths.
 
 const GRAPH_PATH := "res://assets/rva_gis/pilot/rva_gps_graph.json"
 
@@ -33,8 +36,10 @@ var _edges_way := PackedInt64Array()
 var _streets := PackedStringArray()
 var _destinations: Array[Dictionary] = []
 
-# _adj[u] = Array of PackedInt32Array([edge_idx, neighbor_idx, dir_flag_needed])
+# _adj[u] entries: [edge_idx, neighbor_idx, is_forward] for arcs leaving u.
+# _adj_in[v] entries: same shape for arcs arriving at v (used for destination snapping).
 var _adj: Array = []
+var _adj_in: Array = []
 var _grid: Dictionary = {}
 var _edge_grid: Dictionary = {}
 
@@ -80,8 +85,11 @@ func load_from_dictionary(data: Dictionary) -> bool:
 	_streets = PackedStringArray()
 	_destinations.clear()
 	_adj.clear()
+	_adj_in.clear()
 	_grid.clear()
 	_edge_grid.clear()
+	scene_manifest_sha256 = ""
+	generation_hash = ""
 	reopen_all()
 
 	if data.get("schema") == "rva-gps-graph/1":
@@ -197,25 +205,26 @@ func _load_legacy_network(data: Dictionary) -> void:
 
 func _build_indices() -> void:
 	var temp_adj := []
+	var temp_in := []
 	temp_adj.resize(node_count)
+	temp_in.resize(node_count)
 	for i: int in range(node_count):
 		temp_adj[i] = []
+		temp_in[i] = []
 
 	for e: int in range(edge_count):
 		var u := _edges_u[e]
 		var v := _edges_v[e]
 		var flags := _edges_flags[e]
 		if (flags & (FLAG_CAR_FWD | FLAG_FOOT_FWD)) != 0:
-			var f_need := 0
-			if (flags & FLAG_CAR_FWD) != 0:
-				f_need |= FLAG_CAR_FWD
-			if (flags & FLAG_FOOT_FWD) != 0:
-				f_need |= FLAG_FOOT_FWD
 			temp_adj[u].append([e, v, true])
+			temp_in[v].append([e, u, true])
 		if (flags & (FLAG_CAR_BWD | FLAG_FOOT_BWD)) != 0:
 			temp_adj[v].append([e, u, false])
+			temp_in[u].append([e, v, false])
 
 	_adj = temp_adj
+	_adj_in = temp_in
 	for i: int in range(node_count):
 		var cell := Vector2i(floori(_nodes_x[i] / GRID_CELL_M), floori(_nodes_z[i] / GRID_CELL_M))
 		if not _grid.has(cell):
@@ -250,12 +259,15 @@ func nearby_edges(center_xz: Vector2, radius_m: float) -> PackedInt32Array:
 	return out
 
 
-func verify_generation(expected_manifest_sha256: String) -> bool:
-	if not loaded or generation_hash.is_empty():
+func verify_generation(expected_manifest_sha256: String, expected_generation_hash: String = "") -> bool:
+	# An unverifiable graph (legacy load, missing hash, or missing expectation) is never trusted.
+	if not loaded or generation_hash.is_empty() or expected_manifest_sha256.is_empty():
 		return false
-	if expected_manifest_sha256.is_empty():
-		return true
-	return scene_manifest_sha256 == expected_manifest_sha256
+	if scene_manifest_sha256 != expected_manifest_sha256:
+		return false
+	if not expected_generation_hash.is_empty() and generation_hash != expected_generation_hash:
+		return false
+	return true
 func get_destinations() -> Array[Dictionary]:
 	return _destinations
 
@@ -323,7 +335,7 @@ func _mode_allows(flags: int, is_forward: bool, mode: String, avoid_freeways: bo
 
 func nearest_node(pos_xz: Vector2, max_dist_m: float = DEFAULT_MAX_SNAP_M, mode: String = "car",
 		avoid_freeways: bool = false, closed_edges: Dictionary = {}, closed_ways: Dictionary = {},
-		closed_streets: Dictionary = {}) -> int:
+		closed_streets: Dictionary = {}, incoming: bool = false) -> int:
 	if not loaded:
 		return -1
 	var best_idx := -1
@@ -342,15 +354,17 @@ func nearest_node(pos_xz: Vector2, max_dist_m: float = DEFAULT_MAX_SNAP_M, mode:
 				var d2 := dx * dx + dz * dz
 				if d2 >= best_d2:
 					continue
-				if _node_has_usable_edge(idx, mode, avoid_freeways, closed_edges, closed_ways, closed_streets):
+				if _node_has_usable_edge(idx, mode, avoid_freeways, closed_edges, closed_ways, closed_streets, incoming):
 					best_d2 = d2
 					best_idx = idx
 	return best_idx
 
 
 func _node_has_usable_edge(idx: int, mode: String, avoid_freeways: bool,
-		closed_edges: Dictionary, closed_ways: Dictionary, closed_streets: Dictionary) -> bool:
-	for step: Array in _adj[idx]:
+		closed_edges: Dictionary, closed_ways: Dictionary, closed_streets: Dictionary,
+		incoming: bool = false) -> bool:
+	var steps: Array = _adj_in[idx] if incoming else _adj[idx]
+	for step: Array in steps:
 		var e_idx: int = step[0]
 		var is_fwd: bool = step[2]
 		if _mode_allows(_edges_flags[e_idx], is_fwd, mode, avoid_freeways):
@@ -359,11 +373,27 @@ func _node_has_usable_edge(idx: int, mode: String, avoid_freeways: bool,
 	return false
 
 
+func _merged_closures(base: Dictionary, extra: Variant) -> Dictionary:
+	var merged := base.duplicate()
+	if extra is Dictionary:
+		for key: Variant in (extra as Dictionary).keys():
+			merged[key] = true
+	return merged
+
+
+func _resolve_closures(options: Dictionary, closed_edges: Dictionary, closed_ways: Dictionary,
+		closed_streets: Dictionary) -> Array:
+	# Router closures stay in force; per-call options can only add closures.
+	return [
+		_merged_closures(closed_edges, options.get("closed_edges")),
+		_merged_closures(closed_ways, options.get("closed_ways")),
+		_merged_closures(closed_streets, options.get("closed_streets")),
+	]
+
+
 func compute_route(from_xz: Vector2, to_xz: Vector2, options: Dictionary = {}) -> Dictionary:
-	var closed_edges: Dictionary = options.get("closed_edges", _closed_edges).duplicate()
-	var closed_ways: Dictionary = options.get("closed_ways", _closed_ways).duplicate()
-	var closed_streets: Dictionary = options.get("closed_streets", _closed_streets).duplicate()
-	return _compute_route_snapshot(from_xz, to_xz, options, closed_edges, closed_ways, closed_streets)
+	var closures := _resolve_closures(options, _closed_edges, _closed_ways, _closed_streets)
+	return _compute_route_snapshot(from_xz, to_xz, options, closures[0], closures[1], closures[2])
 
 
 func request_route(from_xz: Vector2, to_xz: Vector2, options: Dictionary = {}) -> int:
@@ -372,9 +402,10 @@ func request_route(from_xz: Vector2, to_xz: Vector2, options: Dictionary = {}) -
 	_async_request_id += 1
 	var req_id := _async_request_id
 	var opts := options.duplicate(true)
-	var closed_edges := _closed_edges.duplicate()
-	var closed_ways := _closed_ways.duplicate()
-	var closed_streets := _closed_streets.duplicate()
+	var closures := _resolve_closures(opts, _closed_edges, _closed_ways, _closed_streets)
+	var closed_edges: Dictionary = closures[0]
+	var closed_ways: Dictionary = closures[1]
+	var closed_streets: Dictionary = closures[2]
 	_mutex.lock()
 	_async_done = false
 	_async_result = {}
@@ -410,12 +441,19 @@ func _compute_route_snapshot(from_xz: Vector2, to_xz: Vector2, options: Dictiona
 	var mode: String = str(options.get("mode", "car"))
 	var avoid_freeways: bool = bool(options.get("avoid_freeways", false))
 	var max_snap_m: float = float(options.get("max_snap_m", DEFAULT_MAX_SNAP_M))
+	var has_closures := not closed_edges.is_empty() or not closed_ways.is_empty() or not closed_streets.is_empty()
 
+	# A start needs a usable outgoing arc; a destination needs a usable incoming arc, so one-way
+	# dead ends can be destinations even though they can never be a start.
 	var start_node := nearest_node(from_xz, max_snap_m, mode, avoid_freeways, closed_edges, closed_ways, closed_streets)
 	if start_node < 0:
+		if has_closures and nearest_node(from_xz, max_snap_m, mode, avoid_freeways) >= 0:
+			return {"ok": false, "reason": "closed", "message": "Every drivable road near the start is closed."}
 		return {"ok": false, "reason": "no_start_road", "message": "No drivable road near start."}
-	var goal_node := nearest_node(to_xz, max_snap_m, mode, avoid_freeways, closed_edges, closed_ways, closed_streets)
+	var goal_node := nearest_node(to_xz, max_snap_m, mode, avoid_freeways, closed_edges, closed_ways, closed_streets, true)
 	if goal_node < 0:
+		if has_closures and nearest_node(to_xz, max_snap_m, mode, avoid_freeways, {}, {}, {}, true) >= 0:
+			return {"ok": false, "reason": "closed", "message": "Every road to the destination is closed."}
 		return {"ok": false, "reason": "disconnected", "message": "Destination is unreachable by " + ("foot" if mode == "foot" else "vehicle") + "."}
 
 	if start_node == goal_node:
