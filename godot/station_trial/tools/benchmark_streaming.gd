@@ -158,17 +158,28 @@ func run() -> void:
 	if requested.is_empty():
 		requested = "drive60,turnaround,teleport"
 	var names := requested.split(",", false)
-	var all_passed := true
+	# Cold/warm mode: run every requested scenario once (cold), then repeat
+	# the identical sequence in the same process (warm: shader programs and
+	# resources already compiled/uploaded) under "<name>-warm" labels.
+	var cold_warm := OS.get_environment("RVA_STREAM_BENCH_COLD_WARM") == "1"
+	var jobs: Array = []
 	for name: String in names:
-		var label := name.strip_edges()
+		jobs.append([name.strip_edges(), name.strip_edges()])
+	if cold_warm:
+		for name: String in names:
+			var base := name.strip_edges()
+			jobs.append([base, base + "-warm"])
+	var all_passed := true
+	for job: Array in jobs:
+		var label := String(job[1])
 		var result: Dictionary
-		match label:
+		match String(job[0]):
 			"drive60":
-				result = await scenario_drive60()
+				result = await scenario_drive60(label)
 			"turnaround":
-				result = await scenario_turnaround()
+				result = await scenario_turnaround(label)
 			"teleport":
-				result = await scenario_teleport()
+				result = await scenario_teleport(label)
 			_:
 				result = {"label": label, "passed": false, "failures": ["Unknown scenario " + label]}
 				failures = ["Unknown scenario " + label]
@@ -696,7 +707,7 @@ func _cells_within(at: Vector3) -> int:
 	return count
 
 
-func scenario_drive60() -> Dictionary:
+func scenario_drive60(run_label := "drive60") -> Dictionary:
 	var curve := _circuit()
 	var length := curve.get_baked_length()
 	var target_m := _env_float("RVA_STREAM_BENCH_DRIVE_M", 900.0)
@@ -708,7 +719,7 @@ func scenario_drive60() -> Dictionary:
 	await ticks(20)
 	var begin := Vector3(driver.body.position.x, 0.0, driver.body.position.z)
 	var start_offset: float = curve.get_closest_offset(begin)
-	_begin_scenario("drive60")
+	_begin_scenario(run_label)
 	event_label = "drive"
 	var travel := 0.0
 	var last_offset := start_offset
@@ -864,7 +875,7 @@ func _u_turn() -> Dictionary:
 	}
 
 
-func scenario_turnaround() -> Dictionary:
+func scenario_turnaround(run_label := "turnaround") -> Dictionary:
 	# Run from a clean spawn so the first boundary crossing is deterministic
 	# regardless of which scenarios ran earlier in this process.
 	_release_drive()
@@ -878,7 +889,7 @@ func scenario_turnaround() -> Dictionary:
 	_note_boundary(driver.body.position, boundaries)
 	var state := {"curve": curve, "length": length, "offset": offset, "direction": 1.0, "boundaries": boundaries}
 	var return_m := _env_float("RVA_STREAM_BENCH_RETURN_M", 500.0)
-	_begin_scenario("turnaround")
+	_begin_scenario(run_label)
 	event_label = "approach-boundary"
 	var held := 0
 	var last_position: Vector3 = driver.body.position
@@ -970,15 +981,15 @@ func scenario_turnaround() -> Dictionary:
 	return result
 
 
-func scenario_teleport() -> Dictionary:
+func scenario_teleport(run_label := "teleport") -> Dictionary:
 	var labels: Array[String] = [
 		"East Main  /  Start", "Shockoe Bottom", "Broad St  /  I-95",
 		"Downtown  /  Broad", "North 26th St", "North 28th St", "East Main  /  Start",
 	]
 	if teleport == null:
-		return {"label": "teleport", "passed": false, "failures": ["DevTeleport node unavailable in this build"]}
+		return {"label": run_label, "passed": false, "failures": ["DevTeleport node unavailable in this build"]}
 	_release_drive()
-	_begin_scenario("teleport")
+	_begin_scenario(run_label)
 	var jumps: Array[Dictionary] = []
 	var ok := true
 	for label: String in labels:

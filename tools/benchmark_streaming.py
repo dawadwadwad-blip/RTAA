@@ -84,6 +84,7 @@ def flatten_report(report: dict) -> dict:
             'frame_ms_p99': frames.get('p99'),
             'frame_ms_max': frames.get('max'),
             'frames_over_33ms': frames.get('over_33ms'),
+            'frames_over_50ms': frames.get('over_50ms'),
             'frames_over_100ms': frames.get('over_100ms'),
             'memory_mb_peak': memory.get('max'),
             'memory_mb_peak_delta': memory.get('peak_delta'),
@@ -131,8 +132,8 @@ def render_summary(summary: dict) -> str:
             f"settle +{_fmt(startup.get('settle_after_ready_ms'), 1, ' ms')}, "
             f"resident {startup.get('resident_after_settle')}, memory {_fmt(startup.get('static_memory_mb'), 1, ' MB')}")
     lines.append('')
-    lines.append('| Scenario | Pass | Frames | p50 ms | p95 ms | p99 ms | Worst ms | >33 ms | >100 ms | Peak mem delta MB | Active chunks max/end | Latency p50/p95/max ms | Slowest attach | Reloads |')
-    lines.append('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+    lines.append('| Scenario | Pass | Frames | p50 ms | p95 ms | p99 ms | Worst ms | >33 ms | >50 ms | >100 ms | Peak mem delta MB | Active chunks max/end | Latency p50/p95/max ms | Slowest attach | Reloads |')
+    lines.append('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
     for name, row in summary.get('scenarios', {}).items():
         latency = row.get('loading_latency_ms', {})
         lines.append('| ' + ' | '.join([
@@ -144,6 +145,7 @@ def render_summary(summary: dict) -> str:
             _fmt(row.get('frame_ms_p99'), 2),
             _fmt(row.get('frame_ms_max'), 2),
             str(row.get('frames_over_33ms')),
+            str(row.get('frames_over_50ms')),
             str(row.get('frames_over_100ms')),
             _fmt(row.get('memory_mb_peak_delta'), 1),
             f"{row.get('active_chunks_max')} / {row.get('active_chunks_end')}",
@@ -154,20 +156,20 @@ def render_summary(summary: dict) -> str:
     lines.append('')
     for name, row in summary.get('scenarios', {}).items():
         lines.append(f'## {name}')
-        if name == 'drive60':
+        if name.startswith('drive60'):
             lines.append(
                 f"- Drove {_fmt(row.get('distance_m'), 0, ' m')} (target {_fmt(row.get('target_distance_m'), 0, ' m')}), "
                 f"max speed {_fmt(row.get('max_speed_mph'), 1, ' mph')}, "
                 f"{_fmt(row.get('distance_at_60mph_m'), 0, ' m')} at >= 60 mph, "
                 f"{row.get('chunk_boundaries_crossed')} chunk cells visited.")
-        if name == 'turnaround':
+        if name.startswith('turnaround'):
             lines.append(
                 f"- Boundary crossed: {_fmt(row.get('boundary_crossed'))}; "
                 f"three-point turn {_fmt(row.get('turnaround_seconds'), 2, ' s')} "
                 f"({row.get('turnaround_gear_changes')} gear changes, yaw error {_fmt(row.get('turnaround_yaw_error_rad'), 2, ' rad')}); "
                 f"returned {_fmt(row.get('return_distance_m'), 0, ' m')} across "
                 f"{row.get('return_chunk_boundaries_crossed')} chunk cells.")
-        if name == 'teleport' and row.get('jumps'):
+        if name.startswith('teleport') and row.get('jumps'):
             lines.append('')
             lines.append('| Place | Cells in radius | Landed | Grounded | Ground gap m | Max drop m | Jump wall ms | Settle ticks | Resident after | Memory MB |')
             lines.append('|---|---|---|---|---|---|---|---|---|---|')
@@ -225,6 +227,8 @@ def run(args: argparse.Namespace) -> dict:
     })
     if args.main_meters:
         env['RVA_STREAM_BENCH_MAIN_METERS'] = str(args.main_meters)
+    if args.cold_warm:
+        env['RVA_STREAM_BENCH_COLD_WARM'] = '1'
     cmd = [str(godot), '--path', str(PROJECT.relative_to(ROOT)), '--script', 'res://' + SCRIPT]
     if args.laptop:
         cmd += ['--', '--laptop']
@@ -272,6 +276,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--return-m', type=float, default=500.0, help='Return distance after the boundary turnaround')
     parser.add_argument('--main-meters', type=float, default=0.0, help='Optional short prefix for smoke runs')
     parser.add_argument('--laptop', action='store_true', help='Pass --laptop to the game (reduced shadow/3D scale mode)')
+    parser.add_argument('--cold-warm', action='store_true',
+                        help='Run each scenario twice in-process: cold, then an identical warm repeat')
     parser.add_argument('--timeout', type=int, default=900)
     parser.add_argument('--json', action='store_true', help='Print the run.json payload')
     return parser
