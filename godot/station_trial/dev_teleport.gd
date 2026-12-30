@@ -137,7 +137,10 @@ func jump(pose: Array) -> bool:
 	d.initialized = false
 	if visible:
 		close()
-	d.survey_stream.load_now(pose[0])
+	if d.survey_stream.has_method("load_now_critical"):
+		d.survey_stream.load_now_critical(pose[0])
+	else:
+		d.survey_stream.load_now(pose[0])
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	var at := landing(pose)
@@ -168,7 +171,10 @@ func jump(pose: Array) -> bool:
 		d.survey_stream.set_focus(at)
 		d.update_street(at)
 	else:
-		d.survey_stream.load_now(origin)
+		if d.survey_stream.has_method("load_now_critical"):
+			d.survey_stream.load_now_critical(origin)
+		else:
+			d.survey_stream.load_now(origin)
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		d.show_interaction("Teleport cancelled - no clear landing")
