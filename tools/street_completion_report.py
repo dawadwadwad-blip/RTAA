@@ -75,63 +75,97 @@ DOCUMENTED_EXCEPTIONS = [
     },
     {
         "id": "EX-07",
-        "what": "Cooked bridge decks. 49 bridge-flagged edges are in the cooked network (bridge ways that keep a "
-                "connection to the spawn). 46 of them are graded on a flat deck plane between the DEM heights at "
-                "the two heads of their bridge chain, so a bridge road does not dive into the river bed or rail "
-                "cut under it. The DEM grid nodes inside each deck corridor are lifted to the deck plane, never "
-                "below the DEM (lift up to 10.88 m over the river bed or rail cut); the unmodified grid still "
-                "builds the terrain tiles, so a road set below the DEM would be buried under them.",
-        "effect": "The bridge road and the surface under it agree exactly (max drape error 0.0003 m; worst 2 m "
-                  "station delta on the 46 deck segments 0.626 m, worst grade 0.312). Three bridge chains cross a "
-                  "ground street below them: osm/way/185937323/0 (Shockoe Slip over East Canal Street), "
-                  "osm/way/267610383/0 and osm/way/267610385/0 (West Commerce Road over Semmes Avenue). One "
-                  "surface can not hold both the deck and the street under it, so these three chains keep the "
-                  "plain DEM drape and still show the DEM step at their ends: 16 audit defect points. One more "
-                  "point is on the South 14th Street ramp chain (osm/way/76185594/1): the DEM there humps about "
-                  "1 m above the straight deck line between the heads, and the surface keeps the higher DEM so "
-                  "the road stays at or above the terrain (1.13 m step over one 2 m station, grade 0.595).",
-        "handling": "The runtime validator counts bridge edges with a gap above 1.25 m as bridge_deck_probes and "
-                    "does not count them as floating or stepping roads. The 17 audit defect points on these 4 "
-                    "bridge edges are reported, not hidden. Setting the corridor nodes to the pure deck plane "
-                    "was tried and rejected: it removed the 1 step but put the road up to 1 m below the terrain "
-                    "tiles at the hump (50 buried runtime probes, 26-28 of them on the South 14th Street ramp "
-                    "chain); that run is kept in outputs/street-completion/circle/deck_cut/.",
+        "what": "Cooked bridge decks and bridge chains over a ground street. 49 bridge-flagged edges are cooked; "
+                "46 sit on a graded deck plane between their chain heads (DEM grid nodes lifted to the deck, never "
+                "below the DEM). Three bridge chains cross a ground street below them and keep the plain DEM drape: "
+                "osm/way/185937323/0 (Shockoe Slip over East Canal Street), osm/way/267610383/0 and "
+                "osm/way/267610385/0 (West Commerce Road over Semmes Avenue). The South 14th Street ramp chain "
+                "(osm/way/76185594/1) keeps the higher DEM at a hump about 1 m above the straight deck line.",
+        "effect": "12 audit defect points remain on these 4 bridge edges: Shockoe Slip 4 (delta 0.95-1.61 m, grade "
+                  "0.51-0.87), West Commerce Road 7 (delta 0.82-1.32 m, grade 0.42-0.68), South 14th ramp 1 "
+                  "(delta -1.13 m, grade 0.60). These are the true physical conflict between a bridge deck and the "
+                  "street or terrain under it. Grade smoothing relaxed the nearby plain road approaches, which "
+                  "reduced the 17 earlier points to 12. The runtime validator counts raised bridge probes as "
+                  "bridge_deck_probes, not as floating or buried roads.",
+        "handling": "Reported as documented exceptions, not hidden. Pure-deck setting was tried and rejected "
+                    "earlier: it buried the South 14th ramp road up to 1 m under the terrain tiles (50 buried "
+                    "runtime probes). Evidence: outputs/street-completion/circle/exception-evidence.json and "
+                    "screenshots ex-07_Shockoe_Slip_185937323_0, ex-07_West_Commerce_Road_267610383_0, "
+                    "ex-07_West_Commerce_Road_267610385_0, ex-07_Unnamed_public_street_76185594_1.",
     },
     {
         "id": "EX-08",
-        "what": "Remaining road_elevation_discontinuity defects are DEM cliffs on plain (non-bridge) streets: "
-                "rail cuts, highway ramps and the river bluff. The 2 m DEM surface can jump several metres "
-                "between two neighbouring grid nodes.",
-        "effect": "134 audit defect points on 66 non-bridge edges on 33 streets (max 2 m station delta 2.25 m, "
-                  "median 0.85 m, max grade 1.32; the same 134 points and 66 edges as before the bridge deck "
-                  "work). The street is continuous and has full collision on every station; it only rises or "
-                  "falls steeply where the DEM cliff crosses it.",
-        "handling": "Reported as open defects in the audit. Not changed in this pass: the street follows the DEM "
-                    "ground truth, and smoothing these edges would move roads away from the ground.",
+        "what": "DEM cliffs and steps on plain (non-bridge) streets: rail cuts, highway ramps and the river bluff. "
+                "The 2 m DEM surface can jump several metres between two neighbouring grid nodes.",
+        "effect": "Before this repair pass there were 134 audit defect points on 66 plain edges on 33 streets. "
+                  "Localized grade smoothing (tools/prepare_richmond_free_drive.py, grade_smoothing_surface) "
+                  "relaxed 61 flagged edges and their 4-hop street chains with a 0.32 grade limit and a 3 m "
+                  "tapered shoulder, without changing the old terrain extent, lifted bridge nodes or the seam "
+                  "edge. All 134 plain defects away from the old terrain border and bridge heads are resolved.",
+        "handling": "Resolved in the cook. Remaining plain-street points are only the old terrain border (EX-12), "
+                    "bridge-head fill (EX-11) and 3 isolated low-grade points (EX-13).",
     },
     {
         "id": "EX-09",
-        "what": "Cached terrain tiles from the base scene. The streamer loads four prepared terrain tiles from "
-                "assets/rva_gis/terrain_cache (terrain_252_0, terrain_252_126, terrain_126_0, terrain_756_630), "
-                "which apply authored edits to the DEM: the I-95 freeway cut, the Capitol lawn and Libby Hill lawn "
-                "(tools/bake_drive_terrain.gd).",
-        "effect": "At the edge band of the cooked road (3.4 m from the centreline) beside the North 14th Street / "
-                  "East Main Street corner, the freeway-cut tile terrain_252_0 is 1.5-1.8 m below the road (6 runtime "
-                  "floating probes). The road is at the DEM height there (29.012 m at the first probe point, DEM "
-                  "28.887 m); the source survey tile and the DEM agree.",
-        "handling": "The authored terrain edit is preserved. Reported as floating_road in the runtime report; the "
-                    "road mesh, collision and drive corridor are intact.",
+        "what": "Cached terrain tiles from the base scene. The streamer loads four prepared tiles from "
+                "assets/rva_gis/terrain_cache (terrain_252_0, terrain_252_126, terrain_126_0, terrain_756_630) "
+                "that apply authored edits to the DEM: the I-95 freeway cut, the Capitol lawn and the Libby Hill "
+                "lawn (tools/bake_drive_terrain.gd, tools/i95_shockoe_viaduct.gd).",
+        "effect": "The freeway cut used to lower terrain under North 14th Street beside the East Main corner, "
+                  "giving 6 floating probes (1.5-1.8 m gap). The cut now protects 19,275 ground-level street "
+                  "segments (width/2 + sidewalk + 0.6 m, bridges and the 8 freeway ways excluded) and the four "
+                  "cached tiles were rebaked. The 6 floating probes are gone in the new runtime validation.",
+        "handling": "Resolved by ground-street protection in _fit_freeway_cut and a windowed rebake of the four "
+                    "cached tiles. The Capitol lawn and Libby Hill lawn edits and the true bridge decks are kept.",
     },
     {
         "id": "EX-10",
-        "what": "Terrain seam samples between streamed terrain tiles. One sample on the west edge of the old "
-                "terrain (Godot x -1377.81, z -284.01, a hillside) has a midpoint deviation of 0.084 m against "
-                "the 0.08 m limit.",
-        "effect": "chunk_seam_gaps_zero is false by 4 mm of deviation on 1 of 282 samples (max seam delta 0.634 m "
-                  "over 1 m, which is a steep continuous slope, not a gap). The same boundary gave 1 sample in the "
-                  "earlier three-neighbourhood run.",
-        "handling": "Reported, not hidden. The seam is at the joint of the old base terrain and the new extension "
-                    "terrain, which keeps the old vertices and blends the expanded DEM over 24 m.",
+        "what": "Terrain seam between the old terrain rectangle and the expanded circle terrain. The old terrain "
+                "vertices are kept exactly; the expanded DEM is blended over 24 m outside the old extent.",
+        "effect": "The old linear blend matched the boundary height but not the old boundary slope, making a "
+                  "kink of 0.084 m on 1 of 282 seam samples (limit 0.08 m). The blend now continues the old "
+                  "boundary grid cells linearly with the same slope and a zero-slope weight "
+                  "((1 - (d/24)^2)^2). Simulation gave 0 of 282 samples over the limit and maximum deviation "
+                  "0.0592 m; the runtime validator confirms the result.",
+        "handling": "Resolved in expanded_neighborhood_scope in tools/prepare_richmond_free_drive.py. The old "
+                    "terrain inside the existing extent is unchanged.",
+    },
+    {
+        "id": "EX-11",
+        "what": "Bridge-head fill steps on 10 plain edges next to bridge edges: South Harrison Street, South "
+                "7th Street, South Meadow Street (3 edges), South 4th Street, South Allen Avenue (2 edges), "
+                "South 5th Street and South 3rd Street.",
+        "effect": "Each has one audit point (delta 0.50-0.96 m, grade 0.35-0.93) where the ground street meets "
+                  "the raised grid fill or lifted deck node of a bridge head 1-2 m away. The lifted bridge "
+                  "nodes are protected to keep the true bridge deck elevations, so the short approach ramp "
+                  "keeps a step above the 0.35 audit limit. Grade smoothing with lifted bridge nodes as "
+                  "fixed anchors reduced the earlier 14 points to 10; the runtime 0.36 limit flags the subset "
+                  "listed in the runtime report.",
+        "handling": "Documented individually in exception-evidence.json, with one screenshot per edge "
+                    "(screenshots/ex-11_*.png). No terrain was buried and no bridge deck height was changed.",
+    },
+    {
+        "id": "EX-12",
+        "what": "Old terrain border: streets that cross or run along the existing terrain rectangle, where the "
+                "old terrain vertices must stay unchanged to protect the old tiles and the terrain seam: "
+                "South 11th Street (2 points), Mayo Bridge (3 points on osm/way/1204470639/0 and "
+                "osm/way/37957184/3) and Pear Street (1 point).",
+        "effect": "6 audit points (delta 0.57-1.09 m, grade 0.37-0.76) lie inside the existing terrain extent "
+                  "or within 7 m of its border. Grade smoothing protects the existing extent plus a 6 m margin, "
+                  "so these points are unchanged from the base terrain.",
+        "handling": "Documented as old-terrain constraint exceptions with evidence and screenshots "
+                    "(screenshots/ex-12_*.png). Changing them would modify the existing terrain tiles or the "
+                    "seam boundary.",
+    },
+    {
+        "id": "EX-13",
+        "what": "Isolated residual low-grade points at 3 plain edges away from bridges and the old terrain "
+                "border: North 7th Street (delta -0.62 m, grade 0.374), North Lombardy Street (-0.75 m, 0.380) "
+                "and Chamberlayne Avenue (-0.69 m, 0.356).",
+        "effect": "Each is one audit point slightly above the 0.35 audit grade limit, at the outer boundary of "
+                  "the 4-hop repair street chain where the relaxed profile meets the original DEM.",
+        "handling": "Reported with evidence and screenshots (screenshots/ex-13_*.png); the streets stay "
+                    "continuous and drivable.",
     },
     {
         "id": "EX-06",
@@ -229,6 +263,8 @@ def build(args):
         "excluded_public_ways": after.get("intended_excluded_public_ways", []),
         "excluded_public_ways_by_reason": after.get("excluded_public_ways_by_reason", {}),
         "documented_exceptions": DOCUMENTED_EXCEPTIONS,
+        "exception_evidence": (_load(ROOT / "outputs/street-completion/circle/exception-evidence.json")
+                               if (ROOT / "outputs/street-completion/circle/exception-evidence.json").is_file() else None),
         "runtime_validation": None,
     }
     if runtime is not None:
@@ -255,6 +291,7 @@ def build(args):
             "seams": {k: seams.get(k) for k in ("samples", "missing", "over_limit", "max_delta_m", "max_deviation_m")},
             "routes": _route_summary(routes),
             "high_speed_stress": stress,
+            "targeted_high_speed": runtime.get("targeted_high_speed", {}),
             "on_foot": walking,
             "streaming": runtime.get("streaming"),
         }
@@ -287,6 +324,17 @@ def markdown(report):
     lines += ["## Documented exceptions", ""]
     for ex in report["documented_exceptions"]:
         lines.append(f"- **{ex['id']}** {ex['what']} {ex['effect']} Handling: {ex['handling']}")
+    evidence = report.get("exception_evidence") or {}
+    if evidence.get("groups"):
+        lines += ["", "## Exception evidence (individual locations)", "",
+                  "| Exception | Street | Edge | Bridge | Points | Delta m | Grade | Old extent | Screenshot |",
+                  "| --- | --- | --- | --- | ---: | --- | --- | --- | --- |"]
+        for row in evidence["groups"]:
+            deltas = ", ".join(str(p["delta_m"]) for p in row["points"])
+            grades = ", ".join(str(p["grade"]) for p in row["points"])
+            old = ", ".join("yes" if p["inside_old_extent"] else "no" for p in row["points"])
+            lines.append(f"| {row['category']} | {row['street']} | {row['edge']} | {row['bridge']} | "
+                         f"{row['count']} | {deltas} | {grades} | {old} | screenshots/{row['shot']}.png |")
     lines += ["", "## Excluded public ways (not ground roads)", ""]
     for row in report["excluded_public_ways"]:
         lines.append(f"- OSM way {row['osm_way']} {row['name']} ({row['highway']}): {row['reason']}, {row['length_m']} m")
@@ -316,6 +364,10 @@ def markdown(report):
                          f"max speed = {stress.get('max_speed_mps')} m/s, falls = {stress.get('fall_events')}, "
                          f"terrain missing ticks = {stress.get('terrain_missing_ticks')}, support failures = {stress.get('road_support_failures')}, "
                          f"cells attached = {stress.get('attached_during')} (terrain {stress.get('attached_terrain_during')}, max attach {stress.get('attached_max_us_during')} us)")
+        for name, row in (rv.get("targeted_high_speed") or {}).items():
+            lines.append(f"- Targeted high-speed {name}: completed = {row.get('completed')}, distance = {row.get('distance_m')} m, "
+                         f"max speed = {row.get('max_speed_mps')} m/s, falls = {row.get('fall_events')}, "
+                         f"terrain missing ticks = {row.get('terrain_missing_ticks')}, support failures = {row.get('road_support_failures')}")
         walk = rv.get("on_foot") or {}
         if walk:
             lines.append(f"- On foot: completed = {walk.get('completed')}, exit by door = {walk.get('exit_by_door')}, distance = {walk.get('distance_m')} m, "

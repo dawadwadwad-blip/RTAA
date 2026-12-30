@@ -30,6 +30,32 @@ func bake() -> void:
 	NETWORK.load_network()
 	for way in NETWORK.ways:
 		road._index_road(way)
+	# Keep the freeway cut off every ground-level street corridor in the circle build.
+	var freeway_ways := [572934557,1539455043,1539455044,601107603,601103323,601107599,175298408,45088311]
+	var input_path := "res://../../outputs/street-completion/circle/validation-inputs.json"
+	var config_path := "res://../../data/richmond_free_drive_circle.json"
+	if FileAccess.file_exists(input_path) and FileAccess.file_exists(config_path):
+		var inputs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(input_path))
+		var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(config_path))
+		var sidewalk := float(config.get("sidewalk_width_m", 1.8))
+		var protect: Array = []
+		for edge in inputs.get("edges", []):
+			if bool(edge.get("bridge", false)):
+				continue
+			var id := str(edge.get("id", ""))
+			var parts := id.split("/")
+			if parts.size() >= 3 and parts[1] == "way" and int(parts[2]) in freeway_ways:
+				continue
+			var a: Array = edge["a"]
+			var b: Array = edge["b"]
+			protect.append([Vector2(float(a[0]),float(a[1])), Vector2(float(b[0]),float(b[1])),
+				float(edge["width_m"]) * 0.5 + sidewalk + 0.6])
+		road.index_ground_protection(protect)
+		print("FREEWAY_PROTECT ", protect.size())
+	else:
+		push_error("Missing street inputs for freeway ground-street protection")
+		quit(1)
+		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CACHE))
 	var manifest := {"sources":{}, "cells":{}}
 	for source in SOURCES:

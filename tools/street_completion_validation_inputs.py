@@ -30,6 +30,22 @@ ROUTE_SPECS = [
      "start_pair": ["East Broad Street", "North 25th Street"], "start_point": None, "end_point": [1016.5, -172.5]},
     {"name": "shockoe_bottom", "label": "24th/25th Street corridor to deep Shockoe Bottom (Williamsburg Avenue)",
      "start_pair": ["East Broad Street", "North 25th Street"], "end_point": [899.8, 1596.3]},
+    # Targeted routes across the repaired defects: the North 14th Street viaduct
+    # cut and streets whose DEM steps were removed by localized grade smoothing.
+    {"name": "repair_north14", "label": "North 14th Street through the repaired viaduct cut",
+     "start_point": [-722.4931, -660.8749], "end_point": [-676.211, -724.173]},
+    {"name": "repair_monteiro", "label": "Monteiro Street grade repair",
+     "start_point": [-731.697, -2776.906], "end_point": [-695.448, -3090.033]},
+    {"name": "repair_south_randolph", "label": "South Randolph Street grade repair",
+     "start_point": [-3279.783, -1524.152], "end_point": [-3397.751, -1273.611]},
+    {"name": "repair_south_4th", "label": "South 4th Street grade repair",
+     "start_point": [-1902.624, -805.047], "end_point": [-1685.856, -1076.481]},
+    {"name": "repair_idlewood", "label": "Idlewood Avenue grade repair",
+     "start_point": [-5379.841, -2326.707], "end_point": [-5670.266, -2466.791]},
+    {"name": "repair_juniper", "label": "Juniper Street grade repair",
+     "start_point": [-563.081, -3717.205], "end_point": [-452.325, -3723.359]},
+    {"name": "repair_sheppard", "label": "Sheppard Park Circle grade repair",
+     "start_point": [-456.261, -3824.477], "end_point": [-452.325, -3723.359]},
 ]
 
 

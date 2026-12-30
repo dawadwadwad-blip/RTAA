@@ -131,10 +131,27 @@ func shot_spots() -> Array:
 	return spots
 
 
+func env_spots() -> Array:
+	var path := OS.get_environment("RVA_CAPTURE_SPOTS")
+	if path.is_empty() or not FileAccess.file_exists(path):
+		return []
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var out := []
+	if data is Array:
+		for item in data:
+			if item is Dictionary and item.has("at") and item.has("toward"):
+				out.append({"name": str(item.get("name", "shot")),
+					"at": Vector2(float(item.at[0]), float(item.at[1])),
+					"toward": Vector2(float(item.toward[0]), float(item.toward[1]))})
+	return out
+
+
 func run_shots() -> void:
 	note("Capture shots to " + out_dir)
-	for index in shot_spots().size():
-		var spot: Dictionary = shot_spots()[index]
+	var extra := env_spots()
+	var spots: Array = extra if not extra.is_empty() else shot_spots()
+	for index in spots.size():
+		var spot: Dictionary = spots[index]
 		var at: Vector2 = spot.at
 		var toward: Vector2 = spot.toward
 		var direction := (toward - at)
@@ -148,6 +165,9 @@ func run_shots() -> void:
 		await capture(spot.name)
 	# On-foot sidewalk shot at the repaired East Broad Street sidewalk.
 	var on_foot: Dictionary = inputs.get("on_foot", {})
+	if not extra.is_empty():
+		note("Shots complete.")
+		return
 	if not on_foot.is_empty():
 		var start := Vector2(on_foot.start[0], on_foot.start[1])
 		if await place_truck(start, float(on_foot.yaw)):

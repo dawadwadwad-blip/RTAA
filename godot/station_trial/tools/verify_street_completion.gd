@@ -800,6 +800,8 @@ func run() -> void:
 	report.vehicle_routes = {}
 	var routes: Dictionary = inputs.routes
 	for name: String in routes.keys():
+		if name.begins_with("repair_"):
+			continue  # these run in the targeted high-speed section below
 		var route: Dictionary = routes[name]
 		print("Driving route ", name, " (out ", route.length_out_m, " m)...")
 		var out_result: Dictionary = await drive_route(name + "_out", route.out, {"cruise": 20.0})
@@ -819,6 +821,23 @@ func run() -> void:
 		" falls=", stress.fall_events, " terrain_missing=", stress.terrain_missing_ticks,
 		" support_failures=", stress.road_support_failures, " ticks=", stress.ticks)
 	report.high_speed_stress = stress
+
+	# --- Targeted high-speed driving across the repaired road locations ------
+	report.targeted_high_speed = {}
+	var repair_names: Array = []
+	for name: String in routes.keys():
+		if name.begins_with("repair_"):
+			repair_names.append(name)
+	repair_names.sort()
+	for name: String in repair_names:
+		print("Targeted high-speed drive ", name, "...")
+		var repair_run: Dictionary = await drive_route(name + "_high_speed", routes[name].out,
+			{"full_throttle": true, "lookahead": 10.0, "max_ticks": 14000})
+		print("  repair: completed=", repair_run.completed, " dist=", repair_run.distance_m,
+			" max_speed=", repair_run.max_speed_mps, " falls=", repair_run.fall_events,
+			" terrain_missing=", repair_run.terrain_missing_ticks,
+			" support_failures=", repair_run.road_support_failures, " ticks=", repair_run.ticks)
+		report.targeted_high_speed[name] = repair_run
 
 	# --- On-foot traversal ----------------------------------------------------
 	var on_foot: Dictionary = inputs.get("on_foot", {})
@@ -851,6 +870,14 @@ func run() -> void:
 		and int(stress.terrain_missing_ticks) == 0 and int(stress.below_terrain_ticks) == 0 \
 		and int(stress.road_support_failures) == 0 and int(stress.road_center_missing_ticks) == 0 \
 		and float(stress.max_speed_mps) >= 24.0
+	var targeted_ok := true
+	for name: String in report.targeted_high_speed.keys():
+		var row: Dictionary = report.targeted_high_speed[name]
+		if not bool(row.completed) or int(row.fall_events) != 0 or int(row.terrain_missing_ticks) != 0 \
+				or int(row.below_terrain_ticks) != 0 or int(row.road_support_failures) != 0 \
+				or int(row.road_center_missing_ticks) != 0:
+			targeted_ok = false
+	report.acceptance["targeted_high_speed_repairs_pass"] = targeted_ok
 	if not on_foot.is_empty():
 		var walking_row: Dictionary = report.on_foot
 		report.acceptance["pedestrian_fall_events_zero"] = int(walking_row.fall_events) == 0 and int(walking_row.terrain_missing_ticks) == 0

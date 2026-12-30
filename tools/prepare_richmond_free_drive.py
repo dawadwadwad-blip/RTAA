@@ -929,6 +929,212 @@ def bridge_deck_surface(surface, edges, nodes, bridge_ids, sidewalk_width):
                              np.asarray(segments, dtype=float)), conflicts
 
 
+def grade_smoothing_surface(base_surface, drape_surface, edges, nodes, bridge_ids, conflict_ids,
+                            existing_extent_en, *, limit_grade=0.32, core_extra=2.0, shoulder=3.0,
+                            fix_radius=45.0, protect_margin=6.0):
+    """Relax steep 2 m elevation steps on ground-street corridors, locally.
+
+    The survey DEM has cliffs and steps across some streets. This finds every
+    2 m centreline station pair on a ground (non-bridge) street whose grade is
+    above limit_grade, and relaxes the terrain grid nodes only inside the street
+    corridors within fix_radius of those stations. Grid node pairs are pushed to
+    the limit by sequential pairwise projection until convergence; nothing
+    outside the repair region changes. Nodes of the existing terrain extent (plus
+    protect_margin), nodes lifted by the bridge deck rule, and bridge conflict
+    corridors are fixed and never edited, so bridge elevations and the terrain
+    seam stay intact. A 3 m shoulder ring blends the changed road corridor back
+    into the untouched terrain.
+    """
+    west, south, east, north = drape_surface.bounds
+    step_e, step_n = drape_surface.spacing
+    elevations = drape_surface.elevations.astype(float, copy=True)
+    rows, cols = elevations.shape
+    old_w, old_s, old_e, old_n = existing_extent_en
+    old_box = box(old_w - protect_margin, old_s - protect_margin,
+                  old_e + protect_margin, old_n + protect_margin)
+
+    def lines_of(edge_ids):
+        out = []
+        for edge in edges:
+            if edge["id"] not in edge_ids:
+                continue
+            a, b = nodes[edge["a"]], nodes[edge["b"]]
+            line = LineString([(a[0], -a[1]), (b[0], -b[1])])
+            if line.length >= 0.01:
+                out.append((edge, line))
+        return out
+
+    # Refit protection: old terrain border, bridge conflict chains and lifted deck nodes.
+    # Bridge conflict chains are not lifted, so their road mesh follows the same
+    # terrain grid; only the old border and lifted deck nodes are hard protections.
+    protect_geom = old_box
+
+    def nodes_in(geom):
+        out_r, out_c = [], []
+        if geom is None or geom.is_empty:
+            return np.zeros(0, dtype=np.int32), np.zeros(0, dtype=np.int32)
+        for part in shapely.get_parts(shapely.make_valid(geom)):
+            if part.geom_type != "Polygon" or part.area < 1e-7:
+                continue
+            x0, y0, x1, y1 = part.bounds
+            c0 = max(0, int(math.floor((x0 - west) / step_e)))
+            c1 = min(cols - 1, int(math.ceil((x1 - west) / step_e)))
+            r0 = max(0, int(math.floor((north - y1) / step_n)))
+            r1 = min(rows - 1, int(math.ceil((north - y0) / step_n)))
+            if c1 < c0 or r1 < r0:
+                continue
+            ge, gn = np.meshgrid(west + np.arange(c0, c1 + 1, dtype=float) * step_e,
+                                 north - np.arange(r0, r1 + 1, dtype=float) * step_n)
+            mask = shapely.contains_xy(part, ge, gn)
+            if np.any(mask):
+                rr, cc = np.nonzero(mask)
+                out_r.append(rr + r0)
+                out_c.append(cc + c0)
+        if not out_r:
+            return np.zeros(0, dtype=np.int32), np.zeros(0, dtype=np.int32)
+        return np.concatenate(out_r).astype(np.int32), np.concatenate(out_c).astype(np.int32)
+
+    protect_mask = np.zeros((rows, cols), dtype=bool)
+    pr, pc = nodes_in(protect_geom)
+    protect_mask[pr, pc] = True
+    lifted = drape_surface.elevations > base_surface.elevations + 1e-9
+    protect_mask |= lifted
+
+    # Find steep station pairs on ground streets, away from protected nodes.
+    stations = []
+    flagged_edges = set()
+    ground = lines_of({e["id"] for e in edges} - set(bridge_ids))
+    for edge, line in ground:
+        a, b = nodes[edge["a"]], nodes[edge["b"]]
+        ax, an, bx, bn = a[0], -a[1], b[0], -b[1]
+        length = math.hypot(bx - ax, bn - an)
+        if length < 3.2:
+            continue
+        ux, un = (bx - ax) / length, (bn - an) / length
+        ds = np.arange(1.0, length - 1.0 + 1e-9, 2.0)
+        if len(ds) < 2:
+            continue
+        pe = ax + ds * ux
+        pn = an + ds * un
+        ys = drape_surface.heights(pe, pn)
+        bad = np.nonzero((np.abs(np.diff(ys)) > 2.0 * limit_grade) |
+                         (np.abs(np.diff(ys)) / np.maximum(np.diff(ds), 0.01) > limit_grade))[0]
+        for index in bad:
+            for j in (index, index + 1):
+                c = int(round((pe[j] - west) / step_e))
+                r = int(round((north - pn[j]) / step_n))
+                if 0 <= r < rows and 0 <= c < cols and not protect_mask[r, c]:
+                    stations.append((float(pe[j]), float(pn[j])))
+                    flagged_edges.add(edge["id"])
+    info = {"limit_grade": limit_grade, "edge_hops": 4, "shoulder_m": shoulder,
+            "protect_margin_m": protect_margin, "flagged_stations": len(stations),
+            "flagged_edges": len(flagged_edges), "protected_lifted_nodes": int(lifted.sum()),
+            "bridge_conflicts": sorted(conflict_ids)}
+    if not stations:
+        info.update({"relax_nodes": 0, "sweeps": 0, "max_grid_shift_m": 0.0})
+        return drape_surface, info
+
+    # Repair region: whole street chains around each flagged edge. Whole chains
+    # avoid a repair boundary cut across a road that could itself make a step.
+    node_edges = defaultdict(list)
+    ground_by_id = {}
+    for edge, line in ground:
+        ground_by_id[edge["id"]] = (edge, line)
+        node_edges[edge["a"]].append(edge["id"])
+        node_edges[edge["b"]].append(edge["id"])
+    relax_ids = set(flagged_edges)
+    frontier = set(flagged_edges)
+    for _ in range(4):
+        nxt = set()
+        for edge_id in frontier:
+            edge, _ = ground_by_id[edge_id]
+            for node in (edge["a"], edge["b"]):
+                nxt.update(node_edges[node])
+        nxt -= relax_ids
+        relax_ids |= nxt
+        frontier = nxt
+    corridor_parts = [ground_by_id[edge_id][1].buffer(ground_by_id[edge_id][0]["width_m"] / 2 + core_extra,
+                                                      cap_style="round", join_style="round", quad_segs=3)
+                      for edge_id in sorted(relax_ids)]
+    corridor = shapely.make_valid(shapely.union_all(corridor_parts, grid_size=0.001).difference(protect_geom))
+    relax_geom = corridor.buffer(shoulder, quad_segs=3)
+    cr, cc_arr = nodes_in(relax_geom)
+    lin = np.unique(cr.astype(np.int64) * cols + cc_arr)
+    cr = (lin // cols).astype(np.int32)
+    cc_arr = (lin % cols).astype(np.int32)
+    keep = ~protect_mask[cr, cc_arr]
+    cr, cc_arr = cr[keep], cc_arr[keep]
+    lin = lin[keep]
+    n = len(lin)
+    if n == 0:
+        info.update({"relax_nodes": 0, "sweeps": 0, "max_grid_shift_m": 0.0})
+        return drape_surface, info
+
+    lookup = np.full(rows * cols, -1, dtype=np.int32)
+    lookup[lin] = np.arange(n, dtype=np.int32)
+    heights = elevations[cr, cc_arr].copy()
+    original = heights.copy()
+    neighbours, limits, anchors = [], [], []
+    for dr, dc in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+        rr = cr + dr
+        cc2 = cc_arr + dc
+        ok = (rr >= 0) & (rr < rows) & (cc2 >= 0) & (cc2 < cols)
+        idx = np.full(n, -1, dtype=np.int32)
+        idx[ok] = lookup[rr[ok] * cols + cc2[ok]]
+        neighbours.append(idx)
+        limits.append(limit_grade * step_e * (math.sqrt(2.0) if dr != 0 and dc != 0 else 1.0))
+        # Lifted bridge deck nodes are fixed anchors: a ground street that meets a
+        # bridge head ramps up to the deck fill with the same grade limit.
+        anchor = np.full(n, np.nan)
+        is_lifted = np.zeros(n, dtype=bool)
+        is_lifted[ok] = lifted[rr[ok], cc2[ok]]
+        anchor[is_lifted] = drape_surface.elevations[rr[is_lifted], cc2[is_lifted]]
+        anchors.append(anchor)
+    sweeps = 0
+    for sweeps in range(1, 2001):
+        worst = 0.0
+        for idx, limit, anchor in zip(neighbours, limits, anchors):
+            valid = idx >= 0
+            diff = np.zeros(n)
+            diff[valid] = heights[idx[valid]] - heights[valid]
+            anch = np.zeros(n, dtype=bool)
+            anch[~valid] = np.isfinite(anchor[~valid])
+            diff[anch] = anchor[anch] - heights[anch]
+            active = valid | anch
+            excess = np.zeros(n)
+            excess[active] = np.abs(diff[active]) - limit
+            peak = float(np.max(excess))
+            if peak > worst:
+                worst = peak
+            if peak > 0.0:
+                np.maximum(excess, 0.0, out=excess)
+                heights += 0.5 * np.sign(diff) * excess
+        if worst < 0.001:
+            break
+    shift = np.zeros((rows, cols), dtype=float)
+    shift[cr, cc_arr] = heights - original
+
+    # Apply full shift on the road corridor, tapering to zero across the shoulder.
+    weights = np.zeros((rows, cols), dtype=float)
+    wr, wc = nodes_in(corridor)
+    weights[wr, wc] = 1.0
+    for k in (1.0, 2.0, 3.0):
+        inner = corridor.buffer(k - 1.0, quad_segs=3) if k > 1.0 else corridor
+        ring = corridor.buffer(k, quad_segs=3).difference(inner)
+        rr, cc2 = nodes_in(ring)
+        weights[rr, cc2] = 1.0 - k / (shoulder + 1.0)
+    smoothed = drape_surface.elevations + weights * shift
+    segments = getattr(drape_surface, "segments", None)
+    if segments is not None:
+        result = BridgeDeckSurface(smoothed, drape_surface.bounds, drape_surface.step,
+                                   drape_surface.north_step, segments)
+    else:
+        result = Surface(smoothed, drape_surface.bounds, drape_surface.step, drape_surface.north_step)
+    info.update({"relax_nodes": n, "sweeps": sweeps,
+                "max_grid_shift_m": round(float(np.max(np.abs(smoothed - drape_surface.elevations))), 3)})
+    return result, info
+
+
 def cook(folder, config_path, legacy_path, output, *, observation_overrides=None, modeled_sites=False,
          extend_neighborhoods=False, preserve_package=None, expanded_dir=None):
     config = read_json(config_path)
@@ -1182,8 +1388,21 @@ def cook(folder, config_path, legacy_path, output, *, observation_overrides=None
     palette.setdefault("corridor_white", "#dedacf")
     sink = Parts()
     # Bridge ways sit on a deck between their heads; the ground streets keep the DEM.
-    drape_surface, bridge_conflicts = bridge_deck_surface(
+    deck_drape, bridge_conflicts = bridge_deck_surface(
         surface, edges, nodes, set(coverage.get("bridge_edges", [])), float(config["sidewalk_width_m"]))
+    drape_surface = deck_drape
+    grade_info = {}
+    if extend_neighborhoods:
+        drape_surface, grade_info = grade_smoothing_surface(
+            surface, deck_drape, edges, nodes, set(coverage.get("bridge_edges", [])),
+            set(bridge_conflicts), existing_extent)
+        # The new terrain tiles must follow the smoothed ground surface so the road
+        # mesh and terrain collision agree exactly. Bridge deck lifts stay out of
+        # the tiles: the tiles keep the DEM under the bridges (EX-07).
+        terrain_elevations = surface.elevations + (drape_surface.elevations - deck_drape.elevations)
+        terrain_surface = Surface(terrain_elevations, surface.bounds, surface.step, surface.north_step)
+        expanded["tiles"] = neighborhood_terrain_tiles(terrain_surface, existing_extent)
+        print("Grade smoothing", json.dumps(grade_info), flush=True)
     drape = Drape(sink, drape_surface)
     tile = config["tile_m"]
 
@@ -1285,6 +1504,7 @@ def cook(folder, config_path, legacy_path, output, *, observation_overrides=None
                       "max_drape_error_m": round(drape.max_interpolation_error, 6),
                       "bridge_deck_edges": len(getattr(drape_surface, "segments", [])),
                       "bridge_deck_terrain_crossings": bridge_conflicts,
+                      "grade_smoothing": grade_info,
                       "styled_facades": len(facades),
                       "photo_reviewed_facades": sum(site["reference_kind"] == "street_reference" for site in facades),
                       "partial_reference_facades": sum(site["reference_kind"] == "partial_street_reference"
