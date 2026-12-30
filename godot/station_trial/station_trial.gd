@@ -185,7 +185,7 @@ func _physics_process(delta: float) -> void:
 		speed = move_toward(speed, goal, 8.0 * brake * delta)
 	elif throttle > 0.0:
 		var striping_speed := phase == Shift.PAINTING or (phase == Shift.ARMED and old_along < ROAD_START + 22)
-		var limit := 7.0 if striping_speed else 13.0
+		var limit := 7.0 if striping_speed else 60.0 / 2.23694 # ~26.82 m/s (60 mph)
 		speed = move_toward(speed, limit, 3.2 * throttle * delta)
 	else:
 		speed = move_toward(speed, 0.0, 2.1 * delta)

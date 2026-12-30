@@ -31,6 +31,6 @@ The check compares imported mesh bounds to within 2.5 mm. At each probe, one dow
 | Vehicle | Give the runner an existing vehicle GameMode through `--game-mode`. Locate the west and east joins from the probe coordinates in the package report. Drive both ways across each join at low speed and check wheel contact, suspension movement and the route under I-95. |
 | Pedestrian | Give a new run an existing pedestrian GameMode. Walk from the bottom sidewalk up all 15 treads to the recessed doors and back down. Record any obstruction, false fall or snag at the landing. |
 | Production map | Validate imported materials, simpler collision where practical, LOD changes and World Partition streaming in the pilot map. The isolated test level uses one persistent level. |
-| Civic gameplay | Run the [RVACivic Church Hill smoke tests](RVA_Church_Hill_Playtest.md) in the built project. The station map covers geometry and collision. |
+| Scope | The station map covers geometry and collision. See [The Pilot](RVA_PILOT_STORY.md) for gameplay. |
 
 The ground, stair and deck probe positions passed in Blender. Unreal Editor and the built target project were unavailable for the native runs in this workspace.

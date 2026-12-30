@@ -1,8 +1,12 @@
-# Richmond Open World
+# RVA — The Pilot
 
-RVA: Aggressive Altruism is an offline Unreal civic sandbox set in Richmond. The [architecture manifest](ARCHITECTURE_MANIFEST.md) defines its civic tools and street gameplay. The [campaign plan](docs/RVA_Campaign.md) and [mission beats](docs/RVA_Mission_Beats.md) cover the story and first playable slice. The [architecture](docs/Richmond_Open_World_Architecture.md) tracks scope, GIS sources, façade rules and the five-sprint plan. [DEV_STATE.md](DEV_STATE.md) records the work completed and links to the checks from each run.
+[The Pilot story guide](docs/RVA_PILOT_STORY.md) governs all story, dialogue and gameplay design. Wilson White runs Bichmond’s Utopia Pilot Program with one year, one dollar and SUAV (Sport Utility Administrative Vehicle), a secondhand kei truck. He needs neighborhood signatures on a Compromise Map while keeping his public pledge to protect homes, parking spots and porches.
 
-The [v2 design handoff](docs/RVA_Project_Plan_and_Design_Handoff_v2.md) records the campaign's source design. The [Church Hill driving playtest](docs/RVA_Church_Hill_Playtest.md) shows how to generate a test level in Unreal and drive three connected jobs through the shared Work Order ledger.
+The playable project is Godot 4.7.2 in [godot/station_trial](godot/station_trial), starting at `pilot_start.tscn`. Follow the [open-world priorities](docs/Richmond_Open_World_First.md) for Church Hill and Shockoe Bottom. Keep archived materials, standalone regression fixtures and older engine prototypes out of narrative decisions.
+
+[Free-roam games and mission tone](docs/Pilot_Office_Hours.md) · Stop SUAV and press G for Hill Roll or B for Coffee Run.
+
+## Historical GIS setup
 
 ## Run the first-drive audit
 

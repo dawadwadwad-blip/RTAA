@@ -12,7 +12,7 @@ assets. Python: `outputs/facades/venv`.
 
 Reviewed `AGENTS.md`, `DEV_STATE.md`, `docs/Richmond_Open_World_First.md`
 (target world map / priorities), `docs/RVA_PILOT_STORY.md` (story bible; The
-Pilot, Gladys, Church Hill/Shockoe scope), `docs/Church_Hill_Sol_Next_100.md`,
+Pilot, SUAV, Church Hill/Shockoe scope), `docs/Church_Hill_Sol_Next_100.md`,
 `docs/Church_Hill_Followups.md`, `docs/Church_Hill_Alignment_Pass.md`,
 `docs/HANDOFF_OPENCODE.md`, `docs/Pilot_Data_Contract.md`,
 `docs/Pilot_Terrain_Preview.md`, `docs/Quality_Gates.md`,
@@ -27,7 +27,7 @@ Concrete **known-open** item carried forward in `docs/HANDOFF_OPENCODE.md`
 
 ## Claim
 
-Fix the confirmed **drive-control-recovery** defect on Gladys after vehicle
+Fix the confirmed **drive-control-recovery** defect on SUAV after vehicle
 exit/re-entry, smallest reversible, no terrain/road/collision/parking/save/art
 rewrite. Satisfy S2-661 without breaking any existing parking/permit test.
 

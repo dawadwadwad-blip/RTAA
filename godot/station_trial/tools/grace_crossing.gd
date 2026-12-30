@@ -18,6 +18,11 @@ const HOUSES := [
 func build() -> Node3D:
 	root = Node3D.new()
 	root.name = "GraceCrossing"
+	# Grey shingle courses visible in 1129902732341270.
+	material("cone_shingle_clay").albedo_color = Color("746f68")
+	material("cone_shingle_joint").albedo_color = Color("454644")
+	material("cone_shingle_faded").albedo_color = Color("898379")
+	material("cone_shingle_warm").albedo_color = Color("79766f")
 	for lot in HOUSES:
 		var number: int = lot[0]
 		var grade: float = lot[1]
@@ -25,6 +30,7 @@ func build() -> Node3D:
 		var finish := "broad_bay_brick" if number == 2700 else RED
 		var w := _wall(lot[3],lot[4],grade,h,finish)
 		_frontage(number,w,h,finish)
+		if number == 2700: _corner_garden(w,h,finish)
 		# Follow the actual rear setbacks without adding speculative openings.
 		var right := number in [2620,2701]
 		var last: Vector2 = lot[4] if right else lot[3]
@@ -124,3 +130,29 @@ func _frontage(number: int,w: float,h: float,finish: String) -> void:
 	col.shape = shape
 	body.add_child(col)
 	own(body)
+
+# Mapillary 1129902732341270 and 1288663488864019, mhpob, 2025-09-01.
+# Keep the gate aligned with the right-hand entry and the stair approach clear.
+func _corner_garden(w: float,h: float,brick: String) -> void:
+	var left := -w*.5
+	var gate := w*.315-1.08
+	var depth := 4.57
+	for side in [false,true]:
+		var length := depth if side else gate-left
+		var count := ceili(length/.156)
+		for i in count+1:
+			var at := length*i/count
+			var x := left if side else left+at
+			var z := at if side else depth
+			var major := i%10 == 0 or i==count
+			var gauge := .048 if major else .022
+			box("iron",Vector3(x,.42,z),Vector3(gauge,1.06 if major else .98,gauge))
+			if major: box("iron",Vector3(x,.97,z),Vector3(.081,.09,.081))
+		for y in [.14,.74]:
+			box("iron",Vector3(left if side else left+length/2,y,depth/2 if side else depth),
+				Vector3(.04,.045,length) if side else Vector3(length,.045,.04))
+	for i in 8:
+		preload("res://tools/libby_planting.gd").mound(self,Vector3(left+.53+i*.61,.42,3.31+.22*sin(i)),
+			Vector3(.64,.56+.15*cos(i*2.),.57),"paint:#486131" if i%3 else "paint:#73823d")
+	box(brick,Vector3(w*.45,h+.22,-1.38),Vector3(.52,2.36,.74))
+	box("coping",Vector3(w*.45,h+1.4,-1.38),Vector3(.61,.12,.82))
