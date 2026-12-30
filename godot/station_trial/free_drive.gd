@@ -1,23 +1,35 @@
 extends "res://station_trial.gd"
 ## Free steering and swept body collision. Only prebuilt local scenes are loaded.
-## Reuses the existing trial's truck art, lighting and label/material helpers.
+## Reuses the trial lighting and label/material helpers.
 
 @export var network: Dictionary = {}
 signal session_ready
 
-const TOP_SPEED := 14.0
+var laptop_mode := false
+var cinematic := OS.get_cmdline_user_args().has("--cinematic")
+
+const TOP_SPEED := 60.0 / 2.23694 # ~26.82 m/s (60 mph)
 ## Longitudinal acceleration (m/s^2) on the normal road; unchanged baseline.
-const ACCELERATION := 4.0
-## Extra acceleration (m/s^2) for a short window after stepping back into Gladys
+const ACCELERATION := 6.2
+## Extra acceleration (m/s^2) for a short window after stepping back into SUAV
 ## (or after re-entry) so drive controls recover promptly (driven_m >= 3.0 within
 ## 55 physics ticks, verify_church_hill_mobility.gd). Does NOT change braking,
 ## steering, TOP_SPEED, road support, or scripted parking from rest.
 const RECOVERY_ACCELERATION := 8.0
 const RECOVERY_SECONDS := 1.0
 const WHEELBASE := 2.65
-const ROAD_MASK := 2
+const BASE_ROAD := 2
+const METRO_ROAD := 16
+const ROAD_MASK := BASE_ROAD | METRO_ROAD
 const STREET_MASK := 1 | ROAD_MASK
-const WALK_MASK := STREET_MASK | 8
+const SIDEWALK_LAYER := 8
+const WALK_MASK := STREET_MASK | SIDEWALK_LAYER
+const GUARDRAIL_LAYER := 32
+const SUPPORT_MASK := WALK_MASK
+const TRUCK_MASK := SUPPORT_MASK | GUARDRAIL_LAYER
+const GUARDRAIL_BREAK_SPEED := 15.6 # ~35 mph breaks through immediately
+const GUARDRAIL_HITS := 3
+const GUARDRAIL_HIT_COOLDOWN_MS := 350
 const TRUCK_LAYER := 4
 const DOOR_FORWARD := 0.65
 const EXIT_DISTANCE := 1.58
@@ -38,10 +50,12 @@ const HILL_ARCHITECTURE := {
 	"buildings_rva_church_hill_ep000_np000": preload("res://assets/church_hill_architecture/rva_church_hill_ep000_np000.tscn"),
 }
 const SCHOOL_LAWN := preload("res://church_hill_lawn.gdshader")
+const FRANKLIN_BANK := preload("res://art_style/franklin_bank.gdshader")
 const SCHOOL_LAWN_BOUNDS := Rect2(-11, -44, 45, 70)
 const ROAD_SEAM_PROBES := [Vector3(0.004, 0, 0), Vector3(-0.004, 0, 0),
 	Vector3(0, 0, 0.004), Vector3(0, 0, -0.004)]
 
+var gladys := preload("res://gladys.gd").new()
 var body: CharacterBody3D
 var walker: WALKER
 var permit: PERMIT
@@ -55,15 +69,20 @@ var location_label: Label
 var campaign_path: String = CAMPAIGN.SAVE_PATH
 var session_mode := false
 var session_locked := false
+var movement_audio := preload("res://movement_audio.gd").new()
 var save_notice: Label
 var save_notice_until := 0
 var tour: Node
+var church_hill: Node
 var facades: Node
+var franklin_bank: Dictionary
 var ambient: AMBIENT
 var traffic: TRAFFIC
 var tour_status: Label
 var input_resume_frame := 0
 var on_foot := false
+var river := preload("res://james_open_world.gd").new()
+var daylight: Environment
 var walk_yaw := 0.0
 var interaction_message := ""
 var interaction_time := 0.0
@@ -73,20 +92,86 @@ var last_road := "East Main Street"
 var checkpoint_index := 0
 var completed_laps := 0
 var road_poll := 0.0
+var hud_poll := 0.0
 var recovery_remaining := 0.0
+var bounce_velocity := Vector3.ZERO
+var bounce_cooldown := 0.0
+var boundary_message_timer := 0.0
+var camera_yaw := 0.0
+var camera_shake := 0.0
+var _shake_time := 0.0
+var _debris: Array[Dictionary] = []
+var _puffs: Array[Dictionary] = []
+var _puff_mesh: SphereMesh
+var _puff_timer := 0.0
+var interaction_hint: Label
+var interaction_alpha := 0.0
+var save_notice_alpha := 0.0
+var permit_alpha := 0.0
+var _last_permit_text := ""
+const COMMAND_WHEEL := preload("res://command_wheel.gd")
+const GPS_NAV := preload("res://gps_navigator.gd")
+const HUD_STYLE := preload("res://hud_style.gd")
+const HUD_MARGIN := 26.0
+const HUD_TOP := 21.0
+const HUD_DETAILS_WIDTH := 344.0
+const HUD_OBJECTIVE_WIDTH := 332.0
+var command_wheel: Control
+var gps: Node
+var hud_layer: CanvasLayer
+var hud_canvas: Control
+var hud_top: PanelContainer
+var speed_shade: Control
+var objective_gap: Control
+var interaction_wrap: CenterContainer
+var interaction_plate: PanelContainer
+var save_wrap: CenterContainer
+var save_plate: PanelContainer
+var credit: Label
+var credit_short: Label
+var details_panel: PanelContainer
+var details_hint: Label
+var details_open := false
+var telemetry_label: Label
+var hud_alpha := 1.0
+const Games := preload("res://suav_games.gd")
+var games: Games
 
 
 func _ready() -> void:
+	add_child(movement_audio)
 	DisplayServer.window_set_title("RVA | The Pilot")
 	survey_stream = get_parent().get_node("GISLayers")
-	survey_stream.cell_ready.connect(tone_school_lawn)
+	franklin_bank = get_parent().get_meta("east_franklin_bank", {})
+	if cinematic:
+		survey_stream.cell_ready.connect(preload("res://art_style/cinematic.gd").dress_street)
+	survey_stream.cell_ready.connect(dress_ground)
 	survey_stream.cell_ready.connect(attach_hill_architecture)
 	for path: String in survey_stream.loaded_paths():
-		tone_school_lawn(path, survey_stream.resident_layer(path))
+		if cinematic:
+			preload("res://art_style/cinematic.gd").dress_street(path, survey_stream.resident_layer(path))
+		dress_ground(path, survey_stream.resident_layer(path))
 		attach_hill_architecture(path, survey_stream.resident_layer(path))
+	preload("res://tools/station_finish.gd").install(survey_stream)
+	preload("res://tools/station_hill.gd").install(survey_stream)
+	preload("res://tools/libby_hill.gd").install(survey_stream)
+	preload("res://tools/jefferson_crest.gd").install(survey_stream)
+	preload("res://tools/jefferson_avenue.gd").attach(survey_stream)
 	preload("res://tools/broad_terrace.gd").install(survey_stream)
+	if not has_meta("base_map_only"):
+		add_child(preload("res://assets/east_scenery.scn").instantiate())
+		preload("res://tools/monroe_tower.gd").install(survey_stream)
+		preload("res://tools/bank_street_fronts.gd").install(survey_stream)
+		add_child(preload("res://tools/bank_street_fronts.gd").new().assemble())
+		add_child(preload("res://tools/monroe_tower.gd").new().assemble())
+		preload("res://tools/franklin_roof.gd").install(survey_stream)
+		add_child(preload("res://tools/franklin_station_fronts.gd").new().assemble())
+		church_hill = preload("res://church_hill_runtime.gd").new()
+		church_hill.name = "ChurchHill"
+		add_child(church_hill)
+		church_hill.install(self)
 	register_keyboard()
-	var interactions := {&"vehicle_interact": KEY_E, &"permit_keep": KEY_1, &"permit_close": KEY_2}
+	var interactions := {&"kayak": KEY_K, &"vehicle_interact": KEY_E, &"permit_keep": KEY_1, &"permit_close": KEY_2}
 	for action: StringName in interactions:
 		if InputMap.has_action(action):
 			continue
@@ -97,7 +182,7 @@ func _ready() -> void:
 	body = CharacterBody3D.new()
 	body.name = "Truck"
 	body.collision_layer = TRUCK_LAYER
-	body.collision_mask = STREET_MASK
+	body.collision_mask = TRUCK_MASK
 	body.floor_snap_length = 0.8
 	body.floor_max_angle = deg_to_rad(42)
 	body.safe_margin = 0.015
@@ -113,10 +198,12 @@ func _ready() -> void:
 		shape.shape = hull
 		shape.position = Vector3(0, 0.95, axle)
 		body.add_child(shape)
-	build_truck()
-	walker = WALKER.new()
-	walker.name = "Ren"
-	walker.collision_mask = WALK_MASK | TRUCK_LAYER
+	gladys.name = "SUAV"
+	body.add_child(gladys)
+	walker = WALKER.new(preload("res://assets/ren/ren.glb"))
+	walker.name = "Wilson"
+	walker.visibility_changed.connect(_sync_driver)
+	walker.collision_mask = WALK_MASK | TRUCK_LAYER | GUARDRAIL_LAYER
 	add_child(walker)
 	campaign = CAMPAIGN.new(campaign_path)
 	add_child(campaign)
@@ -130,9 +217,21 @@ func _ready() -> void:
 	camera.far = 1100.0
 	add_child(camera)
 	sun = DirectionalLight3D.new()
-	var daylight := add_lighting().environment
-	var panorama := PanoramaSkyMaterial.new()
-	panorama.panorama = preload("res://assets/shockoe_materials/kloofendal_48d_partly_cloudy_puresky_1k.hdr")
+	daylight = add_lighting().environment
+	laptop_mode = OS.get_cmdline_user_args().has("--laptop")
+	if laptop_mode:
+		get_window().size_changed.connect(_update_render_scale)
+		_update_render_scale()
+		# One nearby shadow map keeps the sun and contact shadows without
+		# replaying the entire interchange for four overlapping cascades.
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun.directional_shadow_max_distance = 52.0
+		get_viewport().mesh_lod_threshold = 2.5
+		_limit_distant_detail()
+	var panorama := ShaderMaterial.new()
+	panorama.shader = preload("res://art_style/richmond_day.gdshader")
+	panorama.set_shader_parameter("clouds", preload("res://assets/shockoe_materials/kloofendal_48d_partly_cloudy_puresky_1k.hdr"))
+	daylight.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	daylight.sky.sky_material = panorama
 	daylight.tonemap_mode = Environment.TONE_MAPPER_ACES
 	daylight.tonemap_exposure = 0.78
@@ -142,7 +241,14 @@ func _ready() -> void:
 	daylight.ambient_light_energy = 0.80
 	daylight.background_energy_multiplier = 0.85
 	sun.light_color = Color("faf5ef")
+	if cinematic:
+		preload("res://art_style/cinematic.gd").apply(daylight, sun, get_viewport())
 	build_hud(network.attribution)
+	gps = GPS_NAV.new()
+	gps.name = "GPSNavigator"
+	add_child(gps)
+	gps.setup(self, hud_canvas)
+	add_child(river)
 	campaign.saved.connect(show_save_message.bind("Progress saved"))
 	campaign.save_failed.connect(show_save_message)
 	await reset_spawn()
@@ -171,9 +277,10 @@ func _ready() -> void:
 		add_child(facades)
 		ambient = AMBIENT.new()
 		add_child(ambient)
-		if OS.get_environment("RVA_TRAFFIC_TRIAL") == "1":
+		if OS.get_environment("RVA_TRAFFIC_TRIAL") != "0":
 			traffic = TRAFFIC.new()
 			add_child(traffic)
+			ambient.traffic_ref = traffic
 		sync_cargo()
 		if session_mode:
 			await restore_pedestrian()
@@ -181,7 +288,35 @@ func _ready() -> void:
 		show_save_message(campaign.error)
 	await prewarm_compatibility_shaders()
 	session_locked = false
+	if OS.is_debug_build():
+		add_child(preload("res://dev_teleport.gd").new())
 	session_ready.emit()
+
+
+# Only scale the 3D buffer. The dashboard and map stay at window resolution.
+func _update_render_scale() -> void:
+	var scale_factor := 1.0 if sun.shadow_enabled else 0.75
+	if laptop_mode:
+		var pixels := maxi(1, get_window().size.x * get_window().size.y)
+		var budget := 1600.0 * 900.0 if sun.shadow_enabled else 1280.0 * 720.0
+		scale_factor = minf(scale_factor, sqrt(budget / pixels))
+	get_viewport().scaling_3d_scale = maxf(0.25, scale_factor)
+
+
+# Keep large buildings and the skyline. Individual street maples have
+# tens of thousands of triangles, even when barely visible down a block.
+func _limit_distant_detail() -> void:
+	for branch in get_parent().get_children():
+		if branch == survey_stream:
+			survey_stream.cell_ready.connect(_limit_cell_detail)
+		_limit_cell_detail("", branch)
+
+
+func _limit_cell_detail(_path: String, branch: Node) -> void:
+	for part in branch.find_children("StreetMaple*", "MeshInstance3D", true, false):
+		if part.visibility_range_end == 0 or part.visibility_range_end > 160:
+			part.visibility_range_end = 160.0
+			part.visibility_range_end_margin = 12.0
 
 
 func prewarm_compatibility_shaders() -> void:
@@ -240,6 +375,17 @@ func prewarm_compatibility_shaders() -> void:
 	lawn.set_shader_parameter("aerial", dummy_tex)
 	lawn.set_shader_parameter("lawn_xz", Vector4.ZERO)
 	materials_to_warm.append(lawn)
+	# Compile the same shared terrain shaders that streamed blocks use.
+	# Only the tiny warmup triangle is submitted, never a full terrain tile.
+	for shader in [FRANKLIN_BANK, preload("res://tools/capitol_lawn.gdshader"),
+			preload("res://art_style/upper_walk.gdshader"),
+			preload("res://art_style/jefferson_yards.gdshader")]:
+		var terrain := ShaderMaterial.new()
+		terrain.shader = shader
+		for param in shader.get_shader_uniform_list():
+			if param.name in ["aerial", "paths", "grain"]:
+				terrain.set_shader_parameter(param.name, dummy_tex)
+		materials_to_warm.append(terrain)
 	materials_to_warm.append(preload("res://assets/shockoe_materials/display_glass.tres"))
 	for mat: Material in materials_to_warm:
 		var mi := MeshInstance3D.new()
@@ -256,6 +402,8 @@ func prewarm_compatibility_shaders() -> void:
 
 
 func reset_spawn() -> void:
+	if games != null:
+		games.cancel()
 	initialized = false
 	seat_driver()
 	var pose: Dictionary = CHECKPOINTS.vehicle(network, campaign.data.session.checkpoint) if session_mode else {
@@ -286,6 +434,10 @@ func reset_spawn() -> void:
 	body.rotation.y = yaw
 	body.velocity = Vector3.ZERO
 	speed = 0
+	bounce_velocity = Vector3.ZERO
+	bounce_cooldown = 0.0
+	boundary_message_timer = 0.0
+	gladys.update_motion(0, 0, false, false)
 	boundary_message = ""
 	checkpoint_index = 0
 	update_drive_camera(1.0)
@@ -293,6 +445,17 @@ func reset_spawn() -> void:
 		await restore_pedestrian()
 	initialized = true
 	update_hud()
+
+
+func update_daylight(at: Vector3) -> void:
+	# Both landings and the boat share the same adaptation at water level.
+	var nearest := Geometry3D.get_closest_point_to_segment(at, river.DOCKS[0], river.DOCKS[1])
+	var city := 0.0 if river.afloat else smoothstep(100.0, 260.0, at.distance_to(nearest))
+	var exposure := lerpf(0.50, 0.73 if cinematic else 0.78, city)
+	if daylight.tonemap_exposure != exposure:
+		daylight.tonemap_exposure = exposure
+		daylight.ambient_light_energy = lerpf(0.48, 0.68 if cinematic else 0.80, city)
+		daylight.fog_density = lerpf(0.00135, 0.0021 if cinematic else 0.0017, city)
 
 
 func _physics_process(delta: float) -> void:
@@ -304,12 +467,29 @@ func _physics_process(delta: float) -> void:
 	if story != null and story.opened:
 		update_hud()
 		return
+	if command_wheel != null and command_wheel.is_open:
+		update_hud()
+		return
+	update_daylight(walker.position if on_foot else body.position)
+	if not on_foot:
+		var near_river := river.shore_info(body.position)
+		if near_river.get("valid", false):
+			river.marker_want = true
+			river.marker.position = (near_river.launch_pos as Vector3) + Vector3.UP * 2.6
+			river.marker.pixel_size = 0.01
+			river.marker.text = "◆  JAMES RIVER  (E to exit · K to kayak)"
+		elif river.guiding:
+			river.guide_marker(body.position)
+		else:
+			river.marker_want = false
+	if on_foot and river.travel(self,delta):
+		return
 	if Input.is_action_just_pressed("retry"):
 		reset_spawn()
 		return
 	if Input.is_action_just_pressed("quality"):
 		sun.shadow_enabled = not sun.shadow_enabled
-		get_viewport().scaling_3d_scale = 1.0 if sun.shadow_enabled else 0.75
+		_update_render_scale()
 	if ambient != null:
 		var focus := walker.global_position if on_foot else body.global_position
 		ambient.update_population(delta, focus)
@@ -330,7 +510,18 @@ func _physics_process(delta: float) -> void:
 			if not permit.complete(PERMIT.Phase.KEEP if keep else PERMIT.Phase.CLOSE):
 				show_interaction("Could not save the pilot decision. Try again.")
 		var ahead := Vector3(sin(walk_yaw), 0, cos(walk_yaw))
+		var previous_feet := walker.position
 		walker.walk(delta, ahead)
+		var displacement := walker.position - previous_feet
+		movement_audio.walk(Vector2(displacement.x, displacement.z).length(), delta,
+			walker.is_on_floor() and not walker._rolling and not walker._climbing)
+		_puff_timer = maxf(0.0, _puff_timer - delta)
+		if walker.roll_dip > 0.15 and _puff_timer <= 0.0:
+			_puff_timer = 0.08
+			var r_vel := Vector3(randf_range(-0.6, 0.6), randf_range(0.5, 1.1), randf_range(-0.6, 0.6))
+			_spawn_puff(walker.global_position + Vector3(randf_range(-0.2, 0.2), 0.15, randf_range(-0.2, 0.2)), r_vel, Color(0.84, 0.79, 0.70, 0.45), 0.48, 0.42)
+		var passage := get_node_or_null("../VCUHealthCampus/CapitolPassage")
+		if passage: passage.cross_sill(walker)
 		survey_stream.set_focus(walker.global_position)
 		road_poll -= delta
 		if road_poll <= 0:
@@ -342,32 +533,47 @@ func _physics_process(delta: float) -> void:
 	if opening != null and opening.engine_blocked():
 		speed = 0
 		body.velocity = Vector3.ZERO
-		boundary_message = "Gladys needs a jump-start · E to step out"
+		gladys.update_motion(0,0,false,false)
+		boundary_message = "SUAV needs a jump-start · E to step out"
 		update_hud()
 		return
 	var gas := Input.get_action_strength("gas")
 	var brake := Input.get_action_strength("brake")
+	var rolling := games.mode == Games.Mode.ROLL
+	var coasting := rolling and games.launched
+	if coasting:
+		gas = 0.0
 	var accel := RECOVERY_ACCELERATION if recovery_remaining > 0.0 else ACCELERATION
 	recovery_remaining = maxf(0.0, recovery_remaining - delta)
-	if brake > 0:
+	bounce_cooldown = maxf(0.0, bounce_cooldown - delta)
+	if boundary_message_timer > 0.0:
+		boundary_message_timer = maxf(0.0, boundary_message_timer - delta)
+		if boundary_message_timer <= 0.0:
+			boundary_message = ""
+	var handbrake := Input.is_physical_key_pressed(KEY_SPACE) and absf(speed) > 1.5
+	if handbrake:
+		speed = move_toward(speed, 0.0, 5.5 * delta)
+	elif brake > 0:
 		speed = move_toward(speed, 0.0 if speed > 0.15 else -5.0, 10.0 * brake * delta)
+	elif coasting:
+		var normal := body.get_floor_normal() if body.is_on_floor() else Vector3.UP
+		speed = games.coast_speed(speed, normal, heading(), delta)
 	elif gas > 0:
 		speed = move_toward(speed, TOP_SPEED, accel * gas * delta)
+		if rolling:
+			speed = minf(speed, Games.LAUNCH)
 	else:
 		speed = move_toward(speed, 0, 3.0 * delta)
 	var steering := Input.get_axis("left", "right")
-	yaw -= steering * speed / WHEELBASE * tan(0.46) * delta
+	var steer_mult := 1.65 if handbrake else 1.0
+	yaw -= steering * steer_mult * speed / WHEELBASE * tan(0.46) * delta
 	body.rotation.y = yaw
 	var forward := heading()
-	var destination := body.position + forward * speed * delta
-	boundary_message = ""
-	# Hold at unfinished streets and while their collision is streaming in.
-	# Heights use the road layer, so an overpass cannot pull the truck off the street.
-	if not road_supports(destination, forward):
-		speed = 0
-		boundary_message = "End of prepared street · turn back or press R"
-	body.velocity.x = forward.x * speed
-	body.velocity.z = forward.z * speed
+	bounce_velocity = bounce_velocity.move_toward(Vector3.ZERO, 14.0 * delta)
+	var move_vel := forward * speed + bounce_velocity
+	var destination := body.position + move_vel * delta
+	body.velocity.x = move_vel.x
+	body.velocity.z = move_vel.z
 	if body.is_on_floor():
 		body.velocity.y = -1.0
 	else:
@@ -375,21 +581,129 @@ func _physics_process(delta: float) -> void:
 	var before := body.position
 	body.move_and_slide()
 	var travelled := Vector2(body.position.x - before.x, body.position.z - before.z).length()
-	distance_driven += travelled
+	_puff_timer = maxf(0.0, _puff_timer - delta)
+	if body.is_on_floor() and _puff_timer <= 0.0:
+		var do_drift := handbrake and absf(speed) > 4.0
+		var do_offroad := false
+		if not do_drift and absf(speed) > 6.5:
+			var rq := PhysicsRayQueryParameters3D.create(body.position + Vector3.UP * 0.8, body.position - Vector3.UP * 1.2, BASE_ROAD | METRO_ROAD)
+			do_offroad = get_world_3d().direct_space_state.intersect_ray(rq).is_empty()
+		if do_drift or do_offroad:
+			_puff_timer = 0.055 if do_drift else 0.09
+			var right_dir := Vector3(-forward.z, 0.0, forward.x)
+			var p_color := Color(0.84, 0.82, 0.78, 0.42) if do_drift else Color(0.72, 0.62, 0.48, 0.46)
+			for side: float in [-0.72, 0.72]:
+				var w_pos := body.position - forward * 1.35 + right_dir * side + Vector3.UP * 0.22
+				var w_vel := -forward * 1.6 + right_dir * side * randf_range(0.2, 0.7) + Vector3.UP * randf_range(0.45, 0.95)
+				_spawn_puff(w_pos, w_vel, p_color, 0.62 if do_drift else 0.56, 0.48)
+
 	var hit_wall := false
+	var broke_guardrail := false
+	var best_normal := Vector3.ZERO
+	var best_impact := 0.0
+	var now_ms := Time.get_ticks_msec()
 	for index: int in range(body.get_slide_collision_count()):
-		hit_wall = hit_wall or body.get_slide_collision(index).get_normal().y < 0.7
-	if hit_wall and travelled < absf(speed) * delta * 0.3:
-		speed = 0
-		boundary_message = "Obstruction · reverse to clear"
-	survey_stream.set_focus(body.global_position + forward * minf(absf(speed) * 2.0, 35.0))
+		var col := body.get_slide_collision(index)
+		var n := col.get_normal()
+		if n.y >= 0.7:
+			continue
+		# Skip low street curbs so the truck rolls smoothly onto sidewalks.
+		if col.get_position().y - body.position.y <= 0.30:
+			continue
+		var collider := col.get_collider() as Node
+		var wall_n := Vector3(n.x, 0.0, n.z)
+		if wall_n.length_squared() < 0.0001:
+			continue
+		wall_n = wall_n.normalized()
+		var vel_xz := Vector3(move_vel.x, 0.0, move_vel.z)
+		var impact := absf(vel_xz.dot(wall_n))
+		if collider != null and collider.is_in_group(&"breakable_guardrail"):
+			if bool(collider.get_meta(&"broken", false)):
+				continue
+			var hits_left := int(collider.get_meta(&"hits_left", GUARDRAIL_HITS))
+			var last_hit_ms := int(collider.get_meta(&"last_hit_ms", 0))
+			var should_break := impact >= GUARDRAIL_BREAK_SPEED
+			if not should_break and now_ms - last_hit_ms >= GUARDRAIL_HIT_COOLDOWN_MS:
+				hits_left -= 1
+				collider.set_meta(&"hits_left", hits_left)
+				collider.set_meta(&"last_hit_ms", now_ms)
+				should_break = hits_left <= 0
+			if should_break:
+				movement_audio.impact(impact)
+				collider.set_meta(&"broken", true)
+				if collider is CollisionObject3D:
+					(collider as CollisionObject3D).collision_layer = 0
+				for child: Node in collider.get_children():
+					if child is CollisionShape3D:
+						(child as CollisionShape3D).disabled = true
+				var vis := collider.get_node_or_null("Visual") as Node3D
+				if vis != null:
+					vis.visible = false
+				_spawn_guardrail_debris(collider as Node3D, forward * maxf(absf(speed), 10.0) + Vector3.UP * 4.2)
+				add_camera_shake(0.62)
+				speed *= 0.82
+				broke_guardrail = true
+				boundary_message = "Guardrail breached!"
+				boundary_message_timer = 1.6
+				continue
+			else:
+				boundary_message = "Guardrail cracked (%d left)" % hits_left
+				boundary_message_timer = 1.2
+		hit_wall = true
+		if impact > best_impact:
+			best_impact = impact
+			best_normal = wall_n
+	# A pair of almost coplanar decks can exhaust every slide on floor normals.
+	# Retry only the remaining sweep, keeping wall and ceiling collisions active.
+	if not hit_wall and not broke_guardrail and body.is_on_floor() and travelled < absf(speed) * delta * 0.3:
+		var lift := Vector3.UP * 0.08
+		var remaining := destination - body.position
+		remaining.y = 0
+		if not body.test_move(body.global_transform, lift):
+			body.move_and_collide(lift)
+			body.move_and_collide(remaining)
+			body.move_and_collide(-lift * 2.0)
+			travelled = Vector2(body.position.x - before.x, body.position.z - before.z).length()
+	var speed_ratio := clampf(absf(speed) / TOP_SPEED, 0.0, 1.0)
+	var target_roll := -steering * speed_ratio * (0.095 if handbrake else 0.055)
+	var target_pitch := -0.025 * gas if (gas > 0 and brake <= 0 and not handbrake) else (0.04 if (brake > 0 and speed > 1.0) else 0.0)
+	gladys.rotation.z = lerpf(gladys.rotation.z, target_roll, 1.0 - exp(-9.0 * delta))
+	gladys.rotation.x = lerpf(gladys.rotation.x, target_pitch, 1.0 - exp(-8.0 * delta))
+	gladys.update_motion(travelled * signf(speed), steering, (brake > 0 or handbrake) and speed >= 0, speed < 0)
+	_step_debris(delta)
+	distance_driven += travelled
+	games.tick(delta, body.position, speed, steering, brake > 0, handbrake, hit_wall or broke_guardrail)
+	movement_audio.drive(speed, gas, handbrake, body.is_on_floor())
+	if hit_wall and not broke_guardrail and bounce_cooldown <= 0.0 and best_normal != Vector3.ZERO:
+		var vel_xz := Vector3(move_vel.x, 0.0, move_vel.z)
+		var vn := vel_xz.dot(best_normal)
+		if vn < -0.5:
+			movement_audio.impact(-vn)
+			# Reflect velocity off the building, wall, or side rail with damping.
+			var restitution := 0.48
+			var reflected := vel_xz - (1.0 + restitution) * vn * best_normal
+			bounce_velocity = reflected * 0.85
+			speed = clampf(reflected.dot(forward), -8.0, TOP_SPEED)
+			add_camera_shake(clampf(absf(vn) / 18.0, 0.14, 0.55))
+			bounce_cooldown = 0.08
+		elif travelled < absf(speed) * delta * 0.3:
+			speed *= -0.35
+			add_camera_shake(0.18)
+			bounce_cooldown = 0.08
+	if body.position.y < -25.0:
+		reset_spawn()
+		return
+	survey_stream.set_focus(body.global_position + forward * minf(absf(speed) * 3.5, 95.0))
 	road_poll -= delta
 	if road_poll <= 0:
-		road_poll = 0.2
+		road_poll = 0.35
 		update_street(body.global_position)
 		update_checkpoints()
-	update_drive_camera(1.0 - exp(-7.0 * delta))
-	update_hud()
+	update_drive_camera(1.0 - exp(-14.0 * delta))
+	hud_poll -= delta
+	if hud_poll <= 0.0:
+		hud_poll = 0.1
+		update_hud()
 
 
 func restore_pedestrian() -> void:
@@ -403,7 +717,7 @@ func restore_pedestrian() -> void:
 	var space := get_world_3d().direct_space_state
 	var hit := space.intersect_ray(ray)
 	if hit.is_empty() or hit.normal.y < cos(walker.floor_max_angle):
-		show_save_message("Walkway unavailable. Recovered in Gladys.")
+		show_save_message("Walkway unavailable. Recovered in SUAV.")
 		return
 	at = hit.position + Vector3.UP * 0.025
 	var standing := PhysicsShapeQueryParameters3D.new()
@@ -411,7 +725,7 @@ func restore_pedestrian() -> void:
 	standing.collision_mask = WALK_MASK | TRUCK_LAYER
 	standing.transform = Transform3D(Basis.IDENTITY, at + Vector3.UP * walker.capsule.height * 0.5)
 	if not space.intersect_shape(standing, 1).is_empty():
-		show_save_message("Walkway blocked. Recovered in Gladys. Use a clear truck door.")
+		show_save_message("Walkway blocked. Recovered in SUAV. Use a clear truck door.")
 		return
 	on_foot = true
 	walk_yaw = yaw
@@ -434,12 +748,107 @@ func sync_cargo() -> void:
 	walker.set_parcel(campaign.data.opening.parcel or not campaign.data.tour.cargo.is_empty())
 
 
-func _process(_delta: float) -> void:
-	if save_notice != null:
-		save_notice.visible = Time.get_ticks_msec() < save_notice_until
+func _process(delta: float) -> void:
+	_step_puffs(delta)
+	if command_wheel != null:
+		command_wheel.step(delta)
+	if gps != null:
+		gps.step(delta)
+	if river != null:
+		river.step_marker_fade(delta)
+	if hud_canvas != null:
+		# Reading a dialogue or the map takes over the screen; the play HUD steps
+		# aside so overlapping boards never compete with the text.
+		var overlay: bool = (story != null and story.opened) or (tour != null and tour.map != null and tour.map.is_open)
+		hud_alpha = lerpf(hud_alpha, 0.0 if overlay else 1.0, 1.0 - exp(-16.0 * delta))
+		if overlay and hud_alpha <= 0.01:
+			hud_alpha = 0.0
+		hud_canvas.modulate.a = hud_alpha
+		if story != null and story.hint != null:
+			story.hint.modulate.a = hud_alpha
+		details_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE if overlay else Control.MOUSE_FILTER_STOP
+	if details_open and details_panel != null:
+		_fit_details_panel()
+	if save_plate != null:
+		var want_save := Time.get_ticks_msec() < save_notice_until
+		var save_rate := 9.0 if want_save else 4.5
+		save_notice_alpha = lerpf(save_notice_alpha, 1.0 if want_save else 0.0, 1.0 - exp(-save_rate * delta))
+		if save_notice_alpha <= 0.008 and not want_save:
+			save_notice_alpha = 0.0
+			save_plate.visible = false
+			save_notice.visible = false
+		else:
+			save_plate.visible = true
+			save_plate.modulate.a = save_notice_alpha
+			save_notice.visible = true
+	if interaction_hint != null:
+		var climb_hint := on_foot and (river == null or not river.afloat) and walker.can_climb
+		var timed_hint := interaction_time > 0.0 and not interaction_message.is_empty()
+		var want_hint := timed_hint or climb_hint
+		if timed_hint:
+			interaction_hint.text = interaction_message
+		elif climb_hint:
+			interaction_hint.text = walker.climb_label
+		var hint_rate := 10.0 if want_hint else 5.5
+		interaction_alpha = lerpf(interaction_alpha, 1.0 if want_hint else 0.0, 1.0 - exp(-hint_rate * delta))
+		var hint_plate: Control = interaction_plate if interaction_plate != null else interaction_hint
+		if interaction_alpha <= 0.008 and not want_hint:
+			interaction_alpha = 0.0
+			hint_plate.visible = false
+			interaction_hint.visible = false
+		else:
+			hint_plate.visible = true
+			hint_plate.modulate.a = interaction_alpha
+			interaction_hint.visible = true
+	if permit_objective != null:
+		var want_permit := not _last_permit_text.is_empty() and not _permit_in_details()
+		var permit_rate := 8.5 if want_permit else 5.0
+		permit_alpha = lerpf(permit_alpha, 1.0 if want_permit else 0.0, 1.0 - exp(-permit_rate * delta))
+		if permit_alpha <= 0.008 and not want_permit:
+			permit_alpha = 0.0
+			permit_objective.visible = false
+		else:
+			permit_objective.visible = true
+			permit_objective.modulate.a = permit_alpha
+		_refresh_objective_visibility()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_G, KEY_B]:
+		if not initialized or session_locked or on_foot or details_open or not games.visible:
+			return
+		if (story != null and story.opened) or (tour != null and tour.map != null and tour.map.is_open) or (command_wheel != null and command_wheel.is_open):
+			return
+		if opening != null and opening.engine_blocked():
+			return
+		games.toggle(Games.Mode.ROLL if event.physical_keycode == KEY_G else Games.Mode.COFFEE, speed, body.position)
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F4 and not event.alt_pressed:
+		movement_audio.toggle()
+		show_interaction("Movement sounds off" if movement_audio.muted else "Movement sounds on")
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
+		var overlay_open: bool = (story != null and story.opened) or (tour != null and tour.map != null and tour.map.is_open)
+		if not overlay_open and gps != null:
+			if gps.active_destination.is_empty() and tour != null and tour.map != null:
+				tour.map.open()
+				tour.map.select("GPS")
+			else:
+				gps.toggle_minimap()
+				show_interaction("GPS minimap on" if gps.minimap_visible else "GPS minimap off")
+			get_viewport().set_input_as_handled()
+			return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H:
+		var overlay_open: bool = (story != null and story.opened) or (tour != null and tour.map != null and tour.map.is_open)
+		if not overlay_open:
+			set_details_visible(not details_open)
+			get_viewport().set_input_as_handled()
+			return
+	if command_wheel != null and event is InputEventKey and command_wheel.handle_key(event):
+		get_viewport().set_input_as_handled()
+		return
 	if on_foot and event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 		walk_yaw = wrapf(walk_yaw - event.relative.x * 0.005, -PI, PI)
 
@@ -469,6 +878,7 @@ func interact_with_truck() -> bool:
 		speed = 0.0
 		body.velocity = Vector3.ZERO
 		on_foot = true
+		games.cancel()
 		interaction_time = 0.0
 		walk_yaw = yaw
 		walker.step_out(door, yaw)
@@ -511,22 +921,32 @@ func attach_hill_architecture(path: String, layer: Node) -> void:
 		detail.global_transform = Transform3D.IDENTITY
 
 
-func tone_school_lawn(_path: String, layer: Node) -> void:
+func dress_ground(_path: String, layer: Node) -> void:
 	var ground := layer.get_node_or_null("Ground") as MeshInstance3D
 	if ground == null or ground.mesh == null or ground.material_override != null:
 		return
 	var bounds := ground.global_transform * ground.get_aabb()
-	if not SCHOOL_LAWN_BOUNDS.intersects(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)):
-		return
+	var flat := Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)
+	var in_bank: bool = not franklin_bank.is_empty() and franklin_bank.bounds.intersects(flat)
+	var in_school := SCHOOL_LAWN_BOUNDS.intersects(flat)
 	var original := ground.get_active_material(0) as StandardMaterial3D
 	if original == null or original.albedo_texture == null:
 		return
 	var material := ShaderMaterial.new()
-	material.shader = SCHOOL_LAWN
+	material.shader = FRANKLIN_BANK if in_bank else SCHOOL_LAWN
 	material.set_shader_parameter("aerial", original.albedo_texture)
-	material.set_shader_parameter("lawn_xz", Vector4(SCHOOL_LAWN_BOUNDS.position.x, SCHOOL_LAWN_BOUNDS.position.y,
-		SCHOOL_LAWN_BOUNDS.end.x, SCHOOL_LAWN_BOUNDS.end.y))
+	if in_bank:
+		material.set_shader_parameter("bank_origin", franklin_bank.origin)
+		material.set_shader_parameter("bank_along", franklin_bank.along)
+		material.set_shader_parameter("bank_bounds", franklin_bank.extent)
+	elif in_school:
+		material.set_shader_parameter("lawn_xz", Vector4(SCHOOL_LAWN_BOUNDS.position.x, SCHOOL_LAWN_BOUNDS.position.y,
+			SCHOOL_LAWN_BOUNDS.end.x, SCHOOL_LAWN_BOUNDS.end.y))
 	ground.material_override = material
+
+
+func _sync_driver() -> void:
+	gladys.set_occupied(not walker.visible)
 
 
 func seat_driver() -> void:
@@ -542,20 +962,32 @@ func show_interaction(message: String) -> void:
 
 func update_walk_camera() -> void:
 	var ahead := Vector3(sin(walk_yaw), 0, cos(walk_yaw))
-	var aim := walker.global_position + Vector3.UP * 1.40
-	var desired := aim - ahead * 3.25 + Vector3.UP * 1.15
+	var dip: float = walker.roll_dip
+	var aim := walker.global_position + Vector3.UP * (1.40 - dip * 0.48)
+	var desired := aim - ahead * 3.25 + Vector3.UP * (1.15 - dip * 0.30)
 	var view := PhysicsRayQueryParameters3D.create(aim, desired, WALK_MASK | TRUCK_LAYER)
 	var hit := get_world_3d().direct_space_state.intersect_ray(view)
 	if not hit.is_empty():
 		desired = hit.position.move_toward(aim, 0.18)
+	var flat_speed := Vector2(walker.velocity.x, walker.velocity.z).length()
+	var target_fov := (72.5 if flat_speed > walker.MAX_SPEED + 0.5 else 67.0) + dip * 3.5
+	camera.fov = lerpf(camera.fov, target_fov, 0.16 if dip > 0.01 else 0.12)
 	camera.look_at_from_position(desired, aim)
 
 
-func road_height(at: Vector3) -> float:
-	var from := Vector3(at.x, 150, at.z)
-	var to := Vector3(at.x, -50, at.z)
-	var query := PhysicsRayQueryParameters3D.create(
-		from, to, ROAD_MASK)
+func road_height(at: Vector3, local_only := false) -> float:
+	var from := at + Vector3.UP * 1.2 if local_only else Vector3(at.x, 150, at.z)
+	var to := at - Vector3.UP * 1.2 if local_only else Vector3(at.x, -50, at.z)
+	# Checkpoints use the original street below elevated interchanges.
+	if not local_only:
+		var base := road_ray_height(from, to, BASE_ROAD)
+		if is_finite(base):
+			return base
+	return road_ray_height(from, to, ROAD_MASK if local_only else METRO_ROAD)
+
+
+func road_ray_height(from: Vector3, to: Vector3, mask: int) -> float:
+	var query := PhysicsRayQueryParameters3D.create(from, to, mask)
 	var space := get_world_3d().direct_space_state
 	var hit := space.intersect_ray(query)
 	if not hit.is_empty():
@@ -575,7 +1007,8 @@ func road_supports(at: Vector3, forward: Vector3) -> bool:
 	var right := Vector3(-forward.z, 0, forward.x)
 	for along: float in [-1.35, 1.35]:
 		for side: float in [-0.72, 0.72]:
-			var ground := road_height(at + forward * along + right * side)
+			var probe := at + forward * along + right * side
+			var ground := road_ray_height(probe + Vector3.UP * 1.2, probe - Vector3.UP * 1.2, SUPPORT_MASK)
 			if not is_finite(ground) or absf(ground - body.position.y) > 1.2:
 				return false
 	return true
@@ -594,6 +1027,9 @@ func update_street(location: Vector3) -> void:
 		if gap < best:
 			best = gap
 			last_road = edge.name
+	var metro := get_parent().get_node_or_null("TargetAreaRoads")
+	if metro != null:
+		last_road = metro.nearest_street(location, best, last_road)
 
 
 func update_checkpoints() -> void:
@@ -606,101 +1042,471 @@ func update_checkpoints() -> void:
 			completed_laps += 1
 
 
+func _spawn_guardrail_debris(source: Node3D, base_vel: Vector3) -> void:
+	if source == null:
+		return
+	var color: Color = source.get_meta(&"debris_color", Color("9d9990"))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.85
+	for i: int in range(2):
+		var chunk := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.45, 0.35, 1.35 if i == 0 else 0.95)
+		mesh.material = mat
+		chunk.mesh = mesh
+		chunk.global_transform = source.global_transform
+		chunk.position += Vector3(0.3 * (i - 0.5), 0.35, 0.4 * (i - 0.5))
+		add_child(chunk)
+		var vel := base_vel + Vector3((i * 2 - 1) * 2.2, 2.5 + i * 1.4, (i - 0.5) * 1.8)
+		var spin := Vector3(3.2 * (i * 2 - 1), 4.5, -2.8)
+		_debris.append({"node": chunk, "vel": vel, "spin": spin, "life": 1.8})
+
+
+func _step_debris(delta: float) -> void:
+	for i: int in range(_debris.size() - 1, -1, -1):
+		var item: Dictionary = _debris[i]
+		var life := float(item["life"]) - delta
+		var node := item["node"] as Node3D
+		if life <= 0.0 or node == null:
+			if node != null:
+				node.queue_free()
+			_debris.remove_at(i)
+			continue
+		var vel: Vector3 = item["vel"]
+		vel.y -= 18.0 * delta
+		node.position += vel * delta
+		node.rotation += (item["spin"] as Vector3) * delta
+		item["vel"] = vel
+		item["life"] = life
+
+
+func _spawn_puff(at: Vector3, vel: Vector3, color: Color, start_scale: float, life: float) -> void:
+	if _puffs.size() >= 28:
+		return
+	if _puff_mesh == null:
+		_puff_mesh = SphereMesh.new()
+		_puff_mesh.radius = 0.25
+		_puff_mesh.height = 0.50
+		_puff_mesh.radial_segments = 6
+		_puff_mesh.rings = 4
+	var node := MeshInstance3D.new()
+	node.mesh = _puff_mesh
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+	node.material_override = mat
+	node.position = at
+	node.scale = Vector3.ONE * start_scale
+	add_child(node)
+	_puffs.append({"node": node, "mat": mat, "vel": vel, "life": life, "max_life": life, "start_scale": start_scale, "base_alpha": color.a})
+
+
+func _step_puffs(delta: float) -> void:
+	for i: int in range(_puffs.size() - 1, -1, -1):
+		var p: Dictionary = _puffs[i]
+		var life := float(p["life"]) - delta
+		var node := p["node"] as MeshInstance3D
+		if life <= 0.0 or node == null:
+			if node != null:
+				node.queue_free()
+			_puffs.remove_at(i)
+			continue
+		var t := 1.0 - life / float(p["max_life"])
+		var vel: Vector3 = p["vel"]
+		vel = vel.lerp(Vector3(0.0, 0.45, 0.0), 1.0 - exp(-2.8 * delta))
+		node.position += vel * delta
+		node.scale = Vector3.ONE * lerpf(float(p["start_scale"]), float(p["start_scale"]) * 2.4, t)
+		var mat := p["mat"] as StandardMaterial3D
+		var c := mat.albedo_color
+		c.a = float(p["base_alpha"]) * (1.0 - t)
+		mat.albedo_color = c
+		p["vel"] = vel
+		p["life"] = life
+
+
+func add_camera_shake(amount: float) -> void:
+	camera_shake = maxf(camera_shake, clampf(amount, 0.0, 1.0))
+
+
 func update_drive_camera(weight: float) -> void:
-	var forward := heading()
-	var target := body.position - forward * 8.0 + Vector3.UP * 4.4
-	camera.position = camera.position.lerp(target, weight)
-	camera.look_at(body.position + forward * 9.0 + Vector3.UP * 2.0)
+	if weight >= 1.0:
+		camera_yaw = yaw
+		camera_shake = 0.0
+	else:
+		camera_yaw = lerp_angle(camera_yaw, yaw, weight)
+	var cam_forward := Vector3(sin(camera_yaw), 0.0, cos(camera_yaw))
+	var pivot := body.position + Vector3.UP * 1.65
+	var target := body.position - cam_forward * 8.0 + Vector3.UP * 4.4
+	if get_world_3d() != null:
+		var cam_ray := PhysicsRayQueryParameters3D.create(pivot, target, SUPPORT_MASK, [body.get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(cam_ray)
+		if not hit.is_empty():
+			target = hit.position.move_toward(pivot, 0.35)
+	var pos_weight := 1.0 if weight >= 1.0 else minf(weight * 1.4, 1.0)
+	camera.position = camera.position.lerp(target, pos_weight)
+	var look_dir := cam_forward.lerp(heading(), 0.35).normalized()
+	camera.look_at(body.position + look_dir * 9.0 + Vector3.UP * 2.0)
+	if camera_shake > 0.001 and weight < 1.0:
+		_shake_time += 0.016
+		var mag := camera_shake * camera_shake * 0.42
+		camera.position += Vector3(
+			sin(_shake_time * 53.0) * mag,
+			cos(_shake_time * 67.0) * mag * 0.75,
+			sin(_shake_time * 41.0) * mag * 0.5
+		)
+		camera_shake = maxf(0.0, camera_shake - 0.055)
+	var speed_t := clampf(absf(speed) / TOP_SPEED, 0.0, 1.0)
+	var target_fov := lerpf(67.0, 75.0, smoothstep(0.08, 1.0, speed_t))
+	camera.fov = target_fov if weight >= 1.0 else lerpf(camera.fov, target_fov, minf(weight * 0.6, 1.0))
 
 
 func build_hud(attribution: String) -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var hud := Control.new()
-	layer.add_child(hud)
-	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var panel := PanelContainer.new()
-	panel.position = Vector2(22, 22)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.045, 0.085, 0.10, 0.94)
-	style.border_color = Color("dcb071")
-	style.border_width_top = 2
-	style.set_corner_radius_all(6)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 12
-	style.content_margin_bottom = 13
-	panel.add_theme_stylebox_override("panel", style)
-	hud.add_child(panel)
+	hud_layer = CanvasLayer.new()
+	add_child(hud_layer)
+	hud_canvas = Control.new()
+	hud_canvas.name = "HudCanvas"
+	hud_layer.add_child(hud_canvas)
+	hud_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	# Top-left wayfinding board: where you are, then only live objectives.
+	hud_top = PanelContainer.new()
+	hud_top.name = "WayfindingBoard"
+	HUD_STYLE.shade(hud_canvas, Control.PRESET_TOP_LEFT, Vector2(540, 198))
+	speed_shade = HUD_STYLE.shade(hud_canvas, Control.PRESET_TOP_RIGHT, Vector2(210, 140))
+	hud_top.add_theme_stylebox_override("panel", HUD_STYLE.box(Color.TRANSPARENT))
+	hud_top.position = Vector2(HUD_MARGIN, HUD_TOP)
+	hud_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_canvas.add_child(hud_top)
 	var rows := VBoxContainer.new()
-	panel.add_child(rows)
-	location_label = make_label("BICHMOND  /  SHOCKOE BOTTOM", 13, Color("dbb983"))
+	rows.add_theme_constant_override("separation", 1)
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_top.add_child(rows)
+	location_label = HUD_STYLE.label("", HUD_STYLE.body_bold(), 13, Color("abe0d5"))
 	rows.add_child(location_label)
-	rows.add_child(make_label("The Pilot", 28, Color("f5f0e5")))
-	status = make_label("Loading local streets…", 16, Color("f5f0e5"))
+	status = HUD_STYLE.label("Loading local streets…", HUD_STYLE.display(), 29, Color.WHITE)
+	status.custom_minimum_size.x = HUD_OBJECTIVE_WIDTH
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(status)
-	rows.add_child(make_label("Ren Marlowe · Utopia Pilot Program", 14, Color("c7d5d8")))
-	program_status = make_label("", 13, Color("c7d5d8"))
-	rows.add_child(program_status)
-	opening_status = make_label("", 13, Color("c7d5d8"))
+	objective_gap = Control.new()
+	objective_gap.custom_minimum_size.y = 3
+	rows.add_child(objective_gap)
+	opening_status = HUD_STYLE.label("", HUD_STYLE.body_bold(), 17, Color("ffda88"))
+	opening_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	opening_status.custom_minimum_size.x = HUD_OBJECTIVE_WIDTH
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(opening_status)
-	tour_status = make_label("", 13, Color("e2c48d"))
+	tour_status = HUD_STYLE.label("", HUD_STYLE.body_bold(), 17, Color("ffda88"))
+	tour_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tour_status.custom_minimum_size.x = HUD_OBJECTIVE_WIDTH
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(tour_status)
-	save_notice = make_label("", 15, Color("fff4d9"))
-	save_notice.position = Vector2(24, 575)
-	save_notice.size = Vector2(1000, 48)
-	save_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	save_notice.add_theme_color_override("font_outline_color", Color("10262a"))
-	save_notice.add_theme_constant_override("outline_size", 5)
-	hud.add_child(save_notice)
-	permit_objective = make_label("", 15, Color("e2c48d"))
+	permit_objective = HUD_STYLE.label("", HUD_STYLE.body(), 15, HUD_STYLE.CREAM_SOFT)
+	permit_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	permit_objective.custom_minimum_size.x = HUD_OBJECTIVE_WIDTH
+	permit_objective.modulate.a = 0.0
+	permit_objective.visible = false
 	rows.add_child(permit_objective)
-	speedometer = make_label("", 19, Color("f5f0e5"))
-	hud.add_child(speedometer)
-	speedometer.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	speedometer.offset_left = -290
-	speedometer.offset_right = -24
-	speedometer.offset_top = 24
+
+	# Top-right speed plate: one compact readout, hides as a single unit.
+	for line in [location_label, status, opening_status, tour_status, permit_objective]:
+		HUD_STYLE.floating(line)
+	speedometer = HUD_STYLE.label("", HUD_STYLE.display(), 36, Color.WHITE)
+	HUD_STYLE.floating(speedometer)
+	speedometer.name = "SpeedReadout"
+	speedometer.add_theme_stylebox_override("normal", HUD_STYLE.box(Color.TRANSPARENT))
 	speedometer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	controls = make_label("", 16, Color("f5f0e5"))
-	hud.add_child(controls)
-	controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	controls.offset_left = -440
-	controls.offset_right = 440
-	controls.offset_top = -52
-	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var credit := make_label(attribution, 10, Color("bacbcd"))
-	hud.add_child(credit)
-	credit.position = Vector2(22, 686)
-	credit.clip_text = true
-	credit.size.x = 1220
+	speedometer.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	speedometer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_canvas.add_child(speedometer)
+	games = Games.new()
+	hud_canvas.add_child(games)
+	speedometer.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	speedometer.offset_left = -HUD_MARGIN - 160.0
+	speedometer.offset_right = -HUD_MARGIN
+	speedometer.offset_top = HUD_TOP
+	speedometer.offset_bottom = HUD_TOP + 46.0
+
+	# Ephemeral save/error notice: small charcoal ticket at top centre.
+	save_wrap = CenterContainer.new()
+	save_wrap.name = "SaveWrap"
+	save_wrap.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	save_wrap.offset_left = 0
+	save_wrap.offset_right = 0
+	save_wrap.offset_top = HUD_TOP
+	save_wrap.offset_bottom = HUD_TOP + 58.0
+	save_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_canvas.add_child(save_wrap)
+	save_plate = PanelContainer.new()
+	save_plate.name = "SavePlate"
+	save_plate.add_theme_stylebox_override("panel", HUD_STYLE.accent_box(HUD_STYLE.PANEL, HUD_STYLE.TEAL_LIGHT, 3, 0, 0, 0, 13, 14, 6, 7))
+	save_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	save_plate.modulate.a = 0.0
+	save_plate.visible = false
+	save_wrap.add_child(save_plate)
+	save_notice = HUD_STYLE.label("", HUD_STYLE.body_bold(), 15, HUD_STYLE.CREAM)
+	save_notice.name = "SaveNotice"
+	save_notice.visible = false
+	save_plate.add_child(save_notice)
+
+	# Contextual interaction prompt: amber wayfinding plate above the bottom rail.
+	interaction_wrap = CenterContainer.new()
+	interaction_wrap.name = "InteractionWrap"
+	interaction_wrap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	interaction_wrap.offset_left = 0
+	interaction_wrap.offset_right = 0
+	interaction_wrap.offset_top = -108.0
+	interaction_wrap.offset_bottom = -70.0
+	interaction_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_canvas.add_child(interaction_wrap)
+	interaction_plate = PanelContainer.new()
+	interaction_plate.name = "InteractionPlate"
+	interaction_plate.add_theme_stylebox_override("panel", HUD_STYLE.box(HUD_STYLE.AMBER, 14, 14, 6, 7))
+	interaction_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	interaction_plate.modulate.a = 0.0
+	interaction_plate.visible = false
+	interaction_wrap.add_child(interaction_plate)
+	interaction_hint = HUD_STYLE.label("", HUD_STYLE.display(), 19, HUD_STYLE.INK)
+	interaction_hint.name = "InteractionHint"
+	interaction_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	interaction_hint.visible = false
+	interaction_plate.add_child(interaction_hint)
+
+	# Bottom-right disclosure for secondary programme information.
+	details_hint = HUD_STYLE.label("H  DETAILS", HUD_STYLE.sign(), 15, HUD_STYLE.CREAM_SOFT)
+	details_hint.name = "DetailsHint"
+	details_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	details_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	HUD_STYLE.outlined(details_hint, 4)
+	details_hint.mouse_filter = Control.MOUSE_FILTER_STOP
+	details_hint.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	details_hint.gui_input.connect(_on_details_hint_input)
+	hud_canvas.add_child(details_hint)
+	details_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	details_hint.offset_left = -108.0
+	details_hint.offset_right = -18.0
+	details_hint.offset_top = -44.0
+	details_hint.offset_bottom = -14.0
+
+	# Collapsible secondary panel: programme ledger, controls and full credits.
+	details_panel = PanelContainer.new()
+	details_panel.name = "DetailsPanel"
+	details_panel.add_theme_stylebox_override("panel", HUD_STYLE.accent_box(HUD_STYLE.PANEL, HUD_STYLE.AMBER, 0, 0, 3, 0, 14, 14, 11, 12))
+	details_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	details_panel.visible = false
+	hud_canvas.add_child(details_panel)
+	details_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	details_panel.offset_left = -HUD_MARGIN - HUD_DETAILS_WIDTH
+	details_panel.offset_right = -HUD_MARGIN
+	details_panel.offset_top = 96.0
+	details_panel.offset_bottom = 96.0 + 40.0
+	var detail_rows := VBoxContainer.new()
+	detail_rows.add_theme_constant_override("separation", 5)
+	details_panel.add_child(detail_rows)
+	detail_rows.add_child(HUD_STYLE.label("The Pilot", HUD_STYLE.display(), 25, HUD_STYLE.CREAM))
+	var credit_width := HUD_DETAILS_WIDTH - 28.0
+	detail_rows.add_child(HUD_STYLE.label("WILSON WHITE · UTOPIA PILOT PROGRAM", HUD_STYLE.body_bold(), 11, HUD_STYLE.TEAL_LIGHT))
+	detail_rows.add_child(HUD_STYLE.rule())
+	program_status = HUD_STYLE.label("", HUD_STYLE.body(), 14, HUD_STYLE.CREAM_SOFT)
+	program_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	program_status.custom_minimum_size.x = credit_width
+	detail_rows.add_child(program_status)
+	telemetry_label = HUD_STYLE.label("", HUD_STYLE.sign(), 13, HUD_STYLE.CREAM_MUTED)
+	detail_rows.add_child(telemetry_label)
+	detail_rows.add_child(HUD_STYLE.rule())
+	detail_rows.add_child(HUD_STYLE.label("CONTROLS", HUD_STYLE.body_bold(), 11, HUD_STYLE.CREAM_MUTED))
+	controls = HUD_STYLE.label("", HUD_STYLE.body(), 13, HUD_STYLE.CREAM_SOFT)
+	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	controls.custom_minimum_size.x = credit_width
+	controls.visible = false
+	detail_rows.add_child(controls)
+	detail_rows.add_child(HUD_STYLE.label("CREDITS", HUD_STYLE.body_bold(), 11, HUD_STYLE.CREAM_MUTED))
+	var credit_text := attribution.replace("\u00c2\u00a9", "\u00a9").replace("Ac OpenStreetMap", "© OpenStreetMap").replace("c OpenStreetMap", "© OpenStreetMap")
+	credit = HUD_STYLE.label(credit_text, HUD_STYLE.body(), 11, HUD_STYLE.CREAM_MUTED)
+	credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	credit.custom_minimum_size.x = credit_width
+	detail_rows.add_child(credit)
+
+	# Always-visible source line kept short; full notice lives in Details.
+	credit_short = HUD_STYLE.label("Map data © OpenStreetMap contributors · USGS 3DEP · USDA NAIP", HUD_STYLE.body(), 11, HUD_STYLE.CREAM_SOFT)
+	credit_short.name = "CreditShort"
+	credit_short.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	credit_short.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	credit_short.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	HUD_STYLE.outlined(credit_short, 3, Color(0.04, 0.055, 0.05, 0.82))
+	hud_canvas.add_child(credit_short)
+	credit_short.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	credit_short.offset_left = 0
+	credit_short.offset_right = 0
+	credit_short.offset_top = -32.0
+	credit_short.offset_bottom = -12.0
+
+	command_wheel = COMMAND_WHEEL.new()
+	command_wheel.action_triggered.connect(_on_command_wheel_action)
+	hud_canvas.add_child(command_wheel)
 	update_hud()
+
+
+func _on_details_hint_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		set_details_visible(not details_open)
+
+
+func set_details_visible(open: bool) -> void:
+	details_open = open
+	if games != null:
+		games.visible = not open and not on_foot and not (opening != null and opening.engine_blocked())
+	if details_panel != null:
+		details_panel.visible = open
+	if controls != null:
+		controls.visible = open
+	if details_hint != null:
+		details_hint.text = "H  CLOSE" if open else "H  DETAILS"
+	if open:
+		_fit_details_panel()
+
+
+func _fit_details_panel() -> void:
+	if details_panel == null:
+		return
+	details_panel.offset_left = -HUD_MARGIN - HUD_DETAILS_WIDTH
+	details_panel.offset_right = -HUD_MARGIN
+	var needed := maxf(44.0, details_panel.get_combined_minimum_size().y)
+	details_panel.offset_bottom = details_panel.offset_top + needed
+
+
+func _fit_speedometer() -> void:
+	if speedometer == null:
+		return
+	var plate_width := maxf(116.0, speedometer.get_combined_minimum_size().x + 2.0)
+	speedometer.offset_left = -HUD_MARGIN - plate_width
+	speedometer.offset_right = -HUD_MARGIN
+
+
+func _permit_in_details() -> bool:
+	return permit.phase == PERMIT.Phase.OFFERED and _last_permit_text.begins_with("Permit desk") and (not opening_status.text.is_empty() or not tour_status.text.is_empty())
+
+
+func _refresh_objective_visibility() -> void:
+	if opening_status == null:
+		return
+	var show_opening := not opening_status.text.is_empty()
+	opening_status.visible = show_opening and tour_status.text.is_empty()
+	var show_tour := not tour_status.text.is_empty()
+	tour_status.visible = show_tour
+	var show_permit := permit_objective != null and permit_objective.visible
+	if objective_gap != null:
+		objective_gap.visible = show_opening or show_tour or show_permit
+
+
+
+
+func _sync_command_wheel() -> void:
+	if command_wheel == null:
+		return
+	var gfx_label := "Shadows: On" if (sun != null and sun.shadow_enabled) else "Shadows: Off"
+	if river != null and river.afloat:
+		command_wheel.set_mode(
+			"KAYAKING",
+			{"label": "Land Kayak", "key": "K", "action": &"kayak", "enabled": true},
+			{"label": "Return Launch", "key": "R", "action": &"reset", "enabled": true},
+			{"label": "Return Launch", "key": "R", "action": &"reset", "enabled": true},
+			{"label": gfx_label, "key": "F2", "action": &"quality", "enabled": true}
+		)
+	elif on_foot:
+		var near_shore := river != null and bool(river.shore_info(walker.position).get("valid", false))
+		command_wheel.set_mode(
+			"ON FOOT",
+			{"label": "Enter Truck", "key": "E", "action": &"interact", "enabled": true},
+			{"label": "Launch Kayak" if near_shore else "River Beacon", "key": "K", "action": &"kayak", "enabled": true},
+			{"label": "Reset Position", "key": "R", "action": &"reset", "enabled": true},
+			{"label": gfx_label, "key": "F2", "action": &"quality", "enabled": true}
+		)
+	else:
+		var stopped := absf(speed) <= 0.1 and body.is_on_floor()
+		command_wheel.set_mode(
+			"DRIVING",
+			{"label": "Exit Truck" if stopped else "Stop to Exit", "key": "E", "action": &"interact", "enabled": true},
+			{"label": "River Beacon", "key": "K", "action": &"kayak", "enabled": true},
+			{"label": "Reset Truck", "key": "R", "action": &"reset", "enabled": true},
+			{"label": gfx_label, "key": "F2", "action": &"quality", "enabled": true}
+		)
+
+
+func _on_command_wheel_action(action_id: StringName) -> void:
+	match action_id:
+		&"interact":
+			if on_foot and permit.accepts_at(walker.global_position, STREET_MASK | TRUCK_LAYER):
+				permit.phase = PERMIT.Phase.ISSUED
+				show_interaction("Keep deliveries here, or close the bay for walking space.")
+			else:
+				interact_with_truck()
+			update_hud()
+		&"kayak":
+			if on_foot:
+				var ev := InputEventAction.new()
+				ev.action = &"kayak"
+				ev.pressed = true
+				Input.parse_input_event(ev)
+				var rel := InputEventAction.new()
+				rel.action = &"kayak"
+				rel.pressed = false
+				Input.parse_input_event(rel)
+			elif river != null:
+				river.guiding = not river.guiding
+				show_interaction("River beacon on" if river.guiding else "River beacon off")
+			update_hud()
+		&"reset":
+			if river != null and river.afloat:
+				river.leave_water(self, river.stop, river.return_pos, river.return_yaw, river.stop == 0)
+			else:
+				reset_spawn()
+			update_hud()
+		&"quality":
+			sun.shadow_enabled = not sun.shadow_enabled
+			_update_render_scale()
+			update_hud()
 
 
 func update_hud() -> void:
 	if status == null:
 		return
 	var district := "Church Hill" if opening != null and opening.in_district() else "Shockoe Bottom"
-	location_label.text = "BICHMOND  /  " + district.to_upper()
+	location_label.text = district.to_upper()
 	program_status.text = campaign.summary(district)
-	opening_status.text = opening.guidance() if opening != null else ""
+	opening_status.text = opening.guidance().trim_prefix("J  ").replace("Day One route to Wilma", "Wilma") if opening != null else ""
 	tour_status.text = tour.guidance() if tour != null and (campaign.data.seen.has("opening_debrief") or not campaign.data.hearing.is_empty()) else ""
 	if campaign.data.seen.has("opening_debrief") and not tour_status.text.is_empty() \
 			and campaign.data.tour.districts[campaign.data.tour.active].stage != "none":
 		opening_status.text = "Day One complete · Franklin field office available"
-	if interaction_time > 0.0:
-		status.text = interaction_message
-	elif on_foot:
-		status.text = "On foot · %s" % last_road
-	else:
-		status.text = boundary_message if not boundary_message.is_empty() else "%s · %d / 4 corners · %d loops" % [last_road, checkpoint_index, completed_laps]
+	if interaction_time > 0.0 and interaction_hint != null:
+		interaction_hint.text = interaction_message
+	status.text = boundary_message if not boundary_message.is_empty() else last_road
 	var player_at := walker.global_position if on_foot else body.global_position
-	permit_objective.text = permit.objective(player_at, on_foot)
-	permit_objective.visible = not permit_objective.text.is_empty()
-	var pace := "On foot" if on_foot else "%s · %d mph" % ["Gladys" if campaign.data.seen.has("birdie") else "Truck", roundi(absf(speed) * 2.23694)]
-	speedometer.text = "%s · %d FPS%s" % [pace, Engine.get_frames_per_second(), " · Low" if sun != null and not sun.shadow_enabled else ""]
-	controls.text = ("WASD / arrows  Walk    Right drag  Look    E  Enter truck    R  Reset    F2  Graphics" if on_foot
-		else "WASD / arrows  Drive    S  Brake / reverse    E  Exit when stopped    R  Reset    F2  Graphics")
-
-
+	_last_permit_text = permit.objective(player_at, on_foot)
+	if not _last_permit_text.is_empty():
+		permit_objective.text = _last_permit_text
+	gladys.set_named(campaign.data.seen.has("birdie"))
+	var running := on_foot and walker.is_running
+	var pace := ("On foot · Running" if running else "On foot") if on_foot else "%s · %d mph" % ["SUAV" if campaign.data.seen.has("birdie") else "Truck", roundi(absf(speed) * 2.23694)]
+	games.visible = not on_foot and not details_open and not (opening != null and opening.engine_blocked())
+	speedometer.visible = not on_foot
+	speed_shade.visible = not on_foot
+	speedometer.text = "%d mph" % roundi(absf(speed) * 2.23694)
+	program_status.text += "\n%s   ·   %d / 4 corners   ·   %d loops" % [pace, checkpoint_index, completed_laps]
+	if not tour_status.text.is_empty() and not opening_status.text.is_empty():
+		program_status.text += "\n" + opening_status.text
+	if _permit_in_details():
+		program_status.text += "\n" + _last_permit_text
+	if telemetry_label != null:
+		telemetry_label.text = "%d FPS · Shadows %s%s" % [Engine.get_frames_per_second(),
+			"on" if sun != null and sun.shadow_enabled else "off", " · Laptop mode" if laptop_mode else ""]
+	controls.text = ("WASD / arrows  Walk    Shift  Run    Space  Jump    Right drag  Look    E  Enter truck    R  Reset    K  Kayak" if on_foot
+		else "WASD / arrows  Drive    Space  Drift    S  Brake / reverse    E  Exit    R  Reset    F2  Graphics    Tab  Commands    G  Hill Roll    B  Coffee Run")
+	controls.text += "\nJ  Journal    M  Map    N  GPS    F4  Sound    F6  Facades    F10  Menu"
+	_fit_speedometer()
+	_refresh_objective_visibility()
+	_sync_command_wheel()

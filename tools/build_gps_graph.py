@@ -1,0 +1,249 @@
+"""Build a compact indexed GPS routing graph from FreeDrive.network, metro_drive.json, and OSM tags.
+
+Avoids loading the 15+ MB raw GIS geojson at runtime by pre-indexing nodes,
+directed car/foot permissions, freeway flags, and street names into a compact
+integer-indexed graph under godot/station_trial/assets/rva_gis/pilot/rva_gps_graph.json.
+"""
+
+from collections import deque
+import hashlib
+import json
+import math
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from atomic_output import write_json
+from pilot_street_graph import permitted_directions
+
+SCENE_PATH = ROOT / "godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn"
+METRO_PATH = ROOT / "data/metro_drive.json"
+RAW_ROADS_PATH = ROOT / "outputs/rva_gis_metro_expansion/rva_roads.geojson"
+OUT_PATH = ROOT / "godot/station_trial/assets/rva_gis/pilot/rva_gps_graph.json"
+
+FLAG_CAR_FWD = 1
+FLAG_CAR_BWD = 2
+FLAG_FOOT_FWD = 4
+FLAG_FOOT_BWD = 8
+FLAG_FREEWAY = 16
+
+
+def _extract_scene_network(scene_path: Path) -> tuple[dict, str]:
+    txt = scene_path.read_text(encoding="utf-8")
+    sha_marker = 'metadata/source_manifest_sha256 = "'
+    sha_start = txt.find(sha_marker)
+    manifest_sha = ""
+    if sha_start >= 0:
+        sha_start += len(sha_marker)
+        sha_end = txt.find('"', sha_start)
+        if sha_end > sha_start:
+            manifest_sha = txt[sha_start:sha_end]
+    start = txt.find("network = {")
+    if start < 0:
+        raise ValueError("Could not find network = { in " + str(scene_path))
+    end = txt.find("\n[node ", start)
+    if end < 0:
+        end = len(txt)
+    return json.loads(txt[start + len("network = "):end].strip()), manifest_sha
+
+
+def _quant_key(x: float, z: float) -> tuple[int, int]:
+    return (round(x * 10.0), round(z * 10.0))
+
+
+def build_graph() -> dict:
+    base_net, manifest_sha = _extract_scene_network(SCENE_PATH)
+    metro_bytes = METRO_PATH.read_bytes()
+    metro = json.loads(metro_bytes.decode("utf-8"))
+    raw_ways = {}
+    if RAW_ROADS_PATH.exists():
+        raw_geojson = json.loads(RAW_ROADS_PATH.read_text(encoding="utf-8"))
+        for feat in raw_geojson.get("features", []):
+            props = feat.get("properties", {})
+            if "osm_id" in props:
+                raw_ways[int(props["osm_id"])] = props
+
+    nodes: list[list[float]] = []
+    id_to_idx: dict[str, int] = {}
+    pos_to_idx: dict[tuple[int, int], int] = {}
+    street_to_idx: dict[str, int] = {}
+    streets: list[str] = []
+
+    def get_street_idx(name: str) -> int:
+        clean = (name or "").strip() or "Unnamed street"
+        idx = street_to_idx.get(clean)
+        if idx is None:
+            idx = len(streets)
+            streets.append(clean)
+            street_to_idx[clean] = idx
+        return idx
+
+    def add_node(x: float, z: float, node_id: str | None = None) -> int:
+        if node_id is not None and node_id in id_to_idx:
+            return id_to_idx[node_id]
+        qk = _quant_key(x, z)
+        if qk in pos_to_idx:
+            idx = pos_to_idx[qk]
+            if node_id is not None:
+                id_to_idx[node_id] = idx
+            return idx
+        idx = len(nodes)
+        nodes.append([round(x, 2), round(z, 2)])
+        pos_to_idx[qk] = idx
+        if node_id is not None:
+            id_to_idx[node_id] = idx
+        return idx
+
+    edges: list[list] = []
+    seen_pairs: set[tuple[int, int, int]] = set()
+
+    # 1. Add all core FreeDrive.network nodes & edges first.
+    for n in base_net["nodes"]:
+        add_node(float(n["xz"][0]), float(n["xz"][1]), str(n["id"]))
+
+    for e in base_net["edges"]:
+        u = id_to_idx[str(e["a"])]
+        v = id_to_idx[str(e["b"])]
+        if u == v:
+            continue
+        way_id = int(float(e.get("way", 0)))
+        raw_props = raw_ways.get(way_id)
+        flags = 0
+        if e.get("forward", True):
+            flags |= FLAG_CAR_FWD | FLAG_FOOT_FWD
+        if e.get("backward", True):
+            flags |= FLAG_CAR_BWD | FLAG_FOOT_BWD
+        if raw_props:
+            tags = raw_props.get("tags", {})
+            if tags.get("highway") in ("motorway", "motorway_link"):
+                flags |= FLAG_FREEWAY
+                flags &= ~(FLAG_FOOT_FWD | FLAG_FOOT_BWD)
+        length = math.hypot(nodes[v][0] - nodes[u][0], nodes[v][1] - nodes[u][1])
+        if length < 0.05:
+            continue
+        s_idx = get_street_idx(e.get("name", ""))
+        pair_key = (min(u, v), max(u, v), way_id)
+        seen_pairs.add(pair_key)
+        edges.append([u, v, round(length, 2), flags, s_idx, way_id])
+
+    # 2. Add expanded metro_drive.json ways, preserving OSM one-way & vehicle tags.
+    for w in metro.get("ways", []):
+        way_id = int(w["id"])
+        hw = str(w.get("hw", "residential"))
+        is_freeway = bool(w.get("freeway", False)) or hw in ("motorway", "motorway_link")
+        raw_props = raw_ways.get(way_id)
+        if raw_props:
+            tags = raw_props.get("tags", {})
+            fwd_modes, bwd_modes = permitted_directions(tags)
+            flags = 0
+            if "car" in fwd_modes:
+                flags |= FLAG_CAR_FWD
+            if "car" in bwd_modes:
+                flags |= FLAG_CAR_BWD
+            if "foot" in fwd_modes:
+                flags |= FLAG_FOOT_FWD
+            if "foot" in bwd_modes:
+                flags |= FLAG_FOOT_BWD
+        else:
+            flags = FLAG_CAR_FWD | FLAG_CAR_BWD
+            if not is_freeway:
+                flags |= FLAG_FOOT_FWD | FLAG_FOOT_BWD
+        if is_freeway:
+            flags |= FLAG_FREEWAY
+            flags &= ~(FLAG_FOOT_FWD | FLAG_FOOT_BWD)
+        if flags == 0:
+            continue
+
+        name = str(w.get("name") or w.get("ref") or "")
+        if not name and is_freeway:
+            name = "I-95"
+        s_idx = get_street_idx(name)
+        pts = w.get("pts", [])
+        if len(pts) < 2:
+            continue
+        prev_idx = add_node(float(pts[0][0]), float(pts[0][2]))
+        for pt in pts[1:]:
+            cur_idx = add_node(float(pt[0]), float(pt[2]))
+            if cur_idx == prev_idx:
+                continue
+            length = math.hypot(nodes[cur_idx][0] - nodes[prev_idx][0], nodes[cur_idx][1] - nodes[prev_idx][1])
+            if length < 0.05:
+                continue
+            pair_key = (min(prev_idx, cur_idx), max(prev_idx, cur_idx), way_id)
+            if pair_key not in seen_pairs:
+                seen_pairs.add(pair_key)
+                edges.append([prev_idx, cur_idx, round(length, 2), flags, s_idx, way_id])
+            prev_idx = cur_idx
+
+    spawn_xz = base_net.get("spawn_xz", [-154.0, -169.0])
+
+    # Prune isolated perimeter fragments unreachable from the main Richmond component
+    adj_undir: list[list[int]] = [[] for _ in range(len(nodes))]
+    for u, v, _, flags, _, _ in edges:
+        if flags != 0:
+            adj_undir[u].append(v)
+            adj_undir[v].append(u)
+    start_idx = min(range(len(nodes)), key=lambda i: (nodes[i][0] - float(spawn_xz[0])) ** 2 + (nodes[i][1] - float(spawn_xz[1])) ** 2)
+    reachable_main: set[int] = {start_idx}
+    q = deque([start_idx])
+    while q:
+        cur = q.popleft()
+        for nxt in adj_undir[cur]:
+            if nxt not in reachable_main:
+                reachable_main.add(nxt)
+                q.append(nxt)
+    if len(reachable_main) < len(nodes):
+        remap: dict[int, int] = {}
+        new_nodes: list[list[float]] = []
+        for old_i in sorted(reachable_main):
+            remap[old_i] = len(new_nodes)
+            new_nodes.append(nodes[old_i])
+        new_edges: list[list] = []
+        for u, v, l, f, s_idx, w_id in edges:
+            if u in remap and v in remap:
+                new_edges.append([remap[u], remap[v], l, f, s_idx, w_id])
+        nodes = new_nodes
+        edges = new_edges
+
+    gen_hasher = hashlib.sha256()
+    gen_hasher.update(manifest_sha.encode("utf-8"))
+    gen_hasher.update(metro_bytes)
+    gen_hasher.update(json.dumps(base_net, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+    generation_hash = gen_hasher.hexdigest()
+
+    destinations = [
+        {"id": "shockoe_station", "name": "Main Street Station", "neighborhood": "Shockoe Bottom", "xz": [round(float(spawn_xz[0]), 2), round(float(spawn_xz[1]), 2)]},
+        {"id": "shockoe_bottom", "name": "Shockoe Bottom · East Main", "neighborhood": "Shockoe Bottom", "xz": [-615.9, -230.6]},
+        {"id": "franklin_office", "name": "Franklin Field Office", "neighborhood": "Shockoe Bottom", "xz": [-305.7, -138.1]},
+        {"id": "church_hill_wilma", "name": "Church Hill · East Grace & 22nd", "neighborhood": "Church Hill", "xz": [-198.0, -206.0]},
+        {"id": "church_hill_n26", "name": "Church Hill · North 26th St", "neighborhood": "Church Hill", "xz": [862.0, -623.65]},
+        {"id": "church_hill_n28", "name": "Church Hill · North 28th St", "neighborhood": "Church Hill", "xz": [1292.94, -838.31]},
+        {"id": "jefferson_park", "name": "Jefferson Park", "neighborhood": "Church Hill", "xz": [-82.71, -471.76]},
+        {"id": "libby_hill", "name": "Libby Hill", "neighborhood": "Church Hill", "xz": [294.0, 391.0]},
+        {"id": "downtown_broad", "name": "Downtown · East Broad St", "neighborhood": "Downtown", "xz": [-1054.0, -1058.0]},
+        {"id": "broad_i95", "name": "Broad St · I-95 Interchange", "neighborhood": "Downtown", "xz": [-630.0, -708.0]},
+        {"id": "james_river_ramp", "name": "James River · Boat Ramp", "neighborhood": "Riverfront", "xz": [-1000.0, -35.0]},
+        {"id": "belle_isle_quarry", "name": "Belle Isle · Quarry Spring (Foot)", "neighborhood": "James River", "xz": [-3117.34, 253.17]},
+    ]
+
+    return {
+        "schema": "rva-gps-graph/1",
+        "scene_manifest_sha256": manifest_sha,
+        "generation_hash": generation_hash,
+        "streets": streets,
+        "nodes": nodes,
+        "edges": edges,
+        "destinations": destinations,
+    }
+
+
+def main() -> None:
+    graph = build_graph()
+    write_json(OUT_PATH, graph)
+    print(f"Wrote {OUT_PATH}: {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, {len(graph['streets'])} streets, {OUT_PATH.stat().st_size} bytes")
+
+
+if __name__ == "__main__":
+    main()
