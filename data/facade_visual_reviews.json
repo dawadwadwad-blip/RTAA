@@ -1,0 +1,23 @@
+{
+  "schema": "rva-facade-visual-review/1",
+  "date": "2026-11-26",
+  "reviews": {
+    "w746447813_2": {
+      "identity": "Source perspective crop shows the same red brick house, three window rows, white cornice and white entrance porch.",
+      "allow_single_view": true,
+      "allow_metric_height_clip": true,
+      "allow_hybrid_visual_height": true,
+      "model_family": "three_bay_portico",
+      "remaining_issues": "Vehicle and pedestrian obstruction at the foot. Lower 2.2 metres are excluded. Dimensions are photographic estimates, not a survey.",
+      "source_texture_sha256": "74199db1598ed75b23973ded9c4785ee2e512d64591788e3e5d589c9a8e64d4a"
+    },
+    "w207771778_7": {
+      "identity": "Source crop and rectified image show the same red brick commercial facade with pale structural bands and dark windows.",
+      "allow_single_view": true,
+      "allow_metric_height_clip": false,
+      "allow_hybrid_visual_height": false,
+      "remaining_issues": "Other views disagree. Use the selected view only and retain its limitations. A thin pole needs exclusion.",
+      "source_texture_sha256": "68de476517df9b96dd52e2d16fd29828f1db81bd0c513e83ee686196e58cfaa7"
+    }
+  }
+}

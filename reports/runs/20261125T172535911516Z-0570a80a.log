@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.8626 - Compatibility - Using Device: Intel - Intel(R) Arc(TM) 140V GPU (16GB)
+
+Drive progress: 322 m, North 18th Street, corner 1
+Drive progress: 648 m, East Grace Street, corner 2
+Drive progress: 973 m, North 21st Street, corner 3
+PASS: cold {"completed_laps":1,"frame_trace":"cold.csv","frames":11819,"frames_over_100_ms":[{"elapsed_ms":4210.212,"frame":238,"ms":167.255,"pending_cells":0,"street":"East Main Street","xz_m":[-327.155395507813,1.30642473697662]},{"elapsed_ms":29669.844,"frame":1759,"ms":127.346,"pending_cells":0,"street":"East Main Street","xz_m":[-436.648742675781,-86.7601623535156]}],"graphics_mode":"Normal","label":"cold","loop_distance_m":1070.21,"median_ms":16.666,"p95_ms":17.032,"render_scale_3d":1.0,"simulated_seconds":197.67,"wall_seconds":197.63}
+Drive progress: 322 m, North 18th Street, corner 1
+Drive progress: 648 m, East Grace Street, corner 2
+Drive progress: 973 m, North 21st Street, corner 3
+PASS: warm {"completed_laps":1,"frame_trace":"warm.csv","frames":11839,"frames_over_100_ms":[],"graphics_mode":"Normal","label":"warm","loop_distance_m":1070.31,"median_ms":16.668,"p95_ms":17.024,"render_scale_3d":1.0,"simulated_seconds":197.68,"wall_seconds":197.67}
+Drive progress: 322 m, North 18th Street, corner 1
+Drive progress: 648 m, East Grace Street, corner 2
+Drive progress: 972 m, North 21st Street, corner 3
+PASS: warm-low {"completed_laps":1,"frame_trace":"warm-low.csv","frames":11819,"frames_over_100_ms":[{"elapsed_ms":27377.126,"frame":1633,"ms":160.426,"pending_cells":0,"street":"East Main Street","xz_m":[-427.121978759766,-79.0945892333984]}],"graphics_mode":"Low","label":"warm-low","loop_distance_m":1069.96,"median_ms":16.667,"p95_ms":17.031,"render_scale_3d":0.75,"simulated_seconds":197.63,"wall_seconds":197.5}

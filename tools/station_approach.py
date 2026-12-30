@@ -51,38 +51,58 @@ class Drape:
         step_e, step_n = self.surface.spacing
         rows, cols = self.surface.elevations.shape
         xmin, ymin, xmax, ymax = polygon.bounds
-        for r in range(max(0, math.floor((north - ymax) / step_n)), min(rows - 1, math.ceil((north - ymin) / step_n))):
-            y = north - r * step_n
-            for c in range(max(0, math.floor((xmin - west) / step_e)), min(cols - 1, math.ceil((xmax - west) / step_e))):
-                x = west + c * step_e
-                nw, sw, se, ne = (x, y), (x, y - step_n), (x + step_e, y - step_n), (x + step_e, y)
-                for corners in ((nw, sw, se), (nw, se, ne)):
-                    piece = shapely.intersection(polygon, Polygon(corners), grid_size=0.0001)
-                    if piece.area < 1e-8:
-                        continue
-                    for triangle in shapely.get_parts(shapely.constrained_delaunay_triangles(piece)):
-                        ring = shapely.orient_polygons(triangle).exterior.coords
-                        points = list(ring)[:-1]
-                        if len(set(points)) != 3:
-                            continue
-                        for point in points:
-                            if point not in vertices:
-                                clearance = height(*point)
-                                self.min_clearance = min(self.min_clearance, clearance)
-                                z = self.surface.height(*point) + clearance
-                                vertices[point] = self.obj.vertex((*point, z)), z
-                        self.obj.face(tuple(vertices[pt][0] for pt in points))
-                        self.triangles += 1
-                        x_mid, y_mid = (sum(axis) / 3 for axis in zip(*points))
-                        z_mid = sum(vertices[pt][1] for pt in points) / 3
-                        error = z_mid - self.surface.height(x_mid, y_mid) - height(x_mid, y_mid)
-                        self.max_interpolation_error = max(self.max_interpolation_error, abs(error))
-                        if sealed:
-                            for a, b in zip(points, points[1:] + points[:1]):
-                                if (b, a) in edges:
-                                    del edges[b, a]
-                                else:
-                                    edges[a, b] = None
+        r0 = max(0, math.floor((north - ymax) / step_n))
+        r1 = min(rows - 1, math.ceil((north - ymin) / step_n))
+        c0 = max(0, math.floor((xmin - west) / step_e))
+        c1 = min(cols - 1, math.ceil((xmax - west) / step_e))
+        if r1 <= r0 or c1 <= c0:
+            return
+        # Intersect the overlay with every terrain-grid triangle in one array call.
+        rr, cc = np.meshgrid(np.arange(r0, r1, dtype=float), np.arange(c0, c1, dtype=float), indexing="ij")
+        x = west + cc.ravel() * step_e
+        y = north - rr.ravel() * step_n
+        nw = np.column_stack((x, y))
+        grid_pieces = shapely.intersection(polygon, shapely.polygons(np.stack((
+            np.stack((nw, np.column_stack((x, y - step_n)), np.column_stack((x + step_e, y - step_n))), axis=1),
+            np.stack((nw, np.column_stack((x + step_e, y - step_n)), np.column_stack((x + step_e, y))), axis=1),
+        ), axis=0).reshape(-1, 3, 2)), grid_size=0.0001)
+        grid_pieces = grid_pieces[shapely.area(grid_pieces) >= 1e-8]
+        if len(grid_pieces) == 0:
+            return
+        triangles = shapely.get_parts(shapely.constrained_delaunay_triangles(grid_pieces))
+        triangles = shapely.orient_polygons(triangles)
+        counts = shapely.get_num_coordinates(triangles)
+        if np.any(counts != 4):
+            triangles = triangles[counts == 4]
+        coords = shapely.get_coordinates(triangles).reshape(-1, 4, 2)[:, :3, :]
+        unique, inverse = np.unique(coords.reshape(-1, 2), axis=0, return_inverse=True)
+        z_values = self.surface.heights(unique[:, 0], unique[:, 1])
+        for i in range(len(unique)):
+            clearance = height(float(unique[i, 0]), float(unique[i, 1]))
+            self.min_clearance = min(self.min_clearance, clearance)
+            z_values[i] += clearance
+            vertices[(float(unique[i, 0]), float(unique[i, 1]))] = (self.obj.vertex((float(unique[i, 0]), float(unique[i, 1]), float(z_values[i]))), float(z_values[i]))
+        index = inverse.reshape(-1, 3)
+        lookup = {(float(unique[i, 0]), float(unique[i, 1])): i for i in range(len(unique))}
+        for i in range(len(index)):
+            ia, ib, ic = int(index[i, 0]), int(index[i, 1]), int(index[i, 2])
+            if ia == ib or ib == ic or ia == ic:
+                continue
+            points = ((float(unique[ia, 0]), float(unique[ia, 1])), (float(unique[ib, 0]), float(unique[ib, 1])),
+                      (float(unique[ic, 0]), float(unique[ic, 1])))
+            self.obj.face(tuple(vertices[pt][0] for pt in points))
+            self.triangles += 1
+            x_mid = (points[0][0] + points[1][0] + points[2][0]) / 3
+            y_mid = (points[0][1] + points[1][1] + points[2][1]) / 3
+            z_mid = (vertices[points[0]][1] + vertices[points[1]][1] + vertices[points[2]][1]) / 3
+            error = z_mid - self.surface.height(x_mid, y_mid) - height(x_mid, y_mid)
+            self.max_interpolation_error = max(self.max_interpolation_error, abs(error))
+            if sealed:
+                for a, b in zip(points, points[1:] + points[:1]):
+                    if (b, a) in edges:
+                        del edges[b, a]
+                    else:
+                        edges[a, b] = None
         if sealed:
             # Close raised vertical edges down into the terrain. There are no exposed undersides.
             bottom = {}

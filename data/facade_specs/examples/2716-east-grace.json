@@ -1,0 +1,284 @@
+{
+  "schema_version": "rva-facade/1",
+  "facade_id": "osm/way/751156346/ring/0/edge/2",
+  "building_id": "osm/way/751156346",
+  "address": "2716 East Grace Street",
+  "frame": {
+    "value": {
+      "world_frame_id": "rva-gis:825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
+      "axis_convention": "X-east/Y-up/Z-south",
+      "span_m": 6.19103,
+      "origin_x_m": 386.55056,
+      "origin_z_m": 250.82223,
+      "right_x": 0.78100462,
+      "right_z": 0.62452524,
+      "outward_x": -0.62452524,
+      "outward_z": 0.78100462
+    },
+    "source": "map",
+    "conf": 0.92,
+    "evidence": [
+      {
+        "source_id": "site",
+        "locator": "GIS footprint edge 2; use this snapshot and outward basis"
+      }
+    ]
+  },
+  "ground": {
+    "value": [
+      {
+        "u_m": 0,
+        "z_m": 49.688
+      },
+      {
+        "u_m": 6.19103,
+        "z_m": 49.494
+      }
+    ],
+    "source": "dem",
+    "conf": 0.82,
+    "evidence": [
+      {
+        "source_id": "ground",
+        "locator": "Local render-world elevations from sampled DEM at the two registered endpoints"
+      }
+    ]
+  },
+  "roof": {
+    "value": null,
+    "source": "unknown",
+    "conf": 0,
+    "evidence": [
+      {
+        "source_id": "street",
+        "locator": "Unseen returns prevent specifying the complete roof from this view"
+      }
+    ]
+  },
+  "finish": {
+    "value": {
+      "material": "painted_brick",
+      "color_srgb": "#b9a78c"
+    },
+    "source": "observed",
+    "conf": 0.65,
+    "evidence": [
+      {
+        "source_id": "street",
+        "locator": "Street-visible masonry appearance; swatch is an estimated base color"
+      }
+    ]
+  },
+  "openings": {
+    "window-01": {
+      "value": {
+        "kind": "window",
+        "left_u_m": 0.743,
+        "width_m": 1.176,
+        "sill_z_m": 53.1,
+        "height_m": 1.754,
+        "head": "pointed"
+      },
+      "source": "inferred",
+      "conf": 0.58,
+      "evidence": [
+        {
+          "source_id": "street",
+          "locator": "Dimensions adapted from the reviewed facade's photo layout in local metres"
+        }
+      ]
+    },
+    "window-02": {
+      "value": {
+        "kind": "window",
+        "left_u_m": 1.062,
+        "width_m": 0.539,
+        "sill_z_m": 55.514,
+        "height_m": 0.544,
+        "head": "pointed"
+      },
+      "source": "inferred",
+      "conf": 0.58,
+      "evidence": [
+        {
+          "source_id": "street",
+          "locator": "Dimensions adapted from the reviewed facade's photo layout in local metres"
+        }
+      ]
+    },
+    "door-01": {
+      "value": {
+        "kind": "door",
+        "left_u_m": 1.195,
+        "width_m": 0.805,
+        "sill_z_m": 50.055,
+        "height_m": 2.233,
+        "head": "flat"
+      },
+      "source": "inferred",
+      "conf": 0.58,
+      "evidence": [
+        {
+          "source_id": "street",
+          "locator": "Dimensions adapted from the reviewed facade's photo layout in local metres"
+        }
+      ]
+    },
+    "window-03": {
+      "value": {
+        "kind": "window",
+        "left_u_m": 0.532,
+        "width_m": 0.322,
+        "sill_z_m": 50.41,
+        "height_m": 1.595,
+        "head": "flat"
+      },
+      "source": "inferred",
+      "conf": 0.58,
+      "evidence": [
+        {
+          "source_id": "street",
+          "locator": "Dimensions adapted from the reviewed facade's photo layout in local metres"
+        }
+      ]
+    }
+  },
+  "porches": {
+    "front": {
+      "value": {
+        "left_u_m": 0.155,
+        "width_m": 5.974,
+        "depth_m": 1.22,
+        "deck_z_m": 49.864
+      },
+      "source": "inferred",
+      "conf": 0.58,
+      "evidence": [
+        {
+          "source_id": "street",
+          "locator": "The street view supports a projecting porch or portico; depth and deck estimate need a field check"
+        }
+      ]
+    }
+  },
+  "stairs": {
+    "to-door-01": {
+      "value": {
+        "porch_id": "front",
+        "door_id": "door-01",
+        "center_u_m": 1.598,
+        "width_m": 1.05,
+        "porch_edge_outward_m": 1.22,
+        "upper_z_m": 49.864,
+        "lower_z_m": 49.584,
+        "riser_count": 3,
+        "tread_depth_m": 0.27
+      },
+      "source": "inferred",
+      "conf": 0.42,
+      "evidence": [
+        {
+          "source_id": "street",
+          "locator": "Visible entry stair; outside toe is an estimate and needs a separate sidewalk sample"
+        }
+      ]
+    }
+  },
+  "cornices": {},
+  "bays": {
+    "right": {
+      "value": {
+        "shape": "rounded",
+        "left_u_m": 2.55,
+        "width_m": 3.06,
+        "projection_m": 0.79,
+        "bottom_z_m": 50.134,
+        "top_z_m": 55.444,
+        "cap": "bell"
+      },
+      "source": "inferred",
+      "conf": 0.58,
+      "evidence": [
+        {
+          "source_id": "street",
+          "locator": "Expanded photo shows a rounded two-story bay with a bell-shaped shingle cap"
+        }
+      ]
+    }
+  },
+  "foundation": {
+    "value": null,
+    "source": "unknown",
+    "conf": 0,
+    "evidence": [
+      {
+        "source_id": "street",
+        "locator": "Foundation top and joints are partly hidden, with no documented full profile"
+      }
+    ]
+  },
+  "locked_fields": [
+    "/frame",
+    "/ground"
+  ],
+  "sources": {
+    "site": {
+      "kind": "map",
+      "reference": "outputs/rva_gis/rva_buildings.geojson",
+      "capture_date": null,
+      "license_refs": [
+        "map-facts"
+      ]
+    },
+    "ground": {
+      "kind": "dem",
+      "reference": "outputs/rva_gis/rva_gis_manifest.json",
+      "capture_date": null,
+      "license_refs": [
+        "dem-facts"
+      ]
+    },
+    "street": {
+      "kind": "photo",
+      "reference": "https://www.mapillary.com/app/?pKey=779755441337745",
+      "capture_date": "2025-09-01",
+      "license_refs": [
+        "photo-reference",
+        "photo-facts",
+        "photo-textures"
+      ]
+    }
+  },
+  "licenses": {
+    "map-facts": {
+      "applies_to": "structural_facts",
+      "reference": "GIS snapshot and OpenStreetMap provenance in manifest",
+      "status": "review_required",
+      "attribution": "OpenStreetMap contributors"
+    },
+    "dem-facts": {
+      "applies_to": "structural_facts",
+      "reference": "Verify exact source DEM attribution against the GIS manifest",
+      "status": "review_required",
+      "attribution": "Retain the source attribution from the GIS snapshot"
+    },
+    "photo-reference": {
+      "applies_to": "raw_pixels",
+      "reference": "Mapillary image provenance record",
+      "status": "review_required",
+      "attribution": "Mapillary / mhpob / 2025-09-01; mhpob / 2025-09-01"
+    },
+    "photo-facts": {
+      "applies_to": "structural_facts",
+      "reference": "Per-element observations taken from the credited image",
+      "status": "review_required",
+      "attribution": "Mapillary / mhpob / 2025-09-01; mhpob / 2025-09-01"
+    },
+    "photo-textures": {
+      "applies_to": "derived_texture",
+      "reference": "No photo texture used in this draft",
+      "status": "restricted",
+      "attribution": "Mapillary / mhpob / 2025-09-01; mhpob / 2025-09-01"
+    }
+  }
+}

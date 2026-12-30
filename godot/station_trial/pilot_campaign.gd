@@ -262,6 +262,17 @@ func act(id: String) -> bool:
 			next.month += 1
 			if int(next.month) % 3 == 0:
 				next.waivers = 2
+		"advance_milestone":
+			# P5-02 milestone-gated calendar advance; preserves manual act("month") rehearsal.
+			var ms := TOUR.calendar_milestone(data)
+			event = "milestone_%s" % ms.id
+			if not ms.ready or data.month >= 11:
+				error = "Complete ratification and both post-covenant return visits before advancing the milestone month."
+				return false
+			next.month += 1
+			if int(next.month) % 3 == 0:
+				next.waivers = 2
+			next.tour.ledger.append({"month": next.month, "text": "Post-covenant return milestone"})
 		"reporter":
 			event = "reporter_%d" % data.month
 			if data.scandal < 10:

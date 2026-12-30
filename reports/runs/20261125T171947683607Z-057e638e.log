@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Spawn: (-310.9035, 16.26275, 10.62345) heading=(-0.779811, 0.0, -0.626015) supported=true
+PASS: 407 independent road probes match the saved terrain; all city layers are local.
+PASS: Franklin crossing driven both ways with 770 four-wheel support checks.
+PASS: Passed the parked sedan with 0.63 m clearance.
+PASS: Franklin to northbound 19th and Grace drove 258.79 m.
+PASS: Grace to southbound 20th and Main drove 336.33 m.
+Drive progress: 322 m, North 18th Street, corner 1
+Drive progress: 648 m, East Grace Street, corner 2
+Drive progress: 973 m, North 21st Street, corner 3
+PASS: {"completed_laps":1,"facade_wall_probes":19,"franklin_crossing_four_wheel_checks":770,"franklin_crossing_passes":2,"franklin_marking_setback_m":3.0,"franklin_sidewalk_lanterns":2,"franklin_sidewalk_trees":5,"interior_drives":[{"distance_m":258.79,"finished_xz_m":[-270.251922607422,-265.3046875],"name":"Franklin to northbound 19th and Grace","sampled_clearance_m":2.14,"wheel_checks":2975},{"distance_m":336.33,"finished_xz_m":[-419.252471923828,-72.7820281982422],"name":"Grace to southbound 20th and Main","sampled_clearance_m":2.14,"wheel_checks":3796}],"local_pbr_materials":4,"loop_distance_m":1070.34,"offline_local_assets":true,"parked_sedan_curb_gap_m":0.22,"parked_sedan_passing_clearance_m":0.63,"passed":true,"quality_and_reset":true,"retired_layers":78,"road_probes":407,"scene":"res://assets/rva_gis/pilot/richmond_free_drive.tscn","simulated_seconds":197.7,"starting_lane_drive":true,"street_facades":8,"swept_collision_and_reverse":true}

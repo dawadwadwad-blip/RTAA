@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "fixture": true,
+  "label": "SYNTHETIC TEST FIXTURE — three booked segments on a two-junction block. Not the pilot street graph.",
+  "segments": [
+    {"id": "seg_main_east_1", "junction": "j_main_17th", "state": "normal"},
+    {"id": "seg_main_east_2", "junction": "j_main_18th", "state": "normal"},
+    {"id": "seg_slave_trail", "junction": "j_main_17th", "state": "bike_lane"}
+  ]
+}

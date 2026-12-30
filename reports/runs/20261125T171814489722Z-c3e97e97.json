@@ -1,0 +1,32 @@
+{
+  "blocker": "       [2] ticks (res://tools/verify_free_drive.gd:17)",
+  "changed_files": [
+    "DEV_STATE.md",
+    "reports/runs/20261125T171814489722Z-c3e97e97.json",
+    "reports/runs/20261125T171814489722Z-c3e97e97.log"
+  ],
+  "checks": [
+    "PASS: 407 independent road probes match the saved terrain; all city layers are local."
+  ],
+  "command": [
+    "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RTAA-EastMain/../.tools/godot-4.7.2/Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--fixed-fps",
+    "60",
+    "--path",
+    "godot/station_trial",
+    "--log-file",
+    "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\outputs\\realism-review\\S2-25-to-34-20261125-121008639\\drive-source.log",
+    "--script",
+    "res://tools/verify_free_drive.gd"
+  ],
+  "exit_code": 1,
+  "finished_at": "2026-11-25T17:18:20+00:00",
+  "inputs": {},
+  "log": "reports/runs/20261125T171814489722Z-c3e97e97.log",
+  "next_action": "Review reports/runs/20261125T171814489722Z-c3e97e97.log and retry C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RTAA-EastMain/../.tools/godot-4.7.2/Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path godot/station_trial --log-file 'C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\outputs\\realism-review\\S2-25-to-34-20261125-121008639\\drive-source.log' --script res://tools/verify_free_drive.gd.",
+  "run_id": "20261125T171814489722Z-c3e97e97",
+  "started_at": "2026-11-25T17:18:14+00:00",
+  "status": "FAILED",
+  "task": "S2-34"
+}

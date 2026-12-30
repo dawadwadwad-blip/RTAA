@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Spawn: (-310.9035, 16.26275, 10.62345) heading=(-0.779811, 0.0, -0.626015) supported=true
+PASS: 407 independent road probes match the saved terrain; all city layers are local.
+ERROR: Could not drive past the Franklin parked sedan with enough clearance.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] fail (res://tools/verify_free_drive.gd:467)
+       [1] drive_franklin_crossing (res://tools/verify_free_drive.gd:273)
+       [2] ticks (res://tools/verify_free_drive.gd:17)

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "mission_id": "M04",
+  "title": "Survey Stakes",
+  "act": "I",
+  "district": "Church Hill",
+  "campaign_ref": {
+    "mission_id": "M04",
+    "design_district": "Church Hill",
+    "note": "The Albanico Review Board hires Mara to mark occupied stoops; the Mortar Circle offers more to swap the contractor's stakes on a timer."
+  },
+  "verb": "swap",
+  "offered_methods": ["Kind", "Hard"],
+  "depends_on": ["M01", "M13"],
+  "location": {
+    "street": "authored survey block",
+    "neighbourhood": "Church Hill",
+    "landmark": "two occupied stoops",
+    "note": "Site distances follow the local graybox stoop zones (10.5 m and 19.8 m). Site radii and the block work zone are provisional until the authored block replaces the practice rig."
+  },
+  "zone": {
+    "id": "church_hill_survey_block",
+    "center_along_m": 15.0,
+    "center_lateral_m": 0.0,
+    "radius_m": 10.0,
+    "degraded_radius_m": 6.0,
+    "requires_vest": true,
+    "requires_cones": false
+  },
+  "objectives": [
+    {"id": "mark_stoop_a", "kind": "mark_site", "site": "stoop_a"},
+    {"id": "mark_stoop_b", "kind": "mark_site", "site": "stoop_b"}
+  ],
+  "verb_config": {
+    "interact_speed_mps": 1.0,
+    "hard_time_limit_s": 40.0,
+    "sites": [
+      {"id": "stoop_a", "along_m": 10.5, "lateral_m": 0.0, "radius_m": 2.0},
+      {"id": "stoop_b", "along_m": 19.8, "lateral_m": 0.0, "radius_m": 2.0}
+    ]
+  },
+  "tuning_status": "outcome_values_unauthored",
+  "outcomes": null,
+  "sources": [
+    {"kind": "local_file", "ref": "docs/RVA_Mission_Beats.md"},
+    {"kind": "local_file", "ref": "docs/RVA_Church_Hill_Slice.md"},
+    {"kind": "local_file", "ref": "Plugins/RVACivic/Source/RVACivic/Public/ChurchHillJobProgress.h"},
+    {"kind": "local_file", "ref": "Plugins/RVACivic/Source/RVACivic/Public/ChurchHillJobGraybox.h"},
+    {"kind": "local_file", "ref": "tools/build_church_hill_playtest.py"}
+  ]
+}

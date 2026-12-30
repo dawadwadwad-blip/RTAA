@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 590" font-family="Segoe UI, sans-serif" fill="#153346">
+<title>North 21st Street parking and frontage checks</title>
+<rect width="1060" height="590" fill="#f0eee7"/>
+<text x="36" y="52" font-size="30" font-weight="bold">North 21st Street</text>
+<text x="36" y="83" font-size="16">Archived mobility checks  /  X right, −Z up  /  10 px per metre</text>
+<g transform="translate(36 107)">
+<rect width="482" height="388" rx="12" fill="white"/>
+<text x="24" y="39" font-weight="bold" font-size="21">Stop 0</text>
+<text x="454" y="39" text-anchor="end" fill="#99401c">Lower nominal value*</text>
+<polyline points="269.70375061035014,241.54971313476477 261.36375427246037,226.6388244628949 210.29624938965014,92.45028686523494" stroke="#455f72" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
+<circle cx="269.70375061035014" cy="241.54971313476477" r="6" fill="#2866a1"/>
+<circle cx="261.36375427246037" cy="226.6388244628949" r="6" fill="#b24b22"/>
+<circle cx="210.29624938965014" cy="92.45028686523494" r="6" fill="#157767"/>
+<text x="24" y="301">Exit to frontage</text><text x="454" y="301" text-anchor="end">14.36 m</text>
+<text x="24" y="332">Rise</text><text x="454" y="332" text-anchor="end">0.28 m</text>
+<text x="24" y="363">Nominal clearance</text><text x="454" y="363" text-anchor="end">0.72 m</text>
+</g>
+<g transform="translate(542 107)">
+<rect width="482" height="388" rx="12" fill="white"/>
+<text x="24" y="39" font-weight="bold" font-size="21">Stop 1</text>
+<polyline points="315.1864624023501,171.49676513671506 323.52653503418014,186.40765380859517 156.47346496582003,147.5923461914051" stroke="#455f72" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
+<circle cx="315.1864624023501" cy="171.49676513671506" r="6" fill="#2866a1"/>
+<circle cx="323.52653503418014" cy="186.40765380859517" r="6" fill="#b24b22"/>
+<circle cx="156.47346496582003" cy="147.5923461914051" r="6" fill="#157767"/>
+<text x="24" y="301">Exit to frontage</text><text x="454" y="301" text-anchor="end">17.15 m</text>
+<text x="24" y="332">Rise</text><text x="454" y="332" text-anchor="end">-0.41 m</text>
+<text x="24" y="363">Nominal clearance</text><text x="454" y="363" text-anchor="end">0.72 m</text>
+</g>
+<circle cx="46" cy="526" r="6" fill="#2866a1"/><text x="60" y="532">Park</text>
+<circle cx="166" cy="526" r="6" fill="#b24b22"/><text x="180" y="532">Exit</text>
+<circle cx="286" cy="526" r="6" fill="#157767"/><text x="300" y="532">Frontage</text>
+<text x="414" y="532">Dashed links show direct distances, not tested walking paths.</text>
+<text x="36" y="566">* Nominal difference, before rounding, is 0.006 mm. Values are from simulation.</text>
+</svg>

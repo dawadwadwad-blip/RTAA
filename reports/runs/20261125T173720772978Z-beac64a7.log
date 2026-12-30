@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "C:\Users\dan-w\OneDrive\Documents\ChatGPT\Game\RTAA-EastMain\outputs\realism-review\S2-25-to-34-20261125-121008639\verify_portable.py", line 18, in <module>
+    subprocess.run([str(portable / "Godot.exe"), "--headless", "--fixed-fps", "60",
+  File "C:\pinokio\bin\miniconda\lib\subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\outputs\\realism-review\\S2-25-to-34-20261125-121008639\\extracted-windows\\Godot.exe', '--headless', '--fixed-fps', '60', '--main-pack', 'Richmond-Free-Drive.pck', '--log-file', 'C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\outputs\\realism-review\\S2-25-to-34-20261125-121008639\\packed-drive.log', '--script', 'C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\godot\\station_trial\\tools\\verify_free_drive.gd']' returned non-zero exit status 1.

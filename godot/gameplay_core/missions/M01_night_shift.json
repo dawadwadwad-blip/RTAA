@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "mission_id": "M01",
+  "title": "Night Shift",
+  "act": "I",
+  "district": "Shockoe Bottom",
+  "campaign_ref": {
+    "mission_id": "M01",
+    "design_district": "Church Hill",
+    "note": "design/v2_campaign.json places M01 in Church Hill. The block actually modelled is the East Main Street approach beside Main Street Station, so the simulated district stays Shockoe Bottom until the authored Church Hill street lands. Districts key per-district Strain, so the two must not be mixed."
+  },
+  "verb": "stripe",
+  "offered_methods": [
+    "Kind"
+  ],
+  "depends_on": [],
+  "location": {
+    "street": "East Main Street",
+    "neighbourhood": "Shockoe Bottom",
+    "landmark": "Main Street Station",
+    "note": "Corridor measurements match the shipped Godot station trial; the freeway, railway and station grade come from the assembled Blender scene."
+  },
+  "zone": {
+    "id": "east_main_station_block",
+    "center_along_m": 16.0,
+    "center_lateral_m": -3.15,
+    "radius_m": 24.0,
+    "degraded_radius_m": 9.0,
+    "requires_vest": true,
+    "requires_cones": true
+  },
+  "objectives": [
+    {
+      "id": "stripe_the_block",
+      "kind": "paint_span",
+      "length_m": 22.0
+    }
+  ],
+  "verb_config": {
+    "direction": "descending_along",
+    "spawn_along_m": 37.0,
+    "start_along_m": 27.0,
+    "finish_along_m": 5.0,
+    "lane_offset_m": -3.15,
+    "lane_tolerance_m": 0.95,
+    "heading_alignment_min": 0.74,
+    "stroke_length_m": 0.5,
+    "stripe_width_m": 0.15,
+    "reset_on_stall": true
+  },
+  "tuning_status": "outcome_values_unauthored",
+  "outcomes": null,
+  "sources": [
+    {
+      "kind": "local_file",
+      "ref": "godot/station_trial/station_trial.gd"
+    },
+    {
+      "kind": "local_file",
+      "ref": "godot/station_trial/verify_trial.gd"
+    },
+    {
+      "kind": "local_file",
+      "ref": "docs/Godot_Station_Trial.md"
+    },
+    {
+      "kind": "local_file",
+      "ref": "docs/RVA_Church_Hill_Playtest.md"
+    }
+  ]
+}

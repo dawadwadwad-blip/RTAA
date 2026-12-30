@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "mission_id": "M17",
+  "title": "Bridge Count",
+  "act": "III",
+  "district": "Downtown James River crossings",
+  "campaign_ref": {
+    "mission_id": "M17",
+    "design_district": "Downtown James River crossings",
+    "note": "The convoy and the cargo-bike ride meet at opposite approaches to one authored river crossing. The design lists line_striper and bridge_closure as this mission's mechanics, so the Work Order uses the block verb over the same road-segment states."
+  },
+  "verb": "block",
+  "offered_methods": ["Kind", "Hard"],
+  "depends_on": ["M06"],
+  "location": {
+    "street": "authored downtown river crossing",
+    "neighbourhood": "Downtown James River crossings",
+    "landmark": "the split before the span",
+    "note": "Two approach segments and the decision junction are authored for the practice rig. M07 to M16 have no mission data, so M06 stands in as the prerequisite. No local bridge graybox exists to match, and the scene's road graph must place both segments downstream of j_bridge_split."
+  },
+  "zone": {
+    "id": "bridge_split_approach",
+    "center_along_m": 16.0,
+    "center_lateral_m": 0.0,
+    "radius_m": 18.0,
+    "degraded_radius_m": 7.0,
+    "requires_vest": true,
+    "requires_cones": true
+  },
+  "objectives": [
+    {"id": "close_the_east_approach", "kind": "block_segment", "segment": "seg_bridge_east"},
+    {"id": "set_the_west_approach", "kind": "block_segment", "segment": "seg_bridge_west"},
+    {"id": "commit_at_the_split", "kind": "commit_junction", "junction": "j_bridge_split"}
+  ],
+  "verb_config": {
+    "stop_speed_mps": 0.8,
+    "junction": {"id": "j_bridge_split", "along_m": 22.0, "lateral_m": 0.0, "radius_m": 3.0},
+    "segments": [
+      {
+        "id": "seg_bridge_east",
+        "along_m": 10.0,
+        "lateral_m": 0.0,
+        "radius_m": 3.0,
+        "states": {"Kind": "closed", "Hard": "closed"}
+      },
+      {
+        "id": "seg_bridge_west",
+        "along_m": 16.0,
+        "lateral_m": 0.0,
+        "radius_m": 3.0,
+        "states": {"Kind": "reversed", "Hard": "closed"}
+      }
+    ]
+  },
+  "tuning_status": "outcome_values_unauthored",
+  "outcomes": null,
+  "sources": [
+    {"kind": "local_file", "ref": "docs/RVA_Mission_Beats.md"},
+    {"kind": "local_file", "ref": "docs/RVA_V2_GAMEPLAY.md"},
+    {"kind": "local_file", "ref": "design/v2_campaign.json"}
+  ]
+}

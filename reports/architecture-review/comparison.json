@@ -1,0 +1,197 @@
+{
+  "converter": "OSM2World 0.4.0 / standard.properties / LOD 3",
+  "sha256_inputs": {
+    "block.osm": "8f5ed08780b639ac735e4e9cdb9c76f615b43e650d89c2df4a718493752049e1",
+    "osm2world-0.4.0.zip": "c05b37920d29c26710a06e30c170ca62e5e8ea653cccbbb3243dfc7e5d20b899",
+    "temurin-jre.zip": "739d8f2fd286dc2736d55cc8c9260980baefd275ad48cda242335bb0f08e0795"
+  },
+  "fixture": {
+    "schema": 1,
+    "counts": {
+      "omitted_complex_buildings": 1,
+      "building_ways": 7,
+      "road_ways": 4
+    },
+    "controls": [
+      {
+        "node": 49619592,
+        "lonlat": [
+          -77.4249974,
+          37.5326728
+        ],
+        "xz_m": [
+          -305.7197,
+          -138.1128
+        ],
+        "ground_m": 14.862498489304851
+      },
+      {
+        "node": 569028311,
+        "lonlat": [
+          -77.4240925,
+          37.5321095
+        ],
+        "xz_m": [
+          -227.3639,
+          -73.5411
+        ],
+        "ground_m": 17.731900301282376
+      },
+      {
+        "node": 2724379775,
+        "lonlat": [
+          -77.4232493,
+          37.5329848
+        ],
+        "xz_m": [
+          -150.3438,
+          -168.7509
+        ],
+        "ground_m": 24.629112554769147
+      },
+      {
+        "node": 49624344,
+        "lonlat": [
+          -77.4241645,
+          37.5335392
+        ],
+        "xz_m": [
+          -229.6349,
+          -232.3577
+        ],
+        "ground_m": 18.92262810740211
+      }
+    ],
+    "endpoint_grades_pct": [
+      2.8260525760526733,
+      5.632113120655132,
+      -5.613806645115726,
+      -3.352046773553865
+    ],
+    "source_hashes": {
+      "aerial/rva_aerial_albedo_r00000_c00000.png": "14c831e283d6f381fb0a013503f864e2a340df6aac26b6efdce076a11b8ba4cd",
+      "aerial/rva_aerial_albedo_r00000_c02048.png": "86cf99d7e8d18052f2ffa3e5415a863183207a6522efbc2da64c18b3c3ba30da",
+      "aerial/rva_aerial_albedo_r02048_c00000.png": "6cfab072a9b9fff2015dae8389f032e12f31959a9e639792b8f9c083353e13d7",
+      "aerial/rva_aerial_albedo_r02048_c02048.png": "e7bafdbc2518af35db539fe3df9c3e6a27171b7c5311916b306a00518d9301d7",
+      "rva_aerial_albedo.png": "60145f5836f086a2ede6cc458936344ea99a83e3e2efdd8b5e1cacdf30aa9d89",
+      "rva_buildings.geojson": "9f345aa20a4ae3f3a7f2eda386e57d3d6d6dd70d8f3023ff6ec1d202aacf8082",
+      "rva_heightmap.png": "d81ee4930172eb28d5f2f5fef4b2d3c6136ed5772328b804b54ce941992543af",
+      "rva_heightmap.r16": "138838692e67e5b6b9c92c594370402e98f3cdfbf83268ce8bc0e27dd6d5a783",
+      "rva_roads.geojson": "7b81a3510a8939a004283193a6142d6916f150188e8f78fc264e9d00cd669d92"
+    },
+    "attribution": "\u00a9 OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)"
+  },
+  "first": {
+    "bytes": 13700808,
+    "sha256": "82d5d535c9a8ce5b6e873929b52fd9890d68fdc537eaafb5554fec04e79c6122",
+    "triangles": 534,
+    "meshes": 30,
+    "materials": [
+      "ASPHALT",
+      "KERB",
+      "road_marking_dash",
+      "Windows",
+      "Concrete034",
+      "Plaster002",
+      "RoofingTiles010"
+    ],
+    "buildings": [
+      "w207771777",
+      "w207771778",
+      "w207771789",
+      "w207771791",
+      "w207771802",
+      "w371544518",
+      "w371544519"
+    ],
+    "junctions": {
+      "n49624344": [
+        -9.45514675,
+        0.0,
+        -63.566143
+      ],
+      "n2724379775": [
+        71.33268699999999,
+        0.0,
+        -1.87007785
+      ],
+      "n49619592": [
+        -82.9434675,
+        0.0,
+        32.8488895
+      ],
+      "n569028311": [
+        -3.1063350000000005,
+        0.0,
+        95.57137
+      ]
+    }
+  },
+  "repeat": {
+    "bytes": 13700808,
+    "sha256": "82d5d535c9a8ce5b6e873929b52fd9890d68fdc537eaafb5554fec04e79c6122",
+    "triangles": 534,
+    "meshes": 30,
+    "materials": [
+      "ASPHALT",
+      "KERB",
+      "road_marking_dash",
+      "Windows",
+      "Concrete034",
+      "Plaster002",
+      "RoofingTiles010"
+    ],
+    "buildings": [
+      "w207771777",
+      "w207771778",
+      "w207771789",
+      "w207771791",
+      "w207771802",
+      "w371544518",
+      "w371544519"
+    ],
+    "junctions": {
+      "n49624344": [
+        -9.45514675,
+        0.0,
+        -63.566143
+      ],
+      "n2724379775": [
+        71.33268699999999,
+        0.0,
+        -1.87007785
+      ],
+      "n49619592": [
+        -82.9434675,
+        0.0,
+        32.8488895
+      ],
+      "n569028311": [
+        -3.1063350000000005,
+        0.0,
+        95.57137
+      ]
+    }
+  },
+  "byte_identical": true,
+  "cook_wall_seconds": [
+    4.3055383,
+    4.0940734
+  ],
+  "horizontal_fit_a_b_tx_tz": [
+    1.0000075714215197,
+    0.026334083924098195,
+    -221.79252998877905,
+    -168.85612602002374
+  ],
+  "single_vertical_offset_m": 14.862498489304851,
+  "four_xy_errors_m": [
+    0.14171035857462425,
+    0.18275201500858068,
+    0.11733409209878493,
+    0.3199330082122419
+  ],
+  "held_out_node": 49624344,
+  "game_junction_relief_m": 9.766614065464296,
+  "candidate_junction_relief_m": 0.0
+}

@@ -31,7 +31,7 @@ EPSG = 26918
 ORIGIN_EN = (286036.805939, 4156591.390745)
 PROJECTION = "+proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=utm +zone=18 +ellps=GRS80"
 DEM = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
-NAIP = "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage"
+NAIP = "https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP2023_CONUS/ImageServer/exportImage"
 OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")
 ATTRIBUTIONS = {
     "vectors": "© OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
@@ -54,8 +54,11 @@ def write_json(path, payload):
 
 
 def sha256(path):
+    digest = hashlib.sha256()
     with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 @contextmanager
@@ -423,8 +426,14 @@ def raster_tile(endpoint, bounds, width, height, cache, refresh, aerial):
         "bboxSR": EPSG, "imageSR": EPSG, "size": f"{width},{height}",
         "adjustAspectRatio": "false", "interpolation": "RSP_BilinearInterpolation",
         "compression": "LZ77", "pixelType": "U8" if aerial else "F32",
-        "renderingRule": json.dumps({"rasterFunction": "NaturalColor" if aerial else "None"}),
+        # The GeoPlatform NAIP 2023 image service rejects the NaturalColor
+        # function; it already serves natural-colour RGB, so use "None" there.
+        "renderingRule": json.dumps({"rasterFunction": "NaturalColor" if aerial and "geoplatform" not in endpoint else "None"}),
     }
+
+    if aerial and "geoplatform" in endpoint:
+        # The GeoPlatform NAIP 2023 service returns RGBA with "None"; select RGB.
+        params["bandIds"] = "0,1,2"
 
     def validate(path):
         with path.open("rb") as stream:

@@ -1,0 +1,31 @@
+{
+  "blocker": null,
+  "changed_files": [
+    "DEV_STATE.md",
+    "reports/runs/20261125T174125011038Z-f643eb5b.json",
+    "reports/runs/20261125T174125011038Z-f643eb5b.log"
+  ],
+  "checks": [
+    "PASS: 407 independent road probes match the saved terrain; all city layers are local.",
+    "PASS: Franklin crossing driven both ways with 770 four-wheel support checks.",
+    "PASS: Passed the parked sedan with 0.63 m clearance.",
+    "PASS: road support across the 20th/Main join, including 3 exact-ray misses.",
+    "PASS: Franklin to northbound 19th and Grace drove 258.79 m.",
+    "PASS: Grace to southbound 20th and Main drove 336.33 m.",
+    "PASS: {\"completed_laps\":1,\"facade_wall_probes\":19,\"franklin_crossing_four_wheel_checks\":770,\"franklin_crossing_passes\":2,\"franklin_marking_setback_m\":3.0,\"franklin_sidewalk_lanterns\":2,\"franklin_sidewalk_trees\":5,\"interior_drives\":[{\"distance_m\":258.79,\"finished_xz_m\":[-270.251922607422,-265.3046875],\"name\":\"Franklin to northbound 19th and Grace\",\"sampled_clearance_m\":2.14,\"wheel_checks\":2975},{\"distance_m\":336.33,\"finished_xz_m\":[-419.248443603516,-72.7788009643555],\"name\":\"Grace to southbound 20th and Main\",\"sampled_clearance_m\":2.14,\"wheel_checks\":3796}],\"local_pbr_materials\":4,\"loop_distance_m\":1070.48,\"main_join_exact_ray_misses\":3,\"main_join_probes\":3,\"offline_local_assets\":true,\"parked_sedan_curb_gap_m\":0.22,\"parked_sedan_passing_clearance_m\":0.63,\"passed\":true,\"quality_and_reset\":true,\"retired_layers\":79,\"road_probes\":407,\"scene\":\"res://assets/rva_gis/pilot/richmond_free_drive.tscn\",\"simulated_seconds\":197.7,\"starting_lane_drive\":true,\"street_facades\":8,\"swept_collision_and_reverse\":true}",
+    "PASS: freshly extracted package passed the two interior drives and perimeter with local resources."
+  ],
+  "command": [
+    "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RTAA-EastMain/../.tools/rva-gis-python/Scripts/python.exe",
+    "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\outputs\\realism-review\\S2-25-to-34-20261125-121008639/verify_portable.py"
+  ],
+  "exit_code": 0,
+  "finished_at": "2026-11-25T17:41:45+00:00",
+  "inputs": {},
+  "log": "reports/runs/20261125T174125011038Z-f643eb5b.log",
+  "next_action": "Review the evidence and advance to the tasks whose prerequisites are met.",
+  "run_id": "20261125T174125011038Z-f643eb5b",
+  "started_at": "2026-11-25T17:41:25+00:00",
+  "status": "PASS",
+  "task": "S2-32"
+}

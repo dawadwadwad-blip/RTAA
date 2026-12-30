@@ -1,0 +1,159 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "jefferson_crest",
+  "description": "Princess Anne Avenue and Mosby Street",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.92,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 60,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Park",
+      "label": "Park",
+      "position": [
+        7,
+        47,
+        -505
+      ],
+      "target": [
+        10,
+        50,
+        -533
+      ],
+      "fov": 48
+    },
+    {
+      "name": "Corner",
+      "label": "Corner",
+      "position": [
+        36,
+        46.6,
+        -490
+      ],
+      "target": [
+        58,
+        49,
+        -504
+      ],
+      "fov": 46
+    },
+    {
+      "name": "Porches",
+      "label": "Porches",
+      "position": [
+        78,
+        45,
+        -478
+      ],
+      "target": [
+        79,
+        48,
+        -496
+      ],
+      "fov": 50
+    },
+    {
+      "name": "Mosby",
+      "label": "Mosby",
+      "position": [
+        33,
+        46.8,
+        -535
+      ],
+      "target": [
+        60,
+        51,
+        -541
+      ],
+      "fov": 42
+    },
+    {
+      "name": "North",
+      "label": "North",
+      "position": [
+        39,
+        46,
+        -553
+      ],
+      "target": [
+        59,
+        51.2,
+        -556
+      ],
+      "fov": 45
+    },
+    {
+      "name": "West",
+      "label": "West",
+      "position": [
+        -30,
+        47,
+        -508
+      ],
+      "target": [
+        -29,
+        50,
+        -534
+      ],
+      "fov": 45
+    },
+    {
+      "name": "Watkins",
+      "label": "Watkins",
+      "position": [
+        34,
+        47,
+        -514
+      ],
+      "target": [
+        21,
+        50,
+        -531
+      ],
+      "fov": 45
+    },
+    {
+      "name": "East",
+      "label": "East",
+      "position": [
+        95,
+        45,
+        -479
+      ],
+      "target": [
+        99,
+        48,
+        -494
+      ],
+      "fov": 45
+    }
+  ]
+}

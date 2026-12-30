@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "slice_id": "fixture_slice",
+  "fixture": true,
+  "label": "SYNTHETIC TEST FIXTURE — two synthetic jobs in sequence.",
+  "jobs": ["M90", "M91"],
+  "note": "M91 declares M90 in depends_on, so the slice cannot begin it out of order."
+}

@@ -1,0 +1,34 @@
+{
+  "blocker": null,
+  "changed_files": [
+    "DEV_STATE.md",
+    "reports/runs/20261125T170432913693Z-2e38ef9d.json",
+    "reports/runs/20261125T170432913693Z-2e38ef9d.log"
+  ],
+  "checks": [
+    "PASS: 407 independent road probes match the saved terrain; all city layers are local.",
+    "PASS: Franklin crossing driven both ways with 770 four-wheel support checks.",
+    "PASS: {\"completed_laps\":1,\"facade_wall_probes\":19,\"franklin_crossing_four_wheel_checks\":770,\"franklin_crossing_passes\":2,\"franklin_marking_setback_m\":3.0,\"franklin_sidewalk_lanterns\":2,\"franklin_sidewalk_trees\":5,\"local_pbr_materials\":4,\"loop_distance_m\":1069.32,\"offline_local_assets\":true,\"passed\":true,\"quality_and_reset\":true,\"retired_layers\":78,\"road_probes\":407,\"scene\":\"res://assets/rva_gis/pilot/richmond_free_drive.tscn\",\"simulated_seconds\":197.52,\"starting_lane_drive\":true,\"street_facades\":8,\"swept_collision_and_reverse\":true}"
+  ],
+  "command": [
+    "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RTAA-EastMain/../.tools/godot-4.7.2/Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--fixed-fps",
+    "60",
+    "--path",
+    "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RTAA-EastMain/godot/station_trial",
+    "--log-file",
+    "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\outputs\\realism-review\\S2-21-to-24-20261125-115248458\\S2-24\\drive.log",
+    "--script",
+    "res://tools/verify_free_drive.gd"
+  ],
+  "exit_code": 0,
+  "finished_at": "2026-11-25T17:04:48+00:00",
+  "inputs": {},
+  "log": "reports/runs/20261125T170432913693Z-2e38ef9d.log",
+  "next_action": "Review the evidence and advance to the tasks whose prerequisites are met.",
+  "run_id": "20261125T170432913693Z-2e38ef9d",
+  "started_at": "2026-11-25T17:04:33+00:00",
+  "status": "PASS",
+  "task": "S2-24"
+}

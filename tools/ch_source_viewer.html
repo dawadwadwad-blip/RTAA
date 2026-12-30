@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Church Hill • Architectural comparisons</title>
+<style>
+:root{color-scheme:dark;--bg:#121819;--ink:#f2eadb;--hint:#abb5ae;--accent:#f2b775;--line:#39423f}
+*{box-sizing:border-box}body{font:15px "Segoe UI",sans-serif;background:var(--bg);color:var(--ink);max-width:2120px;padding:22px 3vw;margin:auto}
+header,.row,nav,footer,figure>figcaption{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between;color:var(--hint);font-size:13px;border-bottom:1px solid var(--line);padding-bottom:16px}
+b,.tag{font:600 12px "Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:normal clamp(24px,3vw,42px) Georgia,serif;margin:0 12px 0 0}
+.row{margin:18px 0}nav{margin:0 0 10px}select,button{padding:9px 12px;background:#222c2b;border:1px solid #465351;border-radius:5px;color:var(--ink);font:inherit;cursor:pointer;max-width:100%}
+button:hover,select:hover,button:focus-visible{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+#site{max-width:min(100%,470px)}#camera{max-width:min(100%,390px)}
+#status,small{color:var(--hint)}#status{font:13px Consolas,monospace;line-height:1.6;overflow-wrap:anywhere}
+main,.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.details{grid-template-columns:1fr 1fr;margin:14px auto}
+figure{margin:0}figure>figcaption{padding:12px 0}figure img{display:block;width:100%;cursor:zoom-in;border-radius:3px}
+.layer{position:relative}.layer img+img{position:absolute;inset:0;opacity:0}input{accent-color:var(--accent);vertical-align:middle;width:120px}
+footer{border:0;border-top:1px solid var(--line);padding:15px 0;line-height:1.5}
+dialog{border:1px solid var(--line);background:var(--bg);padding:8px;max-width:98vw}dialog::backdrop{background:#000d}dialog img{display:block;max-width:95vw;max-height:88vh;cursor:zoom-out}dialog button{margin-bottom:5px}
+@media(max-width:780px){main,.details{grid-template-columns:1fr}body{padding:16px}select{font-size:14px}}
+</style>
+<header><b>RVA &nbsp; / &nbsp; Church Hill</b><span>Architectural comparisons &nbsp;&nbsp; • &nbsp;&nbsp; Offline review</span></header>
+<div class="row"><h1 id="name"></h1><span id="code" class="tag"></span></div>
+<nav>
+<button id="prev" aria-label="Previous building">←</button>
+<select id="site" aria-label="Building"></select>
+<button id="next" aria-label="Next building">→</button>
+<select id="camera" aria-label="Source camera"></select>
+<label>Photo overlay <input id="opacity" aria-label="Photo overlay on revised model" type="range" min="0" max="100" value="0"></label>
+</nav>
+<div id="status"></div>
+<main>
+<figure><figcaption><b>01</b> Street View</figcaption><img id="ref" alt="Source photograph"></figure>
+<figure><figcaption><b>02</b> Previous Godot model</figcaption><img id="old" alt="Previous geometry"></figure>
+<figure><figcaption><b>03</b> Revised Godot model</figcaption><div class="layer"><img id="new" alt="Revised geometry"><img id="overlay" alt="Source overlay"></div></figure>
+</main>
+<p><b id="typology"></b> &nbsp; <span id="notes"></span></p>
+<div class="details">
+<figure><figcaption><b>04</b> Centered perspective, previous</figcaption><img id="focused_old" alt="Previous perspective"></figure>
+<figure><figcaption><b>05</b> Centered perspective, revised</figcaption><img id="focused_new" alt="Revised perspective"></figure>
+<figure><figcaption><b>06</b> Full elevation</figcaption><img id="elevation" alt="Revised orthographic elevation"></figure>
+<figure><figcaption><b>07</b> Oblique detail</figcaption><img id="oblique" alt="Revised oblique view"></figure>
+</div>
+<footer><span>Source views retain the photo crop. The neutral ground plane approximates grade. Isolated views omit streets and neighbors.<br>Camera height starts at 2.5 m above the local 3DEP surface. Adjusted views fit visible landmarks, including grade offsets.</span><span>© OpenStreetMap contributors &nbsp; • &nbsp; USGS 3DEP &nbsp; • &nbsp; Local reference photos</span></footer>
+<dialog id="zoom"><button id="close">Close</button><img id="large" alt="Enlarged view"></dialog>
+<script>
+'use strict';
+const {sites,files}=__PAYLOAD__;
+const $=id=>document.getElementById(id), site=$('site'), camera=$('camera');
+sites.forEach((s,i)=>site.add(new Option((i+1)+' / '+sites.length+'   '+s.label+'    ·    '+s.id,i)));
+function showView(){
+ const s=sites[site.selectedIndex], p=s.views[camera.selectedIndex];
+ for(const k of ['ref','old','new']) $(k).src=files[p[k]];
+ $('overlay').src=files[p.ref];
+ $('status').textContent=p.filename+'   ·   '+p.capture_date+'   ·   Heading '+p.heading+'°   /   Grid '+p.grid_yaw.toFixed(2)+'°   /   Pitch '+p.pitch+'°   /   HFOV '+p.fov+'°   /   Height '+(p.y-p.terrain_y).toFixed(2)+' m'+(Object.keys(p.offsets).length?'   ·   Adjusted camera':'');
+}
+function showSite(){
+ const s=sites[site.selectedIndex];
+ $('typology').textContent=s.typology; $('notes').textContent=s.notes;
+ $('name').textContent=s.label; $('code').textContent=s.id;
+ for(const k of ['elevation','oblique','focused_old','focused_new']) $(k).src=files[s[k]];
+ camera.replaceChildren();
+ s.views.forEach((v,i)=>camera.add(new Option('View '+(i+1)+' / '+s.views.length+'    ·    '+v.capture_date+'    ·    '+v.heading+'°',i)));
+ showView();
+}
+site.onchange=showSite; camera.onchange=showView;
+function move(d){site.selectedIndex=(site.selectedIndex+d+sites.length)%sites.length;showSite()}
+$('next').onclick=()=>move(1); $('prev').onclick=()=>move(-1);
+$('opacity').oninput=()=>$('overlay').style.opacity=Number($('opacity').value)/100;
+document.onkeydown=e=>{if(/SELECT|INPUT/.test(e.target.tagName)||$('zoom').open)return;
+ if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)};
+document.querySelectorAll('figure img').forEach(img=>img.onclick=()=>{
+ $('large').src=img.id==='overlay'?$('new').src:img.src;$('zoom').showModal()});
+$('zoom').onclick=()=>$('zoom').close();
+showSite();
+</script>
+</html>

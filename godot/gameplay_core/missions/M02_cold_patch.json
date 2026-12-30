@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "mission_id": "M02",
+  "title": "Cold Patch",
+  "act": "I",
+  "district": "Shockoe Bottom",
+  "campaign_ref": {
+    "mission_id": "M02",
+    "design_district": null,
+    "note": "design/v2_campaign.json gives M02 no district; the mission beat places the potholes near Shockoe Bottom, so the simulated district is Shockoe Bottom. Revisit when the beat gets a district."
+  },
+  "verb": "patch",
+  "offered_methods": ["Kind"],
+  "depends_on": ["M01"],
+  "location": {
+    "street": "East Main Street",
+    "neighbourhood": "Shockoe Bottom",
+    "landmark": "loading approach beside Main Street Station",
+    "note": "Two potholes and the loading approach sit on the same corridor the Night Shift block uses. Distances are authored for the practice rig; no local patch graybox exists to match."
+  },
+  "zone": {
+    "id": "east_main_loading_approach",
+    "center_along_m": 14.0,
+    "center_lateral_m": 0.0,
+    "radius_m": 16.0,
+    "degraded_radius_m": 6.0,
+    "requires_vest": true,
+    "requires_cones": true
+  },
+  "objectives": [
+    {"id": "fill_pothole_a", "kind": "fill_pothole", "hole": "pothole_a"},
+    {"id": "fill_pothole_b", "kind": "fill_pothole", "hole": "pothole_b"},
+    {"id": "reopen_the_approach", "kind": "reopen_approach"}
+  ],
+  "verb_config": {
+    "stop_speed_mps": 0.8,
+    "holes": [
+      {"id": "pothole_a", "along_m": 6.0, "lateral_m": 0.0, "radius_m": 2.0},
+      {"id": "pothole_b", "along_m": 14.0, "lateral_m": 0.0, "radius_m": 2.0}
+    ],
+    "approach": {"along_m": 22.0, "lateral_m": 0.0, "radius_m": 3.0}
+  },
+  "tuning_status": "outcome_values_unauthored",
+  "outcomes": null,
+  "sources": [
+    {"kind": "local_file", "ref": "docs/RVA_Mission_Beats.md"},
+    {"kind": "local_file", "ref": "docs/RVA_V2_GAMEPLAY.md"},
+    {"kind": "local_file", "ref": "design/v2_campaign.json"}
+  ]
+}

@@ -44,7 +44,7 @@ func place() -> void:
 		driver.permit.fixture_box(signpost, Vector3(0, 0.6, 0), Vector3(0.06, 1.2, 0.06), Color("5b625e"))
 		driver.permit.fixture_box(signpost, Vector3(0, 1.4, -0.06), Vector3(0.8, 0.5, 0.08), Color("29484c"))
 		driver.permit.add_sign(signpost, "BIRDIE\nPARK HERE", Vector3(0, 1.4, 0), Color("fff4d9"), 0.0016)
-	battery = driver.permit.fixture_box(driver.body, Vector3(0.65, 1.45, 1.35), Vector3(0.18, 0.13, 0.18), Color("91452d"))
+	battery = driver.permit.fixture_box(driver.body, Vector3(0.54, 1.115, 1.807), Vector3(0.18, 0.10, 0.04), Color("91452d"))
 	battery.visible = false
 	target_marker = MeshInstance3D.new()
 	var disk := CylinderMesh.new()

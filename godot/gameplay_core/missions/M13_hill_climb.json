@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "mission_id": "M13",
+  "title": "Hill Climb",
+  "act": "II",
+  "district": "Church Hill",
+  "campaign_ref": {
+    "mission_id": "M13",
+    "design_district": "Scott's Addition → Church Hill",
+    "note": "The cornice is collected in Scott's Addition and delivered in Church Hill. The simulated leg is the authored Church Hill climb, so Strain keys to Church Hill."
+  },
+  "verb": "deliver",
+  "offered_methods": ["Kind", "Hard"],
+  "depends_on": ["M01"],
+  "location": {
+    "street": "authored practice climb",
+    "neighbourhood": "Church Hill",
+    "landmark": "upper cornice drop-off",
+    "note": "Landmark distances follow the local graybox zones (0 m pickup, 24.5 m final-grade warning, 31.4 m safe pull-off, 39.9 m drop-off). Zone radii are provisional until the authored block replaces the practice rig."
+  },
+  "zone": {
+    "id": "church_hill_cornice_dropoff",
+    "center_along_m": 39.9,
+    "center_lateral_m": 0.0,
+    "radius_m": 8.0,
+    "degraded_radius_m": 4.0,
+    "requires_vest": true,
+    "requires_cones": false
+  },
+  "objectives": [
+    {"id": "pass_the_warning", "kind": "reach_warning"},
+    {"id": "deliver_the_cornice", "kind": "deliver"}
+  ],
+  "verb_config": {
+    "direction": "ascending_along",
+    "spawn_along_m": 0.0,
+    "warning_along_m": 24.5,
+    "pull_off_along_m": 31.4,
+    "pull_off_lateral_m": 0.0,
+    "pull_off_radius_m": 2.0,
+    "delivery_along_m": 39.9,
+    "delivery_lateral_m": 0.0,
+    "delivery_radius_m": 3.0,
+    "stop_speed_mps": 0.8,
+    "max_speed_mps": 26.0,
+    "grade_threshold": 0.065,
+    "slip_gain": 0.72,
+    "slip_step_s": 0.25,
+    "route_grades": {
+      "Kind": 0.057,
+      "Hard": 0.165
+    }
+  },
+  "tuning_status": "outcome_values_unauthored",
+  "outcomes": null,
+  "sources": [
+    {"kind": "local_file", "ref": "docs/RVA_Church_Hill_Playtest.md"},
+    {"kind": "local_file", "ref": "docs/RVA_Mission_Beats.md"},
+    {"kind": "local_file", "ref": "Plugins/RVACivic/Source/RVACivic/Public/ChurchHillJobProgress.h"},
+    {"kind": "local_file", "ref": "tools/build_church_hill_playtest.py"}
+  ]
+}

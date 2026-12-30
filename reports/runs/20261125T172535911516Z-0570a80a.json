@@ -1,0 +1,31 @@
+{
+  "blocker": null,
+  "changed_files": [
+    "DEV_STATE.md",
+    "reports/runs/20261125T172535911516Z-0570a80a.json",
+    "reports/runs/20261125T172535911516Z-0570a80a.log"
+  ],
+  "checks": [
+    "PASS: cold {\"completed_laps\":1,\"frame_trace\":\"cold.csv\",\"frames\":11819,\"frames_over_100_ms\":[{\"elapsed_ms\":4210.212,\"frame\":238,\"ms\":167.255,\"pending_cells\":0,\"street\":\"East Main Street\",\"xz_m\":[-327.155395507813,1.30642473697662]},{\"elapsed_ms\":29669.844,\"frame\":1759,\"ms\":127.346,\"pending_cells\":0,\"street\":\"East Main Street\",\"xz_m\":[-436.648742675781,-86.7601623535156]}],\"graphics_mode\":\"Normal\",\"label\":\"cold\",\"loop_distance_m\":1070.21,\"median_ms\":16.666,\"p95_ms\":17.032,\"render_scale_3d\":1.0,\"simulated_seconds\":197.67,\"wall_seconds\":197.63}",
+    "PASS: warm {\"completed_laps\":1,\"frame_trace\":\"warm.csv\",\"frames\":11839,\"frames_over_100_ms\":[],\"graphics_mode\":\"Normal\",\"label\":\"warm\",\"loop_distance_m\":1070.31,\"median_ms\":16.668,\"p95_ms\":17.024,\"render_scale_3d\":1.0,\"simulated_seconds\":197.68,\"wall_seconds\":197.67}",
+    "PASS: warm-low {\"completed_laps\":1,\"frame_trace\":\"warm-low.csv\",\"frames\":11819,\"frames_over_100_ms\":[{\"elapsed_ms\":27377.126,\"frame\":1633,\"ms\":160.426,\"pending_cells\":0,\"street\":\"East Main Street\",\"xz_m\":[-427.121978759766,-79.0945892333984]}],\"graphics_mode\":\"Low\",\"label\":\"warm-low\",\"loop_distance_m\":1069.96,\"median_ms\":16.667,\"p95_ms\":17.031,\"render_scale_3d\":0.75,\"simulated_seconds\":197.63,\"wall_seconds\":197.5}"
+  ],
+  "command": [
+    "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RTAA-EastMain/../.tools/godot-4.7.2/Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "godot/station_trial",
+    "--log-file",
+    "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\outputs\\realism-review\\S2-25-to-34-20261125-121008639\\profile\\profile.log",
+    "--script",
+    "res://tools/profile_free_drive.gd"
+  ],
+  "exit_code": 0,
+  "finished_at": "2026-11-25T17:35:34+00:00",
+  "inputs": {},
+  "log": "reports/runs/20261125T172535911516Z-0570a80a.log",
+  "next_action": "Review the evidence and advance to the tasks whose prerequisites are met.",
+  "run_id": "20261125T172535911516Z-0570a80a",
+  "started_at": "2026-11-25T17:25:35+00:00",
+  "status": "PASS",
+  "task": "S2-31"
+}

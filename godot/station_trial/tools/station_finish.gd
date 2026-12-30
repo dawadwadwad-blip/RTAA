@@ -247,25 +247,27 @@ func _plaza() -> void:
 # Retain the local viaduct slab contours. Only duplicate downward faces over
 # the station approach, with an underside finish visible from either side.
 func _soffit(world: Node) -> void:
-	var deck := world.get_node_or_null("I95ShockoeViaduct/DeckSlabsConcrete") as MeshInstance3D
-	if not deck or not deck.mesh:
+	if not is_inside_tree(): return
+	var viaduct := world.get_node_or_null("I95ShockoeViaduct") as Node3D
+	if not viaduct:
 		return
-	var data := deck.mesh.surface_get_arrays(0)
-	if data[Mesh.ARRAY_INDEX] != null:
-		return
-	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
-	var dirs: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+	var area := AABB(Vector3(-762, 0, -375), Vector3(65, 60, 95))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var count := 0
-	for i in range(0,points.size(),3):
-		var p := points[i]
-		if p.x < -762 or p.x > -697 or p.z < -375 or p.z > -280 or dirs[i].y > -0.85:
+	for deck in viaduct.get_children():
+		if not deck.has_meta(&"deck_slab") or not area.intersects(deck.get_aabb()):
 			continue
-		for j in 3:
-			st.set_normal(Vector3.DOWN)
-			st.add_vertex(points[i+j]+Vector3.DOWN*0.018)
-		count += 1
+		var data: Array = deck.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var dirs: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+		for i in range(0, points.size(), 3):
+			if dirs[i].y > -0.85 or not area.has_point(points[i]):
+				continue
+			for j in 3:
+				st.set_normal(Vector3.DOWN)
+				st.add_vertex(points[i+j] + Vector3.DOWN * 0.018)
+			count += 1
 	if not count:
 		return
 	var item := MeshInstance3D.new()
@@ -276,7 +278,7 @@ func _soffit(world: Node) -> void:
 	item.mesh = st.commit()
 	item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(item)
-	item.global_transform = deck.global_transform
+	item.global_transform = viaduct.global_transform
 
 func _garden() -> void:
 	for base: Vector3 in [Vector3(32,0.44,1),Vector3(31.9,0.44,4.46)]:
@@ -292,6 +294,7 @@ func _garden() -> void:
 
 # Follow the cooked terrain triangles without modifying their material or physics.
 func _paving(stream: Node) -> void:
+	if not is_inside_tree(): return
 	for child in stream.get_children():
 		if child.name in ["EastMain_East_Main_Approach_East_Station_Walk","EastMain_East_Main_Approach_North_Walk"]:
 			for walk: MeshInstance3D in child.find_children("*","MeshInstance3D",true,false):

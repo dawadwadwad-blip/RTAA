@@ -1,0 +1,114 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "broad_civic",
+  "description": "East Broad from Ninth to Twelfth",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.82,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 8,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Assembly",
+      "label": "Assembly",
+      "position": [
+        -1040.52,
+        53,
+        -1067.67
+      ],
+      "target": [
+        -1036.44,
+        68,
+        -1014.74
+      ],
+      "fov": 70
+    },
+    {
+      "name": "Children",
+      "label": "Children",
+      "position": [
+        -993.97,
+        52,
+        -992.66
+      ],
+      "target": [
+        -940.33,
+        64,
+        -984.72
+      ],
+      "fov": 63
+    },
+    {
+      "name": "Henry",
+      "label": "Henry",
+      "position": [
+        -896.33,
+        50,
+        -943.59
+      ],
+      "target": [
+        -888.37,
+        54,
+        -893.96
+      ],
+      "fov": 48
+    },
+    {
+      "name": "Clinic",
+      "label": "Clinic",
+      "position": [
+        -928.64,
+        51,
+        -939.8
+      ],
+      "target": [
+        -880.22,
+        62,
+        -939.79
+      ],
+      "fov": 66
+    },
+    {
+      "name": "Street",
+      "label": "Street",
+      "position": [
+        -996.44,
+        52,
+        -1013.74
+      ],
+      "target": [
+        -919.43,
+        55,
+        -964.38
+      ],
+      "fov": 53
+    }
+  ]
+}

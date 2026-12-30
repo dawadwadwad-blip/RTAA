@@ -1,0 +1,27 @@
+[
+  {
+    "name": "school-street",
+    "position": [-6.746418982712999, 47.547792436067034, -19.072826586720772],
+    "target": [8, 54, -4],
+    "fov": 78,
+    "horizontal_fov": true
+  },
+  {
+    "name": "school-approach",
+    "position": [-14, 49, 1],
+    "target": [13, 55, 7],
+    "fov": 59
+  },
+  {
+    "name": "school-elevated",
+    "position": [-36, 106, -65],
+    "target": [22, 56, 20],
+    "fov": 48
+  },
+  {
+    "name": "school-rear",
+    "position": [78, 101, 65],
+    "target": [23, 56, 21],
+    "fov": 52
+  }
+]

@@ -65,6 +65,23 @@ class Surface:
             return nw + (sw - nw) * v + (se - sw) * u
         return nw + (ne - nw) * u + (se - ne) * v
 
+    def heights(self, east, north):
+        """Array copy of height() for NumPy coordinates."""
+        west, _, _, north_edge = self.bounds
+        step_e, step_n = self.spacing
+        rows, cols = self.elevations.shape
+        row = np.clip((north_edge - north) / step_n, 0.0, rows - 1)
+        col = np.clip((east - west) / step_e, 0.0, cols - 1)
+        r = np.minimum(row.astype(np.int64), rows - 2)
+        c = np.minimum(col.astype(np.int64), cols - 2)
+        v, u = row - r, col - c
+        nw = self.elevations[r, c]
+        ne = self.elevations[r, c + 1]
+        sw = self.elevations[r + 1, c]
+        se = self.elevations[r + 1, c + 1]
+        return np.where(v >= u, nw + (sw - nw) * v + (se - sw) * u,
+                        nw + (ne - nw) * u + (se - ne) * v)
+
 
 def load_surface(directory, grid, manifest):
     report = load_json(directory / "terrain_first_pair.json")

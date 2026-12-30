@@ -1,0 +1,78 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "north_21st",
+  "description": "Shared daylight across downtown, Shockoe, Church Hill and Libby Hill",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.92,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 10,
+  "sample_frames": 5,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "target": [
+        -112.95,
+        29.2,
+        -231.94
+      ],
+      "name": "front",
+      "position": [
+        -105.14,
+        29.2,
+        -225.74
+      ]
+    },
+    {
+      "target": [
+        -112,
+        29,
+        -232
+      ],
+      "name": "uphill",
+      "position": [
+        -115,
+        29,
+        -216
+      ]
+    },
+    {
+      "target": [
+        -113,
+        29,
+        -232
+      ],
+      "name": "downhill",
+      "position": [
+        -97,
+        30,
+        -238
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1179 @@
+{
+  "schema": "rva-free-drive-area/1",
+  "name": "Shockoe and Church Hill opening",
+  "neighborhoods": "richmond_drive_neighborhoods.geojson",
+  "streets": [
+    "East Main Street",
+    "East Franklin Street",
+    "East Grace Street",
+    "North 18th Street",
+    "North 19th Street",
+    "North 20th Street",
+    "North 21st Street",
+    "East Broad Street",
+    "North 22nd Street",
+    "North 23rd Street"
+  ],
+  "corners": [
+    [
+      "East Main Street",
+      "North 21st Street"
+    ],
+    [
+      "East Main Street",
+      "North 18th Street"
+    ],
+    [
+      "East Grace Street",
+      "North 18th Street"
+    ],
+    [
+      "East Grace Street",
+      "North 21st Street"
+    ]
+  ],
+  "perimeter_streets": [
+    "East Main Street",
+    "North 18th Street",
+    "East Grace Street",
+    "North 21st Street"
+  ],
+  "road_width_m": {
+    "East Main Street": 14.7,
+    "North 18th Street": 10.0,
+    "North 21st Street": 9.0,
+    "East Broad Street": 12.0,
+    "North 22nd Street": 8.0,
+    "North 23rd Street": 8.0
+  },
+  "default_road_width_m": 8.0,
+  "sidewalk_width_m": 1.8,
+  "tile_m": 126,
+  "street_detail": {
+    "sett_way": 1121026530,
+    "east_franklin_block": {
+      "bank_origin_xz": [
+        -227.3639,
+        -73.5411
+      ],
+      "bank_along_xz": [
+        0.629,
+        -0.777
+      ],
+      "bank_bounds_m": [
+        5.4,
+        5.5,
+        103.0,
+        64.0
+      ],
+      "mapillary_images": [
+        "895594862197371",
+        "1634894217434965",
+        "474300055637760",
+        "445349498013055",
+        "1446516786017545"
+      ],
+      "bank_walk_xz": [
+        [
+          -216.6,
+          -69.7
+        ],
+        [
+          -205.0,
+          -72.1
+        ],
+        [
+          -175.5,
+          -78.1
+        ]
+      ],
+      "trees": [
+        {
+          "xz": [
+            -239.08,
+            -94.26
+          ],
+          "scale": [
+            0.78,
+            1.0,
+            0.8
+          ],
+          "paved": true
+        },
+        {
+          "xz": [
+            -221.7,
+            -91.85
+          ],
+          "scale": [
+            0.72,
+            0.95,
+            0.72
+          ],
+          "paved": true
+        },
+        {
+          "xz": [
+            -212.95,
+            -103.18
+          ],
+          "scale": [
+            0.78,
+            1.05,
+            0.76
+          ],
+          "paved": true
+        },
+        {
+          "xz": [
+            -204.6,
+            -63.5
+          ],
+          "scale": [
+            1.55,
+            1.3,
+            1.52
+          ]
+        },
+        {
+          "xz": [
+            -198.6,
+            -90.0
+          ],
+          "scale": [
+            0.78,
+            0.79,
+            0.76
+          ]
+        },
+        {
+          "xz": [
+            -191.7,
+            -77.9
+          ],
+          "scale": [
+            1.48,
+            1.22,
+            1.42
+          ]
+        },
+        {
+          "xz": [
+            -177.6,
+            -91.2
+          ],
+          "scale": [
+            1.58,
+            1.32,
+            1.48
+          ]
+        },
+        {
+          "xz": [
+            -182.5,
+            -57.6
+          ],
+          "scale": [
+            1.65,
+            1.3,
+            1.58
+          ],
+          "estimated": true
+        },
+        {
+          "xz": [
+            -160.0,
+            -82.0
+          ],
+          "scale": [
+            1.65,
+            1.3,
+            1.58
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    "east_franklin_2020_walk_xz_m": [
+      [
+        -239.168,
+        -97.606
+      ],
+      [
+        -227.927,
+        -87.983
+      ],
+      [
+        -207.966,
+        -113.788
+      ],
+      [
+        -202.319,
+        -109.418
+      ],
+      [
+        -226.921,
+        -78.187
+      ],
+      [
+        -243.809,
+        -92.18
+      ]
+    ],
+    "twentieth_corner_walk_xz_m": [
+      [
+        -291.28,
+        -139.59
+      ],
+      [
+        -299.18,
+        -129.9
+      ],
+      [
+        -309.35,
+        -137.9
+      ],
+      [
+        -301.85,
+        -148.19
+      ]
+    ],
+    "nineteenth_crossing": {
+      "junction_node": "49616199",
+      "north_node": "14363684007",
+      "center_m": 6.35,
+      "width_m": 2.5,
+      "line_width_m": 0.15,
+      "ramp_run_m": 1.5,
+      "corner_walk_xz_m": [
+        [
+          -369.6,
+          -201.8
+        ],
+        [
+          -379.5,
+          -209.85
+        ],
+        [
+          -386.1,
+          -201.2
+        ],
+        [
+          -377.4,
+          -192.4
+        ]
+      ],
+      "west_corner_walk_xz_m": [
+        [
+          -385.65,
+          -216.7
+        ],
+        [
+          -393.5,
+          -207.2
+        ],
+        [
+          -387.1,
+          -201.9
+        ],
+        [
+          -379.55,
+          -211.6
+        ]
+      ]
+    },
+    "franklin_crossing": {
+      "junction_node": "49619589",
+      "toward_main_node": "49615895",
+      "awning_corner_walk_xz_m": [
+        [
+          -483.68,
+          -270.02
+        ],
+        [
+          -476.94,
+          -264.71
+        ],
+        [
+          -476.0,
+          -262.6
+        ],
+        [
+          -470.4,
+          -265.2
+        ],
+        [
+          -468.8,
+          -267.4
+        ],
+        [
+          -480.7,
+          -274.7
+        ]
+      ],
+      "double_yellow_setback_m": 3.0,
+      "parked_sedan_chainage_m": 39.0,
+      "mapillary_images": [
+        "714232301387829",
+        "1364187411546582"
+      ]
+    },
+    "facades": [
+      {
+        "id": "osm/way/207696509",
+        "name": "18th Street red storefront",
+        "style": "painted_store",
+        "walls": [
+          0,
+          3
+        ],
+        "entrance_wall": 0
+      },
+      {
+        "id": "osm/way/207710039",
+        "name": "18th Street corner awning",
+        "style": "awning_store",
+        "walls": [
+          5,
+          6
+        ],
+        "entrance_wall": 5
+      },
+      {
+        "id": "osm/way/207710034",
+        "name": "18th Street shopfront",
+        "style": "cream_store",
+        "walls": [
+          0
+        ],
+        "entrance_wall": 0
+      },
+      {
+        "id": "osm/way/207693037",
+        "name": "Campbell Building",
+        "style": "feed_store",
+        "walls": [
+          3
+        ],
+        "walk_depths_m": {
+          "3": 9.0
+        }
+      },
+      {
+        "id": "osm/way/207771805",
+        "name": "Shockoe Center",
+        "style": "warehouse",
+        "walls": [
+          0,
+          5
+        ],
+        "entrance_wall": 0,
+        "side_entry_wall": 5,
+        "walk_depths_m": {
+          "0": 11.5,
+          "5": 12.0
+        },
+        "painted_brick": true,
+        "roof_cornice": true,
+        "downspouts": {
+          "0": [
+            -0.37,
+            0.48
+          ],
+          "5": [
+            -0.46
+          ]
+        },
+        "utility_pole_xz_m": [
+          -377.6,
+          -202.2
+        ]
+      },
+      {
+        "id": "osm/way/207771784",
+        "name": "Shockoe Center Annex",
+        "style": "warehouse",
+        "walls": [
+          4
+        ]
+      },
+      {
+        "id": "osm/way/207696511",
+        "name": "Masons Hall",
+        "style": "meeting_hall",
+        "walls": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "entrance_wall": 2
+      },
+      {
+        "id": "osm/way/266954818",
+        "name": "Craig House",
+        "style": "clapboard_house",
+        "walls": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "entrance_wall": 5
+      },
+      {
+        "id": "osm/way/207693028",
+        "name": "1822 East Franklin",
+        "style": "factory_conversion",
+        "walls": [
+          0,
+          1
+        ],
+        "entrance_wall": 1,
+        "panel_counts": {
+          "0": 3,
+          "1": 4
+        },
+        "walk_finish": "concrete",
+        "walk_depths_m": {
+          "0": 12.2,
+          "1": 8.5
+        }
+      },
+      {
+        "id": "osm/way/207696487",
+        "name": "14 North 19th",
+        "style": "market_store",
+        "walls": [
+          0,
+          3
+        ],
+        "entrance_wall": 3,
+        "walk_finish": "concrete",
+        "walk_depths_m": {
+          "3": 9.2
+        }
+      },
+      {
+        "id": "osm/way/207771789",
+        "name": "2000 East Franklin",
+        "style": "cooperage",
+        "walls": [
+          0,
+          3
+        ],
+        "entrance_wall": 3,
+        "panel_counts": {
+          "0": 3,
+          "3": 5
+        },
+        "walk_finish": "concrete",
+        "walk_depths_m": {
+          "0": 12.2,
+          "3": 13.0
+        }
+      },
+      {
+        "id": "osm/way/822722116",
+        "name": "2101 East Franklin photo-reviewed walls",
+        "style": "row_house",
+        "walls": [
+          0,
+          2,
+          5
+        ],
+        "reference_kind": "street_reference"
+      },
+      {
+        "id": "osm/way/822722117",
+        "name": "Brick rowhouse beside 2101 East Franklin",
+        "style": "row_house",
+        "walls": [
+          5
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/225586245",
+        "name": "2005 East Franklin photo-reviewed frontage",
+        "style": "paneled_apartments",
+        "walls": [
+          0,
+          6,
+          9,
+          10,
+          5
+        ],
+        "reference_kind": "photo_reviewed_frontage"
+      },
+      {
+        "id": "osm/way/207706408",
+        "name": "2 North 18th photo-reviewed storefront",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207706409",
+        "name": "4 North 18th photo-reviewed storefront",
+        "style": "reviewed_store",
+        "walls": [
+          1
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207706412",
+        "name": "2½ North 18th photo-reviewed storefront",
+        "style": "reviewed_store",
+        "walls": [
+          1
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207710033",
+        "name": "10 North 18th photo-reviewed storefront",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207706410",
+        "name": "6 North 18th photo-reviewed storefront",
+        "style": "reviewed_store",
+        "walls": [
+          1
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207771807",
+        "name": "East Main industrial annex",
+        "style": "industrial_annex",
+        "walls": [
+          2,
+          3,
+          1
+        ],
+        "reference_kind": "partial_street_reference",
+        "wall_styles": {
+          "1": "reviewed_store"
+        },
+        "wall_cladding_depth_m": {
+          "1": 0.28
+        },
+        "photo_roof_height_m": 13.0,
+        "photo_story_count": 3,
+        "photo_height_wall": 1
+      },
+      {
+        "id": "osm/way/207771785",
+        "name": "2001 East Franklin Bobber Flats",
+        "style": "brick_lofts",
+        "stories": 2,
+        "walls": [
+          3
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207771777",
+        "name": "2010 East Franklin",
+        "style": "brick_lofts",
+        "stories": 4,
+        "walls": [
+          0,
+          6
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/746447785",
+        "name": "Birdie's fictional porch",
+        "style": "row_house",
+        "walls": [
+          1
+        ],
+        "entrance_wall": 1,
+        "walk_finish": "concrete",
+        "walk_depths_m": {
+          "1": 11.5
+        },
+        "reference_kind": "fictional"
+      },
+      {
+        "id": "osm/way/207710038",
+        "name": "1717 East Franklin photo-reviewed storefront",
+        "style": "painted_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "street_reference"
+      },
+      {
+        "id": "osm/way/207711421",
+        "name": "1716 East Franklin photo-reviewed rowhouse",
+        "style": "row_house",
+        "walls": [
+          3
+        ],
+        "reference_kind": "street_reference"
+      },
+      {
+        "id": "osm/way/207693040",
+        "name": "1806 East Franklin photo-reviewed storefront",
+        "style": "cream_store",
+        "walls": [
+          5
+        ],
+        "reference_kind": "street_reference"
+      },
+      {
+        "id": "osm/way/207693030",
+        "name": "103 North 18th photo-reviewed corner storefront",
+        "style": "painted_store",
+        "walls": [
+          0,
+          3
+        ],
+        "reference_kind": "street_reference"
+      },
+      {
+        "id": "osm/way/266954822",
+        "name": "1718 East Franklin photo-reviewed mural wall",
+        "style": "painted_store",
+        "walls": [
+          2
+        ],
+        "wall_styles": {
+          "2": "mural_wall"
+        },
+        "reference_kind": "photo_reviewed_frontage"
+      },
+      {
+        "id": "osm/way/207693036",
+        "name": "107 North 18th Street",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207696494",
+        "name": "North 18th Street",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207706413",
+        "name": "1 -1/2 North 18th Street",
+        "style": "reviewed_store",
+        "walls": [
+          1
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207696510",
+        "name": "3 North 18th Street",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207710041",
+        "wall_cladding_depth_m": {
+          "0": 0.35
+        },
+        "name": "12 North 18th Street",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207696496",
+        "name": "North 18th Street",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207693034",
+        "name": "105 North 18th Street",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/1506312151",
+        "name": "2518 East Grace Street",
+        "style": "reviewed_store",
+        "walls": [
+          3
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207696518",
+        "wall_cladding_depth_m": {
+          "0": 0.35
+        },
+        "name": "1806 East Main Street",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/746447783",
+        "name": "322 North 23rd Street",
+        "style": "reviewed_store",
+        "walls": [
+          1,
+          0
+        ],
+        "reference_kind": "partial_street_reference",
+        "wall_styles": {
+          "0": "reviewed_store"
+        },
+        "wall_cladding_depth_m": {
+          "0": 0.14
+        }
+      },
+      {
+        "id": "osm/way/207771783",
+        "name": "1801 East Cary Street",
+        "style": "reviewed_store",
+        "walls": [
+          3
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/225586244",
+        "wall_cladding_depth_m": {
+          "4": 0.38
+        },
+        "name": "2026 East Main Street",
+        "style": "reviewed_store",
+        "walls": [
+          4
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207710032",
+        "name": "East Franklin Street",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/751156575",
+        "name": "317 North 25th Street",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207693038",
+        "name": "109 North 18th Street",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207693029",
+        "name": "113 North 18th Street",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/relation/20806215",
+        "name": "North 26th Street building 20806215",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/751156572",
+        "wall_cladding_depth_m": {
+          "2": 0.34
+        },
+        "name": "2702 East Franklin Street",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/225586240",
+        "wall_cladding_depth_m": {
+          "4": 0.38
+        },
+        "name": "2025 East Main Street",
+        "style": "reviewed_store",
+        "walls": [
+          4
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "id": "osm/way/207711434",
+        "name": "104 North 18th Street",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "name": "2708 East Franklin Street",
+        "id": "osm/way/751156582",
+        "style": "reviewed_store",
+        "walls": [
+          3
+        ],
+        "reference_kind": "partial_street_reference",
+        "photo_roof_height_m": 5.85
+      },
+      {
+        "name": "101 North 17th Street",
+        "id": "osm/way/207711433",
+        "style": "reviewed_store",
+        "walls": [
+          3
+        ],
+        "reference_kind": "partial_street_reference",
+        "wall_cladding_depth_m": {
+          "3": 0.28
+        }
+      },
+      {
+        "name": "South 21st Street building 266955742",
+        "id": "osm/way/266955742",
+        "style": "reviewed_store",
+        "walls": [
+          1
+        ],
+        "reference_kind": "partial_street_reference",
+        "wall_cladding_depth_m": {
+          "1": 0.28
+        }
+      },
+      {
+        "name": "2520 East Franklin Street",
+        "id": "osm/way/751156513",
+        "style": "reviewed_store",
+        "walls": [
+          5
+        ],
+        "reference_kind": "partial_street_reference",
+        "photo_roof_height_m": 6.05
+      },
+      {
+        "name": "417 North 25th Street",
+        "id": "osm/way/753715527",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference",
+        "wall_cladding_depth_m": {
+          "2": 0.28
+        }
+      },
+      {
+        "name": "2609 East Broad Street",
+        "id": "osm/way/751156423",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "name": "2603 East Broad Street",
+        "id": "osm/way/751156426",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "name": "2601 East Broad Street",
+        "id": "osm/way/751156502",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "name": "320 North 25th Street",
+        "id": "osm/way/746447596",
+        "style": "reviewed_store",
+        "walls": [
+          1
+        ],
+        "reference_kind": "partial_street_reference",
+        "wall_cladding_depth_m": {
+          "1": 0.28
+        }
+      },
+      {
+        "name": "2214 East Marshall Street",
+        "id": "osm/way/746447830",
+        "style": "reviewed_store",
+        "walls": [
+          4
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "name": "2616 East Grace Street",
+        "id": "osm/way/751156377",
+        "style": "reviewed_store",
+        "walls": [
+          7
+        ],
+        "reference_kind": "partial_street_reference",
+        "photo_roof_height_m": 7.55
+      },
+      {
+        "name": "2700 East Franklin Street",
+        "id": "osm/way/751156560",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference",
+        "photo_roof_height_m": 7.15,
+        "wall_cladding_depth_m": {
+          "2": 0.28
+        }
+      },
+      {
+        "name": "2218 East Marshall Street",
+        "id": "osm/way/746447811",
+        "style": "reviewed_store",
+        "walls": [
+          3
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "name": "2702 East Grace Street",
+        "id": "osm/way/751156568",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "name": "406 North 23rd Street",
+        "id": "osm/way/746447878",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference",
+        "photo_roof_height_m": 6.2
+      },
+      {
+        "name": "2705 East Franklin Street",
+        "id": "osm/way/753721992",
+        "style": "reviewed_store",
+        "walls": [
+          6
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "name": "2707 East Franklin Street",
+        "id": "osm/way/753721981",
+        "style": "reviewed_store",
+        "walls": [
+          0
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "name": "2109 Jefferson Avenue",
+        "id": "osm/way/746447862",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference"
+      },
+      {
+        "name": "2500 East Marshall Street",
+        "id": "osm/way/753715232",
+        "style": "reviewed_store",
+        "walls": [
+          3
+        ],
+        "reference_kind": "partial_street_reference",
+        "wall_cladding_depth_m": {
+          "3": 0.28
+        }
+      },
+      {
+        "id": "osm/way/751156346",
+        "name": "2716 East Grace Street",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference",
+        "wall_cladding_depth_m": {
+          "2": 0.14
+        },
+        "photo_roof_height_m": 7.25,
+        "photo_height_wall": 2
+      },
+      {
+        "id": "osm/way/751156376",
+        "name": "2615 1/2 East Grace Street",
+        "style": "reviewed_store",
+        "walls": [
+          1
+        ],
+        "reference_kind": "partial_street_reference",
+        "wall_cladding_depth_m": {
+          "1": 0.14
+        }
+      },
+      {
+        "id": "osm/way/207696501",
+        "name": "1823 East Main Street",
+        "style": "reviewed_store",
+        "walls": [
+          2
+        ],
+        "reference_kind": "partial_street_reference",
+        "wall_cladding_depth_m": {
+          "2": 0.29
+        }
+      },
+      {
+        "id": "osm/way/751156563",
+        "name": "2710 East Grace Street",
+        "style": "reviewed_store",
+        "walls": [
+          3
+        ],
+        "reference_kind": "partial_street_reference",
+        "wall_cladding_depth_m": {
+          "3": 0.14
+        },
+        "photo_roof_height_m": 6.38,
+        "photo_height_wall": 3
+      },
+      {
+        "id": "osm/way/207696507",
+        "name": "1821 East Main storefront",
+        "walls": [
+          2
+        ],
+        "style": "reviewed_store",
+        "reference_kind": "partial_street_reference",
+        "wall_styles": {
+          "2": "reviewed_store"
+        },
+        "wall_cladding_depth_m": {
+          "2": 0.29
+        }
+      }
+    ]
+  },
+  "extensions": [
+    {
+      "corners": [
+        [
+          "East Broad Street",
+          "North 22nd Street",
+          "5515350462"
+        ],
+        [
+          "East Broad Street",
+          "North 23rd Street"
+        ],
+        [
+          "East Grace Street",
+          "North 23rd Street"
+        ],
+        [
+          "East Grace Street",
+          "North 22nd Street"
+        ]
+      ],
+      "streets": [
+        "East Broad Street",
+        "North 23rd Street",
+        "East Grace Street",
+        "North 22nd Street"
+      ]
+    }
+  ],
+  "connectors": [
+    {
+      "start": [
+        "East Grace Street",
+        "North 21st Street"
+      ],
+      "end": [
+        "East Broad Street",
+        "North 21st Street"
+      ],
+      "street": "North 21st Street"
+    },
+    {
+      "start": [
+        "East Broad Street",
+        "North 21st Street"
+      ],
+      "end": [
+        "East Broad Street",
+        "North 22nd Street",
+        "5515350462"
+      ],
+      "street": "East Broad Street"
+    }
+  ]
+}

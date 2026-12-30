@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.8626 - Compatibility - Using Device: Intel - Intel(R) Arc(TM) 140V GPU (16GB)
+
+I95_VIADUCT_BUILT ways=117 segs=7078 piers=157 poles=267 gantries=4 diaphragms=2461 abutments=36 drains=157
+BROAD_ST_US250_BUILT ways=54 bridges=6 segs=1085 piers=6 abutments=4 lamps=280 crosswalks=37 pulse_segs=795 signals=18 blades=18 walk_sigs=36 arrows=37 stations=5 furn=20 trees=118 bollards=74
+BROAD_ST_PULSE_STATIONS [-914,49.3,-947], [-1182,53.7,-1160], [-1492,54.1,-1407], [-1803,53.5,-1658], [-2146,53.1,-1928]
+TARGET_AREA_ROADS_BUILT ways=1777 segs=16190 bridges=66 piers=133
+VCU_HEALTH_CAMPUS_BUILT buildings=87 skybridges=8 helipads=2 penthouses=35 beacons=9 meshes=21
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:648)
+CH_PHOTO_TEST { "run": "baseline", "camera": "Factory street spawn", "display": "Windows", "size": "(960, 540)", "gpu": "Intel(R) Arc(TM) 140V GPU (16GB)", "session_ready_including_load_ms": 7699, "nearby_cells": 0, "frame_ms_median": 2.594, "frame_ms_p95": 9.601, "chunk_loading": [], "static_memory_bytes": 659537021, "video_memory_bytes": 326738332.0, "primitives": 1551843.0, "draw_calls": 415.0, "position": "(42.62, 32.60265, 143.74)" }

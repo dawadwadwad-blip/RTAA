@@ -1,0 +1,674 @@
+{
+  "CH-1511169131": {
+    "address": "CH-1511169131",
+    "edge": 5,
+    "status": "verified_exterior",
+    "source": "37.53012_-77.42082_pWbhRo3Nw_h180.jpg",
+    "sha256": "dbff3ff0edc7dc27a21f1013378d655e9bbc07772c4696316ff1ca1d07ee34d9",
+    "match": "Prior individual reconstruction, matched frontage in local photo set"
+  },
+  "CH-751156391": {
+    "address": "2508 East Franklin Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.52969_-77.420113_pZaMWTSjQ_h090.jpg",
+    "sha256": "0df14f450fa9cf3968a4cb4d2bb1c1820d10445f27d96b8a3b377ad3d720c7c0",
+    "match": "Oblique left edge shows two upper sashes, gray pitched roof and stepped wall. Right stoop. Tree obscures much of lower facade. Width and left sash inferred."
+  },
+  "CH-753721976": {
+    "address": "2501 East Franklin Street",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.52969_-77.420113_pZaMWTSjQ_h270.jpg",
+    "sha256": "42cf38920a04c486a2166a40c7b98f3efed64afae476e12a84920e757dd21c9d",
+    "match": "Matched sloping low brick wing and two-storey return at 25th. Trees obscure parapet and mid-block openings. Sill steps and obscured repeats inferred. No signage attributed to the adjacent factory. Second view confirms five upper sash and three projecting brick stacks on 25th."
+  },
+  "CH-753721979": {
+    "address": "2515 East Franklin Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.52958_-77.41992_prlrPRkux_h180.jpg",
+    "sha256": "f43d760627e2cf19bf320c66a184fff083d10a828299ab6bf2044fb5534abe5b",
+    "match": "Paired light portico and dark doors, transom, shuttered sash, separate green stairs and basement. Canopy split at GIS boundary. Foliage masks actual cornice and shared limit."
+  },
+  "CH-751156384": {
+    "address": "101 North 25th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.52969_-77.420113_pZaMWTSjQ_h000.jpg",
+    "sha256": "a7f3bdc032796d4508dac6b27f1ca6029cb234a754dd8bbf2969e6e69d2acfde",
+    "match": "Two vertically aligned side sash, stepped gable, visible chimney, pale porch and slate roof. Terrace wall and entry below canopy obscured in part. Stair count inferred. h090 shows iron balcony on edge 1. h000 shows portico on edge 3."
+  },
+  "CH-751156387": {
+    "address": "2510 East Franklin Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.52958_-77.41992_prlrPRkux_h0.jpg",
+    "sha256": "ec78578274f84287355a3284d5ba6c6cb905b5d5ef2c55c2a4f68e752b6eba3e",
+    "match": "Dark brick, full-width roof, left stairs and narrow posts, three upper sashes. Street tree obscures left edge. Rear grade and roof pitch inferred."
+  },
+  "CH-751156538": {
+    "address": "2512 East Franklin Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.529522_-77.419835_prCuQMHVd_h000.jpg",
+    "sha256": "001a2bc2875b6919541293ccf1e7db5111d3d9d3e128653893be123f5b527865",
+    "match": "Three upper sash, projecting cornice, pale full porch and hipped metal cap. Left door behind shrub, steps and roof fall estimated."
+  },
+  "CH-1521978140": {
+    "address": "2513 East Franklin Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.52958_-77.41992_prlrPRkux_h180.jpg",
+    "sha256": "f43d760627e2cf19bf320c66a184fff083d10a828299ab6bf2044fb5534abe5b",
+    "match": "Right half of shared portico, black door with transom and pale shutters. Green stair count and upper layout partly inferred. Canopy at Y 43.24 m matches 2515."
+  },
+  "CH-753721984": {
+    "address": "2511 East Franklin Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.529522_-77.419835_prCuQMHVd_h270.jpg",
+    "sha256": "e93d1d8a9a40889f2724198223ada199fdb9c8d32ca5da60a398c6db6d43f3c1",
+    "match": "Light sash, dark entrance, narrow posts and descending rails from uphill. Tree masks upper wall and division with 2509. Steps estimated."
+  },
+  "CH-753721983": {
+    "address": "2509 East Franklin Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.52969_-77.420113_pZaMWTSjQ_h180.jpg",
+    "sha256": "e5f6c608b14f6f22bef301b7b2bc189d8d983f1ed8ea4a6e90a8923fc3e216ef",
+    "match": "Left raised entrance, transom, right sash, pale rails. Upper layout, roof fall and steps obscured by foliage and street objects."
+  },
+  "CH-753721977": {
+    "address": "North 25th Street - OSM 753721977",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.529548_-77.420802_pCAoSF0NJ_h090.jpg",
+    "sha256": "b10a6a9ebdf9068730fc1725b02b70f2f92953a17cdacea73942e6a246c666d0",
+    "match": "Light lintels, iron balcony over recessed door, stone base and loading opening. Distant view supports silver roof ends. Exact roof depths and concealed openings uncertain."
+  },
+  "CH-1521978141": {
+    "address": "2519 East Franklin Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.529522_-77.419835_prCuQMHVd_h180.jpg",
+    "sha256": "6b2999a57d66789dda4a2d05a393d5185f6030ca05af593f562ce0f2436f85ff",
+    "match": "Left half of the 2517\u00e2\u20ac\u201c19 pair. Cream segmental arches, paired green entry leaves, raised shared canopy and two visible sashes on the lower left. Tree hides part of upper left. Flat roof from inventory. Projection simplified."
+  },
+  "CH-746447718": {
+    "address": "2403 East Grace Street",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.531254_-77.420401_pCAoSFkNJ_h180.jpg",
+    "sha256": "3c14b2aa1875faad9645f5ce1175a9d37bc3cfd530e8566d6ef73d7398bb25ab",
+    "match": "Brick Greek Revival gable confirmed by inventory. Two visible dormers, tall chimney, right stepped rake and high square portico. Left window axis inferred behind foliage. Rear slope and steps beyond ridge unseen."
+  },
+  "CH-06": {
+    "address": "2800 East Franklin Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.52813_-77.41753_p2M82pCVm_h0.jpg",
+    "sha256": "a7610a3a5c23be84f9618718a43433c89b27db8c7e5fa9d07ad4358bd2a6450d",
+    "match": "OSM and corner position indicate 2800, conflicting pilot label 2808. First view shows turned posts, pale spindle band, broad shared steps and three upper axes. Left foliage obscures lower sash. Porch continues on neighbor. Inventory confirms brick shed row."
+  },
+  "CH-751156512": {
+    "address": "2519 East Grace Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.530188_-77.418586_pt0gPhZaG_h270.jpg",
+    "sha256": "ccad6ce461f2d9ffa7b2e3432e41dfd641a7690d55a045eaa10dab8a361dea86",
+    "match": "Inventory supports gabled brick Ainslie House. Cream classical portico and prominent bracket cornice. Left entrance occupies collinear continuation edge 4 with the two exposed front columns and two inferred rear columns behind. Close view crops right end, oblique view confirms broad side and gable."
+  },
+  "CH-751156545": {
+    "address": "East Grace Street \u00e2\u20ac\u00a2 OSM 751156545",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.530502_-77.41917_p1cRybK0v_h000.jpg",
+    "sha256": "932cb9174b0421b7b7d41a7836ea3c7005e1b33d3551b6223fe22c04876e8d52",
+    "match": "Paired outside sash, two central transomed doors, basement lights and blue horizontal cladding across a single footprint. Tree hides right corner in first photo. Likely 2506\u00e2\u20ac\u201c08 E Grace by street order and inventory, address untagged. Stair arrangement simplified."
+  },
+  "CH-01": {
+    "address": "2702 East Franklin Street",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.52874_-77.418546_pC71fOU30_h090.jpg",
+    "sha256": "ebbaef4be455b4ed13b429cfa8ac42934746c17d4744e8ecabfcf1c71c155ed9",
+    "match": "Near oblique shows a three-faced upper bay, cream balusters, continuous porch, low false mansard with colored metal edge. Second view separates the adjacent pointed turret from this duplex. Left entry placement partly inferred under tree. Inventory confirms 2700\u00e2\u20ac\u201c02 false mansard."
+  },
+  "CH-1518535656": {
+    "address": "2502 East Grace Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.530606_-77.419365_ppGI-qoal_h000.jpg",
+    "sha256": "894ddfd42aa38f30804a9519fa5c3c9b1a8bc18a5dc2594937e2922906269c6f",
+    "match": "Two outer doors flank the shared porch. Tall segment-headed top sash under paneled bracket cornice. Mirrored division checked against neighbor. Parked vehicles conceal the bottom steps. Inventory confirms two Italianate shed rowhouses."
+  },
+  "CH-751156474": {
+    "address": "2504 East Grace Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.530502_-77.41917_p1cRybK0v_h000.jpg",
+    "sha256": "932cb9174b0421b7b7d41a7836ea3c7005e1b33d3551b6223fe22c04876e8d52",
+    "match": "Two outer doors flank the shared porch. Tall segment-headed top sash under paneled bracket cornice. Mirrored division checked against neighbor. Parked vehicles conceal the bottom steps. Inventory confirms two Italianate shed rowhouses."
+  },
+  "CH-753721987": {
+    "address": "2500 East Main Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.528914_-77.421072_pRUyqQPnY_h090.jpg",
+    "sha256": "58ce667c9c46da9cddd78f63b66c9b486c00987d44fa83de6b8595d96040f885",
+    "match": "2026 cropped image establishes current blue fascia and lettering. 2022 wide image records green predecessor, service bays and side windows. New left storefront inferred from old footprint. Fencing, cars, paint marks excluded."
+  },
+  "CH-822722115": {
+    "address": "2418 East Franklin Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.52977_-77.42059_pCAoSFkNJ_h0.jpg",
+    "sha256": "318604e0b2e48e367265f40ba514b644fbc5e8fea1604e99e6649e99f620b3c4",
+    "match": "2022 full view and 2019 detail show dark name panel, center double entry, right blind arch and stepped cap. 2026 side views establish 8 upper axes and door spacing. Blind arch filled with recessed brick. Sloping thresholds approximate."
+  },
+  "CH-266957167": {
+    "address": "2619 East Main Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.52817_-77.41986_pBAn-4WOu_h180.jpg",
+    "sha256": "611c270038ff92248c2bece0cdcc9ca13127d13b6e2ddfaf2bbdd05c8096be49",
+    "match": "Right end unit. Tall flight and dark door hood, double-width arched sash, small raised clerestory above entry. Rear garage and upper sash from 2023 reverse view, terrace omitted. Modern designation visual only."
+  },
+  "CH-753721985": {
+    "address": "7 North 25th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.529313_-77.421029_pCAoSFkNJ_h090.jpg",
+    "sha256": "3b5aca330b435bd2953fc8eb60d0b61740f99f3bc8490b9a4eebb143febe77cf",
+    "match": "Dark divided lights, low brick segmental heads and pale projecting sills. Entry behind canopy and return spacing estimated. Front high shed plane from roof returns."
+  },
+  "CH-751156416": {
+    "address": "115 North 25th Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.53016_-77.420227_pyd98Ucti_h090.jpg",
+    "sha256": "25fd3aadc81e8ea9f590233c95ee98b88ac0af832deb56dd2c05a53427b940a5",
+    "match": "Pale upper sash beside clipped tree. Gate assignment and terrace openings inferred. Opposite entry estimated."
+  },
+  "CH-1523457318": {
+    "address": "113 North 25th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.53016_-77.420227_pyd98Ucti_h090.jpg",
+    "sha256": "25fd3aadc81e8ea9f590233c95ee98b88ac0af832deb56dd2c05a53427b940a5",
+    "match": "Tall lower lights and brick enclosure. Canopy hides upper trim and gate limits. Opposite entry estimated."
+  },
+  "CH-1523457314": {
+    "address": "117 North 25th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.530346_-77.42003_pCAoSFkNJ_h180.jpg",
+    "sha256": "58ef99fc20cc4086f4860580ecd9e4058571781d3edb2413cff95cd78dc45b4b",
+    "match": "Exposed end with two narrow sash, high stepped coping and stack. Terrace rail visible. Gate width estimated. Opposite entry estimated."
+  },
+  "CH-1523457313": {
+    "address": "105 North 25th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.53016_-77.420227_pyd98Ucti_h180.jpg",
+    "sha256": "942f03d785a90edc9aaa3dfd4f68b452a23161f11b395113b35a5390a093e761",
+    "match": "Raised stack, grey roof and weathered boards visible downhill. Lower bays and gate alignment inferred. Opposite entry estimated."
+  },
+  "CH-751156521": {
+    "address": "103 North 25th Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.53016_-77.420227_pyd98Ucti_h180.jpg",
+    "sha256": "942f03d785a90edc9aaa3dfd4f68b452a23161f11b395113b35a5390a093e761",
+    "match": "Slate ridge and tall stack follow 105. Lower terrace obscured. Opposite view shows portico adjoining 101. Gate offset and step count inferred."
+  },
+  "CH-751156609": {
+    "address": "2604 East Franklin Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.529242_-77.419374_p2SORU70P_h090.jpg",
+    "sha256": "2563075e17b81d5c8d279091f3ef7ed435d81325bf1ee8668b52bd3043fc5787",
+    "match": "Steep slate face with centered gable, circular vent and full porch. Only the left half of the pair falls in this footprint. Rear slope estimated."
+  },
+  "CH-753721994": {
+    "address": "2611 East Franklin Street",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.52913_-77.41919_pwOExZhmv_h180.jpg",
+    "sha256": "0f4e7e6ed7baabe5fe6d978c0393f6d096a896f2d23f8003c139b4a645e66415",
+    "match": "Raised basement, three bays, cream portico at left and two capped side stacks. Upper cornice partly hidden."
+  },
+  "CH-753721989": {
+    "address": "2605 East Franklin Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.529073_-77.419096_p6bPVnImv_h270.jpg",
+    "sha256": "542620fa8b06ffc233eb0f0ebce29c9fb77f4d6f94e4e6646bd2be272cbdbdca",
+    "match": "Five bays, center portico, ironwork and exposed basement. Reduced rear ell follows lower returns. Rear photo obscured."
+  },
+  "CH-751156436": {
+    "address": "2602 East Franklin Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.52913_-77.41919_pwOExZhmv_h0.jpg",
+    "sha256": "05c35899a31bc917ab67ad442b287897fe673c6528be8a5d8563e794ae4ef99e",
+    "match": "Left columned entry, tall paired right sash, basement lights and shallow cornice. Rear roof and side masonry inferred."
+  },
+  "CH-755104121": {
+    "address": "1205 North 26th Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "house": 1205,
+    "source": "https://photos.prod.cirrussystem.net/1321/f5b2a27c56b155d938bf8bd19567ea13/2447011578.jpeg?d=l",
+    "match": "1205 visible on porch, checked against street order. Verified front view. Width from GIS. Porch depth, levels and offsets estimated by proportion. Footprint includes porch. Side and rear elevations unverified."
+  },
+  "CH-755104584": {
+    "address": "1207 North 26th Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "house": 1207,
+    "source": "https://ssl.cdn-redfin.com/photo/131/bigphoto/681/2134681_2.jpg",
+    "match": "1207 visible on porch, checked against street order. Verified front view. Width from GIS. Porch depth, levels and offsets estimated by proportion. Footprint includes porch. Side and rear elevations unverified."
+  },
+  "CH-755104586": {
+    "address": "1209 North 26th Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "house": 1209,
+    "source": "https://ssl.cdn-redfin.com/photo/131/bigphoto/681/2134681_2.jpg",
+    "match": "1209 visible on porch, checked against street order. Verified front view. Width from GIS. Porch depth, levels and offsets estimated by proportion. Footprint includes porch. Side and rear elevations unverified."
+  },
+  "CH-755375087": {
+    "address": "1501 North 26th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.541495_-77.407934_pzNtxx3Ll_h135.jpg",
+    "sha256": "4d215fbc56a82d98a7f2c18e1f8a5e150eefb8c8a24ed592a842693457446154",
+    "match": "April 2026. Frontage matched by projected footprint, street order and adjacent views. Two levels, left screened return, white metal shades, vertical upper siding and central chimney."
+  },
+  "CH-755375016": {
+    "address": "1505 North 26th Street",
+    "edge": 5,
+    "status": "verified_exterior",
+    "source": "37.541715_-77.407717_paLWHRCRA_h135.jpg",
+    "sha256": "fea0c7ae9a8961dcd65458d5d7038b36e2657a9527fc9cf94a74cda714c94ac1",
+    "match": "April 2026. Frontage matched by projected footprint, street order and adjacent views. Twin front dormers, star, dark entry, triple sash and right screened return."
+  },
+  "CH-755375008": {
+    "address": "1500 North 26th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.541495_-77.407934_pzNtxx3Ll_h315.jpg",
+    "sha256": "4e8b79997bf1ee2a7e932989c88df1b0c2dd9e83fb789cd0693ef88ee1e55157",
+    "match": "April 2026. Frontage matched by projected footprint, street order and adjacent views. Brick corner, recessed right wall, striped awning over porch and matching right window shade, metal rails."
+  },
+  "CH-755374840": {
+    "address": "1502 North 26th Street",
+    "edge": 9,
+    "status": "verified_exterior",
+    "source": "37.541644_-77.40779_p3McKXaTG_h315.jpg",
+    "sha256": "5674c69c694a700b7c1f964c00def6e230953a97e6e2f48c72274d2531e3be4e",
+    "match": "April 2026. Frontage matched by projected footprint, street order and adjacent views. Pale green siding with dark shutters, central gabled hood and glazed right extension."
+  },
+  "CH-755374993": {
+    "address": "1509 North 26th Street",
+    "edge": 5,
+    "status": "verified_exterior",
+    "source": "37.541927_-77.407498_pciuqrFBJ_h135.jpg",
+    "sha256": "abccc920a9a72bc28bf0bb16764b58c916a6935d2188addfe951fd7b2d010853",
+    "match": "April 2026. Frontage matched by projected footprint, street order and adjacent views. White porch canopy, dark iron posts and shutters, low right addition and chimney."
+  },
+  "CH-755375041": {
+    "address": "1504 North 26th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.541715_-77.407717_paLWHRCRA_h315.jpg",
+    "sha256": "11177bbd9c52faebabc0f5ce3c9a854aa7272be3b9cd9dc6334fbc6be290437a",
+    "match": "April 2026. Frontage matched by projected footprint, street order and adjacent views. White siding, four metal shades, centered stairs, lower right roof and chimney."
+  },
+  "CH-755374420": {
+    "address": "1511 North 26th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.542_-77.407424_p2I5Nyovb_h135.jpg",
+    "sha256": "5c8765efbb2cf2b29e2d31eabe2064fc038e7b70b9c97d907bbdcd7428dff01e",
+    "match": "April 2026. Frontage matched by projected footprint, street order and adjacent views. Ochre roof with smaller right gable over screened wing. Three awnings on yellow siding."
+  },
+  "CH-755375061": {
+    "address": "1506 North 26th Street",
+    "edge": 5,
+    "status": "verified_exterior",
+    "source": "37.541854_-77.407574_pRexNiG5o_h315.jpg",
+    "sha256": "97eff1d1897d3ca767d3b0827edb61e922e04ef8e317e9d7c138f86cfb6c59f9",
+    "match": "April 2026. Frontage matched by projected footprint, street order and adjacent views. Blue siding, pale shutters, offset gold entry with raised white stairs and mailbox."
+  },
+  "CH-755375352": {
+    "address": "1508 North 26th Street",
+    "edge": 5,
+    "status": "verified_exterior",
+    "source": "37.542_-77.407424_p2I5Nyovb_h315.jpg",
+    "sha256": "8328881287cf7345b52d5fb9814f8958d4ee105c30f162d710c7cc497c334a6c",
+    "match": "April 2026. Frontage matched by projected footprint, street order and adjacent views. Green siding, projecting gabled entry, dark shutters, white stairs and glazed right wing."
+  },
+  "CH-755375196": {
+    "address": "1510 North 26th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.542145_-77.407283_pXfcYMR9q_h315.jpg",
+    "sha256": "c217d0bbdafb60f81ab160ee655879b89a1af3dbe23b27df577cb7687f555cc1",
+    "match": "April 2026. Frontage matched by projected footprint, street order and adjacent views. White siding, green trim and shutters, gabled entry with low right wing."
+  },
+  "CH-755104434": {
+    "address": "1201 North 26th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.538828_-77.410517_pCAoSF0NJ_h135.jpg",
+    "sha256": "89c6354966de087ffafb5d84115d077f39e7eb396f020d159aa0db28e8d8150f",
+    "match": "Richmond Block Scale Analysis, Church Hill North Block 1. Street order and visible building boundaries checked across panoramas. Corner house. Red left entry, paired right sash, steep dark roof band, central gable and wraparound porch."
+  },
+  "CH-755104483": {
+    "address": "1203 North 26th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.53888_-77.410462_pCAoSFkNJ_h135.jpg",
+    "sha256": "a335ae03a7eabfe36a1b977d0dc9a6579ac7c71fb7e3aa571dc6992872d01bc6",
+    "match": "Richmond Block Scale Analysis, Church Hill North Block 1. Street order and visible building boundaries checked across panoramas. Pale siding, paired right windows, left entry and red roof band with diamond in center gable. Shrubs hide part of stairs."
+  },
+  "CH-755104581": {
+    "address": "1211 North 26th Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.539046_-77.410305_pCAoSFkNJ_h135.jpg",
+    "sha256": "9de8d25691980081d5082a4979781fc6b060335e2561018ff1825484e83bb492",
+    "match": "Richmond Block Scale Analysis, Church Hill North Block 1. Street order and visible building boundaries checked across panoramas. Third nested gable from corner. Brown siding, projecting left pair, right stairs, white lattice and dark porch roof."
+  },
+  "CH-755104575": {
+    "address": "1215 North 26th Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.539165_-77.410187_pCAoSFkNJ_h135.jpg",
+    "sha256": "b5b6111af6048e556b17d4caaa1bb71442e95e77bf33af435a8c850cbf9be45b",
+    "match": "Richmond Block Scale Analysis, Church Hill North Block 1. Street order and visible building boundaries checked across panoramas. Last nested gable before slate facade. Light siding, darker left projection, right entrance and lattice below porch."
+  },
+  "CH-755104122": {
+    "address": "1221 North 26th Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.539165_-77.410187_pCAoSFkNJ_h135.jpg",
+    "sha256": "b5b6111af6048e556b17d4caaa1bb71442e95e77bf33af435a8c850cbf9be45b",
+    "match": "Richmond Block Scale Analysis, Church Hill North Block 1. Street order and visible building boundaries checked across panoramas. Slate siding with stepped white cornice, paired right bay, dark transomed left entry, broad white steps."
+  },
+  "CH-755104375": {
+    "address": "1223 North 26th Street",
+    "edge": 5,
+    "status": "verified_exterior",
+    "source": "37.539275_-77.410084_pCAoSF0NJ_h135.jpg",
+    "sha256": "4707c9aa2046ce0f3cb05a5ad9565023848b32bfd7da53fa54b1bca4f1151de8",
+    "match": "Richmond Block Scale Analysis, Church Hill North Block 1. Street order and visible building boundaries checked across panoramas. Single story with low roof, four horizontal window groups, blue center door beneath pediment and iron rails."
+  },
+  "CH-1126633923": {
+    "address": "1227 & 1229 North 26th Street",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.539385_-77.409977_pCAoSFkNJ_h135.jpg",
+    "sha256": "cc90f2e0bf126e18959ef28052243eced37659101f0bc1b472a128b95580b4e5",
+    "match": "Richmond Block Scale Analysis, Church Hill North Block 1. Street order and visible building boundaries checked across panoramas. Southern pair beside single story. Muted violet and gray-beige halves, central doors, wide shared steps and bracketed cornice."
+  },
+  "CH-755104101": {
+    "address": "1231 & 1233 North 26th Street",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.539491_-77.409874_pPXRBlybA_h135.jpg",
+    "sha256": "a23be7e6dcb5b43c2fcdfc617bdacf6e66708bc2ac4239d3ec9471fd6f1e2ca0",
+    "match": "Richmond Block Scale Analysis, Church Hill North Block 1. Street order and visible building boundaries checked across panoramas. Northern pair. Blue and navy halves, six upper sash, continuous bracketed cornice, shared center stair and raised porch."
+  },
+  "CH-753718804": {
+    "address": "1002 North 26th Street",
+    "edge": 6,
+    "status": "verified_exterior",
+    "source": "37.537302_-77.411944_pCAoSF0NJ_h270.jpg",
+    "sha256": "78275b9fd0f7ef627f1c50f886b7ea791496867d41b51b10c3a626ec944a55e0",
+    "match": "Checked in street sequence and oblique views. Blue-gray detached house between the clipped bay and the red-trimmed double frontage. Left stair and narrow cornice brackets."
+  },
+  "CH-755104450": {
+    "address": "1105 North 26th Street",
+    "edge": 7,
+    "status": "verified_exterior",
+    "source": "37.538243_-77.411072_pCAoSF0NJ_h135.jpg",
+    "sha256": "c2ea15e89b92ec49fcbb6d4c9a1e9006336edbedabd0997ddbe184bbc9c1077c",
+    "match": "Checked in street sequence and oblique views. First house beside alley. Gray siding and left steps. Three upper sash beneath shallow bracketed cap."
+  },
+  "CH-755104464": {
+    "address": "1107 North 26th Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.538296_-77.411014_pCAoSF0NJ_h135.jpg",
+    "sha256": "470457d513883ba407cde2d8d28024de4debfe04d5ba2df35e4b20f0c9d28b66",
+    "match": "Checked in street sequence and oblique views. Tall white frieze over taupe siding and burgundy right door with oval light."
+  },
+  "CH-755104467": {
+    "address": "1109 North 26th Street",
+    "edge": 5,
+    "status": "verified_exterior",
+    "source": "37.538359_-77.410952_pCAoSF0NJ_h135.jpg",
+    "sha256": "f0fa38b8c1e019e33561ebd01524b08de06f0f822fc31a86353d5aa8fb52f210",
+    "match": "Checked in street sequence and oblique views. Shuttered muted red two story with compact left entrance pediment and no full porch."
+  },
+  "CH-755104466": {
+    "address": "1111 North 26th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.538425_-77.410891_pCAoSF0NJ_h135.jpg",
+    "sha256": "bb3d6a8dc2686d98490964827ef5f12148fc1bb419fdaa8f97c1f4f4cbe5ae44",
+    "match": "Checked in street sequence and oblique views. Light ochre gable between red houses. Small attic vent above three high windows and right porch stair."
+  },
+  "CH-755104459": {
+    "address": "1113 North 26th Street",
+    "edge": 5,
+    "status": "verified_exterior",
+    "source": "37.538425_-77.410891_pCAoSF0NJ_h090.jpg",
+    "sha256": "6f3522a07a403c4ec4f92e7489d275a6c5809acb3d833f8509d48bf687a1f203",
+    "match": "Checked in street sequence and oblique views. Deep red siding, three upper windows, white bracketed frieze and full porch with left stair."
+  },
+  "CH-755104436": {
+    "address": "1117 North 26th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.53858_-77.410744_pCAoSF0NJ_h135.jpg",
+    "sha256": "62a0fe504c250a2bfba805bc82d28ea47d18b589bc252e100e716bee86a40e00",
+    "match": "Checked in street sequence and oblique views. Gray side gable with red left door, compact gabled stoop and three upper windows."
+  },
+  "CH-755104131": {
+    "address": "1119 North 26th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.538639_-77.410689_pCAoSF0NJ_h135.jpg",
+    "sha256": "c9260a820758730c07d39e014289fba6280fb2eb2cfa38f50ae01a75198a2989",
+    "match": "Checked in street sequence and oblique views. Dark corner house. Steep side ridge, brick stairs to cream door, paired sidelights and brick skirt."
+  },
+  "CH-755104442": {
+    "address": "1118 North 26th Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.538537_-77.410787_pCAoSF0NJ_h315.jpg",
+    "sha256": "cf2afbd74b8491bfac60fb61e708b345053be621d3a10e0dbb0689ad3b382f5f",
+    "match": "Checked in street sequence and oblique views. Narrow gray home beyond the center gable. Two lower sash and right entry with transom, three upper sash."
+  },
+  "CH-755104470": {
+    "address": "1120 North 26th Street",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.538537_-77.410787_pCAoSF0NJ_h315.jpg",
+    "sha256": "cf2afbd74b8491bfac60fb61e708b345053be621d3a10e0dbb0689ad3b382f5f",
+    "match": "Checked in street sequence and oblique views. Sage house between gray houses. Left door under low hipped porch, three upper bays and exposed chimney."
+  },
+  "CH-755104468": {
+    "address": "1122 North 26th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.538639_-77.410689_pCAoSF0NJ_h315.jpg",
+    "sha256": "cd719ee09093e6b38c50cd36a583e4a1ae463f6d57390e5cae8450f89696d597",
+    "match": "Checked in street sequence and oblique views. End of visible row, pale siding and white transomed left entry with divided upper sashes."
+  },
+  "CH-755104226": {
+    "address": "1301 North 26th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.539775_-77.409601_pCAoSFkNJ_h180.jpg",
+    "sha256": "5a3b84521281e71211a605691877e9ff3de7cc7650a992fd3cea32455eff8489",
+    "match": "Checked in street sequence and oblique views. Yellow corner beside green gable. Offset upper pediment, red stair treads, white lattice and full porch. Tree obscures part of front."
+  },
+  "CH-755104123": {
+    "address": "1305 North 26th Street",
+    "edge": 7,
+    "status": "verified_exterior",
+    "source": "37.539775_-77.409601_pCAoSFkNJ_h135.jpg",
+    "sha256": "ca0b703ef7712bd7c72b788ee65eef819566234d96d9db3b1b50143d7ce6bf2c",
+    "match": "Checked in street sequence and oblique views. Muted green front gable with vertical battens around attic vent, dark left entry and hipped porch."
+  },
+  "CH-1260280814": {
+    "address": "1311 North 26th Street",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.539775_-77.409601_pCAoSFkNJ_h090.jpg",
+    "sha256": "d1190b83177809e0d765d70dec1e3eac5c6dcfcacd83bf6ce1d04b632f4ce50e",
+    "match": "Checked in street sequence and oblique views. White gable with black shutters, red left entry under small black canopy, paired lower windows and tall attic opening."
+  },
+  "CH-755104576": {
+    "address": "1315 North 26th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.539892_-77.409492_pCAoSFkNJ_h135.jpg",
+    "sha256": "01d99b847ee707c40c0d9b65a96a2da8952e59129682d009b676a59dc8be5483",
+    "match": "Checked in street sequence and oblique views. Yellow house between gable and bungalow. Stacked porches, central upper door, purple right entry, tall frieze."
+  },
+  "CH-755104572": {
+    "address": "1302 North 26th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.539717_-77.40966_pviFNP9ho_h315.jpg",
+    "sha256": "736345963e9051d91fdee5e77f1fd0edad20ffb462f1aaf4bf35d92cb7678dbc",
+    "match": "Checked in street sequence and oblique views. Corner pair with steep gray roof band. Blue gray left and tan right halves, teal and white entries, narrow central stair."
+  },
+  "CH-755104472": {
+    "address": "1317 North 26th Street",
+    "edge": 5,
+    "status": "verified_exterior",
+    "source": "37.539946_-77.409442_pCAoSFkNJ_h090.jpg",
+    "sha256": "449353414d742e7b155c28579a887d9c60104f24a93f87d2959e47ec85707fd5",
+    "match": "Checked in street sequence and oblique views. Single story between stacked porches and paired fronts. Red center door and steep side ridge."
+  },
+  "CH-755104429": {
+    "address": "1306 North 26th Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.539775_-77.409601_pCAoSFkNJ_h315.jpg",
+    "sha256": "d69e4d7840fa3e11f8c601b3b1cafc9961a51065893e542093f297d7d185d985",
+    "match": "Narrow low house beside the corner pair, white porch posts, left stairs and high flat parapet. Oval glass left and sash at right partly visible from an angle."
+  },
+  "CH-755104552": {
+    "address": "1321 North 26th Street",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.540065_-77.409326_pCAoSFkNJ_h135.jpg",
+    "sha256": "1628ade0938e7f2aa22861ffd19e322dfca7bb3a649c312e1926056da6dedf3a",
+    "match": "Checked in street sequence and oblique views. Shared footprint after one-story porch. Dark green and rose halves with separate centered steps, contrasting doors and corner brackets."
+  },
+  "CH-755104428": {
+    "address": "1310 North 26th Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.539892_-77.409492_pCAoSFkNJ_h315.jpg",
+    "sha256": "5b74f0faa412fcc345e0070e5f4fdd8df6c0ed9190e4ba46494d8da53edf98e5",
+    "match": "Checked in street sequence and oblique views. Low hip roof beside open lot. Honey door centered between shuttered windows."
+  },
+  "CH-755104492": {
+    "address": "1327 North 26th Street",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.540185_-77.409219_pCAoSFkNJ_h135.jpg",
+    "sha256": "03b32d0cf22d23652a32efa7538c56a9f11ada96e93727a1e12074d318a0837c",
+    "match": "Checked in street sequence and oblique views. Narrow white front beside paired homes. Full metal awning, brown left door and low iron railing."
+  },
+  "CH-755104473": {
+    "address": "1329 North 26th Street",
+    "edge": 2,
+    "status": "verified_exterior",
+    "source": "37.540185_-77.409219_pCAoSFkNJ_h135.jpg",
+    "sha256": "03b32d0cf22d23652a32efa7538c56a9f11ada96e93727a1e12074d318a0837c",
+    "match": "Checked in street sequence and oblique views. Narrow peach siding, two upper sash, yellow left door, small porch and white stair rails."
+  },
+  "CH-755104580": {
+    "address": "1331 North 26th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.540185_-77.409219_pCAoSFkNJ_h090.jpg",
+    "sha256": "4bbe9c273c90ac38b2e87232f70914bc35cff44e25b8baebe100d8c0800caad5",
+    "match": "Checked in street sequence and oblique views. Southern half of dark attached pair with left door, full-width hipped porch, white fretwork and three upper windows."
+  },
+  "CH-755104471": {
+    "address": "1314 North 26th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.540065_-77.409326_pCAoSFkNJ_h315.jpg",
+    "sha256": "2071b39dc7df5ecf67197100eebc3286e6dd515c9f831251a6a7b72a4043f6dd",
+    "match": "Checked in street sequence and oblique views. Red brick front gable beside open yard with deep light metal canopy and center steps."
+  },
+  "CH-755104585": {
+    "address": "1335 North 26th Street",
+    "edge": 1,
+    "status": "verified_exterior",
+    "source": "37.540249_-77.409161_pCAoSFkNJ_h090.jpg",
+    "sha256": "d45978aa600b29921c14ab7ccb4cc3b9267b073fa4c5a7630a154eaccd0d9299",
+    "match": "Checked in street sequence and oblique views. Northern half of dark attached pair with warm gold right door, continuous cap and white fretwork."
+  },
+  "CH-755104578": {
+    "address": "1320 North 26th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.540185_-77.409219_pCAoSFkNJ_h315.jpg",
+    "sha256": "3ed44b57542266023fbd84835809230ee73e3af2c4e008080c371ba839dc8542",
+    "match": "Checked in street sequence and oblique views. Blue-gray two story between beige square cornice and pale gable. Yellow door at right, hip and full porch."
+  },
+  "CH-755375356": {
+    "address": "1406 North 26th Street",
+    "edge": 3,
+    "status": "verified_exterior",
+    "source": "37.541046_-77.408366_pRB1p95tS_h315.jpg",
+    "sha256": "182ff709ca424ae1113b148c78de670295c9f26876085bf03e05ca6bf3450f1c",
+    "match": "Checked in street sequence and oblique views. White bungalow, centered dark storm door and two windows. Recessed right screened return. Tree canopy obscures roof."
+  },
+  "CH-755374860": {
+    "address": "1408 North 26th Street",
+    "edge": 5,
+    "status": "verified_exterior",
+    "source": "37.541181_-77.408222_p3YT7lVmS_h270.jpg",
+    "sha256": "1be2c5894f9f8a2e161d34c9f1940966006031cc18d9b19617aef4dbab3d0f7c",
+    "match": "Checked in street sequence and oblique views. White bungalow with raised red doorway, small gabled hood and flanking metal shades. Right side partly hidden."
+  },
+  "CH-755375055": {
+    "address": "1513 North 26th Street",
+    "edge": 6,
+    "status": "verified_exterior",
+    "source": "37.542145_-77.407283_pXfcYMR9q_h135.jpg",
+    "sha256": "e15a106153b90205112c55ffc47c1001fec55208b1df0646156d583fa7cbeb42",
+    "match": "White side gable with a right wing, three-part front window, iron canopy supports and blue upper door. Shrubs hide the lower entry and steps. Stair size estimated."
+  },
+  "CH-755375384": {
+    "address": "1517 North 26th Street",
+    "edge": 4,
+    "status": "verified_exterior",
+    "source": "37.542658_-77.40672_pL_15JcPs_h180.jpg",
+    "sha256": "811e257aefdc3c60cfe8abd3d60d68bb04ba797c4ad796954ff0073b7703d48b",
+    "match": "Checked in street sequence and oblique views. Wide brick end house. Three narrow shuttered windows, single broad right group, recessed dark door, two chimneys."
+  },
+  "CH-755104437": {
+    "address": "1106 North 26th Street",
+    "edge": 0,
+    "status": "verified_exterior",
+    "source": "37.538243_-77.411072_pCAoSF0NJ_h270.jpg",
+    "sha256": "989e5d7ce6e55cfdaef2fe5a1a2cef024d68c87caed845779f00e66328380f22",
+    "match": "Checked in street sequence and oblique views. Blue siding, white frieze and yellow right entry. Front spans three nearly collinear GIS edges."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "blocker": "    + FullyQualifiedErrorId : UnauthorizedAccess",
+  "changed_files": [
+    "DEV_STATE.md",
+    "reports/runs/20261125T173611732105Z-4449eda9.json",
+    "reports/runs/20261125T173611732105Z-4449eda9.log"
+  ],
+  "checks": [],
+  "command": [
+    "powershell.exe",
+    "-NoProfile",
+    "-File",
+    "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\outputs\\realism-review\\S2-25-to-34-20261125-121008639/verify_portable.ps1"
+  ],
+  "exit_code": 1,
+  "finished_at": "2026-11-25T17:36:12+00:00",
+  "inputs": {},
+  "log": "reports/runs/20261125T173611732105Z-4449eda9.log",
+  "next_action": "Review reports/runs/20261125T173611732105Z-4449eda9.log and retry powershell.exe -NoProfile -File 'C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\outputs\\realism-review\\S2-25-to-34-20261125-121008639/verify_portable.ps1'.",
+  "run_id": "20261125T173611732105Z-4449eda9",
+  "started_at": "2026-11-25T17:36:11+00:00",
+  "status": "FAILED",
+  "task": "S2-32"
+}

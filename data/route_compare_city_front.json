@@ -1,0 +1,84 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "city_front",
+  "description": "City Hall podium study",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.82,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 8,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "target": [
+        -1009,
+        54,
+        -1049
+      ],
+      "position": [
+        -1019,
+        53,
+        -1037
+      ],
+      "name": "Entry",
+      "label": "Entry",
+      "fov": 54
+    },
+    {
+      "target": [
+        -1009,
+        55,
+        -1049
+      ],
+      "position": [
+        -984,
+        54,
+        -1015
+      ],
+      "name": "Broad",
+      "label": "Broad",
+      "fov": 45
+    },
+    {
+      "name": "Tower",
+      "label": "Tower",
+      "position": [
+        -989.14,
+        91,
+        -969.73
+      ],
+      "target": [
+        -985.6,
+        92,
+        -1079.11
+      ],
+      "fov": 62
+    }
+  ]
+}
