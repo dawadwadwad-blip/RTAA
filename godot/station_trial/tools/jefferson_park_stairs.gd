@@ -141,8 +141,9 @@ void fragment(){
 	float m=texture(grain,p*0.092).r;
 	float n=texture(grain,p*0.73).r;
 	float t=smoothstep(0.29,0.69,a*0.52+m*0.29+n*0.19);
-	ALBEDO=mix(vec3(0.095,0.053,0.028),vec3(0.067,0.112,0.024),t)*(0.46+m*0.58+n*0.45);
-	EMISSION=vec3(0.068,0.063,0.022)*(0.36+t*0.84+n*0.54);
+	// Compatibility shades in sRGB. Match the surrounding sunlit lawn.
+	vec3 lawn=mix(vec3(.52,.46,.32),vec3(.32,.43,.21),t)*(.69+m*.38+n*.24);
+	ALBEDO=OUTPUT_IS_SRGB ? lawn : pow(lawn,vec3(2.2));
 	ROUGHNESS=1.;
 	ALPHA=1.-smoothstep(0.84,1.,edge);
 }

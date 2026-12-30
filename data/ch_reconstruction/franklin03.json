@@ -1,0 +1,523 @@
+{
+  "CH-751156538": {
+    "address": "2512 East Franklin Street",
+    "photos": [
+      "37.529522_-77.419835_prCuQMHVd_h000.jpg",
+      "37.52969_-77.420113_pZaMWTSjQ_h090.jpg"
+    ],
+    "edge": 0,
+    "frontage_m": 6.3797,
+    "eave": 6.14,
+    "roof": "shed",
+    "rise": 0.37,
+    "material": "brick",
+    "wall": "#a3624c",
+    "trim": "#cabfa5",
+    "door": "#843c2e",
+    "openings": [
+      [
+        0.16,
+        0.32,
+        1.02,
+        2.49,
+        "door"
+      ],
+      [
+        0.504,
+        0.77,
+        0.94,
+        1.98,
+        "window"
+      ],
+      [
+        0.837,
+        0.77,
+        0.94,
+        1.98,
+        "window"
+      ],
+      [
+        0.16,
+        3.49,
+        1,
+        1.97,
+        "window"
+      ],
+      [
+        0.507,
+        3.49,
+        1,
+        1.97,
+        "window"
+      ],
+      [
+        0.842,
+        3.49,
+        1,
+        1.97,
+        "window"
+      ]
+    ],
+    "benchmark": "Three-bay metal porch",
+    "evidence": "Three upper sash, projecting cornice, pale full porch and hipped metal cap. Left door behind shrub, steps and roof fall estimated.",
+    "transom": true,
+    "porch": {
+      "x": 0.5,
+      "w": 6.09,
+      "d": 1.61,
+      "y": 0.32,
+      "h": 2.75,
+      "posts": 4,
+      "steps": 6,
+      "style": "square",
+      "grade": -0.75,
+      "rail": true,
+      "pitch": 0.34,
+      "tread_color": "#8c8372"
+    },
+    "front_end": 2,
+    "grade": -0.49,
+    "street_gradient": [
+      0.11,
+      -0.071
+    ],
+    "cornice": "brackets",
+    "seams": 12
+  },
+  "CH-1521978140": {
+    "address": "2513 East Franklin Street",
+    "photos": [
+      "37.52958_-77.41992_prlrPRkux_h180.jpg",
+      "37.529522_-77.419835_prCuQMHVd_h270.jpg",
+      "37.52969_-77.420113_pZaMWTSjQ_h180.jpg"
+    ],
+    "edge": 1,
+    "frontage_m": 4.4511,
+    "eave": 10.4,
+    "roof": "shed",
+    "rise": -1.02,
+    "material": "brick",
+    "wall": "#915444",
+    "trim": "#c9c2a9",
+    "door": "#1c2927",
+    "openings": [
+      [
+        0.224,
+        3.5,
+        1.17,
+        2.95,
+        "door"
+      ],
+      [
+        0.764,
+        3.87,
+        1.04,
+        2.29,
+        "shutters"
+      ],
+      [
+        0.764,
+        1.82,
+        1.04,
+        1.54,
+        "window"
+      ],
+      [
+        0.196,
+        7.23,
+        0.92,
+        2.15,
+        "window"
+      ],
+      [
+        0.5,
+        7.23,
+        0.92,
+        2.15,
+        "window"
+      ],
+      [
+        0.804,
+        7.23,
+        0.92,
+        2.15,
+        "window"
+      ]
+    ],
+    "benchmark": "Paired classical entrance",
+    "evidence": "Right half of shared portico, black door with transom and pale shutters. Green stair count and upper layout partly inferred. Canopy at Y 43.24 m matches 2515.",
+    "transom": true,
+    "porch": {
+      "x": 0.26,
+      "w": 2.06,
+      "d": 1.69,
+      "y": 3.5,
+      "h": 3.44,
+      "posts": 4,
+      "steps": 7,
+      "style": "round",
+      "grade": 2.31,
+      "rail": true,
+      "pitch": 0.04,
+      "tread_color": "#78867b"
+    },
+    "grade": 1.47,
+    "cornice": "dentils",
+    "street_gradient": [
+      0,
+      0.247
+    ]
+  },
+  "CH-753721984": {
+    "address": "2511 East Franklin Street",
+    "photos": [
+      "37.529522_-77.419835_prCuQMHVd_h270.jpg",
+      "37.52969_-77.420113_pZaMWTSjQ_h180.jpg"
+    ],
+    "edge": 4,
+    "frontage_m": 5.9349,
+    "eave": 10.52,
+    "roof": "shed",
+    "rise": -1.24,
+    "material": "brick",
+    "wall": "#87483a",
+    "trim": "#b5a892",
+    "door": "#2b3832",
+    "openings": [
+      [
+        0.153,
+        3.71,
+        0.96,
+        2.22,
+        "window"
+      ],
+      [
+        0.441,
+        3.71,
+        0.96,
+        2.22,
+        "window"
+      ],
+      [
+        0.812,
+        3.2,
+        1.06,
+        2.77,
+        "door"
+      ],
+      [
+        0.15,
+        7.02,
+        1,
+        2.09,
+        "window"
+      ],
+      [
+        0.454,
+        7.02,
+        1,
+        2.09,
+        "window"
+      ],
+      [
+        0.81,
+        7.02,
+        1,
+        2.09,
+        "window"
+      ],
+      [
+        0.16,
+        1.85,
+        0.99,
+        1.31,
+        "window"
+      ]
+    ],
+    "benchmark": "Raised partial porch",
+    "evidence": "Light sash, dark entrance, narrow posts and descending rails from uphill. Tree masks upper wall and division with 2509. Steps estimated.",
+    "transom": true,
+    "porch": {
+      "x": 0.729,
+      "w": 3.11,
+      "d": 1.8,
+      "y": 3.2,
+      "h": 3.17,
+      "posts": 3,
+      "steps": 6,
+      "style": "turned",
+      "grade": 2.16,
+      "rail": true,
+      "pitch": 0.32,
+      "tread_color": "#645d56",
+      "step_rail": true
+    },
+    "grade": 1.59,
+    "street_gradient": [
+      -0.15,
+      0.212
+    ],
+    "cornice": "brackets"
+  },
+  "CH-753721983": {
+    "address": "2509 East Franklin Street",
+    "photos": [
+      "37.52969_-77.420113_pZaMWTSjQ_h180.jpg",
+      "37.529522_-77.419835_prCuQMHVd_h270.jpg"
+    ],
+    "edge": 3,
+    "frontage_m": 3.8821,
+    "eave": 10.79,
+    "roof": "shed",
+    "rise": -0.9,
+    "material": "brick",
+    "wall": "#78483b",
+    "trim": "#bbb69d",
+    "door": "#263139",
+    "openings": [
+      [
+        0.246,
+        3.03,
+        1.04,
+        2.9,
+        "door"
+      ],
+      [
+        0.734,
+        3.51,
+        0.98,
+        2.26,
+        "shutters"
+      ],
+      [
+        0.72,
+        1.27,
+        0.96,
+        1.34,
+        "window"
+      ],
+      [
+        0.248,
+        7.07,
+        0.97,
+        2.16,
+        "window"
+      ],
+      [
+        0.741,
+        7.07,
+        0.97,
+        2.16,
+        "window"
+      ]
+    ],
+    "benchmark": "Narrow end porch",
+    "evidence": "Left raised entrance, transom, right sash, pale rails. Upper layout, roof fall and steps obscured by foliage and street objects.",
+    "transom": true,
+    "porch": {
+      "x": 0.5,
+      "w": 3.68,
+      "d": 1.83,
+      "y": 3.03,
+      "h": 3.22,
+      "posts": 3,
+      "steps": 3,
+      "style": "square",
+      "grade": 2.4,
+      "rail": true,
+      "pitch": 0.23,
+      "tread_color": "#8b796b"
+    },
+    "grade": 1.16,
+    "street_gradient": [
+      -0.17,
+      0.351
+    ],
+    "cornice": "plain",
+    "faces": {
+      "2": {
+        "openings": [],
+        "cornice": "none"
+      }
+    }
+  },
+  "CH-753721977": {
+    "address": "North 25th Street - OSM 753721977",
+    "photos": [
+      "37.529548_-77.420802_pCAoSF0NJ_h090.jpg",
+      "37.529555_-77.421209_pOllgNYmr_h090.jpg"
+    ],
+    "edge": 2,
+    "frontage_m": 20.2492,
+    "eave": 10.74,
+    "roof": "flat",
+    "rise": 0,
+    "material": "brick",
+    "wall": "#744637",
+    "trim": "#bcb6a3",
+    "door": "#26333b",
+    "openings": [
+      [
+        0.134,
+        1.64,
+        1.89,
+        1.67,
+        "store"
+      ],
+      [
+        0.292,
+        1.16,
+        1.89,
+        1.87,
+        "store"
+      ],
+      [
+        0.494,
+        0.04,
+        2.35,
+        2.66,
+        "door"
+      ],
+      [
+        0.494,
+        3.82,
+        2.73,
+        2.78,
+        "store"
+      ],
+      [
+        0.914,
+        -0.71,
+        3.03,
+        3.41,
+        "garage"
+      ],
+      [
+        0.128,
+        4.24,
+        1.75,
+        2.32,
+        "store"
+      ],
+      [
+        0.29,
+        4.24,
+        1.75,
+        2.32,
+        "store"
+      ],
+      [
+        0.724,
+        4.24,
+        1.75,
+        2.32,
+        "store"
+      ],
+      [
+        0.922,
+        4.24,
+        1.75,
+        2.32,
+        "store"
+      ],
+      [
+        0.126,
+        7.68,
+        1.74,
+        2.38,
+        "store"
+      ],
+      [
+        0.289,
+        7.68,
+        1.74,
+        2.38,
+        "store"
+      ],
+      [
+        0.49,
+        7.68,
+        1.74,
+        2.38,
+        "store"
+      ],
+      [
+        0.716,
+        7.68,
+        1.74,
+        2.38,
+        "store"
+      ],
+      [
+        0.922,
+        7.68,
+        1.74,
+        2.38,
+        "store"
+      ]
+    ],
+    "benchmark": "Glazed roof pavilions",
+    "evidence": "Light lintels, iron balcony over recessed door, stone base and loading opening. Distant view supports silver roof ends. Exact roof depths and concealed openings uncertain.",
+    "transom": true,
+    "grade": -0.85,
+    "street_gradient": [
+      -0.09,
+      0.014
+    ],
+    "cornice": "plain",
+    "balcony": [
+      0.494,
+      3.78,
+      3.66,
+      1.04
+    ],
+    "pavilions": [
+      [
+        0.217,
+        3.3,
+        3.7,
+        2.15
+      ],
+      [
+        0.878,
+        3.72,
+        4.92,
+        3.21
+      ]
+    ],
+    "side": {
+      "edge": 0,
+      "cornice": "plain",
+      "openings": [
+        [
+          0.24,
+          4.05,
+          1.93,
+          2.31,
+          "store"
+        ],
+        [
+          0.74,
+          4.05,
+          1.93,
+          2.31,
+          "store"
+        ],
+        [
+          0.24,
+          7.64,
+          1.93,
+          2.28,
+          "store"
+        ],
+        [
+          0.74,
+          7.64,
+          1.93,
+          2.28,
+          "store"
+        ]
+      ]
+    }
+  }
+}

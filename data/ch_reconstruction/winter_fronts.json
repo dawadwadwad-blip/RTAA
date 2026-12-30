@@ -1,0 +1,584 @@
+{
+  "CH-746447748": {
+    "address": "2115 East Broad Street",
+    "edge": 3,
+    "photos": [
+      "37.53346_-77.42183_pCAoSFkNJ_h180.jpg",
+      "37.533332_-77.421549_pCAoSFkNJ_h270.jpg",
+      "37.533574_-77.421931_pCAoSFkNJ_h180.jpg"
+    ],
+    "material": "clapboard",
+    "wall": "#b3a392",
+    "trim": "#eee6d5",
+    "door": "#594638",
+    "roof": "shed",
+    "rise": -0.53,
+    "eave": 7.63,
+    "grade": -0.12,
+    "min_grade": -0.326,
+    "openings": [
+      [
+        0.375,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.625,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.875,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.125,
+        4.57,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.375,
+        4.57,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.625,
+        4.57,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.875,
+        4.57,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "plain",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {},
+    "evidence": "Taupe siding between tree and raised stucco portico. Four upper sashes, long straight porch with pale square posts. Left lower section hidden.",
+    "frontage_m": 7.271,
+    "porch": {
+      "x": 0.5,
+      "w": 7.017,
+      "d": 1.92,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 5,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "square",
+      "pitch": 0.14,
+      "rail": true,
+      "frieze": false
+    },
+    "dates": [
+      "2022-05",
+      "2022-05",
+      "2022-05"
+    ],
+    "dimensions": "GIS frontage. Visual estimates for vertical divisions, projections, hidden returns and finish. See winter-fronts review."
+  },
+  "CH-751156403": {
+    "address": "2802 East Franklin Street",
+    "edge": 1,
+    "photos": [
+      "37.52813_-77.41753_p2M82pCVm_h0.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984c3e",
+    "trim": "#eee7d4",
+    "door": "#283a35",
+    "roof": "shed",
+    "rise": 0.37,
+    "eave": 8.12,
+    "grade": -0.66,
+    "min_grade": -0.086,
+    "openings": [
+      [
+        0.1667,
+        0.72,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        1.28,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.28,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        4.66,
+        1.07,
+        2.27,
+        "window"
+      ],
+      [
+        0.5,
+        4.66,
+        1.07,
+        2.27,
+        "window"
+      ],
+      [
+        0.8333,
+        4.66,
+        1.07,
+        2.27,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Right half of shared spindle porch beside 2800. Left entry, white rails, two right sash. Tree masks central upper trim. Roof return estimated from paired row.",
+    "frontage_m": 5.956,
+    "porch": {
+      "x": 0.299,
+      "w": 3.562,
+      "d": 1.65,
+      "y": 0.72,
+      "h": 3.06,
+      "posts": 3,
+      "grade": -0.66,
+      "steps": 8,
+      "style": "turned",
+      "pitch": 0.52,
+      "rail": true,
+      "frieze": true,
+      "stair_width": 2.3,
+      "tread_color": "#c4bcad"
+    },
+    "dates": [
+      "2026-04"
+    ],
+    "dimensions": "GIS frontage. Visual estimates for vertical divisions, projections, hidden returns and finish. See winter-fronts review."
+  },
+  "CH-746447675": {
+    "address": "2212 East Grace Street",
+    "edge": 1,
+    "photos": [
+      "37.532048_-77.421695_pj-dJLxbS_h000.jpg",
+      "37.532154_-77.421871_p661tI0b3_h090.jpg",
+      "37.532229_-77.422003_pCAoSFkNJ_h090.jpg"
+    ],
+    "material": "brick",
+    "wall": "#a35340",
+    "trim": "#ddcbb0",
+    "door": "#28322e",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.82,
+    "grade": -0.12,
+    "min_grade": -0.134,
+    "openings": [
+      [
+        0.1667,
+        0.74,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        0.74,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        0.22,
+        1.42,
+        2.77,
+        "door"
+      ],
+      [
+        0.1667,
+        4.76,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.76,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "plain",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {},
+    "evidence": "Narrow detached brick front with two tall left windows, broad dark double door at right, cream stone heads. Branch hides right upper light.",
+    "frontage_m": 5.16,
+    "dates": [
+      "2023-06",
+      "2023-06",
+      "2022-09"
+    ],
+    "dimensions": "GIS frontage. Visual estimates for vertical divisions, projections, hidden returns and finish. See winter-fronts review."
+  },
+  "CH-746447696": {
+    "address": "316 North 24th Street",
+    "edge": 1,
+    "photos": [
+      "37.532667_-77.419257_p1CWsOeVB_h000.jpg",
+      "37.532808_-77.419124_p1L_4xK7H_h270.jpg",
+      "37.532596_-77.419324_pI9nG5nBT_h000.jpg"
+    ],
+    "material": "clapboard",
+    "wall": "#999b8e",
+    "trim": "#f0e8d6",
+    "door": "#392a29",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.52,
+    "grade": -0.12,
+    "min_grade": -0.162,
+    "openings": [
+      [
+        0.1667,
+        0.91,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        0.39,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.8333,
+        0.91,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        4.46,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.46,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "plain",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {
+      "shutter": "#232427"
+    },
+    "evidence": "Gray clapboard between brick neighbors. Dark shutters, small centered entrance hood, flanking divided sash. Tree obscures middle upper opening.",
+    "frontage_m": 11.576,
+    "porch": {
+      "x": 0.5,
+      "w": 2.662,
+      "d": 1.13,
+      "y": 0.39,
+      "h": 3.23,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 3,
+      "style": "square",
+      "pitch": 0.12,
+      "rail": false,
+      "frieze": false
+    },
+    "dates": [
+      "2019-05",
+      "2019-05",
+      "2019-05"
+    ],
+    "dimensions": "GIS frontage. Visual estimates for vertical divisions, projections, hidden returns and finish. See winter-fronts review."
+  },
+  "CH-746447600": {
+    "address": "504 North 25th Street",
+    "edge": 1,
+    "photos": [
+      "37.53366_-77.416882_pRFboeidv_h270.jpg"
+    ],
+    "material": "brick",
+    "wall": "#a54c3a",
+    "trim": "#ede4ce",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.86,
+    "grade": -0.12,
+    "min_grade": -0.061,
+    "openings": [
+      [
+        0.125,
+        4.81,
+        1.0,
+        2.01,
+        "window"
+      ],
+      [
+        0.375,
+        4.81,
+        1.0,
+        2.01,
+        "window"
+      ],
+      [
+        0.625,
+        4.81,
+        1.0,
+        2.01,
+        "window"
+      ],
+      [
+        0.875,
+        4.81,
+        1.0,
+        2.01,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Red brick beside white 506. Four visible upper sash, cream cornice and turned porch. Hedges hide ground openings, left blank.",
+    "frontage_m": 6.894,
+    "porch": {
+      "x": 0.5,
+      "w": 6.68718,
+      "d": 1.72,
+      "y": 0.45,
+      "h": 3.02,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 0,
+      "style": "turned",
+      "pitch": 0.55,
+      "rail": false,
+      "frieze": true
+    },
+    "dates": [
+      "2023-06"
+    ],
+    "dimensions": "GIS frontage. Visual estimates for vertical divisions, projections, hidden returns and finish. See winter-fronts review."
+  },
+  "CH-751156468": {
+    "address": "103 North 28th Street",
+    "edge": 4,
+    "photos": [
+      "37.52878_-77.41725_pyoIn6-CV_h180.jpg",
+      "37.52863_-77.41740_p0uEE4EZL_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#873d40",
+    "trim": "#efe7d8",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.45,
+    "grade": -0.12,
+    "min_grade": -0.345,
+    "openings": [
+      [
+        0.1667,
+        0.4,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        4.39,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.39,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Wine red right half of porch pair beside garden. Pale fretwork and dark slate canopy. Maple hides rightmost bay and entrance.",
+    "frontage_m": 6.607,
+    "porch": {
+      "x": 0.5,
+      "w": 6.40879,
+      "d": 1.72,
+      "y": 0.45,
+      "h": 3.02,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 0,
+      "style": "turned",
+      "pitch": 0.8,
+      "rail": false,
+      "frieze": true
+    },
+    "dates": [
+      "2026-04",
+      "2026-04"
+    ],
+    "dimensions": "GIS frontage. Visual estimates for vertical divisions, projections, hidden returns and finish. See winter-fronts review."
+  },
+  "CH-751156412": {
+    "address": "110 North 27th Street",
+    "edge": 0,
+    "photos": [
+      "37.529299_-77.418177_pQUVysYnQ_h000.jpg",
+      "37.529224_-77.418248_pStfe0xgf_h000.jpg",
+      "37.529515_-77.417971_pCgVRn8hY_h270.jpg"
+    ],
+    "material": "brick",
+    "wall": "#a14936",
+    "trim": "#454741",
+    "door": "#3e332b",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.62,
+    "grade": -0.12,
+    "min_grade": -1.2,
+    "openings": [
+      [
+        0.1,
+        0.57,
+        0.84,
+        2.19,
+        "window"
+      ],
+      [
+        0.3,
+        0.57,
+        0.84,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        0.05,
+        0.95,
+        2.77,
+        "door"
+      ],
+      [
+        0.7,
+        0.57,
+        0.84,
+        2.19,
+        "window"
+      ],
+      [
+        0.9,
+        0.57,
+        0.84,
+        2.19,
+        "window"
+      ],
+      [
+        0.12,
+        4.59,
+        0.83,
+        2.06,
+        "window"
+      ],
+      [
+        0.32,
+        4.59,
+        0.83,
+        2.06,
+        "window"
+      ],
+      [
+        0.52,
+        4.59,
+        0.83,
+        2.06,
+        "window"
+      ],
+      [
+        0.8,
+        4.59,
+        0.83,
+        2.06,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Red brick, central dark doorway with two lower windows each side. Third view shows four upper openings under dark brackets. Segmental heads simplified.",
+    "frontage_m": 7.401,
+    "dates": [
+      "2026-04",
+      "2026-04",
+      "2026-04"
+    ],
+    "dimensions": "GIS frontage. Visual estimates for vertical divisions, projections, hidden returns and finish. See winter-fronts review."
+  }
+}

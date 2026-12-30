@@ -1,0 +1,742 @@
+{
+  "CH-751156521": {
+    "address": "103 North 25th Street",
+    "photos": [
+      "37.53016_-77.420227_pyd98Ucti_h180.jpg",
+      "37.52969_-77.420113_pZaMWTSjQ_h000.jpg",
+      "37.530006_-77.420633_pQS0KQh3x_h090.jpg",
+      "37.52958_-77.41992_prlrPRkux_h0.jpg"
+    ],
+    "edge": 1,
+    "frontage_m": 4.545,
+    "material": "brick",
+    "grade": -1.11,
+    "street_gradient": [
+      -0.09,
+      0
+    ],
+    "min_grade": -1.9,
+    "benchmark": "Stepped brick courtyard row",
+    "roof": "side",
+    "rise": 2.19,
+    "eave": 7.01,
+    "trim": "#c9c4ae",
+    "wall": "#965340",
+    "door": "#394040",
+    "terrace": 1.12,
+    "side": {
+      "edge": 2,
+      "cornice": "none",
+      "profile": [
+        [
+          0,
+          0.32
+        ],
+        [
+          0.16,
+          0.32
+        ],
+        [
+          0.16,
+          1.32
+        ],
+        [
+          0.33,
+          1.32
+        ],
+        [
+          0.33,
+          2.48
+        ],
+        [
+          0.55,
+          2.48
+        ],
+        [
+          0.55,
+          1.54
+        ],
+        [
+          0.83,
+          1.54
+        ],
+        [
+          0.83,
+          0.44
+        ],
+        [
+          1,
+          0.44
+        ]
+      ],
+      "stacks": [
+        [
+          0.74,
+          2.99
+        ]
+      ],
+      "openings": []
+    },
+    "court": {
+      "depth": 8.65,
+      "top": 0.68,
+      "gate": 0.71,
+      "wood": "#927664"
+    },
+    "openings": [
+      [
+        0.25,
+        1.2,
+        0.95,
+        2.49,
+        "window"
+      ],
+      [
+        0.25,
+        4.71,
+        0.95,
+        1.92,
+        "window"
+      ],
+      [
+        0.735,
+        1.2,
+        0.95,
+        2.49,
+        "window"
+      ],
+      [
+        0.735,
+        4.71,
+        0.95,
+        1.92,
+        "window"
+      ]
+    ],
+    "faces": {
+      "3": {
+        "openings": [
+          [
+            0.73,
+            1.08,
+            1,
+            2.59,
+            "door"
+          ],
+          [
+            0.24,
+            1.42,
+            0.94,
+            2.23,
+            "window"
+          ],
+          [
+            0.25,
+            4.62,
+            0.92,
+            1.93,
+            "window"
+          ],
+          [
+            0.73,
+            4.62,
+            0.92,
+            1.93,
+            "window"
+          ]
+        ],
+        "porch": {
+          "x": 0.73,
+          "w": 2.14,
+          "d": 1.38,
+          "y": 1.08,
+          "h": 2.97,
+          "posts": 2,
+          "steps": 6,
+          "style": "square",
+          "grade": 0.02,
+          "pitch": 0.15,
+          "rail": true
+        },
+        "transom": true
+      }
+    },
+    "evidence": "Slate ridge and tall stack follow 105. Lower terrace obscured. Opposite view shows portico adjoining 101. Gate offset and step count inferred."
+  },
+  "CH-751156609": {
+    "address": "2604 East Franklin Street",
+    "photos": [
+      "37.529242_-77.419374_p2SORU70P_h090.jpg",
+      "37.529073_-77.419096_p6bPVnImv_h000.jpg"
+    ],
+    "edge": 0,
+    "frontage_m": 6.731,
+    "material": "brick",
+    "grade": -0.42,
+    "street_gradient": [
+      -0.09,
+      0
+    ],
+    "min_grade": -1.9,
+    "benchmark": "Gabled porch house",
+    "eave": 7.62,
+    "wall": "#985040",
+    "trim": "#cec9b4",
+    "door": "#273334",
+    "roof": "flat",
+    "rise": 0,
+    "openings": [
+      [
+        0.163,
+        1.02,
+        1.12,
+        2.49,
+        "window"
+      ],
+      [
+        0.163,
+        4.39,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.506,
+        1.02,
+        1.12,
+        2.49,
+        "window"
+      ],
+      [
+        0.506,
+        4.39,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.848,
+        0.64,
+        1.23,
+        2.88,
+        "door"
+      ],
+      [
+        0.848,
+        4.39,
+        1.13,
+        2.16,
+        "window"
+      ]
+    ],
+    "transom": true,
+    "cornice": "plain",
+    "porch": {
+      "x": 0.5,
+      "w": 6.35,
+      "d": 2.36,
+      "y": 0.64,
+      "h": 3.35,
+      "posts": 4,
+      "steps": 9,
+      "grade": -0.95,
+      "style": "square",
+      "pitch": 0.14,
+      "rail": true,
+      "tread_color": "#6b625b"
+    },
+    "franklin_detail": "gable",
+    "evidence": "Steep slate face with centered gable, circular vent and full porch. Only the left half of the pair falls in this footprint. Rear slope estimated.",
+    "side": {
+      "edge": 1,
+      "openings": [
+        [
+          0.6,
+          1.1,
+          1,
+          2,
+          "window"
+        ],
+        [
+          0.6,
+          4.4,
+          1,
+          2,
+          "window"
+        ]
+      ],
+      "cornice": "none",
+      "stacks": [
+        [
+          0.938,
+          3.01
+        ],
+        [
+          0.718,
+          2.32
+        ]
+      ]
+    }
+  },
+  "CH-753721994": {
+    "address": "2611 East Franklin Street",
+    "photos": [
+      "37.52913_-77.41919_pwOExZhmv_h180.jpg",
+      "37.529073_-77.419096_p6bPVnImv_h180.jpg"
+    ],
+    "edge": 2,
+    "frontage_m": 7.864,
+    "material": "brick",
+    "grade": 0.25,
+    "street_gradient": [
+      -0.09,
+      0
+    ],
+    "min_grade": -1.9,
+    "benchmark": "William Slater House",
+    "eave": 9.37,
+    "wall": "#924733",
+    "trim": "#cec9b4",
+    "door": "#273334",
+    "roof": "shed",
+    "rise": 0.51,
+    "openings": [
+      [
+        0.176,
+        2.64,
+        1.23,
+        2.88,
+        "door"
+      ],
+      [
+        0.176,
+        6.12,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.54,
+        3.02,
+        1.12,
+        2.49,
+        "window"
+      ],
+      [
+        0.54,
+        6.12,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.54,
+        1.03,
+        1.09,
+        1.17,
+        "window"
+      ],
+      [
+        0.846,
+        3.02,
+        1.12,
+        2.49,
+        "window"
+      ],
+      [
+        0.846,
+        6.12,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.846,
+        1.03,
+        1.09,
+        1.17,
+        "window"
+      ]
+    ],
+    "transom": true,
+    "cornice": "dentil",
+    "porch": {
+      "x": 0.176,
+      "w": 2.68,
+      "d": 1.68,
+      "y": 2.64,
+      "h": 3.51,
+      "posts": 4,
+      "steps": 10,
+      "grade": 0.89,
+      "style": "round",
+      "pitch": 0.14,
+      "rail": true,
+      "tread_color": "#6b625b"
+    },
+    "franklin_detail": "sash",
+    "evidence": "Raised basement, three bays, cream portico at left and two capped side stacks. Upper cornice partly hidden.",
+    "side": {
+      "edge": 1,
+      "openings": [
+        [
+          0.67,
+          3.11,
+          0.8,
+          1.88,
+          "window"
+        ]
+      ],
+      "cornice": "none",
+      "profile": [
+        [
+          0,
+          0.63
+        ],
+        [
+          1,
+          0.63
+        ]
+      ],
+      "stacks": [
+        [
+          0.29,
+          1.94
+        ],
+        [
+          0.79,
+          1.82
+        ]
+      ]
+    }
+  },
+  "CH-753721989": {
+    "address": "2605 East Franklin Street",
+    "photos": [
+      "37.529073_-77.419096_p6bPVnImv_h270.jpg",
+      "37.529242_-77.419374_p2SORU70P_h180.jpg",
+      "37.52882_-77.420018_pxJqtH5dt_h090.jpg"
+    ],
+    "edge": 1,
+    "frontage_m": 14.205,
+    "material": "brick",
+    "grade": 0.38,
+    "street_gradient": [
+      -0.09,
+      0
+    ],
+    "min_grade": -1.9,
+    "benchmark": "Alvis-Brown House",
+    "eave": 9.15,
+    "wall": "#964f41",
+    "trim": "#cec9b4",
+    "door": "#273334",
+    "roof": "shed",
+    "rise": 0.51,
+    "openings": [
+      [
+        0.111,
+        2.77,
+        1.12,
+        2.49,
+        "window"
+      ],
+      [
+        0.111,
+        5.93,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.111,
+        0.78,
+        1.09,
+        1.17,
+        "window"
+      ],
+      [
+        0.292,
+        2.77,
+        1.12,
+        2.49,
+        "window"
+      ],
+      [
+        0.292,
+        5.93,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.292,
+        0.78,
+        1.09,
+        1.17,
+        "window"
+      ],
+      [
+        0.495,
+        2.39,
+        1.23,
+        2.88,
+        "door"
+      ],
+      [
+        0.495,
+        5.93,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.697,
+        2.77,
+        1.12,
+        2.49,
+        "window"
+      ],
+      [
+        0.697,
+        5.93,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.697,
+        0.78,
+        1.09,
+        1.17,
+        "window"
+      ],
+      [
+        0.879,
+        2.77,
+        1.12,
+        2.49,
+        "window"
+      ],
+      [
+        0.879,
+        5.93,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.879,
+        0.78,
+        1.09,
+        1.17,
+        "window"
+      ]
+    ],
+    "transom": true,
+    "cornice": "dentil",
+    "porch": {
+      "x": 0.495,
+      "w": 2.85,
+      "d": 1.81,
+      "y": 2.39,
+      "h": 3.51,
+      "posts": 4,
+      "steps": 8,
+      "grade": 1.01,
+      "style": "round",
+      "pitch": 0.14,
+      "rail": true,
+      "tread_color": "#8b8276"
+    },
+    "franklin_detail": "gallery",
+    "evidence": "Five bays, center portico, ironwork and exposed basement. Reduced rear ell follows lower returns. Rear photo obscured.",
+    "lower_wing": 3.94,
+    "side": {
+      "edge": 2,
+      "openings": [
+        [
+          0.57,
+          2.88,
+          0.94,
+          2.1,
+          "window"
+        ],
+        [
+          0.57,
+          5.93,
+          0.94,
+          2.02,
+          "window"
+        ]
+      ],
+      "cornice": "none",
+      "profile": [
+        [
+          0,
+          0.63
+        ],
+        [
+          1,
+          0.63
+        ]
+      ],
+      "stacks": [
+        [
+          0.29,
+          1.56
+        ],
+        [
+          0.79,
+          1.47
+        ]
+      ]
+    }
+  },
+  "CH-751156436": {
+    "address": "2602 East Franklin Street",
+    "photos": [
+      "37.52913_-77.41919_pwOExZhmv_h0.jpg",
+      "37.529242_-77.419374_p2SORU70P_h090.jpg",
+      "37.529073_-77.419096_p6bPVnImv_h000.jpg"
+    ],
+    "edge": 0,
+    "frontage_m": 9.535,
+    "material": "brick",
+    "grade": 0.11,
+    "street_gradient": [
+      -0.09,
+      0
+    ],
+    "min_grade": -1.9,
+    "benchmark": "Thomas Taylor House",
+    "eave": 8.61,
+    "wall": "#a55845",
+    "trim": "#cec9b4",
+    "door": "#273334",
+    "roof": "shed",
+    "rise": 0.51,
+    "openings": [
+      [
+        0.166,
+        1.54,
+        1.23,
+        2.88,
+        "door"
+      ],
+      [
+        0.166,
+        5.21,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.482,
+        1.92,
+        1.12,
+        2.49,
+        "window"
+      ],
+      [
+        0.482,
+        5.21,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.482,
+        -0.07,
+        1.09,
+        1.17,
+        "window"
+      ],
+      [
+        0.792,
+        1.92,
+        1.12,
+        2.49,
+        "window"
+      ],
+      [
+        0.792,
+        5.21,
+        1.13,
+        2.16,
+        "window"
+      ],
+      [
+        0.792,
+        -0.07,
+        1.09,
+        1.17,
+        "window"
+      ]
+    ],
+    "transom": true,
+    "cornice": "dentil",
+    "porch": {
+      "x": 0.166,
+      "w": 2.87,
+      "d": 1.82,
+      "y": 1.54,
+      "h": 3.51,
+      "posts": 4,
+      "steps": 10,
+      "grade": -0.15,
+      "style": "round",
+      "pitch": 0.14,
+      "rail": true,
+      "tread_color": "#6b625b"
+    },
+    "franklin_detail": "garden",
+    "evidence": "Left columned entry, tall paired right sash, basement lights and shallow cornice. Rear roof and side masonry inferred.",
+    "side": {
+      "edge": 1,
+      "openings": [
+        [
+          0.57,
+          2.0300000000000002,
+          0.94,
+          2.1,
+          "window"
+        ],
+        [
+          0.57,
+          5.21,
+          0.94,
+          2.02,
+          "window"
+        ]
+      ],
+      "cornice": "none",
+      "profile": [
+        [
+          0,
+          0.63
+        ],
+        [
+          1,
+          0.63
+        ]
+      ],
+      "stacks": [
+        [
+          0.29,
+          1.56
+        ],
+        [
+          0.79,
+          1.47
+        ]
+      ]
+    },
+    "faces": {
+      "3": {
+        "openings": [],
+        "cornice": "none"
+      }
+    }
+  }
+}

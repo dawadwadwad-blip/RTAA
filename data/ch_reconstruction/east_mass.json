@@ -1,0 +1,1477 @@
+{
+  "CH-746447813": {
+    "address": "2300 East Grace Street",
+    "edge": 1,
+    "photos": [
+      "37.53167_-77.42109_pCAoSFkNJ_h0.jpg",
+      "37.531726_-77.421183_pCAoSF0NJ_h000.jpg"
+    ],
+    "material": "brick",
+    "wall": "#903f32",
+    "trim": "#ede6d7",
+    "door": "#302d2c",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 10.292,
+    "grade": -0.12,
+    "min_grade": -0.046,
+    "openings": [
+      [
+        0.166,
+        0.94,
+        1.28,
+        2.48,
+        "door"
+      ],
+      [
+        0.5,
+        1.36,
+        1.13,
+        1.93,
+        "window"
+      ],
+      [
+        0.833,
+        1.36,
+        1.13,
+        1.93,
+        "window"
+      ],
+      [
+        0.5,
+        0.01,
+        1.09,
+        0.83,
+        "window"
+      ],
+      [
+        0.833,
+        0.01,
+        1.09,
+        0.83,
+        "window"
+      ],
+      [
+        0.1667,
+        4.15,
+        1.07,
+        1.92,
+        "window"
+      ],
+      [
+        0.5,
+        4.15,
+        1.07,
+        1.92,
+        "window"
+      ],
+      [
+        0.8333,
+        4.15,
+        1.07,
+        1.92,
+        "window"
+      ],
+      [
+        0.1667,
+        7.38,
+        1.04,
+        2.03,
+        "window"
+      ],
+      [
+        0.5,
+        7.38,
+        1.04,
+        2.03,
+        "window"
+      ],
+      [
+        0.8333,
+        7.38,
+        1.04,
+        2.03,
+        "window"
+      ]
+    ],
+    "cornice": "plain",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {},
+    "evidence": "Tall stepped brick end with three sash axes. Second view confirms square-column left portico, two first-floor windows and basement lights.",
+    "frontage_m": 8.659,
+    "front_end": 3,
+    "b": {
+      "id": "CH-746447813",
+      "osm_id": 746447813,
+      "label": "2300 East Grace Street",
+      "world_cx": 32.470713848217216,
+      "world_cz": -46.3843453795103,
+      "ground_y": 47.1578691072836,
+      "ground_y_min": 47.11211454061112,
+      "eave_height_m": 9.703976627105419,
+      "max_roof_height_m": 10.00397662710542,
+      "pts_xz_local": [
+        [
+          7.58266122618987,
+          -2.46423989781983
+        ],
+        [
+          -0.8648114703519383,
+          7.922740292587655
+        ],
+        [
+          -6.8761281849274525,
+          3.037478644718753
+        ],
+        [
+          -7.586494128479913,
+          2.463966844455676
+        ],
+        [
+          0.869819829096727,
+          -7.922779083865358
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          40.053375074407086,
+          -48.84858527733013
+        ],
+        [
+          31.605902377865277,
+          -38.461605086922646
+        ],
+        [
+          25.594585663289763,
+          -43.34686673479155
+        ],
+        [
+          24.884219719737303,
+          -43.920378535054624
+        ],
+        [
+          33.34053367731394,
+          -54.30712446337566
+        ]
+      ],
+      "edge_roles": [
+        "party_wall",
+        "front_primary",
+        "party_wall",
+        "party_wall",
+        "party_wall"
+      ],
+      "front_edge_idx": 1,
+      "front_normal": [
+        -0.6306755796808919,
+        0.7760465921542153
+      ],
+      "front_dist_m": 16.55,
+      "roof_shape": "parapet",
+      "seed": 746447813,
+      "bay_count": 3,
+      "porch_type": "entry_hood",
+      "wall_color": "#9d503f",
+      "arch_class": "italianate_rowhouse"
+    },
+    "faces": {
+      "1": {
+        "openings": [
+          [
+            0.166,
+            0.94,
+            1.28,
+            2.48,
+            "door"
+          ],
+          [
+            0.5,
+            1.36,
+            1.13,
+            1.93,
+            "window"
+          ],
+          [
+            0.833,
+            1.36,
+            1.13,
+            1.93,
+            "window"
+          ],
+          [
+            0.5,
+            0.01,
+            1.09,
+            0.83,
+            "window"
+          ],
+          [
+            0.833,
+            0.01,
+            1.09,
+            0.83,
+            "window"
+          ],
+          [
+            0.1667,
+            4.15,
+            1.07,
+            1.92,
+            "window"
+          ],
+          [
+            0.5,
+            4.15,
+            1.07,
+            1.92,
+            "window"
+          ],
+          [
+            0.8333,
+            4.15,
+            1.07,
+            1.92,
+            "window"
+          ],
+          [
+            0.1667,
+            7.38,
+            1.04,
+            2.03,
+            "window"
+          ],
+          [
+            0.5,
+            7.38,
+            1.04,
+            2.03,
+            "window"
+          ],
+          [
+            0.8333,
+            7.38,
+            1.04,
+            2.03,
+            "window"
+          ]
+        ],
+        "front_end": 3,
+        "cornice": "plain",
+        "porch": {
+          "x": 0.166,
+          "w": 2.75,
+          "d": 1.66,
+          "y": 0.94,
+          "h": 2.81,
+          "posts": 2,
+          "grade": -0.12,
+          "steps": 6,
+          "style": "square",
+          "pitch": 0.06,
+          "rail": false,
+          "step_rail": true
+        }
+      }
+    },
+    "porch": {
+      "x": 0.166,
+      "w": 2.75,
+      "d": 1.66,
+      "y": 0.94,
+      "h": 2.81,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "square",
+      "pitch": 0.06,
+      "rail": false,
+      "step_rail": true
+    },
+    "dates": [
+      "2022-09",
+      "2022-09"
+    ],
+    "dimensions": "GIS frontage. Visual estimates for vertical divisions, projections, hidden returns and finish. See winter-fronts review."
+  },
+  "CH-746447674": {
+    "address": "2302 East Grace Street",
+    "edge": 4,
+    "photos": [
+      "37.53167_-77.42109_pCAoSFkNJ_h0.jpg"
+    ],
+    "material": "brick",
+    "wall": "#aa8c71",
+    "trim": "#ede6d7",
+    "door": "#302d2c",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 6.743,
+    "grade": -0.12,
+    "min_grade": -2.0,
+    "openings": [
+      [
+        0.1667,
+        1.93,
+        1.07,
+        1.89,
+        "window"
+      ],
+      [
+        0.5,
+        1.93,
+        1.07,
+        1.89,
+        "window"
+      ],
+      [
+        0.8333,
+        1.41,
+        1.17,
+        2.36,
+        "door"
+      ],
+      [
+        0.1667,
+        4.38,
+        1.07,
+        1.74,
+        "window"
+      ],
+      [
+        0.5,
+        4.38,
+        1.07,
+        1.74,
+        "window"
+      ],
+      [
+        0.8333,
+        4.38,
+        1.07,
+        1.74,
+        "window"
+      ]
+    ],
+    "cornice": "plain",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {},
+    "evidence": "Tan brick, paired tall left sash and raised right entrance with pale portico and dark treads.",
+    "frontage_m": 8.435,
+    "porch": {
+      "x": 0.799,
+      "w": 3.037,
+      "d": 1.45,
+      "y": 1.41,
+      "h": 2.78,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 9,
+      "style": "square",
+      "pitch": 0.5,
+      "rail": true,
+      "frieze": false,
+      "tread_color": "#4c3531"
+    },
+    "front_end": 6,
+    "b": {
+      "id": "CH-746447674",
+      "osm_id": 746447674,
+      "world_cx": 42.77039143105596,
+      "world_cz": -39.13375665361075,
+      "pts_xz_local": [
+        [
+          8.069376344209537,
+          1.7008275927232077
+        ],
+        [
+          4.678037431672216,
+          -1.2181081057338545
+        ],
+        [
+          5.931048614437692,
+          -2.8292655220998952
+        ],
+        [
+          -0.7091281758630643,
+          -8.019422938376529
+        ],
+        [
+          -8.198407714721746,
+          1.5594208745473495
+        ],
+        [
+          -4.600955358241684,
+          4.37262843476622
+        ],
+        [
+          -1.5493896547714243,
+          6.74981170121594
+        ],
+        [
+          1.0108040163749834,
+          3.4844765423053374
+        ],
+        [
+          4.168395425424912,
+          6.208620656486737
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          50.8397677752655,
+          -37.432929060887545
+        ],
+        [
+          47.44842886272818,
+          -40.35186475934461
+        ],
+        [
+          48.701440045493655,
+          -41.96302217571065
+        ],
+        [
+          42.0612632551929,
+          -47.15317959198728
+        ],
+        [
+          34.571983716334216,
+          -37.574335779063404
+        ],
+        [
+          38.16943607281428,
+          -34.76112821884453
+        ],
+        [
+          41.22100177628454,
+          -32.38394495239481
+        ],
+        [
+          43.781195447430946,
+          -35.649280111305416
+        ],
+        [
+          46.938786856480874,
+          -32.925135997124016
+        ]
+      ],
+      "ground_y": 47.9069059248456,
+      "ground_y_min": 45.9069059248456,
+      "eave_height_m": 7.0
+    },
+    "faces": {
+      "4": {
+        "openings": [
+          [
+            0.1667,
+            1.93,
+            1.07,
+            1.89,
+            "window"
+          ],
+          [
+            0.5,
+            1.93,
+            1.07,
+            1.89,
+            "window"
+          ],
+          [
+            0.8333,
+            1.41,
+            1.17,
+            2.36,
+            "door"
+          ],
+          [
+            0.1667,
+            4.38,
+            1.07,
+            1.74,
+            "window"
+          ],
+          [
+            0.5,
+            4.38,
+            1.07,
+            1.74,
+            "window"
+          ],
+          [
+            0.8333,
+            4.38,
+            1.07,
+            1.74,
+            "window"
+          ]
+        ],
+        "porch": {
+          "x": 0.799,
+          "w": 3.037,
+          "d": 1.45,
+          "y": 1.41,
+          "h": 2.78,
+          "posts": 2,
+          "grade": -0.12,
+          "steps": 9,
+          "style": "square",
+          "pitch": 0.5,
+          "rail": true,
+          "frieze": false,
+          "tread_color": "#4c3531"
+        },
+        "front_end": 6,
+        "cornice": "plain"
+      }
+    },
+    "dates": [
+      "2022-09"
+    ],
+    "dimensions": "GIS frontage. Visual estimates for vertical divisions, projections, hidden returns and finish. See winter-fronts review."
+  },
+  "CH-746447820": {
+    "b": {
+      "id": "CH-746447820",
+      "osm_id": 746447820,
+      "label": "2304 East Broad Street",
+      "world_cx": 122.23889594697697,
+      "world_cz": -132.96633348327686,
+      "ground_y": 46.33141627814062,
+      "ground_y_min": 46.25370329023034,
+      "eave_height_m": 9.51929691037865,
+      "max_roof_height_m": 9.81929691037865,
+      "pts_xz_local": [
+        [
+          11.640831053393654,
+          -7.607908858520943
+        ],
+        [
+          -3.7806634522073495,
+          11.594031295204502
+        ],
+        [
+          -11.153686713348847,
+          5.67438433265869
+        ],
+        [
+          -1.8074943582557665,
+          -5.96651360539164
+        ],
+        [
+          0.2198351108438743,
+          -4.337508194217492
+        ],
+        [
+          6.286307479042321,
+          -11.898766132606227
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          133.87972700037062,
+          -140.5742423417978
+        ],
+        [
+          118.45823249476962,
+          -121.37230218807235
+        ],
+        [
+          111.08520923362812,
+          -127.29194915061817
+        ],
+        [
+          120.4314015887212,
+          -138.9328470886685
+        ],
+        [
+          122.45873105782084,
+          -137.30384167749435
+        ],
+        [
+          128.5252034260193,
+          -144.86509961588308
+        ]
+      ],
+      "edge_roles": [
+        "party_wall",
+        "front_primary",
+        "party_wall",
+        "party_wall",
+        "party_wall",
+        "party_wall"
+      ],
+      "front_edge_idx": 1,
+      "front_normal": [
+        -0.626063060098424,
+        0.7797724314055975
+      ],
+      "front_dist_m": 17.48,
+      "roof_shape": "parapet",
+      "seed": 746447820,
+      "bay_count": 4,
+      "porch_type": "full_covered",
+      "wall_color": "#a35340",
+      "arch_class": "italianate_rowhouse"
+    },
+    "edge": 1,
+    "address": "2304 East Broad Street",
+    "photos": [
+      "37.532489_-77.420248_pCAoSF0NJ_h000.jpg"
+    ],
+    "mass_only": true,
+    "survey26": {},
+    "material": "brick",
+    "wall": "#9e5440",
+    "trim": "#dad5ca",
+    "door": "#383737",
+    "roof": "flat",
+    "rise": 0,
+    "openings": [],
+    "cornice": "none",
+    "eave": 6.769
+  },
+  "CH-746447821": {
+    "address": "2300 East Broad Street",
+    "edge": 6,
+    "photos": [
+      "37.532533_-77.420321_pCAoSFkNJ_h000.jpg"
+    ],
+    "material": "brick",
+    "wall": "#934637",
+    "trim": "#ede6d7",
+    "door": "#302d2c",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.074,
+    "grade": -0.12,
+    "min_grade": -2.0,
+    "openings": [
+      [
+        0.1667,
+        0.39,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        0.91,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        0.91,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        4.014,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.014,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.014,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "plain",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {},
+    "evidence": "Three narrow upper windows above low full porch and thin pale posts. Left door visible beside sign.",
+    "frontage_m": 7.275,
+    "porch": {
+      "x": 0.5,
+      "w": 6.838,
+      "d": 1.45,
+      "y": 0.39,
+      "h": 2.78,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 3,
+      "style": "square",
+      "pitch": 0.39,
+      "rail": true,
+      "frieze": false
+    },
+    "b": {
+      "id": "CH-746447821",
+      "osm_id": 746447821,
+      "world_cx": 108.02588732758063,
+      "world_cz": -143.86697003275304,
+      "pts_xz_local": [
+        [
+          6.5666869462957465,
+          -0.812510862181341
+        ],
+        [
+          3.8731847841200278,
+          -3.0138851466387564
+        ],
+        [
+          8.464585859656879,
+          -8.581038521303242
+        ],
+        [
+          4.0564717018651635,
+          -12.192386987785255
+        ],
+        [
+          -3.446575269473172,
+          -3.1024326525427455
+        ],
+        [
+          -1.974543592564217,
+          -1.887475507500028
+        ],
+        [
+          -9.194508371371697,
+          6.854427786377812
+        ],
+        [
+          -3.56520401577923,
+          11.46329982143044
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          114.59257427387638,
+          -144.6794808949344
+        ],
+        [
+          111.89907211170066,
+          -146.8808551793918
+        ],
+        [
+          116.49047318723751,
+          -152.4480085540563
+        ],
+        [
+          112.0823590294458,
+          -156.0593570205383
+        ],
+        [
+          104.57931205810746,
+          -146.9694026852958
+        ],
+        [
+          106.05134373501642,
+          -145.75444554025307
+        ],
+        [
+          98.83137895620894,
+          -137.01254224637523
+        ],
+        [
+          104.4606833118014,
+          -132.4036702113226
+        ]
+      ],
+      "ground_y": 45.576239562048336,
+      "ground_y_min": 43.576239562048336,
+      "eave_height_m": 7.0
+    },
+    "faces": {
+      "6": {
+        "openings": [
+          [
+            0.1667,
+            0.39,
+            1.17,
+            2.77,
+            "door"
+          ],
+          [
+            0.5,
+            0.91,
+            1.07,
+            2.19,
+            "window"
+          ],
+          [
+            0.8333,
+            0.91,
+            1.07,
+            2.19,
+            "window"
+          ],
+          [
+            0.1667,
+            4.014,
+            1.07,
+            2.08,
+            "window"
+          ],
+          [
+            0.5,
+            4.014,
+            1.07,
+            2.08,
+            "window"
+          ],
+          [
+            0.8333,
+            4.014,
+            1.07,
+            2.08,
+            "window"
+          ]
+        ],
+        "porch": {
+          "x": 0.5,
+          "w": 6.838,
+          "d": 1.45,
+          "y": 0.39,
+          "h": 2.78,
+          "posts": 4,
+          "grade": -0.12,
+          "steps": 3,
+          "style": "square",
+          "pitch": 0.39,
+          "rail": true,
+          "frieze": false
+        },
+        "cornice": "plain"
+      }
+    },
+    "dates": [
+      "2022-05"
+    ],
+    "dimensions": "GIS frontage. Visual estimates for vertical divisions, projections, hidden returns and finish. See winter-fronts review."
+  },
+  "CH-746447720": {
+    "address": "2308 East Broad Street",
+    "edge": 2,
+    "photos": [
+      "37.53243_-77.42007_pCAoSFkNJ_h0.jpg",
+      "37.532533_-77.420321_pCAoSFkNJ_h090.jpg"
+    ],
+    "material": "brick",
+    "wall": "#98503d",
+    "trim": "#ede6d7",
+    "door": "#302d2c",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 6.812,
+    "grade": -0.12,
+    "min_grade": -2.0,
+    "openings": [
+      [
+        0.1667,
+        1.41,
+        1.17,
+        2.35,
+        "door"
+      ],
+      [
+        0.5,
+        1.93,
+        1.07,
+        1.88,
+        "window"
+      ],
+      [
+        0.8333,
+        1.93,
+        1.07,
+        1.88,
+        "window"
+      ],
+      [
+        0.5,
+        4.35,
+        1.07,
+        1.76,
+        "window"
+      ],
+      [
+        0.8333,
+        4.35,
+        1.07,
+        1.76,
+        "window"
+      ],
+      [
+        0.83,
+        -0.01,
+        1.02,
+        1.1,
+        "window"
+      ],
+      [
+        0.166,
+        4.35,
+        1.05,
+        1.76,
+        "window"
+      ],
+      [
+        0.5,
+        -0.01,
+        1.02,
+        1.1,
+        "window"
+      ]
+    ],
+    "cornice": "plain",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {
+      "shutter": "#232d2c"
+    },
+    "evidence": "Exposed brick end, elevated left stair with iron rails, black shutters and basement sash under right bay.",
+    "frontage_m": 6.911,
+    "porch": {
+      "x": 0.17,
+      "w": 2.212,
+      "d": 1.45,
+      "y": 1.41,
+      "h": 2.78,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 9,
+      "style": "steps_only",
+      "pitch": 0.25,
+      "rail": true,
+      "frieze": false
+    },
+    "front_end": 4,
+    "b": {
+      "id": "CH-746447720",
+      "osm_id": 746447720,
+      "world_cx": 132.65397042704814,
+      "world_cz": -121.36682327710213,
+      "pts_xz_local": [
+        [
+          3.941881725512701,
+          -4.83494943506895
+        ],
+        [
+          0.7269927415244979,
+          -7.393971818833336
+        ],
+        [
+          -8.585556036844594,
+          4.314431782477811
+        ],
+        [
+          -5.171408866758668,
+          7.034047619105593
+        ],
+        [
+          -3.178277693857183,
+          8.617753190585688
+        ],
+        [
+          4.059651517955842,
+          -0.4790491786400821
+        ],
+        [
+          5.697313642310235,
+          0.829000033104137
+        ],
+        [
+          9.39866392338348,
+          -3.8283252770627882
+        ],
+        [
+          5.568616956536914,
+          -6.880666527299866
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          136.59585215256084,
+          -126.20177271217108
+        ],
+        [
+          133.38096316857263,
+          -128.76079509593546
+        ],
+        [
+          124.06841439020354,
+          -117.05239149462432
+        ],
+        [
+          127.48256156028947,
+          -114.33277565799654
+        ],
+        [
+          129.47569273319095,
+          -112.74907008651644
+        ],
+        [
+          136.71362194500398,
+          -121.84587245574221
+        ],
+        [
+          138.35128406935837,
+          -120.53782324399799
+        ],
+        [
+          142.05263435043162,
+          -125.19514855416492
+        ],
+        [
+          138.22258738358505,
+          -128.247489804402
+        ]
+      ],
+      "ground_y": 46.66828134839045,
+      "ground_y_min": 44.66828134839045,
+      "eave_height_m": 7.0
+    },
+    "faces": {
+      "2": {
+        "openings": [
+          [
+            0.1667,
+            1.41,
+            1.17,
+            2.35,
+            "door"
+          ],
+          [
+            0.5,
+            1.93,
+            1.07,
+            1.88,
+            "window"
+          ],
+          [
+            0.8333,
+            1.93,
+            1.07,
+            1.88,
+            "window"
+          ],
+          [
+            0.5,
+            4.35,
+            1.07,
+            1.76,
+            "window"
+          ],
+          [
+            0.8333,
+            4.35,
+            1.07,
+            1.76,
+            "window"
+          ],
+          [
+            0.83,
+            -0.01,
+            1.02,
+            1.1,
+            "window"
+          ],
+          [
+            0.166,
+            4.35,
+            1.05,
+            1.76,
+            "window"
+          ],
+          [
+            0.5,
+            -0.01,
+            1.02,
+            1.1,
+            "window"
+          ]
+        ],
+        "porch": {
+          "x": 0.17,
+          "w": 2.212,
+          "d": 1.45,
+          "y": 1.41,
+          "h": 2.78,
+          "posts": 2,
+          "grade": -0.12,
+          "steps": 9,
+          "style": "steps_only",
+          "pitch": 0.25,
+          "rail": true,
+          "frieze": false
+        },
+        "front_end": 4,
+        "cornice": "plain"
+      }
+    },
+    "dates": [
+      "2022-05",
+      "2022-05"
+    ],
+    "dimensions": "GIS frontage. Visual estimates for vertical divisions, projections, hidden returns and finish. See winter-fronts review."
+  },
+  "CH-746447739": {
+    "b": {
+      "id": "CH-746447739",
+      "osm_id": 746447739,
+      "world_cx": 110.68412143953846,
+      "world_cz": -88.24992685085518,
+      "pts_xz_local": [
+        [
+          4.836183352789348,
+          13.31796403248218
+        ],
+        [
+          6.083318852572674,
+          14.338354974709276
+        ],
+        [
+          15.279588078542119,
+          3.026715641099784
+        ],
+        [
+          -3.932530623525409,
+          -12.580867450960156
+        ],
+        [
+          -6.097833568360684,
+          -14.346680135742005
+        ],
+        [
+          -15.268176345343264,
+          -3.0121872311422493
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          115.5203047923278,
+          -74.931962818373
+        ],
+        [
+          116.76744029211113,
+          -73.9115718761459
+        ],
+        [
+          125.96370951808058,
+          -85.22321120975539
+        ],
+        [
+          106.75159081601305,
+          -100.83079430181533
+        ],
+        [
+          104.58628787117777,
+          -102.59660698659718
+        ],
+        [
+          95.4159450941952,
+          -91.26211408199742
+        ]
+      ],
+      "ground_y": 46.70085530174891,
+      "ground_y_min": 44.70085530174891,
+      "eave_height_m": 7.0
+    },
+    "edge": 2,
+    "address": "Carrington Rowhouses",
+    "photos": [
+      "37.532489_-77.420248_pCAoSF0NJ_h180.jpg"
+    ],
+    "mass_only": true,
+    "survey26": {},
+    "material": "brick",
+    "wall": "#c6b99e",
+    "trim": "#dad5ca",
+    "door": "#383737",
+    "roof": "flat",
+    "rise": 0,
+    "openings": [],
+    "cornice": "none",
+    "eave": 8.249
+  },
+  "CH-746447656": {
+    "b": {
+      "addr_street_norm": "east grace street",
+      "ambiguity_reason": "clear_street_front",
+      "arch_class": "victorian_bay_rowhouse",
+      "area_m2": 106.2,
+      "bay_count": 3,
+      "cornice_style": "bracketed",
+      "door_color": "#2f3942",
+      "eave_height_m": 8.6,
+      "edge_roles": [
+        "exposed_side",
+        "exposed_side",
+        "front_primary",
+        "exposed_side",
+        "rear"
+      ],
+      "effective_front_span_m": 8.08,
+      "front_confidence": 0.96,
+      "front_dist_m": 18.6,
+      "front_edge_idx": 2,
+      "front_edge_len_m": 5.98,
+      "front_normal": [
+        0.627,
+        -0.779
+      ],
+      "front_road_class": "residential_street",
+      "front_road_name": "East Grace Street",
+      "ground_y": 46.36,
+      "ground_y_max": 46.68,
+      "ground_y_min": 45.92,
+      "has_alley_adjacent": false,
+      "height_m": 8.6,
+      "height_source": "fallback_church_hill_rowhouse",
+      "id": "CH-746447656",
+      "is_corner": false,
+      "label": "2407 East Grace Street",
+      "max_roof_height_m": 10.9,
+      "osm_id": 746447656,
+      "party_wall_edges": [],
+      "porch_type": "spindle_screen",
+      "pts_xz_local": [
+        [
+          -7.79,
+          3.9
+        ],
+        [
+          0.4,
+          -6.35
+        ],
+        [
+          2.09,
+          -5.1
+        ],
+        [
+          6.74,
+          -1.35
+        ],
+        [
+          -1.44,
+          8.9
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          94.69,
+          70.89
+        ],
+        [
+          102.88,
+          60.64
+        ],
+        [
+          104.57,
+          61.89
+        ],
+        [
+          109.23,
+          65.64
+        ],
+        [
+          101.04,
+          75.89
+        ]
+      ],
+      "ref_mapillary_compass_deg": 0.0,
+      "ref_mapillary_dist_m": -1.0,
+      "ref_mapillary_pano_id": "",
+      "roof_shape": "gabled",
+      "roof_style": "standing_seam",
+      "secondary_front_edge_indices": [],
+      "seed": 12598,
+      "trim_color": "#e4dccb",
+      "vertical_datum": "USGS_3DEP_meters_no_shift",
+      "wall_color": "#8e4f3c",
+      "window_style": "2over2",
+      "world_cx": 102.48,
+      "world_cz": 66.99
+    },
+    "edge": 2,
+    "address": "2407 East Grace Street",
+    "photos": [
+      "37.531094_-77.42018_p271v_CIL_h180.jpg"
+    ],
+    "mass_only": true,
+    "survey26": {},
+    "material": "brick",
+    "wall": "#9e5440",
+    "trim": "#dad5ca",
+    "door": "#383737",
+    "roof": "flat",
+    "rise": 0,
+    "openings": [],
+    "cornice": "none",
+    "eave": 9.44
+  },
+  "CH-746447761": {
+    "b": {
+      "addr_street_norm": "east grace street",
+      "ambiguity_reason": "clear_street_front",
+      "arch_class": "victorian_bay_rowhouse",
+      "area_m2": 150.8,
+      "bay_count": 3,
+      "cornice_style": "bracketed",
+      "door_color": "#2f3942",
+      "eave_height_m": 7.4,
+      "edge_roles": [
+        "rear",
+        "front_secondary",
+        "rear",
+        "front_secondary",
+        "front_primary",
+        "exposed_side",
+        "exposed_side",
+        "exposed_side"
+      ],
+      "effective_front_span_m": 6.83,
+      "front_confidence": 0.96,
+      "front_dist_m": 16.4,
+      "front_edge_idx": 4,
+      "front_edge_len_m": 6.83,
+      "front_normal": [
+        0.622,
+        -0.783
+      ],
+      "front_road_class": "residential_street",
+      "front_road_name": "East Grace Street",
+      "ground_y": 46.84,
+      "ground_y_max": 47.54,
+      "ground_y_min": 46.3,
+      "has_alley_adjacent": true,
+      "height_m": 7.4,
+      "height_source": "fallback_church_hill_rowhouse",
+      "id": "CH-746447761",
+      "is_corner": true,
+      "label": "2401 East Grace Street",
+      "max_roof_height_m": 8.3,
+      "osm_id": 746447761,
+      "party_wall_edges": [],
+      "porch_type": "spindle_screen",
+      "pts_xz_local": [
+        [
+          -4.36,
+          11.44
+        ],
+        [
+          -8.52,
+          8.19
+        ],
+        [
+          -2.27,
+          0.44
+        ],
+        [
+          -4.67,
+          -1.56
+        ],
+        [
+          3.89,
+          -12.06
+        ],
+        [
+          9.23,
+          -7.81
+        ],
+        [
+          2.73,
+          0.19
+        ],
+        [
+          3.95,
+          1.19
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          74.1,
+          64.89
+        ],
+        [
+          69.94,
+          61.64
+        ],
+        [
+          76.19,
+          53.89
+        ],
+        [
+          73.79,
+          51.89
+        ],
+        [
+          82.35,
+          41.39
+        ],
+        [
+          87.69,
+          45.64
+        ],
+        [
+          81.19,
+          53.64
+        ],
+        [
+          82.41,
+          54.64
+        ]
+      ],
+      "ref_mapillary_compass_deg": 0.0,
+      "ref_mapillary_dist_m": -1.0,
+      "ref_mapillary_pano_id": "",
+      "roof_shape": "shed",
+      "roof_style": "standing_seam",
+      "secondary_front_edge_indices": [
+        1,
+        3
+      ],
+      "seed": 12703,
+      "trim_color": "#e4dccb",
+      "vertical_datum": "USGS_3DEP_meters_no_shift",
+      "wall_color": "#8e4f3c",
+      "window_style": "2over2",
+      "world_cx": 78.46,
+      "world_cz": 53.45
+    },
+    "edge": 4,
+    "address": "2401 East Grace Street",
+    "photos": [
+      "37.53144_-77.42044_pf3TzQiwu_h180.jpg"
+    ],
+    "mass_only": true,
+    "survey26": {},
+    "material": "brick",
+    "wall": "#9e5440",
+    "trim": "#dad5ca",
+    "door": "#383737",
+    "roof": "flat",
+    "rise": 0,
+    "openings": [],
+    "cornice": "none",
+    "eave": 7.01
+  }
+}

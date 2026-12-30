@@ -1,0 +1,193 @@
+{
+  "schema": "rva-ai-queue/1",
+  "queue": "ready",
+  "updated_at": "2026-12-28T02:13:46Z",
+  "work_orders": [
+    {
+      "id": "street-n21-views",
+      "priority": 93,
+      "title": "Create a repeatable North 21st return walk",
+      "status": "pending",
+      "objective": "Create tools/street_n21_views.py using Python standard library only. Run from repo root with no arguments. Write reports/street_review/n21_views.json (complete rva-route-compare/1 preset with 3D position and target arrays) and reports/street_review/n21_views.svg (standalone, readable labels, viewBox, title, units and legend, at least three text elements, no scripts or external resources). Make a new route comparison preset following the three source camera positions in reverse order looking back along the route. Name points return_ plus original name. Aim each at the next return position, extrapolating the last direction at the end. Keep all top-level settings except description, route_name and points unchanged. Use route_name n21_return. Draw numbered sight lines and mark the end extrapolation. This is a camera preset only. Use only supplied inputs. Retain full precision in JSON. Treat archived data as offline evidence, never proof of live playability. No external requests, inferred architecture or edits to source data. Inspect large JSON via short Python summaries. Run your builder before verification. Report the most actionable finding and its source ID in under 100 words.",
+      "depends_on": [],
+      "owned_files": [
+        "tools/street_n21_views.py",
+        "reports/street_review/n21_views.json",
+        "reports/street_review/n21_views.svg"
+      ],
+      "forbidden_files": [
+        "godot/**",
+        "data/**",
+        "outputs/**",
+        "tests/**",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "context_files": [
+        "data/route_compare_church_hill.json"
+      ],
+      "materialize": [
+        "data/route_compare_church_hill.json",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "isolation": "worktree",
+      "timeout_seconds": 1200,
+      "verify": [
+        {
+          "name": "street-review-n21_views",
+          "command": [
+            "{python}",
+            "-B",
+            "tools/verify_world_batch.py",
+            "n21_views"
+          ],
+          "timeout_seconds": 100
+        }
+      ],
+      "lane": "cloud"
+    },
+    {
+      "id": "street-n26-evidence",
+      "priority": 92,
+      "title": "Reconcile verified fronts with shell-only footprints",
+      "status": "pending",
+      "objective": "Create tools/street_n26_evidence.py using Python standard library only. Run from repo root with no arguments. Write reports/street_review/n26_evidence.json (direct JSON object keyed as specified, no wrapper) and reports/street_review/n26_evidence.svg (standalone, readable labels, viewBox, title, units and legend, at least three text elements, no scripts or external resources). Join both building dictionaries to the exterior ledger by exact CH id. Return one row per footprint keyed by id with address, edge, mode (reviewed_front only for verified_exterior with matching edge and nonblank source and match, otherwise shell), and listed_photos (count). Draw all footprints, highlighting only reviewed edges. Call out reviewed fronts with zero listed photos including 1205. Never approve other elevations or use inference as evidence. Use only supplied inputs. Retain full precision in JSON. Treat archived data as offline evidence, never proof of live playability. No external requests, inferred architecture or edits to source data. Inspect large JSON via short Python summaries. Run your builder before verification. Report the most actionable finding and its source ID in under 100 words.",
+      "depends_on": [],
+      "owned_files": [
+        "tools/street_n26_evidence.py",
+        "reports/street_review/n26_evidence.json",
+        "reports/street_review/n26_evidence.svg"
+      ],
+      "forbidden_files": [
+        "godot/**",
+        "data/**",
+        "outputs/**",
+        "tests/**",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "context_files": [
+        "data/ch_26_massing.json",
+        "data/ch_reconstruction/street26.json",
+        "data/ch_exterior_review.json"
+      ],
+      "materialize": [
+        "data/ch_26_massing.json",
+        "data/ch_reconstruction/street26.json",
+        "data/ch_exterior_review.json",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "isolation": "worktree",
+      "timeout_seconds": 1200,
+      "verify": [
+        {
+          "name": "street-review-n26_evidence",
+          "command": [
+            "{python}",
+            "-B",
+            "tools/verify_world_batch.py",
+            "n26_evidence"
+          ],
+          "timeout_seconds": 100
+        }
+      ],
+      "lane": "cloud"
+    },
+    {
+      "id": "street-n26-road",
+      "priority": 91,
+      "title": "Find 26th Street frontages far from mapped streets",
+      "status": "pending",
+      "objective": "Create tools/street_n26_road.py using Python standard library only. Run from repo root with no arguments. Write reports/street_review/n26_road.json (direct JSON object keyed as specified, no wrapper) and reports/street_review/n26_road.svg (standalone, readable labels, viewBox, title, units and legend, at least three text elements, no scripts or external resources). For every massing id use midpoint of edge i to (i+1)%n in b.pts_xz_world. Find nearest point on any non-bridge residential or tertiary way segment in XZ using clamped projection, breaking ties by lower numeric way id. Return way_id, distance_m and nearest_xz. Draw connectors and rank the five longest for visual inspection. Label cross-street ambiguity and clipping. This layer cannot prove street identity, mesh gaps or missing pavement. Use only supplied inputs. Retain full precision in JSON. Treat archived data as offline evidence, never proof of live playability. No external requests, inferred architecture or edits to source data. Inspect large JSON via short Python summaries. Run your builder before verification. Report the most actionable finding and its source ID in under 100 words.",
+      "depends_on": [],
+      "owned_files": [
+        "tools/street_n26_road.py",
+        "reports/street_review/n26_road.json",
+        "reports/street_review/n26_road.svg"
+      ],
+      "forbidden_files": [
+        "godot/**",
+        "data/**",
+        "outputs/**",
+        "tests/**",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "context_files": [
+        "data/ch_26_massing.json",
+        "data/target_area_roads.json"
+      ],
+      "materialize": [
+        "data/ch_26_massing.json",
+        "data/target_area_roads.json",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "isolation": "worktree",
+      "timeout_seconds": 1200,
+      "verify": [
+        {
+          "name": "street-review-n26_road",
+          "command": [
+            "{python}",
+            "-B",
+            "tools/verify_world_batch.py",
+            "n26_road"
+          ],
+          "timeout_seconds": 100
+        }
+      ],
+      "lane": "cloud"
+    },
+    {
+      "id": "street-n26-views",
+      "priority": 90,
+      "title": "Stage front and oblique views of the 1200 block",
+      "status": "pending",
+      "objective": "Create tools/street_n26_views.py using Python standard library only. Run from repo root with no arguments. Write reports/street_review/n26_views.json (complete rva-route-compare/1 preset with 3D position and target arrays) and reports/street_review/n26_views.svg (standalone, readable labels, viewBox, title, units and legend, at least three text elements, no scripts or external resources). Make a new route comparison preset using the N21 template settings. Use route_name n26_1200. For every address starting with 12 in the massing file that has a verified_exterior review matching its edge, create two cameras named front_<CH id> and oblique_<CH id>. Target the edge midpoint in b.pts_xz_world at b.ground_y + 3m. Eye height b.ground_y + 1.7m. Use the edge perpendicular facing away from b.world_cx/world_cz at 12m from midpoint, adding 6m along the normalized edge for oblique. Draw building outlines and candidate sight lines. These are provisional until occlusion and terrain are checked. Keep template top-level fields except route_name, description and points. Use only supplied inputs. Retain full precision in JSON. Treat archived data as offline evidence, never proof of live playability. No external requests, inferred architecture or edits to source data. Inspect large JSON via short Python summaries. Run your builder before verification. Report the most actionable finding and its source ID in under 100 words.",
+      "depends_on": [],
+      "owned_files": [
+        "tools/street_n26_views.py",
+        "reports/street_review/n26_views.json",
+        "reports/street_review/n26_views.svg"
+      ],
+      "forbidden_files": [
+        "godot/**",
+        "data/**",
+        "outputs/**",
+        "tests/**",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "context_files": [
+        "data/ch_26_massing.json",
+        "data/ch_exterior_review.json",
+        "data/route_compare_n21.json"
+      ],
+      "materialize": [
+        "data/ch_26_massing.json",
+        "data/ch_exterior_review.json",
+        "data/route_compare_n21.json",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "isolation": "worktree",
+      "timeout_seconds": 1200,
+      "verify": [
+        {
+          "name": "street-review-n26_views",
+          "command": [
+            "{python}",
+            "-B",
+            "tools/verify_world_batch.py",
+            "n26_views"
+          ],
+          "timeout_seconds": 100
+        }
+      ],
+      "lane": "cloud"
+    }
+  ]
+}

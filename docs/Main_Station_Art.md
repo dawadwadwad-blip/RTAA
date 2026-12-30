@@ -29,3 +29,31 @@ Use `data/route_compare_main_station.json` with `capture_route_compare.gd` at 14
 Pass for street-level gameplay. The warm brick, quieter foundation and timber openings make the five arches easier to distinguish. The triple lamp anchors the entrance, and the underside of I-95 now reads as a continuous deck above the girders. Hold showcase approval for the west approach. The pale ground, simplified supports and surrounding block façades still stand out. The crown foliage is stylized, and thin curb edges still clip to white under this sun.
 
 This review covers exterior appearance only. The clip uses a moving camera along Main Street. Player collision, streaming hitches, night lighting, other renderers and precise architectural dimensions were not tested.
+
+## Station approach and guardrails
+
+Mapillary 568450722395715 shows the open roadway under the interstate. The cooked East Main approach was missing from the viaduct pier exclusion check. Three generated support locations conflicted with the approach and are now omitted. The underside finish also follows the separate deck meshes after spatial subdivision. The gap between independent bridges remains open. The pale rising sidewalk on the station side still needs a grade review.
+
+The I-95 and Broad Street barriers retain their individual bodies, damage counters and visibility controls. Nearby sections share drawing by material in 192 m squares. Run `res://tools/verify_guardrail_batches.gd` with the rendering driver to check that hiding and restoring one section changes the expected pieces. The test exercises the visual response directly, without simulating a vehicle impact.
+
+At 1280 × 720 in Laptop mode the seven fixed views gave these draw counts.
+
+| View | Before | After |
+| --- | ---: | ---: |
+| Tower | 3,728 | 505 |
+| Steps | 3,849 | 481 |
+| Facade | 4,178 | 526 |
+| West approach | 803 | 706 |
+| East | 2,387 | 590 |
+| Main | 1,047 | 551 |
+| Return | 8,399 | 733 |
+
+The separate 720 m Laptop benchmark runs along East Main, North 18th and East Grace (Intel Arc 140V, 1920 × 1080, 60 fps cap). One cold run per configuration, so short differences may be noise.
+
+| Configuration | Median draws | 95th percentile frame ms | 99th percentile ms | Frames >50 ms | Frames >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before | 2,600 | 24.43 | 27.78 | 12 | 3 |
+| Rail and approach pass | 749 | 19.48 | 29.59 | 16 | 6 |
+| Also stagger terrain requests | 749 | 19.43 | 29.05 | 18 | 2 |
+
+Terrain requests now run one at a time alongside smaller assets. The remaining long frames were on East Main near (-326, 3) and East Grace near (-286, -278). Investigate the latter first as 140 ms of its 145 ms fell outside rendering. The separate headless Station to Church Hill check via North 21st passed twice over 1.13 km. That test uses synchronous loading and does not measure the asynchronous queue.

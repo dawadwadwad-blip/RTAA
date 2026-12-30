@@ -1,0 +1,342 @@
+{
+  "version": "1.1 proposal",
+  "space": "sRGB, 8-bit display references. Light studies are appearance targets.",
+  "colors": {
+    "Paper": {
+      "hex": "#F5EDDB",
+      "source": "profiles.json / inks",
+      "code": "P",
+      "role": "Forms and receipts",
+      "group": "Civic print"
+    },
+    "Ink": {
+      "hex": "#1F1A1F",
+      "source": "profiles.json / inks",
+      "code": "P",
+      "role": "Body text and key contours",
+      "group": "Civic print"
+    },
+    "Civic red": {
+      "hex": "#B82E33",
+      "source": "profiles.json / inks",
+      "code": "P",
+      "role": "Official seals and warnings",
+      "group": "Civic print"
+    },
+    "Warm neon": {
+      "hex": "#FF9E5C",
+      "source": "profiles.json / inks",
+      "code": "P",
+      "role": "Small illuminated signs",
+      "group": "Civic print"
+    },
+    "Program blue": {
+      "hex": "#24566B",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Navigation and wayfinding",
+      "group": "Civic print"
+    },
+    "Permit green": {
+      "hex": "#305C4C",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Confirmed status with a check",
+      "group": "Civic print"
+    },
+    "Old brick": {
+      "hex": "#A36851",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Sun-faded warehouses",
+      "group": "Masonry"
+    },
+    "Broad brick": {
+      "hex": "#9A5747",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Projecting bays",
+      "group": "Masonry"
+    },
+    "Deep brick": {
+      "hex": "#884B44",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Dark residential masonry",
+      "group": "Masonry"
+    },
+    "Painted blue": {
+      "hex": "#659AA7",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Observed painted masonry",
+      "group": "Masonry"
+    },
+    "Trim": {
+      "hex": "#EDE3CE",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Sills and cornices",
+      "group": "Masonry"
+    },
+    "Limestone": {
+      "hex": "#B9AA95",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Steps and plinths",
+      "group": "Masonry"
+    },
+    "Copper": {
+      "hex": "#687D70",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Weathered roof edges",
+      "group": "Joinery & roofs"
+    },
+    "Slate": {
+      "hex": "#5C6269",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Roof planes",
+      "group": "Joinery & roofs"
+    },
+    "Iron": {
+      "hex": "#383C3B",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Rails and lamp posts",
+      "group": "Joinery & roofs"
+    },
+    "Store glass": {
+      "hex": "#263439",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Recessed storefronts",
+      "group": "Joinery & roofs"
+    },
+    "Sash glass": {
+      "hex": "#697C80",
+      "source": "richmond_street_details.gd",
+      "code": "W",
+      "role": "Upper glazing",
+      "group": "Joinery & roofs"
+    },
+    "Door wood": {
+      "hex": "#69402C",
+      "source": "station_finish.gd",
+      "code": "S",
+      "role": "Station joinery",
+      "group": "Joinery & roofs"
+    },
+    "Asphalt": {
+      "hex": "#545459",
+      "source": "profiles.json / inks",
+      "code": "P",
+      "role": "Continuous road field",
+      "group": "Street & river"
+    },
+    "Paving brick": {
+      "hex": "#7A4F47",
+      "source": "profiles.json / inks",
+      "code": "P",
+      "role": "Sidewalk and crossings",
+      "group": "Street & river"
+    },
+    "Canopy": {
+      "hex": "#4D613D",
+      "source": "profiles.json / inks",
+      "code": "P",
+      "role": "Mature crown midtone",
+      "group": "Street & river"
+    },
+    "River green": {
+      "hex": "#42615C",
+      "source": "profiles.json / inks",
+      "code": "P",
+      "role": "Shaded riverbank",
+      "group": "Street & river"
+    },
+    "Ochre": {
+      "hex": "#B88C57",
+      "source": "profiles.json / inks",
+      "code": "P",
+      "role": "Autumn foliage",
+      "group": "Street & river"
+    },
+    "James blue": {
+      "hex": "#28586B",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Water body",
+      "group": "Street & river"
+    },
+    "SUAV gold": {
+      "hex": "#E7A332",
+      "source": "gladys.gd",
+      "code": "G",
+      "role": "Cab and pickup bed",
+      "group": "Wilson & SUAV"
+    },
+    "Edge gold": {
+      "hex": "#FFC359",
+      "source": "gladys.gd",
+      "code": "G",
+      "role": "Small sun-facing accents",
+      "group": "Wilson & SUAV"
+    },
+    "Cab cream": {
+      "hex": "#F4EBD2",
+      "source": "gladys.gd",
+      "code": "G",
+      "role": "Roof and lettering",
+      "group": "Wilson & SUAV"
+    },
+    "Cab ink": {
+      "hex": "#203743",
+      "source": "gladys.gd",
+      "code": "G",
+      "role": "Band and badge",
+      "group": "Wilson & SUAV"
+    },
+    "Wilson blue": {
+      "hex": "#829EB4",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Shirt reference",
+      "group": "Wilson & SUAV"
+    },
+    "Graphite": {
+      "hex": "#41444B",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Trousers and bag shadows",
+      "group": "Wilson & SUAV"
+    },
+    "Air": {
+      "hex": "#BFD5E1",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Horizon haze",
+      "group": "Light studies"
+    },
+    "Day blue": {
+      "hex": "#538AC0",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Open sky",
+      "group": "Light studies"
+    },
+    "Porch shade": {
+      "hex": "#56546D",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Cool shadow reference",
+      "group": "Light studies"
+    },
+    "Sunset": {
+      "hex": "#D77650",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Low western light",
+      "group": "Light studies"
+    },
+    "Dusk": {
+      "hex": "#585572",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Distant evening roofs",
+      "group": "Light studies"
+    },
+    "Midnight": {
+      "hex": "#292B47",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Night sky and cool fill",
+      "group": "Light studies"
+    },
+    "Coral brick": {
+      "hex": "#D9634C",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Warm brick in sunlight",
+      "group": "Franklin daylight"
+    },
+    "Buttercream": {
+      "hex": "#FFDBA3",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Painted walls and pale trim",
+      "group": "Franklin daylight"
+    },
+    "Peacock": {
+      "hex": "#197D80",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Doors and canvas stripes",
+      "group": "Franklin daylight"
+    },
+    "Marigold": {
+      "hex": "#FFAD32",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Piping and sign edges",
+      "group": "Franklin daylight"
+    },
+    "Pool blue": {
+      "hex": "#79D2DD",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Clear afternoon sky",
+      "group": "Franklin daylight"
+    },
+    "Blue glass": {
+      "hex": "#334B67",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Deep window recesses",
+      "group": "Franklin daylight"
+    },
+    "Mint enamel": {
+      "hex": "#A7D2AE",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Supporting car or shop paint",
+      "group": "Supporting accents"
+    },
+    "Rose plaster": {
+      "hex": "#E6A09A",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Painted shopfront or paper",
+      "group": "Supporting accents"
+    },
+    "Cherry": {
+      "hex": "#F4513F",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Small fruit or foliage accents",
+      "group": "Supporting accents"
+    },
+    "Lilac shade": {
+      "hex": "#766683",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Cast shadow on paving",
+      "group": "Supporting accents"
+    },
+    "Apricot": {
+      "hex": "#F7B277",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Shop lamps and sunset bounce",
+      "group": "Supporting accents"
+    },
+    "Pine ink": {
+      "hex": "#20454A",
+      "source": "Proposed art direction",
+      "code": "D",
+      "role": "Deep edges in teal paint",
+      "group": "Supporting accents"
+    }
+  }
+}

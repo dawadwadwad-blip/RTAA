@@ -1,0 +1,27 @@
+[
+  {
+    "name": "grace-street",
+    "position": [-77.60422643609927, 47.49217212724725, -93.0867688587081],
+    "target": [-91, 54, -67],
+    "fov": 70,
+    "horizontal_fov": true
+  },
+  {
+    "name": "grace-elevated",
+    "position": [-53, 85, -98],
+    "target": [-92, 55, -63],
+    "fov": 48
+  },
+  {
+    "name": "grace-courtyard",
+    "position": [-99, 81, -22],
+    "target": [-93, 55, -65],
+    "fov": 45
+  },
+  {
+    "name": "grace-wing",
+    "position": [-123, 77, -93],
+    "target": [-96, 55, -65],
+    "fov": 50
+  }
+]

@@ -1,0 +1,129 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "jefferson_porches",
+  "description": "Jefferson Avenue, 2201 through 2207",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.92,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 60,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Approach",
+      "label": "Approach",
+      "position": [
+        137,
+        39.6,
+        -370
+      ],
+      "target": [
+        153,
+        41.95,
+        -348
+      ],
+      "fov": 38
+    },
+    {
+      "name": "Corner",
+      "label": "Corner",
+      "position": [
+        137,
+        39.4,
+        -363
+      ],
+      "target": [
+        148,
+        41.95,
+        -348
+      ],
+      "fov": 45
+    },
+    {
+      "name": "Double",
+      "label": "Double",
+      "position": [
+        156,
+        39.48,
+        -360
+      ],
+      "target": [
+        156,
+        41.95,
+        -346
+      ],
+      "fov": 51
+    },
+    {
+      "name": "Return",
+      "label": "Return",
+      "position": [
+        183,
+        39.98,
+        -369
+      ],
+      "target": [
+        158,
+        41.95,
+        -347
+      ],
+      "fov": 35
+    },
+    {
+      "name": "Gate",
+      "label": "Gate",
+      "position": [
+        147,
+        39.28,
+        -357.2
+      ],
+      "target": [
+        146.45,
+        40.23,
+        -349
+      ],
+      "fov": 62
+    },
+    {
+      "name": "Bay",
+      "label": "2201 angled return",
+      "position": [
+        151,
+        39.4,
+        -355.5
+      ],
+      "target": [
+        145.4,
+        42.1,
+        -349
+      ],
+      "fov": 66
+    }
+  ]
+}

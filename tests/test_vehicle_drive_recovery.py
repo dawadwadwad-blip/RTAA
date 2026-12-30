@@ -1,7 +1,7 @@
 """Regression test for confirmed drive-recovery defect.
 
 Confirmed defect (reproduced on the real Godot 4.7.2 scene, production
-``free_drive.gd``): after stepping out and re-entering Gladys, holding ``gas``
+``free_drive.gd``): after stepping out and re-entering SUAV, holding ``gas``
 for 55 physics ticks (~0.92 s) moved the truck only ~1.72 m horizontally, below
 the mobility verifier's ``driven_m >= 3.0`` recovery requirement
 (``verify_church_hill_mobility.gd`` westbound_curb, driven 1.72358882427216;

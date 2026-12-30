@@ -1,0 +1,226 @@
+{
+  "CH-751156609": {
+    "osm_id": 751156609,
+    "label": "2604 East Franklin Street",
+    "views": [
+      "37.529073_-77.419096_p6bPVnImv_h000.jpg"
+    ],
+    "observation": "Continuous pale porch and rail across red brick residential pair behind retaining wall.",
+    "changes": {
+      "arch_class": "italianate_rowhouse",
+      "porch_type": "full_covered",
+      "wall_color": "#a45644",
+      "trim_color": "#eee5d3",
+      "window_style": "2over2"
+    }
+  },
+  "CH-751156604": {
+    "osm_id": 751156604,
+    "label": "2606 East Franklin Street",
+    "views": [
+      "37.529073_-77.419096_p6bPVnImv_h000.jpg"
+    ],
+    "observation": "Continuous pale porch and rail across red brick residential pair behind retaining wall.",
+    "changes": {
+      "arch_class": "italianate_rowhouse",
+      "porch_type": "full_covered",
+      "wall_color": "#a45644",
+      "trim_color": "#eee5d3",
+      "window_style": "2over2"
+    }
+  },
+  "CH-751156436": {
+    "osm_id": 751156436,
+    "label": "2602 East Franklin Street",
+    "views": [
+      "37.52913_-77.41919_pwOExZhmv_h0.jpg"
+    ],
+    "observation": "Flat brick facade with compact light entry canopy and tall individual windows.",
+    "changes": {
+      "arch_class": "italianate_rowhouse",
+      "porch_type": "entry_hood",
+      "wall_color": "#a55643",
+      "trim_color": "#eee5d3",
+      "bay_count": 3
+    }
+  },
+  "CH-751156546": {
+    "osm_id": 751156546,
+    "label": "105 North 26th Street",
+    "views": [
+      "37.529676_-77.419253_pyIwCBQLf_h090.jpg"
+    ],
+    "observation": "Buff masonry and pale restrained trim at shared entrance. No projecting bay.",
+    "changes": {
+      "arch_class": "italianate_rowhouse",
+      "porch_type": "entry_hood",
+      "wall_color": "#ab9074",
+      "trim_color": "#eee5d3"
+    }
+  },
+  "CH-751156337": {
+    "osm_id": 751156337,
+    "label": "2613 East Grace Street",
+    "views": [
+      "37.530035_-77.418318_pOKKHdkUK_h180.jpg",
+      "37.52993_-77.41813_pDFIC91py_h180.jpg"
+    ],
+    "observation": "Red brick with full pale column porch and heavy cornice.",
+    "changes": {
+      "arch_class": "italianate_rowhouse",
+      "porch_type": "full_covered",
+      "wall_color": "#984837",
+      "trim_color": "#eee5d3",
+      "cornice_style": "bracketed"
+    }
+  },
+  "CH-751156397": {
+    "osm_id": 751156397,
+    "label": "2615 East Grace Street",
+    "views": [
+      "37.52993_-77.41813_pDFIC91py_h180.jpg"
+    ],
+    "observation": "Red brick, cream porch spanning front and projecting cornice.",
+    "changes": {
+      "arch_class": "italianate_rowhouse",
+      "porch_type": "full_covered",
+      "wall_color": "#9c4839",
+      "trim_color": "#eee5d3",
+      "cornice_style": "bracketed"
+    }
+  },
+  "CH-751156376": {
+    "osm_id": 751156376,
+    "label": "2615 1/2 East Grace Street",
+    "views": [
+      "37.52993_-77.41813_pDFIC91py_h180.jpg",
+      "37.529872_-77.418034_pdZxNVbMv_h180.jpg"
+    ],
+    "observation": "Cool gray masonry and white porch trim beside red row.",
+    "changes": {
+      "arch_class": "italianate_rowhouse",
+      "porch_type": "full_covered",
+      "wall_color": "#827e78",
+      "trim_color": "#eee5d3"
+    }
+  },
+  "CH-751156549": {
+    "osm_id": 751156549,
+    "label": "2704 East Franklin Street",
+    "views": [
+      "37.52863_-77.41836_pcVCNToDe_h0.jpg"
+    ],
+    "observation": "Residential brick frontage with pale porch beside red projecting bay.",
+    "changes": {
+      "arch_class": "italianate_rowhouse",
+      "porch_type": "full_covered",
+      "wall_color": "#a45641",
+      "trim_color": "#eee5d3",
+      "window_style": "2over2"
+    }
+  },
+  "CH-751156332": {
+    "osm_id": 751156332,
+    "label": "2706 East Franklin Street",
+    "views": [
+      "37.528571_-77.418263_pbWGdST3u_h000.jpg"
+    ],
+    "observation": "Light continuous porch posts and cornice over brick row.",
+    "changes": {
+      "arch_class": "italianate_rowhouse",
+      "porch_type": "full_covered",
+      "wall_color": "#ad5945",
+      "trim_color": "#eee5d3"
+    }
+  },
+  "CH-751156577": {
+    "osm_id": 751156577,
+    "label": "2610 East Grace Street",
+    "views": [
+      "37.52993_-77.41813_pDFIC91py_h0.jpg"
+    ],
+    "observation": "Brick with full light porch under shallow gray cap.",
+    "changes": {
+      "arch_class": "italianate_rowhouse",
+      "porch_type": "full_covered",
+      "wall_color": "#ad5844",
+      "trim_color": "#eee5d3"
+    }
+  },
+  "CH-751156475": {
+    "osm_id": 751156475,
+    "label": "",
+    "views": [
+      "37.530502_-77.41917_p1cRybK0v_h270.jpg",
+      "37.530606_-77.419365_ppGI-qoal_h180.jpg"
+    ],
+    "observation": "Pale tan row, light columns and darker roofline.",
+    "changes": {
+      "wall_color": "#bca37c",
+      "trim_color": "#f1e7d5"
+    }
+  },
+  "CH-751156545": {
+    "osm_id": 751156545,
+    "label": "",
+    "views": [
+      "37.530502_-77.41917_p1cRybK0v_h000.jpg",
+      "37.530606_-77.419365_ppGI-qoal_h090.jpg"
+    ],
+    "observation": "Blue horizontal siding with pale casing and no full porch. Entry stairs unresolved.",
+    "changes": {
+      "arch_class": "frame_clapboard",
+      "porch_type": "open_stoop",
+      "wall_color": "#73899a",
+      "trim_color": "#eee5d3"
+    }
+  },
+  "CH-1511169131": {
+    "osm_id": 1511169131,
+    "label": "",
+    "views": [
+      "37.53012_-77.42082_pWbhRo3Nw_h180.jpg",
+      "37.530006_-77.420633_pQS0KQh3x_h270.jpg"
+    ],
+    "observation": "Long unporched brick industrial wall with repetitive pale sash. Signage omitted.",
+    "changes": {
+      "arch_class": "civic_brick",
+      "porch_type": "none",
+      "wall_color": "#92503d",
+      "trim_color": "#dfd6c5",
+      "bay_count": 10,
+      "cornice_style": "simple"
+    }
+  },
+  "CH-751156423": {
+    "osm_id": 751156423,
+    "label": "2609 East Broad Street",
+    "views": [
+      "37.53093_-77.41763_pog67jtHR_h180.jpg",
+      "37.530822_-77.417446_pmbMMnC7b_h270.jpg"
+    ],
+    "observation": "Red brick bay row with narrow cream entry hoods and dark doors.",
+    "changes": {
+      "arch_class": "victorian_bay_rowhouse",
+      "porch_type": "entry_hood",
+      "wall_color": "#984735",
+      "trim_color": "#e5d6af",
+      "door_color": "#263930"
+    }
+  },
+  "CH-751156407": {
+    "osm_id": 751156407,
+    "label": "2607 East Broad Street",
+    "views": [
+      "37.53093_-77.41763_pog67jtHR_h180.jpg"
+    ],
+    "observation": "Red brick bay row with narrow cream entry hoods and dark doors.",
+    "changes": {
+      "arch_class": "victorian_bay_rowhouse",
+      "wall_color": "#984735",
+      "trim_color": "#e5d6af",
+      "door_color": "#263930",
+      "porch_type": "entry_hood"
+    }
+  }
+}

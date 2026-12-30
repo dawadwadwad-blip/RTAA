@@ -1,0 +1,159 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "vcu_arrivals",
+  "description": "VCU Health street approaches and hospital skyline",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.82,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 30,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Gateway",
+      "label": "Gateway",
+      "position": [
+        -761.3,
+        48.2,
+        -971.4
+      ],
+      "target": [
+        -770,
+        55,
+        -994
+      ],
+      "fov": 63
+    },
+    {
+      "name": "Valet",
+      "label": "Valet",
+      "position": [
+        -778,
+        48.3,
+        -977
+      ],
+      "target": [
+        -766,
+        51,
+        -990
+      ],
+      "fov": 60
+    },
+    {
+      "name": "Critical",
+      "label": "Critical",
+      "position": [
+        -664.3,
+        49.7,
+        -1051
+      ],
+      "target": [
+        -655,
+        54,
+        -1024
+      ],
+      "fov": 55
+    },
+    {
+      "name": "Approach",
+      "label": "Approach",
+      "position": [
+        -684.4,
+        51,
+        -1069.9
+      ],
+      "target": [
+        -650,
+        61,
+        -1024
+      ],
+      "fov": 52
+    },
+    {
+      "name": "Broad",
+      "label": "Broad",
+      "position": [
+        -769.2,
+        42.4,
+        -831.4
+      ],
+      "target": [
+        -784,
+        68,
+        -897
+      ],
+      "fov": 62
+    },
+    {
+      "name": "West",
+      "label": "West",
+      "position": [
+        -853,
+        99,
+        -828
+      ],
+      "target": [
+        -784,
+        89,
+        -897
+      ],
+      "fov": 55
+    },
+    {
+      "name": "Core",
+      "label": "Core",
+      "position": [
+        -641,
+        161,
+        -827
+      ],
+      "target": [
+        -746,
+        77,
+        -995
+      ],
+      "fov": 58
+    },
+    {
+      "name": "Marshall",
+      "label": "Marshall",
+      "position": [
+        -801,
+        70,
+        -951
+      ],
+      "target": [
+        -761,
+        68,
+        -1012
+      ],
+      "fov": 60
+    }
+  ]
+}

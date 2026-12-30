@@ -17,7 +17,7 @@ SCRIPTS = ("station_trial.gd", "tools/gis_pilot_stream.gd", "tools/gis_east_main
 NOTICES = ("Godot-LICENSE.txt", "Godot-COPYRIGHT.txt")
 EXE = "RVA-Streamed-Night-Shift.exe"
 LAYER = re.compile(r'"res://(assets/rva_gis/pilot/cells_\d+_\d+/[\w-]+\.scn)"')
-READ_ME = """RVA: Aggressive Altruism | Streamed East Main Night Shift
+READ_ME = """RVA | Historical East Main driving test
 
 Extract this ZIP, then open RVA-Streamed-Night-Shift.exe.
 WASD or arrow keys: drive   E: arm striper   R: restart

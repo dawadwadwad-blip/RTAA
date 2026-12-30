@@ -1,0 +1,738 @@
+{
+  "buildings": [
+    {
+      "arch_class": "victorian_bay_rowhouse",
+      "area_m2": 141.9,
+      "bay_count": 2,
+      "cornice_style": "bracketed",
+      "door_color": "#3a4a3f",
+      "ground_y": 47.5,
+      "height_m": 8.4,
+      "id": "CH-01",
+      "label": "2702 E Franklin St",
+      "levels": 2,
+      "osm_id": 751156572,
+      "porch_type": "full_covered",
+      "pts_xz_local": [
+        [
+          5.36,
+          -5.54
+        ],
+        [
+          2.14,
+          -8.29
+        ],
+        [
+          -11.96,
+          9.21
+        ],
+        [
+          -6.96,
+          13.21
+        ],
+        [
+          6.57,
+          -3.54
+        ],
+        [
+          4.82,
+          -5.04
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          281.98,
+          292.14
+        ],
+        [
+          278.76,
+          289.39
+        ],
+        [
+          264.66,
+          306.89
+        ],
+        [
+          269.66,
+          310.89
+        ],
+        [
+          283.19,
+          294.14
+        ],
+        [
+          281.44,
+          292.64
+        ]
+      ],
+      "roof_style": "standing_seam",
+      "seed": 4100,
+      "trim_color": "#e6dfd1",
+      "wall_color": "#9e5942",
+      "window_style": "2over2",
+      "world_cx": 276.62,
+      "world_cz": 297.68
+    },
+    {
+      "arch_class": "italianate_rowhouse",
+      "area_m2": 75.2,
+      "bay_count": 3,
+      "cornice_style": "bracketed",
+      "door_color": "#2c343d",
+      "ground_y": 45.59,
+      "height_m": 8.4,
+      "id": "CH-02",
+      "label": "2700 E Grace St Area Rowhouse",
+      "levels": 2,
+      "osm_id": 751156477,
+      "porch_type": "full_covered",
+      "pts_xz_local": [
+        [
+          6.1,
+          -1.31
+        ],
+        [
+          0.45,
+          -6.31
+        ],
+        [
+          -6.12,
+          1.44
+        ],
+        [
+          -0.43,
+          6.19
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          202.38,
+          134.89
+        ],
+        [
+          196.73,
+          129.89
+        ],
+        [
+          190.16,
+          137.64
+        ],
+        [
+          195.85,
+          142.39
+        ]
+      ],
+      "roof_style": "standing_seam",
+      "seed": 4237,
+      "trim_color": "#ede7da",
+      "wall_color": "#a8644c",
+      "window_style": "2over2",
+      "world_cx": 196.28,
+      "world_cz": 136.2
+    },
+    {
+      "arch_class": "greek_revival_rowhouse",
+      "area_m2": 98.6,
+      "bay_count": 3,
+      "cornice_style": "molded",
+      "door_color": "#4c2c24",
+      "ground_y": 43.09,
+      "height_m": 8.4,
+      "id": "CH-03",
+      "label": "2600 E Grace St Portico",
+      "levels": 2,
+      "osm_id": 751156544,
+      "porch_type": "spindle_screen",
+      "pts_xz_local": [
+        [
+          4.65,
+          2.04
+        ],
+        [
+          6.28,
+          -0.21
+        ],
+        [
+          -1.38,
+          -5.96
+        ],
+        [
+          -1.63,
+          -5.71
+        ],
+        [
+          -7.72,
+          2.04
+        ],
+        [
+          -0.22,
+          7.79
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          170.13,
+          108.89
+        ],
+        [
+          171.76,
+          106.64
+        ],
+        [
+          164.1,
+          100.89
+        ],
+        [
+          163.85,
+          101.14
+        ],
+        [
+          157.76,
+          108.89
+        ],
+        [
+          165.26,
+          114.64
+        ]
+      ],
+      "roof_style": "standing_seam",
+      "seed": 4374,
+      "trim_color": "#efeae0",
+      "wall_color": "#934e3b",
+      "window_style": "6over6",
+      "world_cx": 165.48,
+      "world_cz": 106.85
+    },
+    {
+      "arch_class": "victorian_bay_rowhouse",
+      "area_m2": 89.4,
+      "bay_count": 2,
+      "cornice_style": "bracketed",
+      "door_color": "#35403a",
+      "ground_y": 49.1,
+      "height_m": 8.4,
+      "id": "CH-04",
+      "label": "2716 E Grace St",
+      "levels": 2,
+      "osm_id": 751156528,
+      "porch_type": "full_covered",
+      "pts_xz_local": [
+        [
+          7.47,
+          -3.86
+        ],
+        [
+          5.1,
+          -5.61
+        ],
+        [
+          2.85,
+          -7.36
+        ],
+        [
+          -3.72,
+          0.89
+        ],
+        [
+          -2.97,
+          1.39
+        ],
+        [
+          -6.31,
+          5.64
+        ],
+        [
+          -2.4,
+          8.89
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          245.1,
+          169.14
+        ],
+        [
+          242.73,
+          167.39
+        ],
+        [
+          240.48,
+          165.64
+        ],
+        [
+          233.91,
+          173.89
+        ],
+        [
+          234.66,
+          174.39
+        ],
+        [
+          231.32,
+          178.64
+        ],
+        [
+          235.23,
+          181.89
+        ]
+      ],
+      "roof_style": "slate",
+      "seed": 4511,
+      "trim_color": "#e5decf",
+      "wall_color": "#8e4f3c",
+      "window_style": "arched",
+      "world_cx": 237.63,
+      "world_cz": 173.0
+    },
+    {
+      "arch_class": "italianate_rowhouse",
+      "area_m2": 181.2,
+      "bay_count": 2,
+      "cornice_style": "bracketed",
+      "door_color": "#4a382c",
+      "ground_y": 47.76,
+      "height_m": 8.4,
+      "id": "CH-05",
+      "label": "2804 E Franklin Hipped Hood",
+      "levels": 2,
+      "osm_id": 751156533,
+      "porch_type": "hipped_hood",
+      "pts_xz_local": [
+        [
+          6.31,
+          -4.09
+        ],
+        [
+          3.81,
+          -6.09
+        ],
+        [
+          0.47,
+          -2.09
+        ],
+        [
+          -4.15,
+          -5.84
+        ],
+        [
+          -12.44,
+          3.91
+        ],
+        [
+          -2.65,
+          12.16
+        ],
+        [
+          5.66,
+          2.16
+        ],
+        [
+          3.0,
+          -0.09
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          329.19,
+          331.64
+        ],
+        [
+          326.69,
+          329.64
+        ],
+        [
+          323.35,
+          333.64
+        ],
+        [
+          318.73,
+          329.89
+        ],
+        [
+          310.44,
+          339.64
+        ],
+        [
+          320.23,
+          347.89
+        ],
+        [
+          328.54,
+          337.89
+        ],
+        [
+          325.88,
+          335.64
+        ]
+      ],
+      "roof_style": "standing_seam",
+      "seed": 4648,
+      "trim_color": "#e7e1d4",
+      "wall_color": "#a4604a",
+      "window_style": "2over2",
+      "world_cx": 322.88,
+      "world_cz": 335.73
+    },
+    {
+      "arch_class": "victorian_bay_rowhouse",
+      "area_m2": 87.8,
+      "bay_count": 3,
+      "cornice_style": "bracketed",
+      "door_color": "#2e3d36",
+      "ground_y": 48.54,
+      "height_m": 8.4,
+      "id": "CH-06",
+      "label": "2808 E Franklin Spindle Porch",
+      "levels": 2,
+      "osm_id": 751156464,
+      "porch_type": "spindle_screen",
+      "pts_xz_local": [
+        [
+          6.87,
+          -3.67
+        ],
+        [
+          3.65,
+          -5.92
+        ],
+        [
+          0.65,
+          -1.67
+        ],
+        [
+          -1.48,
+          -3.17
+        ],
+        [
+          -7.45,
+          5.33
+        ],
+        [
+          -2.23,
+          9.08
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          353.51,
+          355.14
+        ],
+        [
+          350.29,
+          352.89
+        ],
+        [
+          347.29,
+          357.14
+        ],
+        [
+          345.16,
+          355.64
+        ],
+        [
+          339.19,
+          364.14
+        ],
+        [
+          344.41,
+          367.89
+        ]
+      ],
+      "roof_style": "slate",
+      "seed": 4785,
+      "trim_color": "#dfd7c5",
+      "wall_color": "#7d4536",
+      "window_style": "2over2",
+      "world_cx": 346.64,
+      "world_cz": 358.81
+    },
+    {
+      "arch_class": "frame_clapboard",
+      "area_m2": 270.5,
+      "bay_count": 3,
+      "cornice_style": "molded",
+      "door_color": "#6e3a2d",
+      "ground_y": 48.29,
+      "height_m": 8.4,
+      "id": "CH-07",
+      "label": "Church Hill Clapboard Cottage",
+      "levels": 2,
+      "osm_id": 746447723,
+      "porch_type": "full_covered",
+      "pts_xz_local": [
+        [
+          4.08,
+          -12.6
+        ],
+        [
+          -8.39,
+          1.65
+        ],
+        [
+          -9.57,
+          3.15
+        ],
+        [
+          0.02,
+          11.65
+        ],
+        [
+          13.83,
+          -3.85
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          134.66,
+          -76.36
+        ],
+        [
+          122.19,
+          -62.11
+        ],
+        [
+          121.01,
+          -60.61
+        ],
+        [
+          130.6,
+          -52.11
+        ],
+        [
+          144.41,
+          -67.61
+        ]
+      ],
+      "roof_style": "standing_seam",
+      "seed": 4922,
+      "trim_color": "#f0ece2",
+      "wall_color": "#7b8f8c",
+      "window_style": "6over6",
+      "world_cx": 130.58,
+      "world_cz": -63.76
+    },
+    {
+      "arch_class": "corner_storefront",
+      "area_m2": 58.4,
+      "bay_count": 4,
+      "cornice_style": "bracketed",
+      "door_color": "#2c2e32",
+      "ground_y": 45.94,
+      "height_m": 8.4,
+      "id": "CH-08",
+      "label": "Church Hill Corner Storefront",
+      "levels": 2,
+      "osm_id": 746447737,
+      "porch_type": "none",
+      "pts_xz_local": [
+        [
+          6.0,
+          2.35
+        ],
+        [
+          -0.15,
+          -2.9
+        ],
+        [
+          -2.72,
+          -4.9
+        ],
+        [
+          -6.03,
+          -0.65
+        ],
+        [
+          2.88,
+          6.1
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          41.88,
+          -101.11
+        ],
+        [
+          35.73,
+          -106.36
+        ],
+        [
+          33.16,
+          -108.36
+        ],
+        [
+          29.85,
+          -104.11
+        ],
+        [
+          38.76,
+          -97.36
+        ]
+      ],
+      "roof_style": "parapet",
+      "seed": 5059,
+      "trim_color": "#e8e2d6",
+      "wall_color": "#b36b4e",
+      "window_style": "storefront",
+      "world_cx": 35.88,
+      "world_cz": -103.46
+    },
+    {
+      "arch_class": "greek_revival_rowhouse",
+      "area_m2": 173.4,
+      "bay_count": 3,
+      "cornice_style": "molded",
+      "door_color": "#2f3842",
+      "ground_y": 49.05,
+      "height_m": 8.4,
+      "id": "CH-09",
+      "label": "Church Hill Greek Revival Townhouse",
+      "levels": 2,
+      "osm_id": 751156315,
+      "porch_type": "hipped_hood",
+      "pts_xz_local": [
+        [
+          11.59,
+          -6.82
+        ],
+        [
+          4.56,
+          -13.07
+        ],
+        [
+          -7.31,
+          1.43
+        ],
+        [
+          -5.06,
+          3.18
+        ],
+        [
+          -5.28,
+          3.43
+        ],
+        [
+          -0.56,
+          7.43
+        ],
+        [
+          2.09,
+          4.43
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          248.38,
+          11.14
+        ],
+        [
+          241.35,
+          4.89
+        ],
+        [
+          229.48,
+          19.39
+        ],
+        [
+          231.73,
+          21.14
+        ],
+        [
+          231.51,
+          21.39
+        ],
+        [
+          236.23,
+          25.39
+        ],
+        [
+          238.88,
+          22.39
+        ]
+      ],
+      "roof_style": "parapet",
+      "seed": 5196,
+      "trim_color": "#ebe5d8",
+      "wall_color": "#9b5640",
+      "window_style": "6over6",
+      "world_cx": 236.79,
+      "world_cz": 17.96
+    },
+    {
+      "arch_class": "civic_brick",
+      "area_m2": 287.3,
+      "bay_count": 5,
+      "cornice_style": "molded",
+      "door_color": "#3b2c22",
+      "ground_y": 44.85,
+      "height_m": 8.4,
+      "id": "CH-10",
+      "label": "Church Hill Civic Brick Hall",
+      "levels": 2,
+      "osm_id": 746447793,
+      "porch_type": "full_covered",
+      "pts_xz_local": [
+        [
+          9.86,
+          -2.88
+        ],
+        [
+          -3.45,
+          -13.13
+        ],
+        [
+          -14.42,
+          1.12
+        ],
+        [
+          -2.23,
+          10.62
+        ],
+        [
+          4.55,
+          1.62
+        ],
+        [
+          5.68,
+          2.62
+        ]
+      ],
+      "pts_xz_world": [
+        [
+          93.94,
+          -166.36
+        ],
+        [
+          80.63,
+          -176.61
+        ],
+        [
+          69.66,
+          -162.36
+        ],
+        [
+          81.85,
+          -152.86
+        ],
+        [
+          88.63,
+          -161.86
+        ],
+        [
+          89.76,
+          -160.86
+        ]
+      ],
+      "roof_style": "slate",
+      "seed": 5333,
+      "trim_color": "#e2dacb",
+      "wall_color": "#8a4836",
+      "window_style": "arched",
+      "world_cx": 84.08,
+      "world_cz": -163.48
+    }
+  ],
+  "count": 10,
+  "neighborhood": "Church Hill",
+  "schema": "rva-church-hill-pilot/1",
+  "source_gis": "outputs/rva_gis_metro_expansion/rva_buildings.geojson"
+}
