@@ -17,6 +17,8 @@ const CLIMB_MIN_HEIGHT := 0.32
 const STEP_HEIGHT := 0.29
 const PAVEMENT_LAYER := 8
 const PEDESTRIAN := preload("res://assets/mara/worker.glb")
+signal fell_through(from: Vector3, to: Vector3)
+var fall_through_count := 0
 
 var model: PackedScene
 var clipboard: Node3D
@@ -368,6 +370,11 @@ func walk_direction(delta: float, direction: Vector3, speed: float) -> void:
 	if is_on_floor():
 		last_floor = global_position
 	elif global_position.y < last_floor.y - 2.5:
+		# Keep the local safeguard; Free Drive listens and performs a
+		# validated recovery while logging the location as a geometry defect.
+		var fell_from := global_position
+		fall_through_count += 1
+		fell_through.emit(fell_from, last_floor)
 		global_position = last_floor
 		velocity = Vector3.ZERO
 		reset_physics_interpolation()

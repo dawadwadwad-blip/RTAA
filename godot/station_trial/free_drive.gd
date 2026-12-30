@@ -41,7 +41,9 @@ const CAMPAIGN := preload("res://pilot_campaign.gd")
 const STORY := preload("res://pilot_story.gd")
 const OPENING := preload("res://pilot_opening.gd")
 const CHECKPOINTS := preload("res://pilot_checkpoints.gd")
+const RECOVERY := preload("res://pilot_recovery.gd")
 const TOUR := preload("res://pilot_tour.gd")
+const RECOVERY_POLL_SECONDS := 0.15
 const TRAFFIC := preload("res://ambient_traffic.gd")
 const AMBIENT := preload("res://ambient_pedestrians.gd")
 const FACADES := preload("res://facade_runtime.gd")
@@ -94,6 +96,9 @@ var completed_laps := 0
 var road_poll := 0.0
 var hud_poll := 0.0
 var recovery_remaining := 0.0
+var recovery_system: RECOVERY
+var recovery_busy := false
+var recovery_poll := 0.0
 var bounce_velocity := Vector3.ZERO
 var bounce_cooldown := 0.0
 var boundary_message_timer := 0.0
@@ -171,7 +176,7 @@ func _ready() -> void:
 		add_child(church_hill)
 		church_hill.install(self)
 	register_keyboard()
-	var interactions := {&"kayak": KEY_K, &"vehicle_interact": KEY_E, &"permit_keep": KEY_1, &"permit_close": KEY_2}
+	var interactions := {&"kayak": KEY_K, &"vehicle_interact": KEY_E, &"permit_keep": KEY_1, &"permit_close": KEY_2, &"recover": KEY_T}
 	for action: StringName in interactions:
 		if InputMap.has_action(action):
 			continue
@@ -204,7 +209,15 @@ func _ready() -> void:
 	walker.name = "Wilson"
 	walker.visibility_changed.connect(_sync_driver)
 	walker.collision_mask = WALK_MASK | TRUCK_LAYER | GUARDRAIL_LAYER
+	walker.fell_through.connect(_on_walker_fell_through)
 	add_child(walker)
+	recovery_system = RECOVERY.new()
+	recovery_system.configure({
+		"support_mask": SUPPORT_MASK,
+		"obstacle_mask": 1 | GUARDRAIL_LAYER,
+		"void_y": -25.0,
+		"traffic_query": Callable(self, "_recovery_traffic_blocks"),
+	})
 	campaign = CAMPAIGN.new(campaign_path)
 	add_child(campaign)
 	permit = PERMIT.new()
@@ -410,6 +423,9 @@ func reset_spawn() -> void:
 	if games != null:
 		games.cancel()
 	initialized = false
+	recovery_poll = 0.0
+	if recovery_system != null:
+		recovery_system.clear_history()
 	seat_driver()
 	var pose: Dictionary = CHECKPOINTS.vehicle(network, campaign.data.session.checkpoint) if session_mode else {
 		"xz": network.spawn_xz, "direction": network.spawn_direction_xz}
@@ -436,7 +452,7 @@ func reset_spawn() -> void:
 	var direction: Array = pose.direction
 	yaw = atan2(float(direction[0]), float(direction[1]))
 	body.position = Vector3(at.x, ground + 0.04, at.z)
-	body.rotation.y = yaw
+	body.rotation = Vector3(0.0, yaw, 0.0)
 	body.velocity = Vector3.ZERO
 	speed = 0
 	bounce_velocity = Vector3.ZERO
@@ -449,6 +465,8 @@ func reset_spawn() -> void:
 	if session_mode and opening != null:
 		await restore_pedestrian()
 	initialized = true
+	recovery_poll = 0.0
+	_record_safe_position()
 	update_hud()
 
 
@@ -475,6 +493,8 @@ func _physics_process(delta: float) -> void:
 	if command_wheel != null and command_wheel.is_open:
 		update_hud()
 		return
+	if recovery_busy:
+		return
 	update_daylight(walker.position if on_foot else body.position)
 	if not on_foot:
 		var near_river := river.shore_info(body.position)
@@ -491,6 +511,13 @@ func _physics_process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("retry"):
 		reset_spawn()
+		return
+	if Input.is_action_just_pressed("recover"):
+		if river != null and river.afloat:
+			show_interaction("Recovery is unavailable on the river. Press R to return to the launch.")
+		else:
+			recover_to_safe(RECOVERY.REASON_MANUAL)
+		update_hud()
 		return
 	if Input.is_action_just_pressed("quality"):
 		sun.shadow_enabled = not sun.shadow_enabled
@@ -527,6 +554,7 @@ func _physics_process(delta: float) -> void:
 			_spawn_puff(walker.global_position + Vector3(randf_range(-0.2, 0.2), 0.15, randf_range(-0.2, 0.2)), r_vel, Color(0.84, 0.79, 0.70, 0.45), 0.48, 0.42)
 		var passage := get_node_or_null("../VCUHealthCampus/CapitolPassage")
 		if passage: passage.cross_sill(walker)
+		_observe_recovery(delta)
 		survey_stream.set_focus(walker.global_position)
 		road_poll -= delta
 		if road_poll <= 0:
@@ -695,9 +723,13 @@ func _physics_process(delta: float) -> void:
 			speed *= -0.35
 			add_camera_shake(0.18)
 			bounce_cooldown = 0.08
-	if body.position.y < -25.0:
-		reset_spawn()
+	if not body.position.is_finite() or body.position.y < RECOVERY.VOID_Y:
+		_auto_recover(RECOVERY.REASON_FELL_THROUGH)
 		return
+	if body.global_transform.basis.y.dot(Vector3.UP) < RECOVERY.OVERTURNED_UP_DOT:
+		_auto_recover(RECOVERY.REASON_OVERTURNED)
+		return
+	_observe_recovery(delta)
 	survey_stream.set_focus(body.global_position + forward * minf(absf(speed) * 3.5, 95.0))
 	road_poll -= delta
 	if road_poll <= 0:
@@ -741,6 +773,135 @@ func restore_pedestrian() -> void:
 	walker.step_out(at, walk_yaw)
 	sync_cargo()
 	update_walk_camera()
+	if initialized:
+		recovery_poll = 0.0
+		_record_safe_position()
+
+
+func _recovery_space() -> PhysicsDirectSpaceState3D:
+	if not is_inside_tree():
+		return null
+	var world := get_world_3d()
+	return world.direct_space_state if world != null else null
+
+
+func _recovery_traffic_blocks(at: Vector3, radius: float) -> bool:
+	if traffic == null or not is_instance_valid(traffic):
+		return false
+	if not traffic.has_method("is_crossing_clear"):
+		return false
+	return not bool(traffic.call("is_crossing_clear", at, radius))
+
+
+func _observe_recovery(delta: float) -> void:
+	recovery_poll -= delta
+	if recovery_poll > 0.0:
+		return
+	recovery_poll = RECOVERY_POLL_SECONDS
+	_record_safe_position()
+
+
+func _record_safe_position() -> bool:
+	if not initialized or recovery_busy or recovery_system == null or walker == null or body == null:
+		return false
+	var space := _recovery_space()
+	if space == null:
+		return false
+	var exclude: Array = [walker.get_rid(), body.get_rid()]
+	if on_foot:
+		if river != null and river.afloat:
+			return false
+		if not walker.is_on_floor() or walker._climbing or walker._rolling:
+			return false
+		return recovery_system.record_player(space, walker.global_position, walk_yaw, exclude)
+	if not body.position.is_finite():
+		return false
+	return recovery_system.record_vehicle(space, body.position, yaw, exclude)
+
+
+func _auto_recover(reason: String) -> void:
+	var restored: bool = await recover_to_safe(reason)
+	if not restored:
+		# The vehicle must never remain below the world or on its side. The
+		# existing checkpoint reset preserves campaign state as a last resort.
+		reset_spawn()
+
+
+func _on_walker_fell_through(from: Vector3, _to: Vector3) -> void:
+	if not initialized or recovery_busy or session_locked:
+		return
+	recover_to_safe(RECOVERY.REASON_FELL_THROUGH, from)
+
+
+func _recovery_message(reason: String) -> String:
+	match reason:
+		RECOVERY.REASON_OVERTURNED:
+			return "SUAV recovered to the last safe position."
+		RECOVERY.REASON_FELL_THROUGH:
+			return "Recovered from a fall to the last safe position."
+		RECOVERY.REASON_INACCESSIBLE:
+			return "Recovered from an inaccessible spot to the last safe position."
+		RECOVERY.REASON_STUCK:
+			return "Recovered from a blocked spot to the last safe position."
+	return "Recovered to the last safe position."
+
+
+## Restores the newest genuinely safe pose for the current mode. Movement,
+## camera and UI only: campaign, inventory and mission state are untouched.
+func recover_to_safe(reason: String, from_override := Vector3.INF) -> bool:
+	if recovery_system == null or not initialized or session_locked or recovery_busy:
+		return false
+	if walker == null or body == null:
+		return false
+	if river != null and river.afloat:
+		show_interaction("Recovery is unavailable on the river. Press R to return to the launch.")
+		return false
+	recovery_busy = true
+	var mode := "player" if on_foot else "vehicle"
+	var origin: Vector3 = from_override if from_override.is_finite() else (walker.global_position if on_foot else body.position)
+	var origin_yaw := walk_yaw if on_foot else yaw
+	var exclude: Array = [walker.get_rid(), body.get_rid()]
+	var result: Dictionary = await recovery_system.restore(get_tree(), Callable(self, "_recovery_space"),
+		survey_stream, mode, reason, origin, origin_yaw, exclude)
+	if not bool(result.get("ok", false)):
+		show_interaction("Recovery failed - no clear safe position.")
+		update_hud()
+		recovery_busy = false
+		return false
+	var target: Vector3 = result.position
+	var target_yaw := float(result.get("yaw", origin_yaw))
+	if mode == "player":
+		walk_yaw = target_yaw
+		walker.step_out(target, walk_yaw)
+		sync_cargo()
+		if survey_stream != null and survey_stream.has_method("set_focus"):
+			survey_stream.set_focus(target)
+		update_street(target)
+		update_walk_camera()
+	else:
+		if games != null:
+			games.cancel()
+		speed = 0.0
+		bounce_velocity = Vector3.ZERO
+		bounce_cooldown = 0.0
+		recovery_remaining = 0.0
+		body.velocity = Vector3.ZERO
+		yaw = target_yaw
+		body.position = target
+		body.rotation = Vector3(0.0, yaw, 0.0)
+		body.reset_physics_interpolation()
+		gladys.rotation.x = 0.0
+		gladys.rotation.z = 0.0
+		gladys.update_motion(0, 0, false, false)
+		if survey_stream != null and survey_stream.has_method("set_focus"):
+			survey_stream.set_focus(target)
+		update_drive_camera(1.0)
+		update_street(target)
+	recovery_poll = 0.0
+	show_interaction(_recovery_message(reason))
+	update_hud()
+	recovery_busy = false
+	return true
 
 
 func show_save_message(message: String) -> void:
@@ -876,6 +1037,7 @@ func interact_with_truck() -> bool:
 				continue
 			seat_driver()
 			recovery_remaining = RECOVERY_SECONDS
+			recovery_poll = 0.0
 			if permit.phase == PERMIT.Phase.ISSUED:
 				permit.phase = PERMIT.Phase.READY
 			update_drive_camera(1.0)
@@ -887,6 +1049,7 @@ func interact_with_truck() -> bool:
 		interaction_time = 0.0
 		walk_yaw = yaw
 		walker.step_out(door, yaw)
+		recovery_poll = 0.0
 		update_walk_camera()
 		return true
 	show_interaction("Move beside a clear truck door." if on_foot else "Both truck exits are blocked.")
@@ -1509,8 +1672,8 @@ func update_hud() -> void:
 	if telemetry_label != null:
 		telemetry_label.text = "%d FPS · Shadows %s%s" % [Engine.get_frames_per_second(),
 			"on" if sun != null and sun.shadow_enabled else "off", " · Laptop mode" if laptop_mode else ""]
-	controls.text = ("WASD / arrows  Walk    Shift  Run    Space  Jump    Right drag  Look    E  Enter truck    R  Reset    K  Kayak" if on_foot
-		else "WASD / arrows  Drive    Space  Drift    S  Brake / reverse    E  Exit    R  Reset    F2  Graphics    Tab  Commands    G  Hill Roll    B  Coffee Run")
+	controls.text = ("WASD / arrows  Walk    Shift  Run    Space  Jump    Right drag  Look    E  Enter truck    R  Reset    T  Recover    K  Kayak" if on_foot
+		else "WASD / arrows  Drive    Space  Drift    S  Brake / reverse    E  Exit    R  Reset    T  Recover    F2  Graphics    Tab  Commands    G  Hill Roll    B  Coffee Run")
 	controls.text += "\nJ  Journal    M  Map    N  GPS    F4  Sound    F6  Facades    F10  Menu"
 	_fit_speedometer()
 	_refresh_objective_visibility()

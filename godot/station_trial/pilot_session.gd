@@ -210,7 +210,7 @@ func resume() -> void:
 	driver.session_locked = true
 	resume_driver = driver
 	resume_frame = Engine.get_physics_frames() + 2
-	for action in ["gas", "brake", "left", "right", "permit_keep", "permit_close", "retry"]:
+	for action in ["gas", "brake", "left", "right", "permit_keep", "permit_close", "retry", "recover"]:
 		if InputMap.has_action(action):
 			Input.action_release(action)
 	world.process_mode = Node.PROCESS_MODE_INHERIT
