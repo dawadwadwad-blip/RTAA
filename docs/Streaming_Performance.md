@@ -94,6 +94,47 @@ Caveats, honestly:
 Gameplay clip (11 s, 59 mph on East Main, from the benchmark drive):
 `outputs/stream-bench/streaming_drive60.mp4` (local output, not committed).
 
+## Cold vs warm shader/rendering follow-up
+
+Method: `python tools/benchmark_streaming.py --scenarios drive60,teleport
+--cold-warm` repeats each scenario in-process under `<name>-warm` labels.
+Frame CSVs carry `draw_ms`/`outside_ms`/`vp_cpu_ms`/`vp_gpu_ms`; a material
+probe enumerated every StandardMaterial3D permutation and ShaderMaterial in
+the 322 cooked cells plus runtime-applied shaders.
+
+Findings:
+
+- **No compile spikes on hitch frames.** On >33 ms draw-dominant frames,
+  `vp_cpu` stays ~5 ms (same as normal frames) while the draw span reaches
+  40–47 ms and `vp_gpu` sits at ~16 ms. That is GPU queue backpressure at
+  dense viewpoints (~1000–1450 draw calls, ~5M primitives), not shader
+  compilation. Most hitches are also >10 frames away from any cell attach.
+- **Prewarm gaps (fixed).** The existing startup prewarm missed two cell
+  permutations (cull-disabled albedo+normal without roughness; cull-back
+  normal-only — 24 surfaces) and four shaders applied to streamed cells
+  (`clear_line_fill`, `street_foliage`, `station_masonry`,
+  `station_apron`). `free_drive.gd` prewarm now compiles all of them on
+  tiny triangles during startup; visuals unchanged. Startup cost is
+  inside the existing load-to-initialized time (~22–24 s, variance swamps
+  the sub-second delta); peak memory unchanged (~803 MB).
+- **Cold/warm repeats are variance-dominated.** Three cold/warm runs gave
+  drive60 p95 of 29.6/20.1 (cold/warm), 35.9/41.8 and 20.0/47.1 ms — the
+  warm lap is sometimes better, sometimes worse, consistent with
+  integrated-GPU thermals over back-to-back runs. There is no reliable
+  residual cold-compile penalty to chase in percentiles; the remaining
+  >33 ms frames in warm laps (44–246 depending on run) are the recurring
+  GPU rendering cost above. Teleport cold vs warm is indistinguishable
+  (its "cold" pass already inherits drive60's compiled programs).
+- Physics/streaming outside-draw time shows no new spikes (p95 ~14 ms
+  drive, ~21 ms teleport settle, attaches bounded as before).
+
+Conclusion: keep the prewarm gap-fill (one-time compiles moved to
+startup), but do not chase draw-call/primitive reduction here — that is
+the next bottleneck and would require geometry/LOD changes with visual
+risk, out of scope for this pass. Benchmarks above were on the current
+cooked map (scene sha `1b3fcc3b…`); repeating on Freebuff's expanded map
+is pending until that build is assembled and verified in this worktree.
+
 ## Tests
 
 - `godot/station_trial/tools/verify_streaming_priority.gd` (headless,

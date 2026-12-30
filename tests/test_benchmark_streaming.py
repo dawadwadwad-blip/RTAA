@@ -35,7 +35,7 @@ def sample_report():
                 "frames": 1000,
                 "wall_seconds": 16.7,
                 "frame_ms": {"p50": 16.6, "p95": 20.0, "p99": 30.0, "max": 55.0,
-                             "over_33ms": 3, "over_100ms": 0},
+                             "over_33ms": 3, "over_50ms": 1, "over_100ms": 0},
                 "memory_mb": {"max": 900.0, "peak_delta": 50.0},
                 "active_chunks": {"max": 180, "mean": 170.0, "end": 175},
                 "pending_max": 3,
@@ -95,6 +95,7 @@ class FlattenReportTest(unittest.TestCase):
         drive = summary["scenarios"]["drive60"]
         self.assertEqual(drive["frame_ms_p50"], 16.6)
         self.assertEqual(drive["frame_ms_p99"], 30.0)
+        self.assertEqual(drive["frames_over_50ms"], 1)
         self.assertEqual(drive["active_chunks_max"], 180)
         self.assertEqual(drive["loading_latency_ms"]["p95"], 200.0)
         self.assertEqual(drive["loading_latency_ms"]["request_to_attach_p50"], 90.0)
@@ -121,6 +122,7 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(args.resolution, "1280x720")
         self.assertEqual(args.scenarios, "drive60,turnaround,teleport")
         self.assertEqual(args.drive_m, 900.0)
+        self.assertFalse(args.cold_warm)
 
 
 if __name__ == "__main__":
