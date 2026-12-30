@@ -1,0 +1,105 @@
+# Streaming performance: priority-based chunk streaming
+
+Worktree branch `perf/streaming-chunk-priority` (not merged). Authored building
+geometry, the map expansion and approved visual baselines were not touched.
+The existing quality-gate performance contract (`profile_free_drive.gd`,
+1920×1080 cold/warm laps, baseline comparison) is unchanged; a short-prefix
+sanity profile under the new streamer still produces the required keys
+(median 16.74 ms, p95 33.46 ms over a 220 m cold prefix).
+
+## What changed
+
+`godot/station_trial/tools/gis_pilot_stream.gd` (API-compatible; existing
+`cell_ready`/`cell_attached`, `load_now`, `loaded_paths`, `resident_layer`,
+`pending_count` preserved):
+
+- **Priority tiers.** Cells are requested and attached collision-first:
+  tier 0 `terrain`, `street`, `viaducts`, `buildings`, `building`,
+  `landmark`, `corner`; tier 1 `paths`/unknown; tier 2 decorative `facade`,
+  `dressing`, `streetscape`. Within a tier, nearer cells win. Dependencies
+  still gate attachment.
+- **Bounded work.** At most `async_attach_per_frame` attaches per frame
+  (default 1) and attaching stops after `attach_budget_ms` (default 10 ms)
+  of main-thread time, so one slow terrain attach cannot chain a second
+  hitch into the same frame. Threaded requests are capped (6 in flight;
+  terrain still at most 1) and now refill on every scan tick.
+- **No drop-and-retry thrash.** Finished loads whose dependencies are not
+  resident yet are held (`_ready_assets`) instead of being dropped and
+  re-requested; held assets are pruned only outside the unload band.
+- **Hysteresis.** Unload keeps the `unload_margin_m` band (120 m) and the
+  gradual cull path additionally respects `min_resident_seconds` (1 s),
+  culling farthest-first, one cell per scan. Turning around on a chunk
+  boundary no longer cycles cells in and out.
+- **`load_now_critical(at)`** for spawn/teleport landings: synchronously
+  attaches only the collision tier within `critical_radius_m` (160 m) —
+  in dependency order over multiple passes — and queues everything else on
+  worker threads. Headless falls back to full `load_now` (threaded loads
+  are unreliable with the dummy renderer). `dev_teleport.gd` uses it, so a
+  jump lands on road/terrain/building collision while decoration streams
+  in over the next seconds.
+- **Observability.** New `cell_requested` / `cell_detached` signals,
+  `is_streaming()` and `metrics()` (resident/pending by kind, attach/cull/
+  request counts, pending max, slowest attach).
+
+## Repeatable benchmark
+
+```
+python tools/benchmark_streaming.py --out outputs/stream-bench/<run>
+```
+
+Rendered Godot (`benchmark_streaming.gd`) on the cooked world at 1280×720,
+traffic disabled, scenarios `drive60` (900 m circuit, 60 mph on straights),
+`turnaround` (cross a 252 m chunk boundary, three-point turn, drive back),
+`teleport` (7 DevTeleport jumps incl. a return across the map). Outputs
+`benchmark.json`, `summary.md`, per-frame CSVs with draw/outside split.
+Requires the local cooked map; there is no synthetic fallback report.
+Known coverage hole: the "North 28th St" teleport place lies outside the
+cooked cell bounds (0 cells within the load radius) — its landing is on
+static collision, shown explicitly in the report.
+
+## Before / after (Intel Arc 140V, 1280×720, Normal mode)
+
+| Scenario | Metric | Before | After |
+|---|---|---:|---:|
+| drive60 | p50 / p95 / p99 ms | 16.5 / 38.2 / 53.9 | 16.5 / 40.7 / 50.8 |
+| | worst ms | 224.8 | 156.4 |
+| | frames >100 ms | 10 | 2 |
+| | peak memory Δ | +121 MB | +62 MB |
+| | latency wanted→attach p95 | 831 ms | 668 ms |
+| turnaround | p50 / p95 / p99 ms | 16.4 / 39.7 / 51.9 | 16.5 / 38.3 / 50.7 |
+| | worst ms | 125.2 | 127.6 |
+| | latency p95 | 353 ms | 271 ms |
+| teleport | worst ms | 3597 | 590 |
+| | return-to-Start jump wall | 3586 ms | 348 ms |
+| | Shockoe Bottom jump wall | 597 ms | 125 ms |
+| | North 26th St jump wall | 516 ms | 60 ms |
+
+All scenarios pass (no fall-throughs; reload counts unchanged: 0 / 6 / 12).
+Caveats, honestly:
+
+- Most remaining >33 ms frames in drive/turnaround are **draw-dominant**
+  (147–187 of ~200 before; similar after): first-draw shader compilation
+  for newly attached cells, not attach CPU. The streamer cannot fix those;
+  they need shader prewarm/cache work. p95 differences of a few ms between
+  runs are within observed run-to-run variance.
+- Teleport dressing now attaches over ~3.5 s of settle instead of inside
+  the jump; wanted→attach latency for decorative cells is therefore
+  seconds on the return-to-Start jump (collision itself is synchronous).
+- Slowest single attaches remain heavy cells: `terrain_252_0` (~113–118 ms
+  despite the terrain cache), `buildings_rva_shockoe_bottom_em001_np000`
+  (~582 ms, not in the hill cache), `main_street_station` (~136–174 ms).
+  Baking more cells into `terrain_cache`/`hill_cache` is the follow-up;
+  it was not done here because the cache lives in the shared assets tree.
+
+Gameplay clip (11 s, 59 mph on East Main, from the benchmark drive):
+`outputs/stream-bench/streaming_drive60.mp4` (local output, not committed).
+
+## Tests
+
+- `godot/station_trial/tools/verify_streaming_priority.gd` (headless,
+  synthetic cells): tier ordering vs distance, dependency unlocking,
+  signals/metrics, unload-band and minimum-age hysteresis. 25 checks pass.
+- `tests/test_benchmark_streaming.py`: wrapper report flattening/markdown
+  and CLI defaults. 4 tests pass.
+- Existing `verify_hill_cache.gd` passes; short `profile_free_drive.gd`
+  prefix run passes with the required summary keys.
