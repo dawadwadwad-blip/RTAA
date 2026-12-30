@@ -4,13 +4,14 @@ This pass extends the cooked Free Drive street network and terrain from the thre
 neighbourhoods (Church Hill, Church Hill North, Shockoe Bottom) to the whole area
 inside the blue loop on `docs/references/richmond-area-reference-2026-11-27.jpg`.
 The playable area is the ellipse fitted to that loop joined with the three existing
-neighbourhood polygons. It is 39.31 km2 (lon -77.4867..-77.3988, lat
-37.5172..37.5762). That includes the area west of 25th Street and north of
+neighbourhood polygons. It is about 39.3 km2 (geodesic area 39.29 km2;
+lon -77.4867..-77.3988, lat 37.5172..37.5762). That includes the area west of 25th Street and north of
 Jefferson Avenue that the earlier pass did not cover.
 
-Work is in the git worktree `RTAA-StreetCompletion` on branch
-`codex/street-network-completion`, cut from `RTAA-EastMain` (`3b596d5`). Owner edits
-that were already in the worktree are kept. Nothing is committed.
+This circle pass is integrated in the Pilot RC worktree (`Pilot-RC`, branch
+`rc/the-pilot-20261230`). Earlier owner edits are kept, and the RC state is
+committed on that branch; see `docs/RC_The_Pilot_20261230.md` for the RC
+verification record and separate map-elevation findings.
 
 ## Result
 
@@ -27,7 +28,7 @@ that were already in the worktree are kept. Nothing is committed.
 | Scene extent `gis_extent_xz` | Rect2(-5921.806, -5336.609, 8286, 7246) |
 | Runtime geometry validation | Incomplete on final generation: geometry-only run exited 1 during terrain coverage; partial street results 701,790 stations, 0 missing road, 19 reference-over-support, 0 road-without-terrain, 372 buried, 45 floating, 19 steps; 2,547 junctions, 0 missing; terrain and seam phases not measured. See `docs/RC_The_Pilot_20261230.md` |
 | Earlier geometry run (`free_drive_e6f14b29fe6c17cc`, historical) | 701,790 rays: 0 missing road, 0 buried, 6 floating, 116 steps, 2,905 bridge probes; 2,547 junctions, 0 missing; 81,209 terrain samples, 0 missing; 282 seam samples, 1 over limit. Superseded by the corrected generation |
-| Runtime vehicle, high-speed and on-foot runs | All 3 routes completed both directions, high-speed run and on-foot walk completed, 0 falls |
+| Runtime vehicle, high-speed and on-foot runs (earlier generation, historical) | All 3 routes completed both directions, high-speed run and on-foot walk completed, 0 falls. Superseded: not rerun on the final generation |
 
 ## Scope and data
 
@@ -147,9 +148,10 @@ were corrected in `tools/prepare_richmond_free_drive.py`.
 | `missing_street_segment` | 0 | 0 | No intended street segment lacks road collision. |
 | `missing_terrain` | 0 | 0 | Terrain covers the whole circle. |
 
-Final machine-readable report: `outputs/street-completion/circle/audit.json`.
-The earlier pass also produced `resolution-report.json` and `resolution-report.md`
-in the `RTAA-StreetCompletion` worktree; those older files were not copied into RC.
+Final machine-readable audit: `outputs/street-completion/circle/audit.json`
+(local, gitignored build output). `runtime-validation.json`,
+`resolution-report.json` and `resolution-report.md` were not produced in
+`Pilot-RC` for the final generation; the geometry validation did not complete.
 
 ## Documented exceptions and classifications
 
@@ -226,8 +228,8 @@ in the `RTAA-StreetCompletion` worktree; those older files were not copied into 
 Command (headless, fixed 60 Hz, full run):
 
 ```
-RVA_COMPLETION_INPUTS=<worktree>/outputs/street-completion/circle/validation-inputs.json \
-RVA_COMPLETION_REPORT=<worktree>/outputs/street-completion/circle/runtime-validation.json \
+RVA_COMPLETION_INPUTS=outputs/street-completion/circle/validation-inputs.json \
+RVA_COMPLETION_REPORT=outputs/street-completion/circle/runtime-validation.json \
 ../.tools/godot-4.7.2/Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 \
   --path godot/station_trial --script res://tools/verify_street_completion.gd
 ```
@@ -254,9 +256,9 @@ expects y 53.11529 but the road collision is 53.29100 (0.176 m high). This is
 listed with the unresolved map-elevation acceptance findings in the RC report.
 
 Earlier full run on generation `free_drive_e6f14b29fe6c17cc` (Dec 30 07:45-08:09,
-historical and superseded): `passed: false`, `errors: []`, exit code 1. The older
-report is `outputs/street-completion/circle/runtime-validation.json` in the
-`RTAA-StreetCompletion` worktree.
+historical and superseded): `passed: false`, `errors: []`, exit code 1. That older
+report was written in the earlier `RTAA-StreetCompletion` worktree and was not
+copied into `Pilot-RC`.
 
 | Check | Measured result (earlier generation, historical) |
 | --- | --- |
@@ -288,21 +290,22 @@ statistics from the headless validator are not gameplay timings.
 
 ## Deliverables
 
-- `outputs/neighborhoods_circle/streets.json` (138,117,071 bytes after sharding,
-  sha256 `1b9df9bdb9b1e93ad63d74fd9ed8252ed870c8bc5f07b431493f5e1f9e1cd57d`), `outputs/neighborhoods_circle/streets_parts/` (69
-  parts), `cook.log`, `shard.log`, `assemble.log`, `rebuild.sh`.
-- Rebuilt `godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn` and
+- Rebuilt `godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn`
+  (SHA-256 `5241ff8f3bd0a642e1de8090d61d1c63c513bd165ccfd685ace60e2df79c242f`) and
   generation `godot/station_trial/assets/rva_gis/pilot/free_drive_43432375149e9e72`.
-- `outputs/street-completion/circle/`: `audit.json`, `audit.log`,
-  `street-coverage-circle.svg`, `terrain-coverage-circle.svg`,
-  `validation-inputs.json`, `validation-inputs.log`, `runtime-validation.json`,
-  `runtime-validation.log`, `resolution-report.json`, `resolution-report.md`,
-  `rebuild.log`; `before/` (first circle audit and inputs); `step2/` (intermediate
-  audit); `deck_cut/` (rejected pure-deck run: audit 150 defects, runtime
-  validation with 50 buried probes).
 - `data/richmond_drive_circle.geojson`, `data/richmond_free_drive_circle.json`,
-  `outputs/rva_gis_circle/`, `outputs/rva_gis_circle_fetch.log`.
-- `Play-StreetCompletion.cmd --validate` points at the circle inputs and report.
+  `Play-StreetCompletion.cmd`, and the street-completion audit/validation helper
+  scripts in `tools/`, `tests/` and `godot/station_trial/tools/`.
+- Local, gitignored build outputs from the circle pass: sharded `streets.json`
+  (69 parts) under `outputs/neighborhoods_circle/`, and static audit inputs and
+  results under `outputs/street-completion/circle/` (including `audit.json` and
+  the partial `geometry-validation.log`). The runtime validation, round-trip
+  report and resolution report were not produced on the final generation.
+- Optional diagnostic helpers (not used by the launcher or RC verifier):
+  `godot/station_trial/tools/capture_street_completion.gd` (optional screenshot or
+  video capture; no videos were made), `measure_street_completion.gd`,
+  `tools/diagnose_overlays.py`, `tools/diagnose_road_gaps.py` and
+  `tools/check_crosswalk_plan.py`.
 
 ## Reproduce
 
@@ -324,8 +327,9 @@ Run from the worktree root. Python with numpy/shapely/pyproj is at
    The script writes `COOK_EXIT`, `SHARD_EXIT`, `ASSEMBLE_EXIT`, `AUDIT_EXIT`,
    `INPUTS_EXIT` and `REBUILD_EXIT` to
    `outputs/street-completion/circle/rebuild.log`.
-3. Runtime validation: see the command above.
-4. Report:
+3. Runtime validation: see the command above. On the final RC generation this
+   step did not complete and wrote no `runtime-validation.json`.
+4. Report (only after a complete runtime validation):
    ```
    ../.tools/rva-gis-python/Scripts/python.exe tools/street_completion_report.py \
      --before outputs/street-completion/circle/before/audit.json \
@@ -335,11 +339,11 @@ Run from the worktree root. Python with numpy/shapely/pyproj is at
      --markdown outputs/street-completion/circle/resolution-report.md
    ```
 
-## Integration into the main project
+## Integration state
 
-The reference checkout is `RTAA-EastMain`. To keep the owner's uncommitted work
-safe, merge the branch `codex/street-network-completion` from `RTAA-StreetCompletion`
-into the main working copy when the owner asks. The required changes are:
+The circle pass is committed only in the `Pilot-RC` worktree on
+`rc/the-pilot-20261230`. `RTAA-EastMain` and `main` were not modified or merged.
+The required path set in this worktree is:
 
 1. Changed or new tools: `tools/fetch_rva_gis.py`,
    `tools/prepare_richmond_free_drive.py`, `tools/street_completion_audit.py`,
@@ -372,8 +376,10 @@ into the main working copy when the owner asks. The required changes are:
   hump. 23 DEM-cliff points remain on 21 plain edges across 18 streets (EX-08).
 - The final geometry run did not complete terrain coverage and seam checks, and
   the full walk/drive street-completion validator was not rerun on this generation.
-  The RC integrated verifier (20/20) covers a 1,877.6 m cross-district drive,
-  walking/re-entry, teleportation and outer-boundary samples. Legacy façade,
+  The RC integrated verifier (20/20) covers real in-scene traffic and pedestrian
+  operation plus a 1,877.6 m kinematic road-support trace, an on-foot
+  placement/re-entry handoff smoke check, cell-load road-height probes and
+  outer-boundary samples. It is not a physics-input drive or walk. Legacy façade,
   population, vehicle, audio, Belle Isle, North 21st mobility, opening, tour and
   windowed session verifiers pass. `verify_free_drive.gd` fails on the saved road
   probe described above; the legacy story verifier fails its desk parking

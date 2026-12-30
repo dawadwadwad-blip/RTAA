@@ -53,7 +53,7 @@
       "passed": true
     },
     {
-      "detail": "visible=4 visible_after=4 moved=2 active_snapshot=4 total_respawns=0",
+      "detail": "visible_after=4 moved=2 active_snapshot=4 total_respawns=0",
       "name": "traffic_operates_in_scene",
       "passed": true
     },
@@ -69,22 +69,22 @@
     },
     {
       "detail": "dist_m=1877.6/1877.6 hits=8498 misses=0 support=100.0%",
-      "name": "realistic_drive_ground_support",
+      "name": "route_road_support_samples",
       "passed": true
     },
     {
-      "detail": "completed_m=1877.6 total_m=1877.6 frames=8498 speed=13.4m/s",
-      "name": "cross_district_drive_completed",
+      "detail": "completed_m=1877.6 total_m=1877.6 frames=8498 speed=13.4m/s mode=kinematic_road_support",
+      "name": "cross_district_route_trace_completed",
       "passed": true
     },
     {
-      "detail": "p50=16.69 p95=36.31 p99=43.22 max=192.00 >100=1 >250=0",
-      "name": "realistic_drive_frame_times",
+      "detail": "p50=16.68 p95=36.95 p99=43.81 max=194.54 >100=2 >250=0",
+      "name": "route_trace_frame_times",
       "passed": true
     },
     {
       "detail": "walk_ok=true reenter_ok=true",
-      "name": "exit_walk_reenter_vehicle",
+      "name": "on_foot_handoff_smoke",
       "passed": true
     },
     {
@@ -93,8 +93,8 @@
       "passed": true
     },
     {
-      "detail": "shockoe_bottom:337ms(y=16.3), church_hill:211ms(y=24.8)",
-      "name": "teleport_collision_first_landing",
+      "detail": "shockoe_bottom:346ms(y=16.3), church_hill:229ms(y=24.8)",
+      "name": "teleport_cell_load_road_heights",
       "passed": true
     },
     {
@@ -112,6 +112,7 @@
     "completed_m": 1877.6,
     "frames": 8498,
     "from": "church_hill",
+    "mode": "kinematic_road_support",
     "points": 73,
     "sb_to_dt_m": 1233.6,
     "to": "downtown",
@@ -119,9 +120,9 @@
     "via": "shockoe_bottom"
   },
   "failed": 0,
-  "frames_over_100ms": 1,
+  "frames_over_100ms": 2,
   "frames_over_250ms": 0,
-  "generated_at": "2026-12-30T13:33:35",
+  "generated_at": "2026-12-30T13:47:50",
   "gps_generation_hash": "8eea8412a9ce8523dd6c89b27208e725faa22f4d020b11c31df5f404d0d70067",
   "ground_support_pct": 100.0,
   "map_area_km2": 60.0,
@@ -131,17 +132,17 @@
     8286.0,
     7246.0
   ],
-  "max_ms": 192.0,
-  "mem_delta_mb": 10.3,
+  "max_ms": 194.54,
+  "mem_delta_mb": 10.4,
   "mem_end_mb": 796.6,
   "mem_peak_mb": 850.0,
   "mem_start_mb": 839.6,
   "neighborhood_tiles": 970,
   "network_edges": 19324,
   "network_nodes": 17631,
-  "p50_ms": 16.69,
-  "p95_ms": 36.31,
-  "p99_ms": 43.22,
+  "p50_ms": 16.68,
+  "p95_ms": 36.95,
+  "p99_ms": 43.81,
   "passed": 20,
   "pedestrians_operational": {
     "crossers": 4,

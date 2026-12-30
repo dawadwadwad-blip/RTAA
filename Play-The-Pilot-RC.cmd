@@ -9,6 +9,7 @@ set "SCENE=%PROJECT%\assets\rva_gis\pilot\richmond_free_drive.tscn"
 set "GPS_GRAPH=%PROJECT%\assets\rva_gis\pilot\rva_gps_graph.json"
 set "TRAFFIC_CONFIG=%PROJECT%\data\richmond_expanded_traffic.json"
 set "EXPECTED_GEN=free_drive_43432375149e9e72"
+set "EXPECTED_SCENE_SHA=5241ff8f3bd0a642e1de8090d61d1c63c513bd165ccfd685ace60e2df79c242f"
 
 if not exist "%ENGINE%" (
   echo [ERROR] Missing Godot 4.7.2 at "%ENGINE%"
@@ -35,6 +36,13 @@ findstr /R /C:"^metadata/free_drive_generation = .%EXPECTED_GEN%." "%SCENE%" >nu
 if errorlevel 1 (
   echo [ERROR] Scene does not match expected expanded generation "%EXPECTED_GEN%".
   echo Refusing to launch an older map generation.
+  pause
+  exit /b 1
+)
+certutil -hashfile "%SCENE%" SHA256 | findstr /I /C:"%EXPECTED_SCENE_SHA%" >nul
+if errorlevel 1 (
+  echo [ERROR] Scene SHA-256 does not match the verified RC scene.
+  echo Refusing to launch an unverified map scene.
   pause
   exit /b 1
 )

@@ -3,15 +3,17 @@ extends SceneTree
 ## Tests on the real assembled richmond_free_drive.tscn:
 ##  1. Active expanded generation, GPS/traffic generation agreement, and deferred-init readiness
 ##  2. Streaming priority, expanded traffic and pedestrians initialized and operating in-scene
-##  3. Continuous realistic-speed cross-district driving (Church Hill -> Shockoe -> Downtown)
-##  4. Walking, exiting vehicle, and re-entering vehicle
-##  5. Multi-district GPS routing, collision-first teleportation and outer-boundary support
+##  3. Kinematic road-support trace at realistic speed (Church Hill -> Shockoe -> Downtown)
+##  4. On-foot placement and vehicle re-entry handoff smoke check
+##  5. Multi-district GPS routing, cell-load road-height probes and outer-boundary support
 ## Records frame-time (p50/p95/p99/max, >100/>250ms), memory, generation hashes and route evidence.
 
 const SCENE_PATH := "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
 const CONFIG_PATH := "res://data/richmond_expanded_traffic.json"
 const GPS_GRAPH_PATH := "res://assets/rva_gis/pilot/rva_gps_graph.json"
 const EXPECTED_GENERATION := "free_drive_43432375149e9e72"
+const EXPECTED_MANIFEST := "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d"
+const EXPECTED_SCENE_SHA256 := "5241ff8f3bd0a642e1de8090d61d1c63c513bd165ccfd685ace60e2df79c242f"
 const INIT_TIMEOUT_FRAMES := 1200 # Bounded 20 s at 60 fps
 const WARMUP_FRAMES := 45
 const OPS_WARMUP_FRAMES := 120
@@ -187,7 +189,8 @@ func _run() -> void:
 	var scene_generation := str(scene.get_meta("free_drive_generation", ""))
 	var scene_manifest := str(scene.get_meta("source_manifest_sha256", ""))
 	var scene_sha256 := FileAccess.get_sha256(SCENE_PATH)
-	_check("active_map_generation", not scene_generation.is_empty() and scene_generation == EXPECTED_GENERATION,
+	_check("active_map_generation",
+		scene_generation == EXPECTED_GENERATION and scene_manifest == EXPECTED_MANIFEST and scene_sha256 == EXPECTED_SCENE_SHA256,
 		"generation=%s expected=%s manifest=%s scene_sha256=%s" % [scene_generation, EXPECTED_GENERATION, scene_manifest, scene_sha256])
 
 	# Explicit deferred-initialization readiness with a bounded timeout.
@@ -327,8 +330,8 @@ func _run() -> void:
 	var visible_after := int(traffic_status_after.get("visible_vehicles", 0))
 	var traffic_operating := traffic_ok and active_vehicles > 0 and visible_after > 0 and moved_vehicles > 0
 	_check("traffic_operates_in_scene", traffic_operating,
-		"visible=%d visible_after=%d moved=%d active_snapshot=%d total_respawns=%d" % [
-			visible_after, visible_after, moved_vehicles, active_vehicles,
+		"visible_after=%d moved=%d active_snapshot=%d total_respawns=%d" % [
+			visible_after, moved_vehicles, active_vehicles,
 			int(traffic_status_after.get("total_respawns", 0))])
 	var walker_count_after := 0
 	var crossers_after := 0
@@ -449,15 +452,15 @@ func _run() -> void:
 		p99 = _percentile(sorted, 0.99)
 		max_ms = float(sorted[sorted.size() - 1]) if not sorted.is_empty() else 0.0
 		ground_pct = 100.0 * float(ground_hits) / float(maxi(1, ground_hits + ground_misses))
-	_check("realistic_drive_ground_support", route_planned and ground_pct >= 98.0,
+	_check("route_road_support_samples", route_planned and ground_pct >= 98.0,
 		"dist_m=%.1f/%.1f hits=%d misses=%d support=%.1f%%" % [dist, route_total_m, ground_hits, ground_misses, ground_pct])
-	_check("cross_district_drive_completed",
+	_check("cross_district_route_trace_completed",
 		route_planned and drive_frames > 0 and dist >= route_total_m - 0.5 and route_total_m >= MIN_ROUTE_M,
-		"completed_m=%.1f total_m=%.1f frames=%d speed=%.1fm/s" % [dist, route_total_m, drive_frames, DRIVE_SPEED_MPS])
-	_check("realistic_drive_frame_times", route_planned and over_250 == 0,
+		"completed_m=%.1f total_m=%.1f frames=%d speed=%.1fm/s mode=kinematic_road_support" % [dist, route_total_m, drive_frames, DRIVE_SPEED_MPS])
+	_check("route_trace_frame_times", route_planned and over_250 == 0,
 		"p50=%.2f p95=%.2f p99=%.2f max=%.2f >100=%d >250=%d" % [p50, p95, p99, max_ms, over_100, over_250])
 
-	# 3. Test walking, exiting vehicle, and re-entering vehicle.
+	# 3. On-foot placement and vehicle re-entry handoff smoke check (not input-driven walking).
 	var walk_ok := false
 	var reenter_ok := false
 	if driver.get("walker") != null:
@@ -481,12 +484,12 @@ func _run() -> void:
 			driver.on_foot = false
 		await process_frame
 		reenter_ok = not bool(driver.on_foot)
-	_check("exit_walk_reenter_vehicle", walk_ok and reenter_ok, "walk_ok=%s reenter_ok=%s" % [str(walk_ok), str(reenter_ok)])
+	_check("on_foot_handoff_smoke", walk_ok and reenter_ok, "walk_ok=%s reenter_ok=%s" % [str(walk_ok), str(reenter_ok)])
 
 	# 4. Multi-district GPS routing (computed above on the validated graph).
 	_check("gps_multi_district_routing", route_planned, route_detail)
 
-	# 5. Collision-first teleportation across districts using validated cooked road coordinates.
+	# 5. Cell-load road-height probes at teleport targets using validated cooked road coordinates.
 	var sb_tp := Vector3(-553.4, 10.0, -652.8)
 	if FileAccess.file_exists(CONFIG_PATH):
 		var cp: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONFIG_PATH))
@@ -518,7 +521,7 @@ func _run() -> void:
 		if not ok:
 			tp_all_ok = false
 		tp_notes.append("%s:%.0fms(y=%.1f)" % [tname, elapsed_ms, ty if is_finite(ty) else -999.0])
-	_check("teleport_collision_first_landing", tp_all_ok, ", ".join(tp_notes))
+	_check("teleport_cell_load_road_heights", tp_all_ok, ", ".join(tp_notes))
 
 	# 6. Outer-boundary samples on the expanded 39.4 km2 circle street network.
 	var boundary_ok := true
@@ -585,6 +588,7 @@ func _run() -> void:
 			"moved": moved_pedestrians,
 		},
 		"drive_route": {
+			"mode": "kinematic_road_support",
 			"from": "church_hill",
 			"via": "shockoe_bottom",
 			"to": "downtown",

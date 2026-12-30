@@ -44,13 +44,13 @@ Corrected Release Candidate worktree `Pilot-RC` on branch `rc/the-pilot-20261230
 - `free_drive_43432375149e9e72` in the GPS graph;
 - `free_drive_43432375149e9e72` in the traffic config.
 
-It refuses to start when any check fails. On success it sets `RVA_TRAFFIC_TRIAL=1`, `RVA_TRAFFIC_CONFIG=res://data/richmond_expanded_traffic.json` and default `RVA_TRAFFIC_DENSITY=1.0`, then starts Godot 4.7.2 with `--rendering-method gl_compatibility` on the scene. The three `findstr` checks were run with a temporary `.cmd` file and each returned error level 0.
+It refuses to start when any check fails, including the exact scene SHA-256 (`5241ff8f3bd0a642e1de8090d61d1c63c513bd165ccfd685ace60e2df79c242f`) checked with `certutil`. On success it sets `RVA_TRAFFIC_TRIAL=1`, `RVA_TRAFFIC_CONFIG=res://data/richmond_expanded_traffic.json` and default `RVA_TRAFFIC_DENSITY=1.0`, then starts Godot 4.7.2 with `--rendering-method gl_compatibility` on the scene. The generation `findstr` checks were run with a temporary `.cmd` file and each returned error level 0.
 
 ## Verification Results
 
 | Check | Result |
 | --- | --- |
-| RC integrated verifier (`tools/verify_pilot_rc.gd`, windowed 1280x720) | **20/20 passed**, exit 0 after the final code/assets; report `reports/pilot_rc_verification_report.json` (SHA-256 `72c1f9e2632e3698db351a1d1fb51dda8ceb66541513a6984b03bf3a7933ef99`); p50 16.69 ms, p95 36.31 ms, p99 43.22 ms, max 192.00 ms, `>250 ms` = 0 |
+| RC integrated verifier (`tools/verify_pilot_rc.gd`, windowed 1280x720) | **20/20 passed**, exit 0 after the final code/assets; report `reports/pilot_rc_verification_report.json` (SHA-256 `c0513496472dd0d63e5d086860193f2ad6a5835a1ebc291d4a919474f08f11cb`); p50 16.68 ms, p95 36.95 ms, p99 43.81 ms, max 194.54 ms, `>100 ms` = 2, `>250 ms` = 0. Includes real in-scene traffic/pedestrian operation; route and handoff checks are kinematic/handoff smoke checks, not physics-input driving or walking |
 | GPS graph Python tests (`tests.test_gps_graph_connectivity`) | 18 passed |
 | GPS router test (`tools/test_gps_router.gd`) | 47/47 passed |
 | GPS navigation verifier (`tools/verify_gps_navigation.gd`) | 48/48 passed |
@@ -71,7 +71,7 @@ It refuses to start when any check fails. On success it sets `RVA_TRAFFIC_TRIAL=
 | Saved road-probe verifier (`tools/verify_free_drive.gd`) | **Failed on a saved road probe**: expected y 53.11529 at (1213.228, -1065.604), collision y 53.29100 (0.176 m high). Reported under map-elevation acceptance below |
 | Street geometry validation (final generation) | **Incomplete / not passing**; geometry-only run stopped during terrain coverage. Partial street/junction results and failure counts are below |
 
-The RC verifier runs the real assembled scene and checks deferred-init readiness with a bounded 20 s timeout, streaming priority, expanded map geometry (19,324 edges / 17,631 nodes / 970 tiles), generation agreement, ambient traffic and pedestrians operating in the integrated scene, a 1,877.6 m Church Hill → Shockoe Bottom → Downtown drive at 13.4 m/s, exit/walk/re-enter, multi-district GPS routing, collision-first teleportation, eight outer-boundary samples, ground support and frame times (`>250 ms` count must be 0).
+The RC verifier runs the real assembled scene and checks deferred-init readiness with a bounded 20 s timeout, streaming priority, expanded map geometry (19,324 edges / 17,631 nodes / 970 tiles), exact generation/manifest/scene-SHA agreement, and ambient traffic and pedestrians operating in the integrated scene. It also runs a 1,877.6 m kinematic road-support trace at 13.4 m/s (the vehicle body is placed on road samples along the planned route; this is not input-driven vehicle physics), an on-foot placement and vehicle re-entry handoff smoke check, multi-district GPS routing, cell-load road-height probes at teleport targets (not a physics landing), eight outer-boundary support samples, and route frame times (`>250 ms` count must be 0). Real input-driven driving and walking are covered by the opening and vehicle-interaction verifiers.
 
 ## Unresolved Map-Elevation Acceptance Findings (reported separately)
 
