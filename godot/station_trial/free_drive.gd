@@ -114,10 +114,14 @@ var _last_permit_text := ""
 const COMMAND_WHEEL := preload("res://command_wheel.gd")
 const GPS_NAV := preload("res://gps_navigator.gd")
 const HUD_STYLE := preload("res://hud_style.gd")
+const GFX_SETTINGS := preload("res://graphics_settings.gd")
+const GFX_MENU := preload("res://graphics_settings_menu.gd")
 const HUD_MARGIN := 26.0
 const HUD_TOP := 21.0
 const HUD_DETAILS_WIDTH := 344.0
 const HUD_OBJECTIVE_WIDTH := 332.0
+var graphics_settings: GFX_SETTINGS
+var graphics_menu: GFX_MENU
 var command_wheel: Control
 var gps: Node
 var hud_layer: CanvasLayer
@@ -223,15 +227,14 @@ func _ready() -> void:
 	sun = DirectionalLight3D.new()
 	daylight = add_lighting().environment
 	laptop_mode = OS.get_cmdline_user_args().has("--laptop")
-	if laptop_mode:
-		get_window().size_changed.connect(_update_render_scale)
-		_update_render_scale()
-		# One nearby shadow map keeps the sun and contact shadows without
-		# replaying the entire interchange for four overlapping cascades.
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-		sun.directional_shadow_max_distance = 52.0
-		get_viewport().mesh_lod_threshold = 2.5
-		_limit_distant_detail()
+	graphics_settings = GFX_SETTINGS.new()
+	graphics_settings.load_from_disk(laptop_mode)
+	get_window().size_changed.connect(_update_render_scale)
+	graphics_settings.apply_to_scene(self, get_viewport(), get_window(), true)
+	graphics_menu = GFX_MENU.new()
+	graphics_menu.name = "GraphicsSettingsMenu"
+	add_child(graphics_menu)
+	graphics_menu.setup(graphics_settings, self, laptop_mode)
 	var panorama := ShaderMaterial.new()
 	panorama.shader = preload("res://art_style/richmond_day.gdshader")
 	panorama.set_shader_parameter("clouds", preload("res://assets/shockoe_materials/kloofendal_48d_partly_cloudy_puresky_1k.hdr"))
@@ -285,6 +288,10 @@ func _ready() -> void:
 			traffic = TRAFFIC.new()
 			add_child(traffic)
 			ambient.traffic_ref = traffic
+			if graphics_settings != null:
+				var env_density := OS.get_environment("RVA_TRAFFIC_DENSITY")
+				if env_density.is_empty() or not env_density.is_valid_float():
+					traffic.set_density(graphics_settings.traffic_density)
 		sync_cargo()
 		if session_mode:
 			await restore_pedestrian()
@@ -301,12 +308,45 @@ func _ready() -> void:
 
 # Only scale the 3D buffer. The dashboard and map stay at window resolution.
 func _update_render_scale() -> void:
+	if graphics_settings != null and sun != null:
+		get_viewport().scaling_3d_scale = graphics_settings.effective_render_scale(get_window().size, sun.shadow_enabled)
+		return
 	var scale_factor := 1.0 if sun.shadow_enabled else 0.75
 	if laptop_mode:
 		var pixels := maxi(1, get_window().size.x * get_window().size.y)
 		var budget := 1600.0 * 900.0 if sun.shadow_enabled else 1280.0 * 720.0
 		scale_factor = minf(scale_factor, sqrt(budget / pixels))
 	get_viewport().scaling_3d_scale = maxf(0.25, scale_factor)
+
+
+func _toggle_quick_quality() -> void:
+	var enable_shadows := not sun.shadow_enabled
+	if graphics_settings != null:
+		if enable_shadows:
+			graphics_settings.set_shadows(GFX_SETTINGS.SHADOW_NEAR if laptop_mode else GFX_SETTINGS.SHADOW_FULL)
+			graphics_settings.set_render_scale(1.0)
+		else:
+			graphics_settings.set_shadows(GFX_SETTINGS.SHADOW_OFF)
+			graphics_settings.set_render_scale(0.75)
+		graphics_settings.apply_to_scene(self, get_viewport(), get_window(), true)
+	else:
+		sun.shadow_enabled = enable_shadows
+		_update_render_scale()
+
+
+func open_graphics_menu() -> void:
+	if graphics_menu == null:
+		return
+	if graphics_menu.is_open():
+		graphics_menu.close(false)
+	else:
+		graphics_menu.open()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F7:
+		open_graphics_menu()
+		get_viewport().set_input_as_handled()
 
 
 # Keep large buildings and the skyline. Individual street maples have
@@ -481,6 +521,9 @@ func _physics_process(delta: float) -> void:
 	if command_wheel != null and command_wheel.is_open:
 		update_hud()
 		return
+	if graphics_menu != null and graphics_menu.is_open():
+		update_hud()
+		return
 	update_daylight(walker.position if on_foot else body.position)
 	if not on_foot:
 		var near_river := river.shore_info(body.position)
@@ -499,8 +542,7 @@ func _physics_process(delta: float) -> void:
 		reset_spawn()
 		return
 	if Input.is_action_just_pressed("quality"):
-		sun.shadow_enabled = not sun.shadow_enabled
-		_update_render_scale()
+		_toggle_quick_quality()
 	if ambient != null:
 		var focus := walker.global_position if on_foot else body.global_position
 		ambient.update_population(delta, focus)
@@ -1477,8 +1519,7 @@ func _on_command_wheel_action(action_id: StringName) -> void:
 				reset_spawn()
 			update_hud()
 		&"quality":
-			sun.shadow_enabled = not sun.shadow_enabled
-			_update_render_scale()
+			_toggle_quick_quality()
 			update_hud()
 
 
@@ -1513,10 +1554,10 @@ func update_hud() -> void:
 	if _permit_in_details():
 		program_status.text += "\n" + _last_permit_text
 	if telemetry_label != null:
-		telemetry_label.text = "%d FPS · Shadows %s%s" % [Engine.get_frames_per_second(),
-			"on" if sun != null and sun.shadow_enabled else "off", " · Laptop mode" if laptop_mode else ""]
+		var gfx_txt := graphics_settings.describe_summary() if graphics_settings != null else ("Shadows %s" % ("on" if sun != null and sun.shadow_enabled else "off"))
+		telemetry_label.text = "%d FPS · %s%s" % [Engine.get_frames_per_second(), gfx_txt, " · Laptop mode" if laptop_mode else ""]
 	controls.text = ("WASD / arrows  Walk    Shift  Run    Space  Jump    Right drag  Look    E  Enter truck    R  Reset    K  Kayak" if on_foot
-		else "WASD / arrows  Drive    Space  Drift    S  Brake / reverse    E  Exit    R  Reset    F2  Graphics    Tab  Commands    G  Hill Roll    B  Coffee Run")
+		else "WASD / arrows  Drive    Space  Drift    S  Brake / reverse    E  Exit    R  Reset    F2  Shadows    F7  Graphics    Tab  Commands    G  Hill Roll    B  Coffee Run")
 	controls.text += "\nJ  Journal    M  Map    N  GPS    F4  Sound    F6  Facades    F10  Menu"
 	_fit_speedometer()
 	_refresh_objective_visibility()
