@@ -1,0 +1,219 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "richmond",
+  "description": "Shared daylight across downtown, Shockoe, Church Hill and Libby Hill",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.92,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 10,
+  "sample_frames": 5,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "downtown_finishes",
+      "label": "Downtown Finishes",
+      "position": [
+        -964,
+        51,
+        -979
+      ],
+      "target": [
+        -980,
+        65,
+        -961
+      ],
+      "fov": 76
+    },
+    {
+      "name": "vcu_arrivals",
+      "label": "Vcu Arrivals",
+      "position": [
+        -761.3,
+        48.2,
+        -971.4
+      ],
+      "target": [
+        -770,
+        55,
+        -994
+      ],
+      "fov": 63
+    },
+    {
+      "name": "broad_us250",
+      "label": "Broad Us250",
+      "position": [
+        -640.0,
+        31.0,
+        -720.0
+      ],
+      "target": [
+        -790.0,
+        44.0,
+        -840.0
+      ],
+      "fov": 67.0
+    },
+    {
+      "name": "main_station",
+      "label": "Main Station",
+      "position": [
+        -742.869995117188,
+        9.28972244262695,
+        -332.619995117188
+      ],
+      "target": [
+        -692.0,
+        20.289722442627,
+        -328.0
+      ],
+      "fov": 56
+    },
+    {
+      "name": "church_hill",
+      "label": "Church Hill",
+      "position": [
+        -85.933032,
+        30.405259,
+        -240.867615
+      ],
+      "target": [
+        -98.85528,
+        43.411069,
+        -250.400327
+      ],
+      "fov": 67.0
+    },
+    {
+      "name": "crest",
+      "label": "Crest",
+      "position": [
+        7,
+        47,
+        -505
+      ],
+      "target": [
+        10,
+        50,
+        -533
+      ],
+      "fov": 48
+    },
+    {
+      "name": "jefferson_avenue",
+      "label": "Jefferson Avenue",
+      "position": [
+        179,
+        40.0,
+        -366.382
+      ],
+      "target": [
+        192,
+        42.2,
+        -383.382
+      ],
+      "fov": 47
+    },
+    {
+      "name": "broad_row",
+      "label": "Broad Row",
+      "position": [
+        347.8,
+        52.35,
+        75.1
+      ],
+      "target": [
+        335.0,
+        55.25,
+        81.8
+      ],
+      "fov": 52
+    },
+    {
+      "name": "27_grace",
+      "label": "27 Grace",
+      "position": [
+        316.098,
+        52.52,
+        208.211
+      ],
+      "target": [
+        319.718,
+        55.31,
+        190.693
+      ],
+      "fov": 44
+    },
+    {
+      "name": "franklin_east",
+      "label": "Franklin East",
+      "position": [
+        369.552,
+        49.25,
+        406.951
+      ],
+      "target": [
+        384.002,
+        52.8,
+        396.694
+      ],
+      "fov": 42
+    },
+    {
+      "name": "libby_hill",
+      "label": "Libby Hill",
+      "position": [
+        326,
+        47.1,
+        421
+      ],
+      "target": [
+        313,
+        44,
+        441
+      ],
+      "fov": 65
+    },
+    {
+      "name": "libby_vista",
+      "label": "Libby Vista",
+      "position": [
+        306.5,
+        46.5,
+        462.51
+      ],
+      "target": [
+        130,
+        33.6,
+        408
+      ],
+      "fov": 33
+    }
+  ]
+}

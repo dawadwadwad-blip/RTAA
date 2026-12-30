@@ -1,0 +1,8 @@
+__pycache__/
+worktrees/
+runtime/
+locks/
+logs/
+runs/
+state/
+PAUSED

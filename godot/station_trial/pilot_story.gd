@@ -2,10 +2,11 @@ extends Node3D
 ## Small authored encounters on the supported Franklin pavement.
 
 const MODEL := preload("res://assets/mara/worker.glb")
+const HUD_STYLE := preload("res://hud_style.gd")
 const CAST := {
 	"delivery": ["Inez · Delivery coordinator", 3.0],
 	"walking": ["Owen · Neighbor", 6.5],
-	"birdie": ["Birdie's Church Hill note", 10.0],
+	"birdie": ["Wilma's Church Hill note", 10.0],
 	"june": ["June · Intern", 13.5],
 	"marcus": ["Marcus · Engineer", 17.0],
 	"dee": ["Dee · Press aide", 20.5],
@@ -94,7 +95,7 @@ func _process(_delta: float) -> void:
 	if hint == null:
 		return
 	var target := nearest()
-	hint.text = "J  Program journal"
+	hint.text = "J  Journal"
 	if not target.is_empty():
 		hint.text = "Q  " + ("Hearing / field office" if target == "desk" else str(CAST[target][0])) + "    J  Journal"
 	if driver.opening != null:
@@ -172,40 +173,41 @@ func build_panel() -> void:
 	canvas.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint = Label.new()
+	hint = HUD_STYLE.label("", HUD_STYLE.sign(), 15, HUD_STYLE.CREAM)
+	HUD_STYLE.outlined(hint, 4)
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(hint)
-	hint.position = Vector2(24, 633)
-	hint.add_theme_font_size_override("font_size", 16)
-	hint.add_theme_color_override("font_outline_color", Color("10262a"))
-	hint.add_theme_constant_override("outline_size", 6)
+	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	hint.offset_left = 26.0
+	hint.offset_right = 330.0
+	hint.offset_top = -44.0
+	hint.offset_bottom = -14.0
 	panel = PanelContainer.new()
 	screen.add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -420
-	panel.offset_right = 420
-	panel.offset_top = -215
-	panel.offset_bottom = 215
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("10262a")
-	style.content_margin_left = 24
-	style.content_margin_right = 24
-	style.content_margin_top = 20
-	style.content_margin_bottom = 20
-	panel.add_theme_stylebox_override("panel", style)
+	panel.offset_left = -430
+	panel.offset_right = 430
+	panel.offset_top = -270
+	panel.offset_bottom = 270
+	panel.add_theme_stylebox_override("panel",
+		HUD_STYLE.accent_box(HUD_STYLE.PANEL_SOLID, HUD_STYLE.AMBER, 0, 0, 4, 0, 28, 28, 22, 22))
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 14)
+	rows.add_theme_constant_override("separation", 12)
 	panel.add_child(rows)
-	heading = Label.new()
-	heading.add_theme_font_size_override("font_size", 24)
+	var kicker := HUD_STYLE.label("BICHMOND  /  FIELD NOTE", HUD_STYLE.sign(), 13, HUD_STYLE.TEAL_LIGHT)
+	rows.add_child(kicker)
+	heading = HUD_STYLE.label("", HUD_STYLE.display(), 30, HUD_STYLE.CREAM)
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(heading)
-	text = Label.new()
+	rows.add_child(HUD_STYLE.rule())
+	text = HUD_STYLE.label("", HUD_STYLE.body(), 18, HUD_STYLE.CREAM_SOFT)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.add_theme_font_size_override("font_size", 18)
 	rows.add_child(text)
 	choices = VBoxContainer.new()
+	choices.add_theme_constant_override("separation", 8)
 	rows.add_child(choices)
-	dialogue_help = Label.new()
-	dialogue_help.text = "Q / Esc  Close"
+	dialogue_help = HUD_STYLE.label("Q / Esc  Close", HUD_STYLE.sign(), 14, HUD_STYLE.CREAM_MUTED)
 	rows.add_child(dialogue_help)
 	panel.hide()
 
@@ -217,21 +219,33 @@ func display(title: String, body: String) -> void:
 	text.text = body
 	text.add_theme_font_size_override("font_size", 18)
 	for button in buttons:
+		choices.remove_child(button)
 		button.queue_free()
 	buttons.clear()
 	dialogue_help.text = "Q / Esc  Close"
 	driver.body.velocity = Vector3.ZERO
 	driver.walker.velocity = Vector3.ZERO
+	_fit_panel.call_deferred()
 
 
 func option(label: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = "%d  %s" % [buttons.size() + 1, label]
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	HUD_STYLE.style_button(button, 18)
 	button.pressed.connect(callback)
 	choices.add_child(button)
 	buttons.append(button)
 	dialogue_help.text = ("1  Choose" if buttons.size() == 1 else "1–%d  Choose" % buttons.size()) + "    Q / Esc  Close"
+	_fit_panel.call_deferred()
+
+
+func _fit_panel() -> void:
+	if panel == null or not opened:
+		return
+	var height := clampf(panel.get_combined_minimum_size().y, 190.0, 540.0)
+	panel.offset_top = -roundf(height * 0.5)
+	panel.offset_bottom = roundf(height * 0.5)
 
 
 func close() -> void:
@@ -263,16 +277,16 @@ func talk(id: String) -> void:
 				"I want room to pass without stepping around unloading stock. Closing the bay gives us space, but somebody still has to deliver to these shops. Keeping it means the walking-space problem waits.")
 			option("Record the walking-space Fear", hear.bind("walking"))
 		"birdie":
-			display("Birdie · A note from Church Hill",
-				"A tiny truck can still carry a very large promise. Before you promise a utopia, knock on the next porch. Come find me on East Grace between 22nd and 23rd. Your journal has the driving route.")
-			option("Thank Birdie and name the truck Gladys", record.bind("birdie", "Birdie's introduction is recorded. Gladys is ready for the listening tour."))
+			display("Wilma Hitchens · A note from Church Hill",
+				"Wilson, even little Su-Aive can carry a very large promise. Before you promise a utopia, knock on the next porch. Come find me on East Grace between 22nd and 23rd. Your journal has the driving route.")
+			option("Thank Wilma and put SUAV on the truck", record.bind("birdie", "Wilma's introduction is recorded. SUAV is ready for the listening tour."))
 		"june":
 			display("June Castellanos · Intern",
 				"I know who gets missed by these meetings. Put both neighbors on the record. I'll endorse your field-office lanyard, then we can discuss a temporary delivery window.")
-			option("Accept June's access endorsement", record.bind("june", "June endorsed Ren's field-office lanyard."))
+			option("Accept June's access endorsement", record.bind("june", "June endorsed Wilson's field-office lanyard."))
 		"marcus":
 			display("Marcus Thibodeaux · Engineer",
-				"The curb and the loading space are physical. A promise is lighter until someone has to carry it. Your supplies are in Gladys. Mark one decision, then inspect what it does to the street.")
+				"The curb and the loading space are physical. A promise is lighter until someone has to carry it. Your supplies are in SUAV. Mark one decision, then inspect what it does to the street.")
 			option("Record Marcus's inspection advice", record.bind("marcus", "Marcus joined the local program record."))
 		"dee":
 			display("Dee Fairweather · Press aide",
@@ -366,8 +380,8 @@ func show_journal() -> void:
 		notes.append(driver.opening.objective())
 	if not campaign.error.is_empty():
 		notes.append(campaign.error)
-	display("Ren's program journal", "\n".join(notes))
-	text.add_theme_font_size_override("font_size", 16)
+	display("Wilson's program journal", "\n".join(notes))
+	text.add_theme_font_size_override("font_size", 15)
 	if driver.opening != null and not driver.opening.spec.is_empty():
 		option("Day One / Church Hill route", driver.opening.begin)
 	if driver.tour != null and driver.tour.available:

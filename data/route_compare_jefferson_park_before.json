@@ -1,0 +1,52 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "jefferson_park_stairs_before",
+  "description": "Jefferson Park stairs 'before' capture preset (copy of route_compare_jefferson_park.json). jp_upper_overlook is moved 25m forward along the descent line to the bluff crest edge [-82.00, 44.29, -504.00] (ground 42.59m, eye 1.70m) and aimed at the middle landing [-110.04, 32.79, -466.63] so all three player-height views face the descent with clear LOS.",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [1280, 720],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [-0.45, 0.72, -0.53],
+  "sun_energy": 1.35,
+  "sun_color": [1.0, 0.96, 0.90],
+  "warmup_frames": 24,
+  "sample_frames": 30,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn",
+    "assets/rva_gis/pilot/cells_1795137847_366593/terrain_504_126.scn",
+    "assets/rva_gis/pilot/cells_1795137847_366593/terrain_630_126.scn",
+    "assets/rva_gis/pilot/free_drive_df2bf7c6e1022e20/free_drive_-2_3.scn"
+  ],
+  "points": [
+    {
+      "name": "jp_upper_overlook",
+      "label": "Upper Overlook Edge (eye 44.29m -> Mid Landing)",
+      "position": [-82.00, 44.29, -504.00],
+      "target": [-110.04, 32.79, -466.63],
+      "fov": 67.0
+    },
+    {
+      "name": "jp_middle_landing",
+      "label": "Middle Landing (eye 32.79m -> Bottom)",
+      "position": [-110.04, 32.79, -466.63],
+      "target": [-149.40, 22.64, -484.20],
+      "fov": 67.0
+    },
+    {
+      "name": "jp_bottom_sidewalk",
+      "label": "E Marshall & Cedar (eye 22.64m -> Mid Landing)",
+      "position": [-149.40, 22.64, -484.20],
+      "target": [-110.04, 32.79, -466.63],
+      "fov": 67.0
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "egyptian",
+  "description": "Egyptian Building",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.82,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 8,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Portico",
+      "label": "Portico",
+      "position": [
+        -704.93,
+        41,
+        -889.3
+      ],
+      "target": [
+        -689.86,
+        48,
+        -877.39
+      ],
+      "fov": 63
+    },
+    {
+      "name": "Court",
+      "label": "Court",
+      "position": [
+        -714.36,
+        41,
+        -873.8
+      ],
+      "target": [
+        -686.38,
+        48,
+        -872.1
+      ],
+      "fov": 58
+    },
+    {
+      "name": "Side",
+      "label": "Side",
+      "position": [
+        -692.01,
+        41,
+        -847.23
+      ],
+      "target": [
+        -682.71,
+        47,
+        -859.0
+      ],
+      "fov": 78
+    },
+    {
+      "name": "Rear",
+      "label": "Rear",
+      "position": [
+        -656.88,
+        42,
+        -851.36
+      ],
+      "target": [
+        -665.52,
+        48,
+        -858.17
+      ],
+      "fov": 92
+    }
+  ]
+}

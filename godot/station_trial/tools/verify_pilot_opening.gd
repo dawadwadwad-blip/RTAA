@@ -80,7 +80,7 @@ func verify() -> void:
 		return
 	# Approach the parking position from 22nd/Grace through the actual controller.
 	var park_route := PackedVector3Array([outbound[-1], opening.parking()])
-	if not join_curb and (await drive_interior_route({"name": "Birdie's curb approach", "streets": ["East Grace Street"]},
+	if not join_curb and (await drive_interior_route({"name": "Wilma's curb approach", "streets": ["East Grace Street"]},
 			rounded_route(park_route))).is_empty():
 		return
 	driver.set_physics_process(true)
@@ -91,7 +91,7 @@ func verify() -> void:
 		await ticks(1)
 	Input.action_release("brake")
 	await ticks(10)
-	if not require(opening.engine_near_site(), "Truck did not park near Birdie's approach"):
+	if not require(opening.engine_near_site(), "Truck did not park near Wilma's approach"):
 		return
 	await tap(&"vehicle_interact")
 	if not require(driver.on_foot, "Could not step out at the Church Hill curb"):
@@ -104,7 +104,7 @@ func verify() -> void:
 	if not await approach("porch"):
 		return
 	await key(KEY_1)
-	if not require(campaign.data.opening.stage == "battery" and opening.engine_blocked(), "Birdie did not start the stalled-truck sequence"):
+	if not require(campaign.data.opening.stage == "battery" and opening.engine_blocked(), "Wilma did not start the stalled-truck sequence"):
 		return
 	await picture("01-birdie-porch")
 	story.close()
@@ -271,7 +271,7 @@ func continuous_work(choice: String) -> bool:
 	if not require(story.current == "tour_church_work", "Q opened the wrong fixture: " + story.current):
 		return false
 	await tap(&"vehicle_interact")
-	if not require(driver.on_foot and story.current == "tour_church_work", "Entering Gladys interrupted work dialogue"):
+	if not require(driver.on_foot and story.current == "tour_church_work", "Entering SUAV interrupted work dialogue"):
 		return false
 	evidence.work_prompt_matches_q = true
 	evidence.nearby_opening_target_at_work = opening.nearest()
@@ -318,7 +318,7 @@ func check_church_map_site(tour: Node, at: Vector3, stage: String) -> bool:
 	var porch: Vector3 = opening.contacts.porch.global_position
 	evidence["church_map_" + stage] = {"marker_error_m": error,
 		"prior_porch_offset_m": pin.distance_to(Vector2(porch.x, porch.z))}
-	var landmark := "Birdie's crate" if stage == "kit" else "East Grace work point"
+	var landmark := "Wilma's crate" if stage == "kit" else "East Grace work point"
 	var hud: Label = driver.tour_status
 	if not require(hud.text.contains(landmark) and driver.opening_status.text == "Day One complete · Franklin field office available",
 			"Church Hill HUD did not prioritize the tracked work location"):

@@ -1,0 +1,3605 @@
+{
+  "CH-746447697": {
+    "address": "2417 East Grace Street",
+    "edge": 2,
+    "photos": [
+      "37.530966_-77.41991_pCAoSF0NJ_h180.jpg",
+      "37.531094_-77.42018_p271v_CIL_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.18,
+    "openings": [
+      [
+        0.1667,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0.8,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Red brick pair between slate band and pale porch pair. Right half with left entry. Pale window heads and compact shared porch beneath shallow roof band.",
+    "frontage_m": 5.303,
+    "porch": {
+      "x": 0.2,
+      "w": 2.068,
+      "d": 1.56,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": false,
+      "frieze": true
+    }
+  },
+  "CH-746447719": {
+    "address": "2419 East Grace Street",
+    "edge": 0,
+    "photos": [
+      "37.530966_-77.41991_pCAoSF0NJ_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.44,
+    "openings": [
+      [
+        0.1667,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.1667,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0.8,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Red brick pair between slate band and pale porch pair. Left half with right entry. Pale window heads and compact shared porch beneath shallow roof band.",
+    "frontage_m": 5.858,
+    "porch": {
+      "x": 0.8,
+      "w": 2.285,
+      "d": 1.56,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": false,
+      "frieze": true
+    }
+  },
+  "CH-746447698": {
+    "address": "2421 East Grace Street",
+    "edge": 2,
+    "photos": [
+      "37.53091_-77.41981_pCAoSF0NJ_h180.jpg",
+      "37.530966_-77.41991_pCAoSF0NJ_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#9f8576",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.68,
+    "openings": [
+      [
+        0.25,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.75,
+        1.25,
+        1.83,
+        2.19,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "End pair near crossing behind tall canopy. Right house with left stair. Pale porch, inner doors and wide lower lights. Upper floor hidden.",
+    "frontage_m": 5.177,
+    "porch": {
+      "x": 0.5,
+      "w": 4.996,
+      "d": 1.92,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 3,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true
+    }
+  },
+  "CH-746447700": {
+    "address": "2423 East Grace Street",
+    "edge": 0,
+    "photos": [
+      "37.53091_-77.41981_pCAoSF0NJ_h180.jpg",
+      "37.530966_-77.41991_pCAoSF0NJ_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#9f8576",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -1.2,
+    "openings": [
+      [
+        0.25,
+        1.25,
+        1.83,
+        2.19,
+        "window"
+      ],
+      [
+        0.75,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "End pair near crossing behind tall canopy. Left house with right stair. Pale porch, inner doors and wide lower lights. Upper floor hidden.",
+    "frontage_m": 4.497,
+    "porch": {
+      "x": 0.5,
+      "w": 4.34,
+      "d": 1.92,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 3,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true
+    }
+  },
+  "CH-751156503": {
+    "address": "2514 East Grace Street",
+    "edge": 2,
+    "photos": [
+      "37.530452_-77.419075_pwVN_Q1oB_h090.jpg",
+      "37.530349_-77.418882_pulfRDKMD_h000.jpg",
+      "37.530502_-77.41917_p1cRybK0v_h090.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#bdbcb2",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 10.82,
+    "grade": -0.12,
+    "min_grade": -0.64,
+    "openings": [
+      [
+        0.1667,
+        1.59,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        1.59,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.07,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.1667,
+        7.76,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        7.76,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        7.76,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.1667,
+        4.71,
+        1.04,
+        2.15,
+        "window"
+      ],
+      [
+        0.5,
+        4.71,
+        1.04,
+        2.15,
+        "window"
+      ],
+      [
+        0.8333,
+        4.71,
+        1.04,
+        2.15,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {},
+    "evidence": "Three-level red row before school corner. Gray raised porch and tall divided windows between smaller hoods.",
+    "frontage_m": 6.88,
+    "porch": {
+      "x": 0.5,
+      "w": 6.639,
+      "d": 1.92,
+      "y": 1.07,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 7,
+      "style": "square",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false
+    },
+    "porch_shell": [
+      [
+        228.34,
+        116.88
+      ],
+      [
+        233.76,
+        121.15
+      ],
+      [
+        232.62,
+        122.57
+      ],
+      [
+        227.19,
+        118.3
+      ]
+    ]
+  },
+  "CH-751156447": {
+    "address": "2515 East Grace Street",
+    "edge": 1,
+    "photos": [
+      "37.530502_-77.41917_p1cRybK0v_h180.jpg",
+      "37.530452_-77.419075_pwVN_Q1oB_h180.jpg",
+      "37.530349_-77.418882_pulfRDKMD_h270.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#ece0c3",
+    "roof": "side",
+    "rise": 2.18,
+    "eave": 6.93,
+    "grade": -0.12,
+    "min_grade": -0.5,
+    "openings": [
+      [
+        0.25,
+        0.74,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.75,
+        0.22,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.25,
+        3.87,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.75,
+        3.87,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "plain",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true,
+      "balcony": 3.47,
+      "fanlight": true
+    },
+    "survey26": {},
+    "evidence": "Metal gable with white central dormer, tall chimney and dark upper balcony between open garden and lattice porch. Right arched entry.",
+    "frontage_m": 5.812,
+    "roof_tint": "#994937",
+    "stacks": [
+      [
+        0.11,
+        2.87
+      ]
+    ],
+    "dormers": [
+      0.5
+    ],
+    "picket": true
+  },
+  "CH-751156329": {
+    "address": "2608 East Grace Street",
+    "edge": 0,
+    "photos": [
+      "37.52993_-77.41813_pDFIC91py_h0.jpg",
+      "37.530035_-77.418318_pOKKHdkUK_h090.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 10.75,
+    "grade": -0.12,
+    "min_grade": -0.2,
+    "openings": [
+      [
+        0.1667,
+        1.59,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        1.59,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.07,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.1667,
+        7.69,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        7.69,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        7.69,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.1667,
+        4.6,
+        1.04,
+        2.11,
+        "window"
+      ],
+      [
+        0.5,
+        4.6,
+        1.04,
+        2.11,
+        "window"
+      ],
+      [
+        0.8333,
+        4.6,
+        1.04,
+        2.11,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {},
+    "evidence": "Taller three-story brick house with divided upper lights left of slate vent house. White spindle porch.",
+    "front_end": 2,
+    "frontage_m": 5.654,
+    "porch": {
+      "x": 0.5,
+      "w": 5.456,
+      "d": 1.92,
+      "y": 1.07,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 7,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true
+    }
+  },
+  "CH-751156577": {
+    "address": "2610 East Grace Street",
+    "edge": 0,
+    "photos": [
+      "37.52993_-77.41813_pDFIC91py_h0.jpg",
+      "37.530035_-77.418318_pOKKHdkUK_h090.jpg",
+      "37.529872_-77.418034_pdZxNVbMv_h000.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.3,
+    "openings": [
+      [
+        0.1667,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.8333,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.39,
+      "panes": false,
+      "eye": 0.5,
+      "slate": "#8a8581"
+    },
+    "survey26": {},
+    "evidence": "Pale gray shingled roof band with central vent, matching porch skirt and white spindle frieze between taller house and quoins.",
+    "front_end": 2,
+    "frontage_m": 5.924,
+    "porch": {
+      "x": 0.5,
+      "w": 5.717,
+      "d": 1.92,
+      "y": 0.9,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "turned",
+      "pitch": 0.79,
+      "rail": true,
+      "frieze": true,
+      "roof_color": "#817975"
+    }
+  },
+  "CH-751156323": {
+    "address": "2612 East Grace Street",
+    "edge": 0,
+    "photos": [
+      "37.529872_-77.418034_pdZxNVbMv_h000.jpg",
+      "37.530035_-77.418318_pOKKHdkUK_h090.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#cbb796",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.26,
+    "openings": [
+      [
+        0.1667,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false,
+      "quoins": true
+    },
+    "survey26": {},
+    "evidence": "Buff quoins beside gray porch roof. Dark iron columns, paired tall ground sash and pale stone surrounds. Right partly behind tree.",
+    "front_end": 2,
+    "frontage_m": 6.755,
+    "porch": {
+      "x": 0.5,
+      "w": 6.519,
+      "d": 1.92,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "iron",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false
+    }
+  },
+  "CH-751156445": {
+    "address": "2614 East Grace Street",
+    "edge": 0,
+    "photos": [
+      "37.529872_-77.418034_pdZxNVbMv_h000.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.28,
+    "openings": [
+      [
+        0.5,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Red wall with pale turned porch and right door behind fence immediately east of quoins. Upper canopy obscured.",
+    "frontage_m": 4.779,
+    "porch": {
+      "x": 0.5,
+      "w": 4.612,
+      "d": 1.92,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true
+    }
+  },
+  "CH-751156446": {
+    "address": "2618 East Grace Street",
+    "edge": 0,
+    "photos": [
+      "37.529872_-77.418034_pdZxNVbMv_h090.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.16,
+    "openings": [
+      [
+        0.1667,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.1667,
+        4.88,
+        1.07,
+        2.08,
+        "arch"
+      ],
+      [
+        0.5,
+        4.88,
+        1.07,
+        2.08,
+        "arch"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "arch"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "End brick house with three pale arched heads, dark right entry and thin iron porch beside open garden.",
+    "frontage_m": 4.554,
+    "porch": {
+      "x": 0.5,
+      "w": 4.395,
+      "d": 1.92,
+      "y": 0.9,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "iron",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false
+    }
+  },
+  "CH-751156377": {
+    "address": "2616 East Grace Street",
+    "edge": 0,
+    "photos": [
+      "37.529872_-77.418034_pdZxNVbMv_h090.jpg"
+    ],
+    "material": "brick",
+    "wall": "#b84d3c",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.18,
+    "openings": [
+      [
+        0.5,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Painted red immediately left of iron porch. Dark sash and door at right beneath pale bracketed porch.",
+    "frontage_m": 5.858,
+    "porch": {
+      "x": 0.5,
+      "w": 5.653,
+      "d": 1.92,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true
+    }
+  },
+  "CH-751156551": {
+    "address": "2603 East Grace Street",
+    "edge": 2,
+    "photos": [
+      "37.530188_-77.418586_pt0gPhZaG_h180.jpg",
+      "37.530235_-77.41866_pMj5ejPu5_h180.jpg",
+      "37.530325_-77.418585_pVetCenLF_h180.jpg",
+      "37.530035_-77.418318_pOKKHdkUK_h270.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#d7bd8d",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.48,
+    "openings": [
+      [
+        0.5,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Cream rail and column porch on red brick next to corner. Visible right entry, canopy conceals cornice.",
+    "frontage_m": 5.654,
+    "porch": {
+      "x": 0.5,
+      "w": 5.456,
+      "d": 1.92,
+      "y": 0.9,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "round",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false
+    }
+  },
+  "CH-751156419": {
+    "address": "2605 East Grace Street",
+    "edge": 2,
+    "photos": [
+      "37.530035_-77.418318_pOKKHdkUK_h270.jpg",
+      "37.530188_-77.418586_pt0gPhZaG_h180.jpg",
+      "37.530235_-77.41866_pMj5ejPu5_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#d9deca",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.42,
+    "openings": [
+      [
+        0.1667,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Red brick house with pale green cornice and white lattice porch left stair beside Turpin house.",
+    "frontage_m": 6.021,
+    "porch": {
+      "x": 0.5,
+      "w": 5.81,
+      "d": 1.92,
+      "y": 0.9,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "square",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false,
+      "lattice": true
+    }
+  },
+  "CH-751156352": {
+    "address": "2611 East Grace Street",
+    "edge": 3,
+    "photos": [
+      "37.529872_-77.418034_pdZxNVbMv_h270.jpg",
+      "37.530035_-77.418318_pOKKHdkUK_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#d5c6a7",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.52,
+    "openings": [
+      [
+        0.8333,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.46,
+      "panes": false,
+      "crown": 1.39,
+      "eye": 0.69,
+      "taper": 0.82
+    },
+    "survey26": {},
+    "evidence": "Cream cornice around angled brick bay. Slate apron and oval light over flag porch beside darker gable.",
+    "front_end": 5,
+    "frontage_m": 7.037,
+    "porch": {
+      "x": 0.5,
+      "w": 6.791,
+      "d": 1.92,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "square",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false
+    },
+    "bay": {
+      "x": 0.298,
+      "w": 3.81,
+      "d": 0.82,
+      "h": 7.94,
+      "base": -0.55,
+      "openings": [
+        [
+          1.22,
+          0.91,
+          2.16
+        ],
+        [
+          4.880000000000001,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    },
+    "stacks": [
+      [
+        0.045,
+        2.05
+      ]
+    ]
+  },
+  "CH-751156337": {
+    "address": "2613 East Grace Street",
+    "edge": 5,
+    "photos": [
+      "37.52993_-77.41813_pDFIC91py_h180.jpg",
+      "37.530035_-77.418318_pOKKHdkUK_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#923e31",
+    "trim": "#e1cfab",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.28,
+    "grade": -0.12,
+    "min_grade": -0.16,
+    "openings": [
+      [
+        0.1667,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        5.22,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        5.22,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        5.22,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Red house between projecting bays. Three upper sash, broad cream dentil porch and left transomed entry above red stair.",
+    "frontage_m": 7.302,
+    "porch": {
+      "x": 0.5,
+      "w": 7.046,
+      "d": 1.92,
+      "y": 0.9,
+      "h": 3.38,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "square",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false,
+      "tread_color": "#97563c"
+    }
+  },
+  "CH-751156397": {
+    "address": "2615 East Grace Street",
+    "edge": 2,
+    "photos": [
+      "37.52993_-77.41813_pDFIC91py_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#84675a",
+    "trim": "#e3dbc6",
+    "door": "#342f30",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.07,
+    "grade": -0.12,
+    "min_grade": -0.48,
+    "openings": [
+      [
+        0.75,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.75,
+        5.01,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.36,
+      "panes": false,
+      "crown": 1.27,
+      "eye": 0.78,
+      "taper": 0.82
+    },
+    "survey26": {
+      "peaks": [
+        [
+          0.25,
+          2.54,
+          1.69,
+          8.07,
+          0.99
+        ]
+      ]
+    },
+    "evidence": "Mottled masonry duplex. Right member with central pediment and black right entry. White portico and slate roof band.",
+    "frontage_m": 5.084,
+    "porch": {
+      "x": 0.75,
+      "w": 2.44,
+      "d": 1.56,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "square",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false
+    },
+    "bay": {
+      "x": 0.25,
+      "w": 2.59,
+      "d": 0.82,
+      "h": 8.07,
+      "base": -0.55,
+      "openings": [
+        [
+          1.22,
+          0.91,
+          2.16
+        ],
+        [
+          5.01,
+          0.92,
+          2.08
+        ]
+      ]
+    }
+  },
+  "CH-751156376": {
+    "address": "2615 1/2 East Grace Street",
+    "edge": 4,
+    "photos": [
+      "37.529872_-77.418034_pdZxNVbMv_h180.jpg",
+      "37.52993_-77.41813_pDFIC91py_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#84675a",
+    "trim": "#e3dbc6",
+    "door": "#608681",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.25,
+    "grade": -0.12,
+    "min_grade": -0.36,
+    "openings": [
+      [
+        0.25,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.25,
+        5.19,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.36,
+      "panes": false,
+      "crown": 1.27,
+      "taper": 0.82
+    },
+    "survey26": {},
+    "evidence": "Mottled masonry duplex. Left member with angled bay and green door under tree. White portico and slate roof band.",
+    "frontage_m": 4.404,
+    "porch": {
+      "x": 0.25,
+      "w": 2.114,
+      "d": 1.56,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "square",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false
+    },
+    "bay": {
+      "x": 0.75,
+      "w": 2.25,
+      "d": 0.82,
+      "h": 8.25,
+      "base": -0.55,
+      "openings": [
+        [
+          1.22,
+          0.91,
+          2.16
+        ],
+        [
+          5.1899999999999995,
+          0.92,
+          2.08
+        ]
+      ]
+    }
+  },
+  "CH-751156305": {
+    "address": "2617 East Grace Street",
+    "edge": 6,
+    "photos": [
+      "37.529872_-77.418034_pdZxNVbMv_h180.jpg",
+      "37.52993_-77.41813_pDFIC91py_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#874032",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "side",
+    "rise": 1.22,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.76,
+    "openings": [
+      [
+        0.1667,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.1667,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {
+      "shutter": "#252b2c"
+    },
+    "evidence": "Detached brick at open lot. Three shuttered upper sash with white heads, red porch roof and right transomed entry.",
+    "frontage_m": 6.685,
+    "porch": {
+      "x": 0.5,
+      "w": 6.451,
+      "d": 1.92,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true,
+      "roof_color": "#773c39"
+    }
+  },
+  "CH-751156507": {
+    "address": "2707 East Grace Street",
+    "edge": 4,
+    "photos": [
+      "37.5296_-77.417591_p51cSsu0W_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.28,
+    "openings": [
+      [
+        0.1667,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.8333,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Brick house behind pickets with pale bracketed porch, left stair and right window. Canopy hides upper wall and roof.",
+    "frontage_m": 6.915,
+    "porch": {
+      "x": 0.5,
+      "w": 6.673,
+      "d": 1.92,
+      "y": 0.9,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true
+    }
+  },
+  "CH-751156340": {
+    "address": "2801 East Grace Street",
+    "edge": 3,
+    "photos": [
+      "37.52914_-77.41691_pqjEkp9xI_h180.jpg",
+      "37.529212_-77.416841_pyD8fVEpM_h180.jpg",
+      "37.528918_-77.416541_pnYFYK-oT_h270.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "side",
+    "rise": 2.64,
+    "eave": 8.63,
+    "grade": -0.12,
+    "min_grade": -0.128,
+    "openings": [
+      [
+        0.1667,
+        1.93,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        1.93,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.41,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.1667,
+        5.57,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        5.57,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        5.57,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.17,
+        0.11,
+        1.14,
+        1.12,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {},
+    "evidence": "Corner at stop sign. Raised white classical portico on right, red pitched roof with dormer over two tall bays and exposed basement.",
+    "frontage_m": 10.081,
+    "porch": {
+      "x": 0.83,
+      "w": 3.125,
+      "d": 1.56,
+      "y": 1.41,
+      "h": 3.23,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 9,
+      "style": "square",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false
+    },
+    "dormers": [
+      0.5
+    ],
+    "roof_tint": "#884137"
+  },
+  "CH-1496771838": {
+    "address": "2514 East Franklin Street",
+    "edge": 1,
+    "photos": [
+      "37.529522_-77.419835_prCuQMHVd_h000.jpg",
+      "37.52941_-77.41965_pBRY0NDgB_h0.jpg",
+      "37.52969_-77.420113_pZaMWTSjQ_h090.jpg",
+      "37.529356_-77.41956_pbOKtqDhH_h315.jpg"
+    ],
+    "material": "brick",
+    "wall": "#a34d3d",
+    "trim": "#ede6ce",
+    "door": "#838e76",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -1.76,
+    "openings": [
+      [
+        0.1667,
+        0.73,
+        1.48,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {},
+    "evidence": "End of row with pale green double entry at left, dark porch hip and three upper divided sash.",
+    "front_end": 3,
+    "frontage_m": 7.279,
+    "porch": {
+      "x": 0.5,
+      "w": 7.024,
+      "d": 1.92,
+      "y": 0.73,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "square",
+      "pitch": 0.49,
+      "rail": true,
+      "frieze": false,
+      "roof_color": "#494645"
+    }
+  },
+  "CH-1521978143": {
+    "address": "2517 East Franklin Street",
+    "edge": 1,
+    "photos": [
+      "37.529522_-77.419835_prCuQMHVd_h180.jpg",
+      "37.52958_-77.41992_prlrPRkux_h180.jpg",
+      "37.529418_-77.419527_p3oz1xPd3_h270.jpg",
+      "37.529356_-77.41956_pbOKtqDhH_h270.jpg"
+    ],
+    "material": "brick",
+    "wall": "#884637",
+    "trim": "#e4d3a6",
+    "door": "#16463f",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -1.02,
+    "openings": [
+      [
+        0.25,
+        1.07,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.25,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Right member of paired green entries with cream bracketed canopy, green steps and projecting bay at right.",
+    "frontage_m": 4.873,
+    "porch": {
+      "x": 0.23,
+      "w": 2.242,
+      "d": 1.56,
+      "y": 1.07,
+      "h": 3.23,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 7,
+      "style": "turned",
+      "pitch": 0.44,
+      "rail": true,
+      "frieze": true,
+      "tread_color": "#3c5952"
+    },
+    "bay": {
+      "x": 0.731,
+      "w": 2.55,
+      "d": 0.62,
+      "h": 7.94,
+      "base": -0.55,
+      "openings": [
+        [
+          1.56,
+          0.91,
+          2.16
+        ],
+        [
+          4.880000000000001,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    }
+  },
+  "CH-751156604": {
+    "address": "2606 East Franklin Street",
+    "edge": 3,
+    "photos": [
+      "37.529242_-77.419374_p2SORU70P_h090.jpg",
+      "37.529073_-77.419096_p6bPVnImv_h000.jpg"
+    ],
+    "material": "brick",
+    "wall": "#985040",
+    "trim": "#cec9b4",
+    "door": "#273334",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.62,
+    "grade": -0.12,
+    "min_grade": -0.68,
+    "openings": [
+      [
+        0.1667,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.25,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        4.56,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.56,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.56,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "plain",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Second steep gable beside 2604 with pale porch below the retaining bank skyline and three tall upper windows.",
+    "frontage_m": 6.974,
+    "porch": {
+      "x": 0.5,
+      "w": 6.73,
+      "d": 2.36,
+      "y": 0.73,
+      "h": 3.35,
+      "posts": 4,
+      "grade": -0.95,
+      "steps": 9,
+      "style": "square",
+      "pitch": 0.14,
+      "rail": true,
+      "frieze": false
+    },
+    "franklin_detail": "gable"
+  },
+  "CH-751156338": {
+    "address": "2614 East Franklin Street",
+    "edge": 0,
+    "photos": [
+      "37.52891_-77.41882_ptJuEVWQR_h0.jpg",
+      "37.529073_-77.419096_p6bPVnImv_h090.jpg",
+      "37.52880_-77.41864_pG9_oP7GV_h0.jpg"
+    ],
+    "material": "brick",
+    "wall": "#864433",
+    "trim": "#ddcba4",
+    "door": "#243332",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.55,
+    "grade": -0.12,
+    "min_grade": -1.2,
+    "openings": [
+      [
+        0.1667,
+        1.24,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        1.76,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.76,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        5.49,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        5.49,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        5.49,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "First dark transomed entry to right of garden wall. Raised lattice base and cream balustrade with tall sash.",
+    "frontage_m": 6.6,
+    "porch": {
+      "x": 0.5,
+      "w": 6.369,
+      "d": 1.92,
+      "y": 1.24,
+      "h": 3.54,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 8,
+      "style": "square",
+      "pitch": 0.13,
+      "rail": true,
+      "frieze": false,
+      "lattice": true
+    }
+  },
+  "CH-751156351": {
+    "address": "2616 East Franklin Street",
+    "edge": 0,
+    "photos": [
+      "37.52880_-77.41864_pG9_oP7GV_h0.jpg",
+      "37.529073_-77.419096_p6bPVnImv_h090.jpg"
+    ],
+    "material": "brick",
+    "wall": "#864433",
+    "trim": "#ddcba4",
+    "door": "#243332",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.55,
+    "grade": -0.12,
+    "min_grade": -1.14,
+    "openings": [
+      [
+        0.1667,
+        1.24,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        1.76,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.76,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        5.49,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        5.49,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        5.49,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Middle of cream porch row behind lamp. Raised lattice base and cream balustrade with tall sash.",
+    "frontage_m": 5.881,
+    "porch": {
+      "x": 0.5,
+      "w": 5.675,
+      "d": 1.92,
+      "y": 1.24,
+      "h": 3.54,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 8,
+      "style": "square",
+      "pitch": 0.13,
+      "rail": true,
+      "frieze": false,
+      "lattice": true
+    }
+  },
+  "CH-751156308": {
+    "address": "2618 East Franklin Street",
+    "edge": 0,
+    "photos": [
+      "37.52880_-77.41864_pG9_oP7GV_h0.jpg",
+      "37.52874_-77.418546_pC71fOU30_h000.jpg"
+    ],
+    "material": "brick",
+    "wall": "#864433",
+    "trim": "#ddcba4",
+    "door": "#243332",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.55,
+    "grade": -0.12,
+    "min_grade": -0.94,
+    "openings": [
+      [
+        0.1667,
+        1.24,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        1.76,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.76,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        5.49,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        5.49,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        5.49,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "End unit beside stop sign with exposed windowed return. Raised lattice base and cream balustrade with tall sash.",
+    "frontage_m": 7.5,
+    "porch": {
+      "x": 0.5,
+      "w": 7.237,
+      "d": 1.92,
+      "y": 1.24,
+      "h": 3.54,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 8,
+      "style": "square",
+      "pitch": 0.13,
+      "rail": true,
+      "frieze": false,
+      "lattice": true
+    },
+    "side": {
+      "edge": 3,
+      "openings": [
+        [
+          0.18,
+          1.74,
+          0.96,
+          2,
+          "window"
+        ],
+        [
+          0.18,
+          5.49,
+          0.96,
+          2,
+          "window"
+        ],
+        [
+          0.31,
+          1.74,
+          0.96,
+          2,
+          "window"
+        ],
+        [
+          0.31,
+          5.49,
+          0.96,
+          2,
+          "window"
+        ],
+        [
+          0.45,
+          1.74,
+          0.96,
+          2,
+          "window"
+        ],
+        [
+          0.45,
+          5.49,
+          0.96,
+          2,
+          "window"
+        ]
+      ]
+    }
+  },
+  "CH-751156560": {
+    "address": "2700 East Franklin Street",
+    "edge": 1,
+    "photos": [
+      "37.52863_-77.41836_pcVCNToDe_h0.jpg",
+      "37.528571_-77.418263_pbWGdST3u_h000.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.84,
+    "openings": [
+      [
+        0.75,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.75,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Corner by crosswalk, projecting upper bay at left and white full porch with red roof, lattice skirt and right stair.",
+    "frontage_m": 6.099,
+    "porch": {
+      "x": 0.5,
+      "w": 5.886,
+      "d": 1.92,
+      "y": 0.9,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true,
+      "lattice": true,
+      "roof_color": "#914e46"
+    },
+    "bay": {
+      "x": 0.31,
+      "w": 3.61,
+      "d": 0.73,
+      "h": 7.94,
+      "base": -0.55,
+      "openings": [
+        [
+          1.3900000000000001,
+          0.91,
+          2.16
+        ],
+        [
+          4.880000000000001,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    }
+  },
+  "CH-751156549": {
+    "address": "2704 East Franklin Street",
+    "edge": 0,
+    "photos": [
+      "37.52863_-77.41836_pcVCNToDe_h0.jpg",
+      "37.52874_-77.418546_pC71fOU30_h090.jpg",
+      "37.528571_-77.418263_pbWGdST3u_h000.jpg"
+    ],
+    "material": "brick",
+    "wall": "#a44330",
+    "trim": "#dfc999",
+    "door": "#7c3027",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.88,
+    "openings": [
+      [
+        0.75,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.75,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0.93,
+      "panes": false,
+      "crown": 2.33,
+      "slate": "#ac503f"
+    },
+    "survey26": {},
+    "evidence": "Pointed red cap on left polygonal bay beside cream cornice pair. Narrow bracketed portico and red door at right.",
+    "frontage_m": 7.161,
+    "porch": {
+      "x": 0.77,
+      "w": 3.079,
+      "d": 1.56,
+      "y": 0.9,
+      "h": 3.23,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true
+    },
+    "bay": {
+      "x": 0.288,
+      "w": 3.99,
+      "d": 1.13,
+      "h": 7.94,
+      "base": -0.55,
+      "openings": [
+        [
+          1.3900000000000001,
+          0.91,
+          2.16
+        ],
+        [
+          4.880000000000001,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    }
+  },
+  "CH-751156332": {
+    "address": "2706 East Franklin Street",
+    "edge": 0,
+    "photos": [
+      "37.528571_-77.418263_pbWGdST3u_h000.jpg",
+      "37.52874_-77.418546_pC71fOU30_h090.jpg"
+    ],
+    "material": "brick",
+    "wall": "#9b4736",
+    "trim": "#efe8d9",
+    "door": "#342d2d",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.76,
+    "openings": [
+      [
+        0.1667,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.1667,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Left house in cream dentil pair beyond turret. Right stair, three upper sash, white columns and rail.",
+    "frontage_m": 7.574,
+    "porch": {
+      "x": 0.5,
+      "w": 7.309,
+      "d": 1.92,
+      "y": 0.9,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "round",
+      "pitch": 0.11,
+      "rail": true,
+      "frieze": false,
+      "lattice": true
+    }
+  },
+  "CH-751156582": {
+    "address": "2708 East Franklin Street",
+    "edge": 0,
+    "photos": [
+      "37.528571_-77.418263_pbWGdST3u_h000.jpg",
+      "37.52846_-77.41808_peJ6NbuPC_h0.jpg"
+    ],
+    "material": "brick",
+    "wall": "#9b4736",
+    "trim": "#efe8d9",
+    "door": "#342d2d",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.56,
+    "openings": [
+      [
+        0.1667,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        1.42,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.1667,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Right house in cream dentil pair beyond turret. Right stair, three upper sash, white columns and rail.",
+    "front_end": 2,
+    "frontage_m": 5.677,
+    "porch": {
+      "x": 0.5,
+      "w": 5.478,
+      "d": 1.92,
+      "y": 0.9,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "round",
+      "pitch": 0.11,
+      "rail": true,
+      "frieze": false,
+      "lattice": false
+    }
+  },
+  "CH-751156362": {
+    "address": "2712 East Franklin Street",
+    "edge": 1,
+    "photos": [
+      "37.528571_-77.418263_pbWGdST3u_h090.jpg",
+      "37.52846_-77.41808_peJ6NbuPC_h0.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.31,
+    "grade": -0.12,
+    "min_grade": -0.76,
+    "openings": [
+      [
+        0.1667,
+        1.07,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        1.59,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.59,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        5.25,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.5,
+        5.25,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        5.25,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {},
+    "evidence": "White balustrade above square porch beside tall uncovered steps. Left transomed door and divided sash.",
+    "frontage_m": 6.786,
+    "porch": {
+      "x": 0.5,
+      "w": 6.548,
+      "d": 1.92,
+      "y": 1.07,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 7,
+      "style": "square",
+      "pitch": 0.05,
+      "rail": true,
+      "frieze": false,
+      "upper_rail": true
+    }
+  },
+  "CH-753721991": {
+    "address": "2701 East Franklin Street",
+    "edge": 2,
+    "photos": [
+      "37.52880_-77.41864_pG9_oP7GV_h180.jpg",
+      "37.528571_-77.418263_pbWGdST3u_h270.jpg",
+      "37.52891_-77.41882_ptJuEVWQR_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#794334",
+    "trim": "#272629",
+    "door": "#292729",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 11.47,
+    "grade": -0.12,
+    "min_grade": -0.38,
+    "openings": [
+      [
+        0.1667,
+        2.1,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.5,
+        2.1,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        1.58,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.1667,
+        9.12,
+        1.15,
+        1.43,
+        "window"
+      ],
+      [
+        0.5,
+        9.12,
+        1.15,
+        1.43,
+        "window"
+      ],
+      [
+        0.8333,
+        9.12,
+        1.15,
+        1.43,
+        "window"
+      ],
+      [
+        0.1667,
+        5.79,
+        1.04,
+        2.17,
+        "window"
+      ],
+      [
+        0.5,
+        5.79,
+        1.04,
+        2.17,
+        "window"
+      ],
+      [
+        0.8333,
+        5.79,
+        1.04,
+        2.17,
+        "window"
+      ],
+      [
+        0.17,
+        0.13,
+        1.03,
+        1.08,
+        "window"
+      ],
+      [
+        0.5,
+        0.13,
+        1.03,
+        1.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": true
+    },
+    "survey26": {},
+    "evidence": "Three-story end house by sage turret. Black headers and tall iron gallery above basement with right stairs.",
+    "front_end": 4,
+    "frontage_m": 5.721,
+    "porch": {
+      "x": 0.5,
+      "w": 5.521,
+      "d": 1.92,
+      "y": 1.58,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 10,
+      "style": "iron",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false
+    }
+  },
+  "CH-753721995": {
+    "address": "2703 East Franklin Street",
+    "edge": 2,
+    "photos": [
+      "37.52874_-77.418546_pC71fOU30_h180.jpg",
+      "37.528571_-77.418263_pbWGdST3u_h270.jpg",
+      "37.52880_-77.41864_pG9_oP7GV_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#879888",
+    "trim": "#e7dfc6",
+    "door": "#343336",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.94,
+    "openings": [
+      [
+        0.25,
+        0.56,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.25,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.28,
+      "panes": false,
+      "crown": 2.31
+    },
+    "survey26": {},
+    "evidence": "Sage facade with cream window heads, steep slate turret to right and turned entry porch to left.",
+    "front_end": 4,
+    "frontage_m": 5.583,
+    "porch": {
+      "x": 0.237,
+      "w": 2.596,
+      "d": 1.56,
+      "y": 0.56,
+      "h": 3.23,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 4,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true
+    },
+    "bay": {
+      "x": 0.724,
+      "w": 2.91,
+      "d": 0.88,
+      "h": 7.94,
+      "base": -0.55,
+      "openings": [
+        [
+          1.05,
+          0.91,
+          2.16
+        ],
+        [
+          4.880000000000001,
+          0.92,
+          2.08
+        ]
+      ]
+    }
+  },
+  "CH-753721992": {
+    "address": "2705 East Franklin Street",
+    "edge": 1,
+    "photos": [
+      "37.52874_-77.418546_pC71fOU30_h180.jpg",
+      "37.528571_-77.418263_pbWGdST3u_h270.jpg",
+      "37.52880_-77.41864_pG9_oP7GV_h180.jpg"
+    ],
+    "material": "brick",
+    "wall": "#7e392d",
+    "trim": "#e3ddcf",
+    "door": "#443733",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.92,
+    "openings": [
+      [
+        0.75,
+        0.56,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.75,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.19,
+      "panes": false,
+      "crown": 1.04,
+      "taper": 0.82
+    },
+    "survey26": {},
+    "evidence": "Red brick left of sage turret, angular sash bay at left, white lintels and narrow shared canopy at right under slate band.",
+    "frontage_m": 5.36,
+    "porch": {
+      "x": 0.79,
+      "w": 2.235,
+      "d": 1.56,
+      "y": 0.56,
+      "h": 3.23,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 4,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true
+    },
+    "bay": {
+      "x": 0.29,
+      "w": 3.05,
+      "d": 0.8,
+      "h": 7.94,
+      "base": -0.55,
+      "openings": [
+        [
+          1.05,
+          0.91,
+          2.16
+        ],
+        [
+          4.880000000000001,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    }
+  },
+  "CH-751156369": {
+    "address": "2602 East Broad Street",
+    "edge": 3,
+    "photos": [
+      "37.53093_-77.41763_pog67jtHR_h0.jpg",
+      "37.530962_-77.417606_pCAoSF0NJ_h000.jpg",
+      "37.531079_-77.417917_pC6VBh-pS_h090.jpg",
+      "37.531004_-77.417986_ppv7fwimi_h090.jpg"
+    ],
+    "material": "brick",
+    "wall": "#984a38",
+    "trim": "#e3dbc6",
+    "door": "#383237",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.137,
+    "openings": [
+      [
+        0.25,
+        0.39,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.25,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Brick corner opposite school, narrow white porch at left and angled bay beneath cream cornice. Canopy over left side.",
+    "frontage_m": 7.428,
+    "porch": {
+      "x": 0.21,
+      "w": 3.045,
+      "d": 1.56,
+      "y": 0.39,
+      "h": 3.23,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 3,
+      "style": "square",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": false
+    },
+    "bay": {
+      "x": 0.705,
+      "w": 3.96,
+      "d": 0.84,
+      "h": 7.94,
+      "base": -0.55,
+      "openings": [
+        [
+          0.88,
+          0.91,
+          2.16
+        ],
+        [
+          4.880000000000001,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    }
+  },
+  "CH-751156406": {
+    "address": "2606 East Broad Street",
+    "edge": 3,
+    "photos": [
+      "37.530822_-77.417446_pmbMMnC7b_h000.jpg",
+      "37.530962_-77.417606_pCAoSF0NJ_h090.jpg",
+      "37.53079_-77.417328_pCAoSFkNJ_h000.jpg"
+    ],
+    "material": "brick",
+    "wall": "#874536",
+    "trim": "#e5deca",
+    "door": "#292628",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 7.94,
+    "grade": -0.12,
+    "min_grade": -0.112,
+    "openings": [
+      [
+        0.1667,
+        0.39,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.5,
+        0.91,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.8333,
+        0.91,
+        1.07,
+        2.19,
+        "window"
+      ],
+      [
+        0.1667,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ],
+      [
+        0.8333,
+        4.88,
+        1.07,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 0,
+      "panes": false
+    },
+    "survey26": {},
+    "evidence": "Pale pierced bracket porch to left under overhanging tree, transomed door and dark sash to right.",
+    "frontage_m": 6.044,
+    "porch": {
+      "x": 0.32,
+      "w": 3.747,
+      "d": 1.92,
+      "y": 0.39,
+      "h": 3.23,
+      "posts": 4,
+      "grade": -0.12,
+      "steps": 3,
+      "style": "turned",
+      "pitch": 0.28,
+      "rail": true,
+      "frieze": true
+    }
+  },
+  "CH-751156426": {
+    "address": "2603 East Broad Street",
+    "edge": 2,
+    "photos": [
+      "37.531152_-77.417847_pvErIY0pu_h180.jpg",
+      "37.530962_-77.417606_pCAoSF0NJ_h270.jpg",
+      "37.531124_-77.417878_pCAoSF0NJ_h180.jpg",
+      "37.531079_-77.417917_pC6VBh-pS_h135.jpg"
+    ],
+    "material": "brick",
+    "wall": "#934333",
+    "trim": "#e1d8bf",
+    "door": "#233a36",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.26,
+    "grade": -0.12,
+    "min_grade": -0.28,
+    "openings": [
+      [
+        0.25,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.211,
+        5.2,
+        1.65,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.28,
+      "panes": false,
+      "crown": 1.28,
+      "taper": 0.81,
+      "crest": true,
+      "slate": "#535a62",
+      "eye": 0.215
+    },
+    "survey26": {},
+    "evidence": "Second bay from corner, flat crown. Red brick with left portico, dark shallow porch roof and right projecting sash.",
+    "frontage_m": 7.176,
+    "porch": {
+      "x": 0.219,
+      "w": 2.978,
+      "d": 1.56,
+      "y": 0.9,
+      "h": 3.03,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "turned",
+      "pitch": 0.73,
+      "rail": true,
+      "frieze": true,
+      "roof_color": "#444955",
+      "tread_color": "#686865"
+    },
+    "bay": {
+      "x": 0.719,
+      "w": 3.87,
+      "d": 1.04,
+      "h": 8.26,
+      "base": -0.55,
+      "openings": [
+        [
+          0.065,
+          0.76,
+          0.58
+        ],
+        [
+          1.3900000000000001,
+          0.91,
+          2.16
+        ],
+        [
+          5.199999999999999,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    }
+  },
+  "CH-751156359": {
+    "address": "2605 East Broad Street",
+    "edge": 2,
+    "photos": [
+      "37.531152_-77.417847_pvErIY0pu_h180.jpg",
+      "37.530822_-77.417446_pmbMMnC7b_h270.jpg",
+      "37.531124_-77.417878_pCAoSF0NJ_h135.jpg"
+    ],
+    "material": "brick",
+    "wall": "#934333",
+    "trim": "#e1d8bf",
+    "door": "#233a36",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.26,
+    "grade": -0.12,
+    "min_grade": -0.18,
+    "openings": [
+      [
+        0.25,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.211,
+        5.2,
+        1.65,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.28,
+      "panes": false,
+      "crown": 1.28,
+      "taper": 0.81,
+      "crest": true,
+      "slate": "#535a62",
+      "eye": 0.215
+    },
+    "survey26": {},
+    "evidence": "Third bay from corner, flat crown. Red brick with left portico, dark shallow porch roof and right projecting sash.",
+    "frontage_m": 6.45,
+    "porch": {
+      "x": 0.219,
+      "w": 2.677,
+      "d": 1.56,
+      "y": 0.9,
+      "h": 3.03,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "turned",
+      "pitch": 0.73,
+      "rail": true,
+      "frieze": true,
+      "roof_color": "#444955",
+      "tread_color": "#686865"
+    },
+    "bay": {
+      "x": 0.719,
+      "w": 3.48,
+      "d": 1.04,
+      "h": 8.26,
+      "base": -0.55,
+      "openings": [
+        [
+          0.065,
+          0.76,
+          0.58
+        ],
+        [
+          1.3900000000000001,
+          0.91,
+          2.16
+        ],
+        [
+          5.199999999999999,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    }
+  },
+  "CH-751156407": {
+    "address": "2607 East Broad Street",
+    "edge": 2,
+    "photos": [
+      "37.53093_-77.41763_pog67jtHR_h180.jpg",
+      "37.530962_-77.417606_pCAoSF0NJ_h180.jpg",
+      "37.530822_-77.417446_pmbMMnC7b_h270.jpg",
+      "37.53079_-77.417328_pCAoSFkNJ_h270.jpg"
+    ],
+    "material": "brick",
+    "wall": "#934333",
+    "trim": "#e1d8bf",
+    "door": "#233a36",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.26,
+    "grade": -0.12,
+    "min_grade": -0.24,
+    "openings": [
+      [
+        0.25,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.211,
+        5.2,
+        1.65,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.28,
+      "panes": false,
+      "crown": 2.49,
+      "taper": 0,
+      "crest": true,
+      "slate": "#535a62",
+      "eye": 0.215
+    },
+    "survey26": {},
+    "evidence": "Fourth bay, pointed turret. Red brick with left portico, dark shallow porch roof and right projecting sash.",
+    "frontage_m": 5.677,
+    "porch": {
+      "x": 0.219,
+      "w": 2.356,
+      "d": 1.56,
+      "y": 0.9,
+      "h": 3.03,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "turned",
+      "pitch": 0.73,
+      "rail": true,
+      "frieze": true,
+      "roof_color": "#444955",
+      "tread_color": "#686865"
+    },
+    "bay": {
+      "x": 0.719,
+      "w": 3.06,
+      "d": 1.04,
+      "h": 8.26,
+      "base": -0.55,
+      "openings": [
+        [
+          0.065,
+          0.76,
+          0.58
+        ],
+        [
+          1.3900000000000001,
+          0.91,
+          2.16
+        ],
+        [
+          5.199999999999999,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    }
+  },
+  "CH-751156423": {
+    "address": "2609 East Broad Street",
+    "edge": 2,
+    "photos": [
+      "37.53093_-77.41763_pog67jtHR_h180.jpg",
+      "37.530962_-77.417606_pCAoSF0NJ_h180.jpg",
+      "37.530822_-77.417446_pmbMMnC7b_h270.jpg",
+      "37.53079_-77.417328_pCAoSFkNJ_h270.jpg"
+    ],
+    "material": "brick",
+    "wall": "#934333",
+    "trim": "#e1d8bf",
+    "door": "#233a36",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.26,
+    "grade": -0.12,
+    "min_grade": -0.36,
+    "openings": [
+      [
+        0.25,
+        0.9,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.211,
+        5.2,
+        1.65,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.28,
+      "panes": false,
+      "crown": 1.28,
+      "taper": 0.81,
+      "crest": true,
+      "slate": "#535a62",
+      "eye": 0.215
+    },
+    "survey26": {},
+    "evidence": "Fifth bay under canopy, low cap. Red brick with left portico, dark shallow porch roof and right projecting sash.",
+    "frontage_m": 6.474,
+    "porch": {
+      "x": 0.219,
+      "w": 2.687,
+      "d": 1.56,
+      "y": 0.9,
+      "h": 3.03,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 6,
+      "style": "turned",
+      "pitch": 0.73,
+      "rail": true,
+      "frieze": true,
+      "roof_color": "#444955",
+      "tread_color": "#686865"
+    },
+    "bay": {
+      "x": 0.719,
+      "w": 3.49,
+      "d": 1.04,
+      "h": 8.26,
+      "base": -0.55,
+      "openings": [
+        [
+          0.065,
+          0.76,
+          0.58
+        ],
+        [
+          1.3900000000000001,
+          0.91,
+          2.16
+        ],
+        [
+          5.199999999999999,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    }
+  },
+  "CH-751156396": {
+    "address": "2617 East Broad Street",
+    "edge": 5,
+    "photos": [
+      "37.53079_-77.417328_pCAoSFkNJ_h180.jpg",
+      "37.530654_-77.417174_ppJEAv4B6_h270.jpg",
+      "37.530822_-77.417446_pmbMMnC7b_h180.jpg",
+      "37.530622_-77.417049_pCAoSF0NJ_h270.jpg"
+    ],
+    "material": "brick",
+    "wall": "#934333",
+    "trim": "#ebe2d4",
+    "door": "#233a36",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.26,
+    "grade": -0.12,
+    "min_grade": -0.002,
+    "openings": [
+      [
+        0.25,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.211,
+        5.2,
+        1.65,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.28,
+      "panes": false,
+      "crown": 2.49,
+      "taper": 0,
+      "crest": false,
+      "slate": "#535a62"
+    },
+    "survey26": {},
+    "evidence": "Beside stone entrance, round turret approximated by three planes. Red brick with left portico, dark shallow porch roof and right projecting sash.",
+    "frontage_m": 5.251,
+    "porch": {
+      "x": 0.219,
+      "w": 2.179,
+      "d": 1.56,
+      "y": 0.73,
+      "h": 3.03,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "turned",
+      "pitch": 0.73,
+      "rail": true,
+      "frieze": true,
+      "roof_color": "#444955",
+      "tread_color": "#686865"
+    },
+    "bay": {
+      "x": 0.719,
+      "w": 2.83,
+      "d": 1.04,
+      "h": 8.26,
+      "base": -0.55,
+      "openings": [
+        [
+          0.065,
+          0.76,
+          0.58
+        ],
+        [
+          1.22,
+          0.91,
+          2.16
+        ],
+        [
+          5.199999999999999,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    }
+  },
+  "CH-751156443": {
+    "address": "2705 East Broad Street",
+    "edge": 5,
+    "photos": [
+      "37.530332_-77.416653_pdscLfjI8_h270.jpg",
+      "37.53044_-77.41683_pgc4TaA9d_h180.jpg",
+      "37.530279_-77.416566_p0XdImVwO_h270.jpg"
+    ],
+    "material": "brick",
+    "wall": "#854032",
+    "trim": "#ebe2d4",
+    "door": "#482e29",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 8.26,
+    "grade": -0.12,
+    "min_grade": -0.189,
+    "openings": [
+      [
+        0.25,
+        0.73,
+        1.17,
+        2.77,
+        "door"
+      ],
+      [
+        0.211,
+        5.2,
+        1.58,
+        2.08,
+        "window"
+      ]
+    ],
+    "cornice": "brackets",
+    "transom": true,
+    "block_row": {
+      "screen": 1.28,
+      "panes": false,
+      "crown": 1.28,
+      "taper": 0.81,
+      "crest": false,
+      "slate": "#535a62",
+      "eye": 0.215
+    },
+    "survey26": {},
+    "evidence": "Right half of projecting pair, pale edged slate roof. Red brick with left portico, dark shallow porch roof and right projecting sash.",
+    "frontage_m": 4.924,
+    "porch": {
+      "x": 0.219,
+      "w": 2.043,
+      "d": 1.56,
+      "y": 0.73,
+      "h": 3.03,
+      "posts": 2,
+      "grade": -0.12,
+      "steps": 5,
+      "style": "turned",
+      "pitch": 0.73,
+      "rail": true,
+      "frieze": true,
+      "roof_color": "#444955",
+      "tread_color": "#686865"
+    },
+    "bay": {
+      "x": 0.719,
+      "w": 2.65,
+      "d": 1.04,
+      "h": 8.26,
+      "base": -0.55,
+      "openings": [
+        [
+          0.065,
+          0.76,
+          0.58
+        ],
+        [
+          1.22,
+          0.91,
+          2.16
+        ],
+        [
+          5.199999999999999,
+          0.92,
+          2.08
+        ]
+      ],
+      "masonry": true
+    }
+  }
+}

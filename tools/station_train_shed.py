@@ -45,7 +45,7 @@ def train_shed(group):
                 group.box(support_x - 0.48, support_x + 0.48, y - 0.60, y + 0.60, -2.61, -0.52, "stone")
                 group.box(support_x - 0.16, support_x + 0.16, y - 0.23, y + 0.23,
                           -0.53, DECK - 0.74, "trestle")
-                if index + 2 <= BAYS:
+                if index + 2 <= BAYS and index != 12:  # Franklin pedestrian passage
                     y_end = y_values[index + 2]
                     group.rod((support_x, y, 0.12), (support_x, y_end, DECK - 0.98), 0.13, "trestle", 4)
                     group.rod((support_x, y_end, 0.12), (support_x, y, DECK - 0.98), 0.13, "trestle", 4)

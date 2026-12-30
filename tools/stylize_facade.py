@@ -1,4 +1,4 @@
-"""Deterministic facade stylization for the Aggressive Altruism art direction.
+"""Deterministic facade stylization for the art direction for The Pilot.
 
 Turns a legally permissible facade photograph into a screen-printed, illustrated
 texture while preserving the observed architecture. Every step is deterministic

@@ -1,0 +1,189 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "capitol_passage",
+  "description": "Bank Street, visitor passage and ceremonial hall",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1600,
+    900
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.82,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 8,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Square",
+      "label": "Square",
+      "position": [
+        -1103,
+        150,
+        -785
+      ],
+      "target": [
+        -1102,
+        40,
+        -804
+      ],
+      "fov": 55
+    },
+    {
+      "name": "Bank",
+      "label": "Bank",
+      "position": [
+        -1174.147,
+        36.95,
+        -770.327
+      ],
+      "target": [
+        -1149.12,
+        38.65,
+        -780.89
+      ],
+      "fov": 48
+    },
+    {
+      "name": "Lawn",
+      "label": "Lawn",
+      "position": [
+        -1161.381,
+        37.1,
+        -755.698
+      ],
+      "target": [
+        -1148.144,
+        38.65,
+        -779.145
+      ],
+      "fov": 47
+    },
+    {
+      "name": "Vault",
+      "label": "Vault",
+      "position": [
+        -1142.83,
+        -36.65,
+        -783.96
+      ],
+      "target": [
+        -1125.75,
+        -34,
+        -792.29
+      ],
+      "fov": 66
+    },
+    {
+      "name": "Hall",
+      "label": "Hall",
+      "position": [
+        -1053.094,
+        -21.39,
+        -828.606
+      ],
+      "target": [
+        -1043.36,
+        -17.99,
+        -840.93
+      ],
+      "fov": 65
+    },
+    {
+      "name": "Gallery",
+      "label": "Gallery",
+      "position": [
+        -1031.159,
+        -14.81,
+        -845.888
+      ],
+      "target": [
+        -1045.55,
+        -18.37,
+        -841.385
+      ],
+      "fov": 74
+    },
+    {
+      "name": "Marble",
+      "label": "Marble",
+      "position": [
+        -1050.47,
+        -21.49,
+        -828.7
+      ],
+      "target": [
+        -1045.928,
+        -20.49,
+        -829.319
+      ],
+      "fov": 51
+    },
+    {
+      "name": "Wing",
+      "label": "Wing",
+      "position": [
+        -1027.605,
+        -21.29,
+        -814.72
+      ],
+      "target": [
+        -1019.049,
+        -19.94,
+        -825.553
+      ],
+      "fov": 70
+    },
+    {
+      "name": "Steps",
+      "label": "Steps",
+      "position": [
+        -1058.668,
+        -21.19,
+        -836.654
+      ],
+      "target": [
+        -1051.328,
+        -16.99,
+        -845.948
+      ],
+      "fov": 72
+    },
+    {
+      "name": "Canopy",
+      "label": "Canopy",
+      "position": [
+        -1046.057,
+        -21.64,
+        -837.515
+      ],
+      "target": [
+        -1043.36,
+        -11.69,
+        -840.93
+      ],
+      "fov": 83
+    }
+  ]
+}

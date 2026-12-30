@@ -226,7 +226,7 @@ func act(id: String) -> bool:
 				next.trust["Church Hill"] = mini(100, next.trust["Church Hill"] + (4 if data.opening.first == "character" else 6))
 		"opening_debrief":
 			if data.opening.stage != "delivered" or not data.seen.has("church_character") or not data.seen.has("church_affordable"):
-				error = "Deliver the parcel and hear both Church Hill neighbors before returning to Birdie."
+				error = "Deliver the parcel and hear both Church Hill neighbors before returning to Wilma."
 				return false
 			next.seen.opening_debrief = true
 			next.session.checkpoint = "franklin"
@@ -257,11 +257,22 @@ func act(id: String) -> bool:
 		"month":
 			event = "month_%d" % (data.month + 1)
 			if data.hearing.is_empty() or not data.seen.has("birdie") or data.month >= 11:
-				error = "Meet Birdie and file the hearing before closing a month. August ends the prototype calendar."
+				error = "Meet Wilma and file the hearing before closing a month. August ends the prototype calendar."
 				return false
 			next.month += 1
 			if int(next.month) % 3 == 0:
 				next.waivers = 2
+		"advance_milestone":
+			# P5-02 milestone-gated calendar advance; preserves manual act("month") rehearsal.
+			var ms := TOUR.calendar_milestone(data)
+			event = "milestone_%s" % ms.id
+			if not ms.ready or data.month >= 11:
+				error = "Complete ratification and both post-covenant return visits before advancing the milestone month."
+				return false
+			next.month += 1
+			if int(next.month) % 3 == 0:
+				next.waivers = 2
+			next.tour.ledger.append({"month": next.month, "text": "Post-covenant return milestone"})
 		"reporter":
 			event = "reporter_%d" % data.month
 			if data.scandal < 10:

@@ -1,0 +1,1210 @@
+{
+  "CH-1511169131": {
+    "status": "Substantially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_batch_01.md",
+    "comparison": "outputs/ch-reconstruction/CH-1511169131_0.jpg"
+  },
+  "CH-1521978141": {
+    "status": "Substantially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_house_review.md",
+    "comparison": "outputs/ch-reconstruction/CH-1521978141_0.jpg"
+  },
+  "CH-746447718": {
+    "status": "Substantially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_house_review.md",
+    "comparison": "outputs/ch-reconstruction/CH-746447718_0.jpg"
+  },
+  "CH-06": {
+    "status": "Partially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_house_review.md",
+    "comparison": "outputs/ch-reconstruction/CH-06_0.jpg"
+  },
+  "CH-751156512": {
+    "status": "Partially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_house_review.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156512_0.jpg"
+  },
+  "CH-751156545": {
+    "status": "Substantially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_house_review.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156545_0.jpg"
+  },
+  "CH-01": {
+    "status": "Substantially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_house_review.md",
+    "comparison": "outputs/ch-reconstruction/CH-01_0.jpg"
+  },
+  "CH-1518535656": {
+    "status": "Substantially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_house_review.md",
+    "comparison": "outputs/ch-reconstruction/CH-1518535656_0.jpg"
+  },
+  "CH-751156474": {
+    "status": "Substantially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_house_review.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156474_0.jpg"
+  },
+  "CH-753721987": {
+    "status": "Partially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_house_review.md",
+    "comparison": "outputs/ch-reconstruction/CH-753721987_0.jpg"
+  },
+  "CH-822722115": {
+    "status": "Substantially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_house_review.md",
+    "comparison": "outputs/ch-reconstruction/CH-822722115_0.jpg"
+  },
+  "CH-266957167": {
+    "status": "Partially reconstructed",
+    "batch": 1,
+    "report": "docs/ch_house_review.md",
+    "comparison": "outputs/ch-reconstruction/CH-266957167_0.jpg"
+  },
+  "CH-751156391": {
+    "status": "Partially reconstructed",
+    "batch": 2,
+    "report": "docs/ch_batch_02.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156391_0.jpg"
+  },
+  "CH-753721976": {
+    "status": "Partially reconstructed",
+    "batch": 2,
+    "report": "docs/ch_batch_02.md",
+    "comparison": "outputs/ch-reconstruction/CH-753721976_0.jpg"
+  },
+  "CH-753721979": {
+    "status": "Partially reconstructed",
+    "batch": 2,
+    "report": "docs/ch_batch_02.md",
+    "comparison": "outputs/ch-reconstruction/CH-753721979_0.jpg"
+  },
+  "CH-751156384": {
+    "status": "Substantially reconstructed",
+    "batch": 2,
+    "report": "docs/ch_batch_02.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156384_0.jpg"
+  },
+  "CH-751156387": {
+    "status": "Substantially reconstructed",
+    "batch": 2,
+    "report": "docs/ch_batch_02.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156387_0.jpg"
+  },
+  "CH-751156538": {
+    "status": "Substantially reconstructed",
+    "batch": 3,
+    "report": "docs/ch_batch_03.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156538_0.jpg"
+  },
+  "CH-1521978140": {
+    "status": "Substantially reconstructed",
+    "batch": 3,
+    "report": "docs/ch_batch_03.md",
+    "comparison": "outputs/ch-reconstruction/CH-1521978140_0.jpg"
+  },
+  "CH-753721984": {
+    "status": "Partially reconstructed",
+    "batch": 3,
+    "report": "docs/ch_batch_03.md",
+    "comparison": "outputs/ch-reconstruction/CH-753721984_0.jpg"
+  },
+  "CH-753721983": {
+    "status": "Partially reconstructed",
+    "batch": 3,
+    "report": "docs/ch_batch_03.md",
+    "comparison": "outputs/ch-reconstruction/CH-753721983_0.jpg"
+  },
+  "CH-753721977": {
+    "status": "Partially reconstructed",
+    "batch": 3,
+    "report": "docs/ch_batch_03.md",
+    "comparison": "outputs/ch-reconstruction/CH-753721977_0.jpg"
+  },
+  "CH-753721985": {
+    "status": "Partially reconstructed",
+    "batch": 4,
+    "report": "docs/ch_batch_04.md",
+    "comparison": "outputs/ch-reconstruction/CH-753721985_0.jpg"
+  },
+  "CH-751156416": {
+    "status": "Partially reconstructed",
+    "batch": 4,
+    "report": "docs/ch_batch_04.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156416_0.jpg"
+  },
+  "CH-1523457318": {
+    "status": "Partially reconstructed",
+    "batch": 4,
+    "report": "docs/ch_batch_04.md",
+    "comparison": "outputs/ch-reconstruction/CH-1523457318_0.jpg"
+  },
+  "CH-1523457314": {
+    "status": "Substantially reconstructed",
+    "batch": 4,
+    "report": "docs/ch_batch_04.md",
+    "comparison": "outputs/ch-reconstruction/CH-1523457314_0.jpg"
+  },
+  "CH-1523457313": {
+    "status": "Partially reconstructed",
+    "batch": 4,
+    "report": "docs/ch_batch_04.md",
+    "comparison": "outputs/ch-reconstruction/CH-1523457313_0.jpg"
+  },
+  "CH-751156521": {
+    "status": "Partially reconstructed",
+    "batch": 5,
+    "report": "docs/ch_batch_05.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156521_0.jpg"
+  },
+  "CH-751156609": {
+    "status": "Substantially reconstructed",
+    "batch": 5,
+    "report": "docs/ch_batch_05.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156609_0.jpg"
+  },
+  "CH-753721994": {
+    "status": "Partially reconstructed",
+    "batch": 5,
+    "report": "docs/ch_batch_05.md",
+    "comparison": "outputs/ch-reconstruction/CH-753721994_0.jpg"
+  },
+  "CH-753721989": {
+    "status": "Substantially reconstructed",
+    "batch": 5,
+    "report": "docs/ch_batch_05.md",
+    "comparison": "outputs/ch-reconstruction/CH-753721989_0.jpg"
+  },
+  "CH-751156436": {
+    "status": "Partially reconstructed",
+    "batch": 5,
+    "report": "docs/ch_batch_05.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156436_0.jpg"
+  },
+  "CH-11269675": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-11269675_0.jpg",
+    "site": "osm/relation/11269675",
+    "manual_review_required": true
+  },
+  "CH-266956497": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-266956497_0.jpg",
+    "site": "osm/way/266956497",
+    "manual_review_required": true
+  },
+  "CH-266956782": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-266956782_0.jpg",
+    "site": "osm/way/266956782",
+    "manual_review_required": true
+  },
+  "CH-398283641": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-398283641_0.jpg",
+    "site": "osm/way/398283641",
+    "manual_review_required": true
+  },
+  "CH-753721980": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753721980_0.jpg",
+    "site": "osm/way/753721980",
+    "manual_review_required": true
+  },
+  "CH-753721978": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753721978_0.jpg",
+    "site": "osm/way/753721978",
+    "manual_review_required": true
+  },
+  "CH-751156415": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156415_0.jpg",
+    "site": "osm/way/751156415",
+    "manual_review_required": true
+  },
+  "CH-751156405": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156405_0.jpg",
+    "site": "osm/way/751156405",
+    "manual_review_required": true
+  },
+  "CH-751156546": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156546_0.jpg",
+    "site": "osm/way/751156546",
+    "manual_review_required": true
+  },
+  "CH-751156513": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156513_0.jpg",
+    "site": "osm/way/751156513",
+    "manual_review_required": true
+  },
+  "CH-751156393": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156393_0.jpg",
+    "site": "osm/way/751156393",
+    "manual_review_required": true
+  },
+  "CH-751156528": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156528_0.jpg",
+    "site": "osm/way/751156528",
+    "manual_review_required": true
+  },
+  "CH-751156322": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156322_0.jpg",
+    "site": "osm/way/751156322",
+    "manual_review_required": true
+  },
+  "CH-1506312151": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-1506312151_0.jpg",
+    "site": "osm/way/1506312151",
+    "manual_review_required": true
+  },
+  "CH-751156390": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156390_0.jpg",
+    "site": "osm/way/751156390",
+    "manual_review_required": true
+  },
+  "CH-751156449": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156449_0.jpg",
+    "site": "osm/way/751156449",
+    "manual_review_required": true
+  },
+  "CH-751156400": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156400_0.jpg",
+    "site": "osm/way/751156400",
+    "manual_review_required": true
+  },
+  "CH-1515721173": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-1515721173_0.jpg",
+    "site": "osm/way/1515721173",
+    "manual_review_required": true
+  },
+  "CH-1515721175": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-1515721175_0.jpg",
+    "site": "osm/way/1515721175",
+    "manual_review_required": true
+  },
+  "CH-751156480": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156480_0.jpg",
+    "site": "osm/way/751156480",
+    "manual_review_required": true
+  },
+  "CH-751156502": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156502_0.jpg",
+    "site": "osm/way/751156502",
+    "manual_review_required": true
+  },
+  "CH-20806215": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-20806215_0.jpg",
+    "site": "osm/relation/20806215",
+    "manual_review_required": true
+  },
+  "CH-751156342": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156342_0.jpg",
+    "site": "osm/way/751156342",
+    "manual_review_required": true
+  },
+  "CH-751156366": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156366_0.jpg",
+    "site": "osm/way/751156366",
+    "manual_review_required": true
+  },
+  "CH-751156344": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156344_0.jpg",
+    "site": "osm/way/751156344",
+    "manual_review_required": true
+  },
+  "CH-751156314": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156314_0.jpg",
+    "site": "osm/way/751156314",
+    "manual_review_required": true
+  },
+  "CH-751156336": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156336_0.jpg",
+    "site": "osm/way/751156336",
+    "manual_review_required": true
+  },
+  "CH-751156457": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156457_0.jpg",
+    "site": "osm/way/751156457",
+    "manual_review_required": true
+  },
+  "CH-751156465": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156465_0.jpg",
+    "site": "osm/way/751156465",
+    "manual_review_required": true
+  },
+  "CH-751156385": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-751156385_0.jpg",
+    "site": "osm/way/751156385",
+    "manual_review_required": true
+  },
+  "CH-753715276": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715276_0.jpg",
+    "site": "osm/way/753715276",
+    "manual_review_required": true
+  },
+  "CH-753715392": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715392_0.jpg",
+    "site": "osm/way/753715392",
+    "manual_review_required": true
+  },
+  "CH-753715306": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715306_0.jpg",
+    "site": "osm/way/753715306",
+    "manual_review_required": true
+  },
+  "CH-753715254": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715254_0.jpg",
+    "site": "osm/way/753715254",
+    "manual_review_required": true
+  },
+  "CH-753715234": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715234_0.jpg",
+    "site": "osm/way/753715234",
+    "manual_review_required": true
+  },
+  "CH-753715301": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715301_0.jpg",
+    "site": "osm/way/753715301",
+    "manual_review_required": true
+  },
+  "CH-753715322": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715322_0.jpg",
+    "site": "osm/way/753715322",
+    "manual_review_required": true
+  },
+  "CH-753715274": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715274_0.jpg",
+    "site": "osm/way/753715274",
+    "manual_review_required": true
+  },
+  "CH-753715337": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715337_0.jpg",
+    "site": "osm/way/753715337",
+    "manual_review_required": true
+  },
+  "CH-753715380": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715380_0.jpg",
+    "site": "osm/way/753715380",
+    "manual_review_required": true
+  },
+  "CH-753715265": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715265_0.jpg",
+    "site": "osm/way/753715265",
+    "manual_review_required": true
+  },
+  "CH-753715399": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715399_0.jpg",
+    "site": "osm/way/753715399",
+    "manual_review_required": true
+  },
+  "CH-753715341": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715341_0.jpg",
+    "site": "osm/way/753715341",
+    "manual_review_required": true
+  },
+  "CH-753715521": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715521_0.jpg",
+    "site": "osm/way/753715521",
+    "manual_review_required": true
+  },
+  "CH-753715280": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715280_0.jpg",
+    "site": "osm/way/753715280",
+    "manual_review_required": true
+  },
+  "CH-753715401": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715401_0.jpg",
+    "site": "osm/way/753715401",
+    "manual_review_required": true
+  },
+  "CH-753715518": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715518_0.jpg",
+    "site": "osm/way/753715518",
+    "manual_review_required": true
+  },
+  "CH-753715539": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715539_0.jpg",
+    "site": "osm/way/753715539",
+    "manual_review_required": true
+  },
+  "CH-753715285": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715285_0.jpg",
+    "site": "osm/way/753715285",
+    "manual_review_required": true
+  },
+  "CH-753715229": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715229_0.jpg",
+    "site": "osm/way/753715229",
+    "manual_review_required": true
+  },
+  "CH-753715228": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715228_0.jpg",
+    "site": "osm/way/753715228",
+    "manual_review_required": true
+  },
+  "CH-753715506": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715506_0.jpg",
+    "site": "osm/way/753715506",
+    "manual_review_required": true
+  },
+  "CH-753715227": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715227_0.jpg",
+    "site": "osm/way/753715227",
+    "manual_review_required": true
+  },
+  "CH-753715387": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715387_0.jpg",
+    "site": "osm/way/753715387",
+    "manual_review_required": true
+  },
+  "CH-753715386": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715386_0.jpg",
+    "site": "osm/way/753715386",
+    "manual_review_required": true
+  },
+  "CH-753715383": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715383_0.jpg",
+    "site": "osm/way/753715383",
+    "manual_review_required": true
+  },
+  "CH-753715242": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715242_0.jpg",
+    "site": "osm/way/753715242",
+    "manual_review_required": true
+  },
+  "CH-753715297": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715297_0.jpg",
+    "site": "osm/way/753715297",
+    "manual_review_required": true
+  },
+  "CH-753715240": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715240_0.jpg",
+    "site": "osm/way/753715240",
+    "manual_review_required": true
+  },
+  "CH-753715270": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715270_0.jpg",
+    "site": "osm/way/753715270",
+    "manual_review_required": true
+  },
+  "CH-753715524": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715524_0.jpg",
+    "site": "osm/way/753715524",
+    "manual_review_required": true
+  },
+  "CH-822691544": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-822691544_0.jpg",
+    "site": "osm/way/822691544",
+    "manual_review_required": true
+  },
+  "CH-753715319": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715319_0.jpg",
+    "site": "osm/way/753715319",
+    "manual_review_required": true
+  },
+  "CH-753715507": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715507_0.jpg",
+    "site": "osm/way/753715507",
+    "manual_review_required": true
+  },
+  "CH-753715529": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715529_0.jpg",
+    "site": "osm/way/753715529",
+    "manual_review_required": true
+  },
+  "CH-753715385": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715385_0.jpg",
+    "site": "osm/way/753715385",
+    "manual_review_required": true
+  },
+  "CH-753715249": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715249_0.jpg",
+    "site": "osm/way/753715249",
+    "manual_review_required": true
+  },
+  "CH-753715323": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715323_0.jpg",
+    "site": "osm/way/753715323",
+    "manual_review_required": true
+  },
+  "CH-753715338": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715338_0.jpg",
+    "site": "osm/way/753715338",
+    "manual_review_required": true
+  },
+  "CH-753715553": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715553_0.jpg",
+    "site": "osm/way/753715553",
+    "manual_review_required": true
+  },
+  "CH-753715252": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715252_0.jpg",
+    "site": "osm/way/753715252",
+    "manual_review_required": true
+  },
+  "CH-753715493": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715493_0.jpg",
+    "site": "osm/way/753715493",
+    "manual_review_required": true
+  },
+  "CH-753715328": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715328_0.jpg",
+    "site": "osm/way/753715328",
+    "manual_review_required": true
+  },
+  "CH-753715536": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715536_0.jpg",
+    "site": "osm/way/753715536",
+    "manual_review_required": true
+  },
+  "CH-753715308": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753715308_0.jpg",
+    "site": "osm/way/753715308",
+    "manual_review_required": true
+  },
+  "CH-1488744786": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-1488744786_0.jpg",
+    "site": "osm/way/1488744786",
+    "manual_review_required": true
+  },
+  "CH-753718602": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718602_0.jpg",
+    "site": "osm/way/753718602",
+    "manual_review_required": true
+  },
+  "CH-1488744788": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-1488744788_0.jpg",
+    "site": "osm/way/1488744788",
+    "manual_review_required": true
+  },
+  "CH-753718709": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718709_0.jpg",
+    "site": "osm/way/753718709",
+    "manual_review_required": true
+  },
+  "CH-753718861": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718861_0.jpg",
+    "site": "osm/way/753718861",
+    "manual_review_required": true
+  },
+  "CH-753718822": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718822_0.jpg",
+    "site": "osm/way/753718822",
+    "manual_review_required": true
+  },
+  "CH-753718710": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718710_0.jpg",
+    "site": "osm/way/753718710",
+    "manual_review_required": true
+  },
+  "CH-753718857": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718857_0.jpg",
+    "site": "osm/way/753718857",
+    "manual_review_required": true
+  },
+  "CH-753718606": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718606_0.jpg",
+    "site": "osm/way/753718606",
+    "manual_review_required": true
+  },
+  "CH-753718797": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718797_0.jpg",
+    "site": "osm/way/753718797",
+    "manual_review_required": true
+  },
+  "CH-753718796": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718796_0.jpg",
+    "site": "osm/way/753718796",
+    "manual_review_required": true
+  },
+  "CH-753718589": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718589_0.jpg",
+    "site": "osm/way/753718589",
+    "manual_review_required": true
+  },
+  "CH-753718854": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718854_0.jpg",
+    "site": "osm/way/753718854",
+    "manual_review_required": true
+  },
+  "CH-753718703": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718703_0.jpg",
+    "site": "osm/way/753718703",
+    "manual_review_required": true
+  },
+  "CH-753718729": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718729_0.jpg",
+    "site": "osm/way/753718729",
+    "manual_review_required": true
+  },
+  "CH-753718628": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718628_0.jpg",
+    "site": "osm/way/753718628",
+    "manual_review_required": true
+  },
+  "CH-753718838": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718838_0.jpg",
+    "site": "osm/way/753718838",
+    "manual_review_required": true
+  },
+  "CH-753718620": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718620_0.jpg",
+    "site": "osm/way/753718620",
+    "manual_review_required": true
+  },
+  "CH-753718597": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718597_0.jpg",
+    "site": "osm/way/753718597",
+    "manual_review_required": true
+  },
+  "CH-753718704": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718704_0.jpg",
+    "site": "osm/way/753718704",
+    "manual_review_required": true
+  },
+  "CH-753718681": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718681_0.jpg",
+    "site": "osm/way/753718681",
+    "manual_review_required": true
+  },
+  "CH-753718603": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718603_0.jpg",
+    "site": "osm/way/753718603",
+    "manual_review_required": true
+  },
+  "CH-753718715": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718715_0.jpg",
+    "site": "osm/way/753718715",
+    "manual_review_required": true
+  },
+  "CH-753718800": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718800_0.jpg",
+    "site": "osm/way/753718800",
+    "manual_review_required": true
+  },
+  "CH-753718612": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718612_0.jpg",
+    "site": "osm/way/753718612",
+    "manual_review_required": true
+  },
+  "CH-753718607": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718607_0.jpg",
+    "site": "osm/way/753718607",
+    "manual_review_required": true
+  },
+  "CH-753718609": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718609_0.jpg",
+    "site": "osm/way/753718609",
+    "manual_review_required": true
+  },
+  "CH-753718608": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718608_0.jpg",
+    "site": "osm/way/753718608",
+    "manual_review_required": true
+  },
+  "CH-753718590": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718590_0.jpg",
+    "site": "osm/way/753718590",
+    "manual_review_required": true
+  },
+  "CH-753718815": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718815_0.jpg",
+    "site": "osm/way/753718815",
+    "manual_review_required": true
+  },
+  "CH-753718736": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718736_0.jpg",
+    "site": "osm/way/753718736",
+    "manual_review_required": true
+  },
+  "CH-753718750": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718750_0.jpg",
+    "site": "osm/way/753718750",
+    "manual_review_required": true
+  },
+  "CH-822407060": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-822407060_0.jpg",
+    "site": "osm/way/822407060",
+    "manual_review_required": true
+  },
+  "CH-753718759": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718759_0.jpg",
+    "site": "osm/way/753718759",
+    "manual_review_required": true
+  },
+  "CH-753718711": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718711_0.jpg",
+    "site": "osm/way/753718711",
+    "manual_review_required": true
+  },
+  "CH-753718740": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718740_0.jpg",
+    "site": "osm/way/753718740",
+    "manual_review_required": true
+  },
+  "CH-753718604": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718604_0.jpg",
+    "site": "osm/way/753718604",
+    "manual_review_required": true
+  },
+  "CH-753718610": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718610_0.jpg",
+    "site": "osm/way/753718610",
+    "manual_review_required": true
+  },
+  "CH-753718714": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718714_0.jpg",
+    "site": "osm/way/753718714",
+    "manual_review_required": true
+  },
+  "CH-753718605": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718605_0.jpg",
+    "site": "osm/way/753718605",
+    "manual_review_required": true
+  },
+  "CH-753718825": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718825_0.jpg",
+    "site": "osm/way/753718825",
+    "manual_review_required": true
+  },
+  "CH-753718841": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718841_0.jpg",
+    "site": "osm/way/753718841",
+    "manual_review_required": true
+  },
+  "CH-753718801": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718801_0.jpg",
+    "site": "osm/way/753718801",
+    "manual_review_required": true
+  },
+  "CH-753718852": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718852_0.jpg",
+    "site": "osm/way/753718852",
+    "manual_review_required": true
+  },
+  "CH-753718708": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718708_0.jpg",
+    "site": "osm/way/753718708",
+    "manual_review_required": true
+  },
+  "CH-753718592": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718592_0.jpg",
+    "site": "osm/way/753718592",
+    "manual_review_required": true
+  },
+  "CH-753718622": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718622_0.jpg",
+    "site": "osm/way/753718622",
+    "manual_review_required": true
+  },
+  "CH-753718818": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718818_0.jpg",
+    "site": "osm/way/753718818",
+    "manual_review_required": true
+  },
+  "CH-753718616": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718616_0.jpg",
+    "site": "osm/way/753718616",
+    "manual_review_required": true
+  },
+  "CH-753718719": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718719_0.jpg",
+    "site": "osm/way/753718719",
+    "manual_review_required": true
+  },
+  "CH-753718702": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718702_0.jpg",
+    "site": "osm/way/753718702",
+    "manual_review_required": true
+  },
+  "CH-753718690": {
+    "status": "Partially reconstructed",
+    "batch": 6,
+    "report": "docs/ch_26th.md",
+    "comparison": "outputs/ch-reconstruction/CH-753718690_0.jpg",
+    "site": "osm/way/753718690",
+    "manual_review_required": true
+  }
+}

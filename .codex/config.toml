@@ -1,0 +1,3 @@
+# Default for routine RVA work. Use GPT-6.2 Sol for visual decisions.
+model = "gpt-6-luna"
+model_reasoning_effort = "low"

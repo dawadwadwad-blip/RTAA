@@ -121,53 +121,9 @@
 - `20261120T004354266315Z-3e03e09d` · S1-22 · **PASS** · 2026-11-20T00:43:54+00:00 → 2026-11-20T00:44:03+00:00 · [run evidence](reports/runs/20261120T004354266315Z-3e03e09d.json)
 <!-- richmond-run-history:end -->
 
-## Civic pivot
+## Historical prototype checks
 
-- **Built** the `RVA: Aggressive Altruism` architecture and named The Albanico Association as the preservation faction. Added the UE5 C++20 `RVACivic` module, faction and fiscal state, Runtime Data Layer rules, and the three Chaos tool behaviors.
-- **Verification** all 13 local tests passed, including the compiled C++20 policy checks. The plugin sources passed the placeholder scan. The full UnrealBuildTool build and PIE interaction checks require the UE5 editor on the target PC.
-- **Terrain evidence** the recent source intake delivered the first pair's NOAA DEM and LAZ files. The class-2 comparison found LAZ elevations about 1.33 m below the DEM. Carry that discrepancy into the terrain review before placing LiDAR-derived assets.
-- **Bottlenecks to profile** the compost launcher makes one visibility trace per candidate and the temporary tool effects spawn actors. Measure trace cost and actor churn in Unreal Insights. Keep faction-managed layer assets separate from terrain streaming.
-
-## Standing Committee first favor
-
-- **Built** Mara's updated campaign outline and one optional borrow-and-return encounter. Its native actor includes two 20-foot decoration variants, a visible hand truck and an assignable courtyard gate reward.
-- **Verification** the standalone C++20 state tests cover completion, no premature or repeated return, and retry after losing the borrower. Unreal build and placement checks remain open.
-- **Bottlenecks to profile** move a single graybox actor through the placement workflow before widening to a two-cell street. Verify borrowed prop attachment, visual scale and overlap settings in PIE.
-
-## Campaign v2 and mission outline
-
-- **Built** the v2 campaign and all 30 mission beats with district, faction, and production scope updated. Adopted the ghost Connector, shared Church Hill rowhouse, and recurring Standing Committee as working defaults. The existing hand-truck encounter now foreshadows the formal reveal in mission 11.
-- **Resolved story continuity** Tate pays the initial lien before Cal sells his share. The later sale threat comes from the new co-ownership dispute. The finale combines the Night Shift Log, the dispatch record and Dell's corroboration.
-- **Ready for graybox** Night Shift has a four-beat build card and checkpoint acceptance cases. Keep the short Hill Climb and Survey Stakes method variants on the same slice budget.
-- **Verification boundary** mission order, ending routes and local links were reviewed. The existing 14-test suite passed. Assembling and playing the first slice in Unreal remain open.
-
-## Night Shift graybox
-
-- **Built** a placeable work-order actor with a briefing, tagged city truck, two end-to-end striping passes, a physical closure with two clearance routes, and yard debrief. The dispatch stub and first truck log record are exposed to the next mission.
-- **Checkpoint behavior** in-session retry is available. An optional versioned save slot restores the serialized route and evidence. Authored closure and debrief delegates fire when their milestones are earned.
-- **Verification** all 15 local tests passed. The C++20 Night Shift test covers both exit routes, duplicate transitions, incomplete and completed checkpoints, and invalid restore data. The full Unreal build and PIE remain unverified.
-- **Profile in the editor** check vehicle input and pose on retry, marker visibility from the cab, work-zone registration on a slope, and a missed detour. The flat rig is for objective verification. Author the real block and timing separately.
-
-## Church Hill slice jobs
-
-- **Night Shift verification** expanded the portable tests for a real authorized stripe pass and added `RVA.Graybox.NightShiftNativeFlow` for the native actor. It drives the work-order components with a possessed test pawn and checks closure, alternate exit, checkpoint retry and evidence. Running it in Unreal remains open.
-- **Hill Climb** added the placeable cornice delivery with a gentle and direct route, pitch-and-speed cargo slip, scheduled strap warning, stopped recovery and delivery.
-- **Survey Stakes** added the untimed occupied-home route and the timed stake swap. The Hard result raises a blocker at loading access. Expiry resets the moved props and leaves the approach open.
-- **Test status** all 16 local tests passed. The Unreal build, native automation and real vehicle PIE still need the target editor. Campaign ledger wiring and AI traffic repathing remain integration work.
-
-## Combined Church Hill playtest
-
-- **S0-09 · Progression** The slice director connects the Night Shift debrief, Hill Climb delivery and Survey Stakes result to the shared v2 Work Order ledger. Only the current job accepts objectives. Each result files once before advancing. Progress is session-scoped and the fixture outcome values are illustrative.
-- **S0-10 · Level setup** The editor script builds an isolated test map from an existing vehicle GameMode. It places the jobs, two physical grades, entries and handoff anchors, and refuses to overwrite an existing map.
-- **Verification** 27 local tests passed, including the portable progression sequence and ramp placement checks. The UE5 build, editor map generation, native automation and driving remain open on the target PC.
-- **Editor checks** Measure clearance and vehicle contact at the ramp landings. Check cab readability, shared input behavior, and authored stake and strap timing with the actual pawn.
-
-## S0-11 · Native Church Hill verification
-
-- **Built** an Unreal automation scenario for the three connected jobs. It exercises both Night Shift exits, both Hill Climb route choices, Survey Stakes Kind and Hard, one expired attempt and the final ledger totals. The runner requires a successful report for both named native tests.
-- **Fixed** a Hill Climb path where a loose cargo strap could prevent the final warning from counting. Reaching the warning while the strap is loose now counts. Added this case to the portable regression.
-- **Verified locally** all 29 portable tests passed. The native attempt is **BLOCKED** in this workspace because Unreal Editor and a target `.uproject` are unavailable. The UE build, editor map generation and real-vehicle drive remain open.
-- **Watch in the editor** the native scenario's temporary game-world startup and pawn possession. In the driving map, verify suspension contact through both ramp seams and the time needed to reach both survey stakes.
+Earlier engine experiments are archived separately. See [The Pilot](docs/RVA_PILOT_STORY.md) for current story and playable scope.
 
 ## S1-03 · Pilot horizontal street graph
 

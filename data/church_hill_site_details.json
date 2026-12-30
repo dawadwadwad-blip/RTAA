@@ -1,0 +1,387 @@
+{
+ "osm/way/751156350": {
+  "porch_type": "full_covered"
+ },
+ "osm/relation/20732116": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/1449263701": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/1491379806": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/1517875999": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/1526643463": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/746447585": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/746447588": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/746447819": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/746447859": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/746447862": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153249": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153251": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153253": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751153255": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153256": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751153258": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751153259": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751153276": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751153283": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153285": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153295": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153324": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153326": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153327": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153329": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751153338": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153346": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153355": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751153366": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751153374": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153387": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153396": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751153414": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153424": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153451": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153464": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751153465": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153475": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153485": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153534": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751153535": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153544": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153547": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153548": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153552": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153569": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153571": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153575": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153587": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153593": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153635": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153658": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153685": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751153689": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153721": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751153739": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/751156343": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751156363": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/751156364": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/751156573": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/753715284": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/753715309": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/753715313": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/753715319": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/753715375": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/753715396": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/753715454": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/753715464": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/753715465": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/753715498": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/753715514": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/753715516": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/753718682": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/753718862": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/753719459": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/753719529": {
+  "porch_type": "full_covered",
+  "bay_count": 2
+ },
+ "osm/way/753719552": {
+  "porch_type": "full_covered"
+ },
+ "osm/way/753723483": {
+  "porch_type": "full_covered",
+  "bay_count": 3
+ },
+ "osm/way/266957167": {
+  "porch_type": "entry_hood",
+  "bay_count": 3
+ },
+ "osm/way/746447765": {
+  "porch_type": "entry_hood"
+ },
+ "osm/way/751153614": {
+  "porch_type": "entry_hood",
+  "bay_count": 2
+ },
+ "osm/way/751153651": {
+  "porch_type": "entry_hood"
+ },
+ "osm/way/751156353": {
+  "porch_type": "entry_hood",
+  "bay_count": 2
+ },
+ "osm/way/751156556": {
+  "porch_type": "entry_hood",
+  "bay_count": 3
+ },
+ "osm/way/753715225": {
+  "porch_type": "entry_hood",
+  "bay_count": 2
+ },
+ "osm/way/753715264": {
+  "porch_type": "entry_hood"
+ },
+ "osm/way/753715371": {
+  "porch_type": "entry_hood"
+ },
+ "osm/way/753715470": {
+  "porch_type": "entry_hood",
+  "bay_count": 3
+ },
+ "osm/way/753715486": {
+  "porch_type": "entry_hood"
+ },
+ "osm/way/822407053": {
+  "porch_type": "entry_hood",
+  "bay_count": 2
+ },
+ "osm/way/903196013": {
+  "porch_type": "entry_hood"
+ },
+ "osm/way/1469965382": {
+  "porch_type": "open_stoop"
+ },
+ "osm/way/1469965383": {
+  "porch_type": "open_stoop",
+  "bay_count": 2
+ },
+ "osm/way/751153279": {
+  "porch_type": "open_stoop",
+  "bay_count": 3
+ },
+ "osm/way/751153418": {
+  "porch_type": "open_stoop",
+  "bay_count": 3
+ },
+ "osm/way/751156372": {
+  "porch_type": "open_stoop"
+ },
+ "osm/way/751156583": {
+  "porch_type": "open_stoop"
+ },
+ "osm/way/751156584": {
+  "porch_type": "open_stoop"
+ },
+ "osm/way/753715278": {
+  "porch_type": "open_stoop",
+  "bay_count": 3
+ },
+ "osm/way/746447813": {
+  "bay_count": 3
+ },
+ "osm/way/751153308": {
+  "bay_count": 3
+ },
+ "osm/way/751156373": {
+  "bay_count": 3
+ },
+ "osm/way/751156389": {
+  "bay_count": 3
+ },
+ "osm/way/751156411": {
+  "bay_count": 3
+ },
+ "osm/way/753718747": {
+  "bay_count": 3
+ }
+}

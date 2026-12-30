@@ -1,0 +1,729 @@
+{
+  "CH-02": {
+    "address": "2513 East Grace Street",
+    "photos": [
+      "37.530502_-77.41917_p1cRybK0v_h180.jpg",
+      "37.530349_-77.418882_pulfRDKMD_h270.jpg"
+    ],
+    "evidence": "User confirmed right house in April 2026 2515 view is 2513. Three bays, left red entry, white X rail porch, green stairs and bracket cornice.",
+    "edge": 2,
+    "wall": "#994939",
+    "door": "#792f2b",
+    "trim": "#ebe4d6",
+    "roof": "flat",
+    "rise": 0,
+    "grade": 0,
+    "min_grade": -0.5,
+    "material": "brick",
+    "eave": 7.83,
+    "cornice": "brackets",
+    "transom": true,
+    "survey26": {},
+    "block_row": {
+      "panes": true
+    },
+    "roof_tint": "#535159",
+    "porch": {
+      "x": 0.5,
+      "w": 7.36,
+      "d": 1.94,
+      "y": 0.98,
+      "h": 3.13,
+      "posts": 4,
+      "steps": 6,
+      "grade": -0.13,
+      "style": "square",
+      "pitch": 0.32,
+      "rail": true,
+      "frieze": false,
+      "double": false,
+      "lattice": true,
+      "post_x": [
+        0.24,
+        2.43,
+        4.85,
+        7.26
+      ],
+      "cross_rail": true,
+      "tread_color": "#324d42",
+      "stair_width": 1.94,
+      "sidelights": true
+    },
+    "openings": [
+      [
+        0.17,
+        0.98,
+        1.13,
+        2.65,
+        "door"
+      ],
+      [
+        0.485,
+        1.4,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.17,
+        4.92,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.485,
+        4.92,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.81,
+        1.4,
+        1.02,
+        1.96,
+        "window"
+      ],
+      [
+        0.81,
+        4.92,
+        1.02,
+        1.96,
+        "window"
+      ]
+    ]
+  },
+  "CH-10": {
+    "address": "2216 East Broad Street",
+    "photos": [
+      "37.532799_-77.420763_pCAoSFkNJ_h000.jpg",
+      "37.532973_-77.421052_pCAoSFkNJ_h090.jpg",
+      "37.53267_-77.42055_pCAoSF0NJ_h0.jpg"
+    ],
+    "evidence": "Paired two-storey brick front at the corner with two raised porches, six upstairs sash and two dormers flanking a shared chimney. Side gable faces cross street. Rear return unresolved.",
+    "edge": 2,
+    "wall": "#994939",
+    "door": "#412c2a",
+    "trim": "#ebe4d6",
+    "roof": "side",
+    "rise": 2.68,
+    "grade": 0,
+    "min_grade": -0.5,
+    "material": "brick",
+    "eave": 8.16,
+    "cornice": "plain",
+    "transom": true,
+    "survey26": {},
+    "block_row": {
+      "panes": true
+    },
+    "roof_tint": "#535159",
+    "porches": [
+      {
+        "x": 0.25,
+        "w": 7.42,
+        "d": 1.94,
+        "y": 1.26,
+        "h": 3.13,
+        "posts": 3,
+        "steps": 8,
+        "grade": -0.13,
+        "style": "round",
+        "pitch": 0.32,
+        "rail": true,
+        "frieze": false,
+        "double": false,
+        "lattice": true,
+        "post_x": [
+          0.36,
+          2.55,
+          7.39
+        ]
+      },
+      {
+        "x": 0.75,
+        "w": 7.42,
+        "d": 1.94,
+        "y": 1.26,
+        "h": 3.13,
+        "posts": 3,
+        "steps": 8,
+        "grade": -0.13,
+        "style": "round",
+        "pitch": 0.32,
+        "rail": true,
+        "frieze": false,
+        "double": false,
+        "lattice": true,
+        "post_x": [
+          7.91,
+          12.75,
+          14.94
+        ]
+      }
+    ],
+    "frontage_m": 15.3,
+    "main_roof_depth": 17.92,
+    "openings": [
+      [
+        0.088,
+        1.26,
+        1.13,
+        2.65,
+        "door"
+      ],
+      [
+        0.25,
+        1.62,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.411,
+        1.62,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.589,
+        1.62,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.75,
+        1.62,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.912,
+        1.26,
+        1.13,
+        2.65,
+        "door"
+      ],
+      [
+        0.088,
+        5.3,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.25,
+        5.3,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.411,
+        5.3,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.589,
+        5.3,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.75,
+        5.3,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.912,
+        5.3,
+        0.98,
+        1.96,
+        "window"
+      ]
+    ],
+    "dormers": [
+      0.25,
+      0.75
+    ],
+    "stacks": [
+      [
+        0.5,
+        3.25
+      ]
+    ],
+    "side": {
+      "edge": 1,
+      "openings": [
+        [
+          0.77,
+          1.63,
+          0.98,
+          1.96,
+          "window"
+        ],
+        [
+          0.77,
+          5.24,
+          0.98,
+          1.96,
+          "window"
+        ]
+      ]
+    }
+  },
+  "CH-753721986": {
+    "address": "2617 East Franklin Street",
+    "photos": [
+      "37.52891_-77.41882_ptJuEVWQR_h180.jpg",
+      "37.52874_-77.418546_pC71fOU30_h270.jpg"
+    ],
+    "evidence": "White columned portico on left, green door, two dormers, exposed three-step end wall with three vertically aligned sash beside garden.",
+    "edge": 2,
+    "wall": "#994939",
+    "door": "#412c2a",
+    "trim": "#ebe4d6",
+    "roof": "side",
+    "rise": 2.55,
+    "grade": 0,
+    "min_grade": -0.5,
+    "material": "brick",
+    "eave": 7.78,
+    "cornice": "plain",
+    "transom": true,
+    "survey26": {},
+    "block_row": {
+      "panes": true
+    },
+    "roof_tint": "#81786a",
+    "frontage_m": 9.12,
+    "dormers": [
+      0.17,
+      0.81
+    ],
+    "porch": {
+      "x": 0.17,
+      "w": 2.88,
+      "d": 1.94,
+      "y": 1.21,
+      "h": 3.13,
+      "posts": 4,
+      "steps": 7,
+      "grade": -0.13,
+      "style": "round",
+      "pitch": 0.32,
+      "rail": true,
+      "frieze": false,
+      "double": false,
+      "lattice": true
+    },
+    "openings": [
+      [
+        0.17,
+        1.21,
+        1.13,
+        2.65,
+        "door"
+      ],
+      [
+        0.5,
+        1.5,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.82,
+        1.5,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.17,
+        4.97,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.5,
+        4.97,
+        0.98,
+        1.96,
+        "window"
+      ],
+      [
+        0.82,
+        4.97,
+        0.98,
+        1.96,
+        "window"
+      ]
+    ],
+    "side": {
+      "edge": 3,
+      "openings": [
+        [
+          0.5,
+          1.46,
+          0.98,
+          1.96,
+          "window"
+        ],
+        [
+          0.5,
+          4.86,
+          0.98,
+          1.96,
+          "window"
+        ]
+      ],
+      "cornice": "none",
+      "profile": [
+        [
+          0,
+          0.74
+        ],
+        [
+          0.16,
+          0.74
+        ],
+        [
+          0.16,
+          1.83
+        ],
+        [
+          0.33,
+          1.83
+        ],
+        [
+          0.33,
+          2.91
+        ],
+        [
+          0.67,
+          2.91
+        ],
+        [
+          0.67,
+          1.83
+        ],
+        [
+          0.84,
+          1.83
+        ],
+        [
+          0.84,
+          0.74
+        ],
+        [
+          1,
+          0.74
+        ]
+      ],
+      "attic_sash": [
+        0.5,
+        1.17,
+        1.1,
+        1.32
+      ]
+    }
+  },
+  "CH-751156542": {
+    "address": "2517 East Grace Street",
+    "photos": [
+      "37.53040_-77.41898_pvkahCw9P_h180.jpg",
+      "37.530452_-77.419075_pwVN_Q1oB_h180.jpg"
+    ],
+    "evidence": "User identified April 2009 view labeled 2514 as 2517. Partial contemporary view. Upper left obscured by tree. Low cornice, right chimney, basement sash.",
+    "edge": 6,
+    "wall": "#874235",
+    "door": "#302e30",
+    "trim": "#ebe4d6",
+    "roof": "flat",
+    "rise": 0,
+    "grade": 0,
+    "min_grade": -0.5,
+    "material": "brick",
+    "eave": 8.4,
+    "cornice": "plain",
+    "transom": true,
+    "survey26": {},
+    "block_row": {
+      "panes": true
+    },
+    "roof_tint": "#535159",
+    "porch": {
+      "x": 0.17,
+      "w": 2.48,
+      "d": 1.6,
+      "y": 1.95,
+      "h": 2.9,
+      "posts": 4,
+      "steps": 5,
+      "grade": 1.04,
+      "style": "round",
+      "pitch": 0.16,
+      "rail": true,
+      "frieze": false,
+      "double": false,
+      "stair_width": 1.7
+    },
+    "openings": [
+      [
+        0.17,
+        1.95,
+        1.15,
+        2.53,
+        "door"
+      ],
+      [
+        0.49,
+        1.37,
+        1.07,
+        0.68,
+        "window"
+      ],
+      [
+        0.49,
+        2.38,
+        1.07,
+        2.17,
+        "window"
+      ],
+      [
+        0.49,
+        5.38,
+        1.07,
+        1.86,
+        "window"
+      ],
+      [
+        0.81,
+        1.37,
+        1.07,
+        0.68,
+        "window"
+      ],
+      [
+        0.81,
+        2.38,
+        1.07,
+        2.17,
+        "window"
+      ],
+      [
+        0.81,
+        5.38,
+        1.07,
+        1.86,
+        "window"
+      ]
+    ],
+    "stacks": [
+      [
+        0.925,
+        1.05
+      ]
+    ]
+  },
+  "CH-751156603": {
+    "address": "2500 East Grace Street",
+    "edge": 0,
+    "photos": [
+      "37.530606_-77.419365_ppGI-qoal_h000.jpg"
+    ],
+    "evidence": "White clapboard at 25th beside 2502. Projecting raised gallery with lateral stair, dark shutters, paired dormers, metal gable and white end stack. Lower door hidden.",
+    "grade": 0,
+    "min_grade": -0.6,
+    "survey26": {
+      "divided": true
+    },
+    "front_end": 5,
+    "material": "clapboard",
+    "wall": "#f4f2e8",
+    "trim": "#fffaf0",
+    "door": "#4d4036",
+    "eave": 6.77,
+    "roof": "side",
+    "rise": 3.1,
+    "frontage_m": 9.89,
+    "main_roof_depth": 7.52,
+    "roof_tint": "#879897",
+    "cornice": "plain",
+    "dormers": [
+      0.267,
+      0.741
+    ],
+    "grace_gallery": true,
+    "openings": [
+      [
+        0.5,
+        3.42,
+        1.04,
+        2.43,
+        "door"
+      ],
+      [
+        0.166,
+        1,
+        1.02,
+        1.95,
+        "window"
+      ],
+      [
+        0.166,
+        3.97,
+        1.02,
+        1.94,
+        "window"
+      ],
+      [
+        0.83,
+        1,
+        1.02,
+        1.95,
+        "window"
+      ],
+      [
+        0.83,
+        3.97,
+        1.02,
+        1.94,
+        "window"
+      ]
+    ]
+  },
+  "CH-1506312152": {
+    "address": "2516 East Grace Street",
+    "edge": 2,
+    "photos": [
+      "37.530452_-77.419075_pwVN_Q1oB_h090.jpg",
+      "37.530235_-77.41866_pMj5ejPu5_h000.jpg",
+      "37.530349_-77.418882_pulfRDKMD_h000.jpg"
+    ],
+    "evidence": "Three-level middle frontage between gallery and white corner portico. Right entry under small hood, two sash below, three across upper floors. Straight frontage spans edges 2 through 4.",
+    "grade": 0,
+    "min_grade": -0.6,
+    "survey26": {
+      "divided": true
+    },
+    "front_end": 5,
+    "wall": "#a45842",
+    "material": "brick",
+    "trim": "#d6d3c6",
+    "door": "#48382d",
+    "roof": "flat",
+    "rise": 0,
+    "eave": 10.35,
+    "cornice": "plain",
+    "openings": [
+      [
+        0.83,
+        0.91,
+        1.04,
+        2.5,
+        "door"
+      ],
+      [
+        0.5,
+        1.36,
+        1.04,
+        2.05,
+        "window"
+      ],
+      [
+        0.17,
+        1.36,
+        1.04,
+        2.05,
+        "window"
+      ],
+      [
+        0.17,
+        4.58,
+        1,
+        1.89,
+        "window"
+      ],
+      [
+        0.17,
+        7.54,
+        1,
+        1.89,
+        "window"
+      ],
+      [
+        0.5,
+        4.58,
+        1,
+        1.89,
+        "window"
+      ],
+      [
+        0.5,
+        7.54,
+        1,
+        1.89,
+        "window"
+      ],
+      [
+        0.83,
+        4.58,
+        1,
+        1.89,
+        "window"
+      ],
+      [
+        0.83,
+        7.54,
+        1,
+        1.89,
+        "window"
+      ]
+    ],
+    "porch": {
+      "x": 0.83,
+      "y": 0.91,
+      "w": 2.46,
+      "d": 1.67,
+      "h": 3.04,
+      "posts": 4,
+      "steps": 6,
+      "style": "round",
+      "pitch": 0.11,
+      "grade": -0.08999999999999997,
+      "rail": true,
+      "frieze": false
+    },
+    "transom": true,
+    "porch_shell": [
+      [
+        237.1,
+        123.75
+      ],
+      [
+        238.69,
+        125.01
+      ],
+      [
+        237.81,
+        126.3
+      ],
+      [
+        236.13,
+        124.91
+      ]
+    ]
+  }
+}

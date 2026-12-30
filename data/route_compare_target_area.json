@@ -1,0 +1,49 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "target_area_roads_expanded",
+  "description": "Expanded public road network across Church Hill, Church Hill North, Shockoe Bottom, and south across the James River toward Manchester.",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [1280, 720],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [-0.45, 0.72, -0.53],
+  "sun_energy": 1.35,
+  "sun_color": [1.0, 0.96, 0.90],
+  "warmup_frames": 24,
+  "sample_frames": 30,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "east_church_hill_north",
+      "label": "East Church Hill / Church Hill North Expanded Grid",
+      "position": [950.0, 95.0, -550.0],
+      "target": [1450.0, 35.0, -350.0],
+      "fov": 67.0
+    },
+    {
+      "name": "james_river_manchester",
+      "label": "South Across James River Toward Manchester",
+      "position": [-600.0, 65.0, 650.0],
+      "target": [-350.0, 15.0, 1150.0],
+      "fov": 67.0
+    },
+    {
+      "name": "target_area_overview",
+      "label": "Wide Overview of Expanded Target Area Road Network",
+      "position": [400.0, 620.0, 1050.0],
+      "target": [350.0, 20.0, -150.0],
+      "fov": 67.0
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 extends Node3D
 ## Day One uses cooked footprint anchors and the player's existing truck.
 
-const TITLES := {"porch": "Miss Birdie · Church Hill", "character": "Mae · Character and views",
-	"affordable": "Ellis · Room to stay", "crate": "Birdie's supply crate", "bonnet": "Gladys · Battery"}
+const TITLES := {"porch": "Miss Wilma · Church Hill", "character": "Mae · Character and views",
+	"affordable": "Ellis · Room to stay", "crate": "Wilma's supply crate", "bonnet": "SUAV · Battery"}
 const DAY_ONE_PLEDGE := "Nobody loses their home, parking spot or porch this year."
 const PLEDGE_RETRY_STAGES := ["started", "chosen", "loaded", "delivered"]
 var driver: Node
@@ -25,7 +25,7 @@ func place() -> void:
 		var point: Array = spec.fixtures[id]
 		var at := Vector3(point[0], point[1], point[2])
 		if id == "crate":
-			var fixture: Node3D = driver.permit.street_fixture("BirdieSupplies", at, outward)
+			var fixture: Node3D = driver.permit.street_fixture("WilmaSupplies", at, outward)
 			fixture.reparent(self)
 			driver.permit.fixture_box(fixture, Vector3(0, 0.32, 0), Vector3(0.65, 0.64, 0.5), Color("53634c"))
 			driver.permit.add_sign(fixture, "CABLES / PROGRAM PARCEL", Vector3(0, 0.85, 0), Color("fff4d9"), 0.0013)
@@ -39,12 +39,12 @@ func place() -> void:
 	receipt = driver.permit.add_sign(contacts.crate, "PROGRAM PARCEL\nAWAITING FIRST PORCH", Vector3(0, 1.25, 0), Color("fff4d9"), 0.0015)
 	if spec.has("parking_sign"):
 		var point: Array = spec.parking_sign
-		var signpost: Node3D = driver.permit.street_fixture("BirdieParking", Vector3(point[0], point[1], point[2]), outward)
+		var signpost: Node3D = driver.permit.street_fixture("WilmaParking", Vector3(point[0], point[1], point[2]), outward)
 		signpost.reparent(self)
 		driver.permit.fixture_box(signpost, Vector3(0, 0.6, 0), Vector3(0.06, 1.2, 0.06), Color("5b625e"))
 		driver.permit.fixture_box(signpost, Vector3(0, 1.4, -0.06), Vector3(0.8, 0.5, 0.08), Color("29484c"))
-		driver.permit.add_sign(signpost, "BIRDIE\nPARK HERE", Vector3(0, 1.4, 0), Color("fff4d9"), 0.0016)
-	battery = driver.permit.fixture_box(driver.body, Vector3(0.65, 1.45, 1.35), Vector3(0.18, 0.13, 0.18), Color("91452d"))
+		driver.permit.add_sign(signpost, "WILMA\nPARK HERE", Vector3(0, 1.4, 0), Color("fff4d9"), 0.0016)
+	battery = driver.permit.fixture_box(driver.body, Vector3(0.54, 1.115, 1.807), Vector3(0.18, 0.10, 0.04), Color("91452d"))
 	battery.visible = false
 	target_marker = MeshInstance3D.new()
 	var disk := CylinderMesh.new()
@@ -136,8 +136,8 @@ func begin() -> void:
 		if not campaign.act("opening_begin"):
 			story.display("Opening record pending", campaign.error)
 			return
-	story.display("Day One · Route to Birdie",
-		"Drive up North 21st from Grace to Broad. Follow Broad east to North 23rd, turn south to Grace, then head west toward 22nd. Park by Birdie's porch and approach on foot. Grace has no prepared driving link between 21st and 22nd.\n\n" + objective())
+	story.display("Day One · Route to Wilma",
+		"Drive up North 21st from Grace to Broad. Follow Broad east to North 23rd, turn south to Grace, then head west toward 22nd. Park by Wilma's porch and approach on foot. Grace has no prepared driving link between 21st and 22nd.\n\n" + objective())
 
 
 static func retry_available(stage: String, pledged: bool) -> bool:
@@ -148,11 +148,10 @@ func talk(id: String) -> void:
 	story.current = "opening_" + id
 	match id:
 		"porch":
-			story.display("Miss Birdie · Day One",
-				"A one-dollar utopia? Start by keeping your truck alive, Ren. Gladys has a tired battery. Park her here, check the bonnet, and borrow my cables. Then knock on a neighbor's porch before deciding what the street needs.")
+			story.display("Wilma Hitchens · Day One", porch_line(campaign.data.opening.stage))
 			match campaign.data.opening.stage:
 				"unstarted", "meet":
-					story.option("Ask Birdie to help Gladys", meet)
+					story.option("“It’s pronounced suave. Could I borrow your cables?”", meet)
 				"started":
 					story.option("Visit Mae's character-and-views porch first", choose.bind("porch_character"))
 					story.option("Visit Ellis's affordable-homes porch first", choose.bind("porch_affordable"))
@@ -165,15 +164,15 @@ func talk(id: String) -> void:
 			if retry_available(campaign.data.opening.stage, campaign.data.day_one_pledge):
 				story.option("Make the Day One Pledge on camera", pledge)
 		"bonnet":
-			story.display("Gladys · Battery inspection", "The battery is weak. Birdie's cables will get Gladys moving. Inspect first, collect the cables at her crate, then return here on foot.")
+			story.display("SUAV · Battery inspection", "The battery is weak. Wilma's cables will get SUAV moving. Inspect first, collect the cables at her crate, then return here on foot.")
 			if campaign.data.opening.stage == "battery":
 				story.option("Inspect the battery", choose.bind("opening_inspect"))
 			elif campaign.data.opening.stage == "cables":
-				story.option("Connect Birdie's cables and start Gladys", choose.bind("opening_start"))
+				story.option("Connect Wilma's cables and start SUAV", choose.bind("opening_start"))
 			else:
 				story.text.text += "\n\n" + objective()
 		"crate":
-			story.display("Birdie's supply crate", "Borrow the jumper cables, then carry one program parcel to the porch you promised first. Supplies stay here until you need them.")
+			story.display("Wilma's supply crate", "Borrow the jumper cables, then carry one program parcel to the porch you promised first. Supplies stay here until you need them.")
 			if campaign.data.opening.stage == "inspected":
 				story.option("Borrow the jumper cables", choose.bind("opening_cables"))
 			elif campaign.data.opening.stage == "chosen":
@@ -193,10 +192,27 @@ func talk(id: String) -> void:
 
 	if driver.tour != null:
 		driver.tour.append_options(id)
+	if id == "porch" and campaign.data.opening.stage == "delivered":
+		story.option("Request a correction to the official pronunciation", pronunciation)
+
+
+func pronunciation() -> void:
+	story.display("Wilma Hitchens · Public comment", "Wilson: For the record, it’s one syllable. Suave.\n\nWilma: Who keeps the record?\n\nWilson: Technically, at a meeting of fewer than three people, the host.")
+	story.option("Ask the host to read back the minutes", minutes.bind(true))
+	story.option("Withdraw the motion and offer a ride", minutes.bind(false))
+
+
+func minutes(read_back: bool) -> void:
+	var reply := "Wilma: The gentleman from Su-Aive spoke at length. No action was taken."
+	if not read_back:
+		reply = "Wilma: Good. My neighbor has been waiting twenty minutes for a lift. Move that box off Su-Aive’s front seat."
+	story.display("Wilma Hitchens · Minutes", reply)
+	story.option("Return to the porch", talk.bind("porch"))
+
 
 func meet() -> void:
 	if not engine_near_site():
-		story.display("Park Gladys safely nearby", "Stop beside Birdie's curb before asking for a jump-start. The truck must be within six metres of the marked parking approach.")
+		story.display("Park SUAV safely nearby", "Stop beside Wilma's curb before asking for a jump-start. The truck must be within six metres of the marked parking approach.")
 		return
 	if campaign.data.opening.stage == "unstarted" and not campaign.act("opening_begin"):
 		story.display("Opening record pending", campaign.error)
@@ -206,7 +222,7 @@ func meet() -> void:
 
 func pledge() -> void:
 	if not driver.on_foot:
-		story.display("Step out first", "Use Birdie's porch on foot.")
+		story.display("Step out first", "Use Wilma's porch on foot.")
 		return
 	if campaign.data.day_one_pledge:
 		story.display("Day One · The Pledge", "The Day One Pledge is already recorded.")
@@ -215,7 +231,7 @@ func pledge() -> void:
 		story.display("Pledge pending", campaign.error)
 		return
 	story.display("Day One · The Pledge",
-		"On camera, Ren makes the Day One Pledge: \"" + DAY_ONE_PLEDGE + "\"\n\n" + objective())
+		"On camera, Wilson makes the Day One Pledge: \"" + DAY_ONE_PLEDGE + "\"\n\n" + objective())
 
 
 func choose(action: String) -> void:
@@ -224,17 +240,19 @@ func choose(action: String) -> void:
 		story.display("Step out first", "Use the nearby fixture on foot.")
 		return
 	if action in ["opening_inspect", "opening_start"] and (not engine_near_site() or driver.walker.global_position.distance_to(bonnet()) >= 1.9):
-		story.display("Return to Gladys", "Inspect and connect the cables beside the stopped truck's bonnet.")
+		story.display("Return to SUAV", "Inspect and connect the cables beside the stopped truck's bonnet.")
 		return
 	if not campaign.act(action):
 		story.display("Opening record pending", campaign.error)
 		return
 	if action == "opening_start" and campaign.data.day_one_pledge:
 		story.display("Day One · The Pledge",
-			"On camera, Ren makes the Day One Pledge: \"" + DAY_ONE_PLEDGE + "\"\n\n" + objective())
+			"On camera, Wilson makes the Day One Pledge: \"" + DAY_ONE_PLEDGE + "\"\n\n" + objective())
 		driver.sync_cargo()
 		return
 	var body := objective()
+	if action == "opening_meet":
+		body = "Wilma: I heard you the first time. Now pop Su-Aive’s bonnet.\n\n" + body
 	if campaign.data.opening.stage != "delivered":
 		body += "\n\nChurch Hill Trust %d" % campaign.data.trust["Church Hill"]
 	story.display("Day One · Progress recorded", body)
@@ -246,27 +264,27 @@ func objective() -> String:
 		return ""
 	match campaign.data.opening.stage:
 		"unstarted":
-			return "J  Day One route to Birdie's Church Hill porch"
+			return "J  Day One route to Wilma's Church Hill porch"
 		"meet":
-			return "Day One · Park by Birdie on East Grace and talk on foot."
+			return "Day One · Park by Wilma on East Grace and talk on foot."
 		"battery":
-			return "Day One · Inspect Gladys's bonnet on foot."
+			return "Day One · Inspect SUAV's bonnet on foot."
 		"inspected":
-			return "Day One · Borrow jumper cables from Birdie's crate."
+			return "Day One · Borrow jumper cables from Wilma's crate."
 		"cables":
-			return "Day One · Return to Gladys's bonnet and connect the cables."
+			return "Day One · Return to SUAV's bonnet and connect the cables."
 		"started":
-			return "Day One · Gladys is running. Ask Birdie which porch to visit first."
+			return "Day One · SUAV is running. Ask Wilma which porch to visit first."
 		"chosen":
-			return "Day One · Collect the program parcel from Birdie's crate."
+			return "Day One · Collect the program parcel from Wilma's crate."
 		"loaded":
 			return "Day One · Deliver the parcel to " + ("Mae's porch." if campaign.data.opening.first == "character" else "Ellis's porch.")
 		"delivered":
 			if campaign.data.seen.has("opening_debrief"):
 				return "Day One complete · Drive to the Franklin field office."
 			if not campaign.data.seen.has("church_character") or not campaign.data.seen.has("church_affordable"):
-				return "Day One · Hear both neighbors, then return to Birdie."
-			return "Day One · Return to Birdie for the listening debrief."
+				return "Day One · Hear both neighbors, then return to Wilma."
+			return "Day One · Return to Wilma for the listening debrief."
 	return ""
 
 
@@ -293,3 +311,17 @@ func guidance() -> String:
 		return ""
 	var at: Vector3 = driver.walker.global_position if driver.on_foot else driver.body.global_position
 	return objective() + " · %d m" % roundi(at.distance_to(target_position()))
+
+
+static func porch_line(stage: String) -> String:
+	match stage:
+		"unstarted", "meet":
+			return "Sport Utility Administrative Vehicle? Well, Wilson, that’s a lot of title for a little Su-Aive that won’t start. Park it here and let’s have a look."
+		"battery", "inspected", "cables":
+			return "Su-Aive can have an opinion about its name when it can start itself. Check the bonnet and borrow the cables from my crate."
+		"started":
+			return "Hear that? Su-Aive’s got a voice. Now give somebody else a turn. Whose porch are you going to first?"
+		"chosen", "loaded":
+			return "I put the parcel in the crate. You can take Su-Aive if you like, but I’d walk."
+		_:
+			return "I heard Su-Aive coming up the hill. Tell me what the neighbors said. Their words, Wilson. Leave the brochure in the truck."

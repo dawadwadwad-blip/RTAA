@@ -1,0 +1,63 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "i95_corridor_extended",
+  "description": "Elevated I-95 Shockoe Bottom viaduct, VA-195 / I-195 Downtown Expressway ramp, and downtown I-95 north towards the I-95 / I-64 branch.",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [1280, 720],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [-0.45, 0.72, -0.53],
+  "sun_energy": 1.35,
+  "sun_color": [1.0, 0.96, 0.90],
+  "warmup_frames": 24,
+  "sample_frames": 30,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "i95_under_viaduct",
+      "label": "Shockoe Bottom Floor (eye 7.6m -> Elevated I-95 Twin Decks)",
+      "position": [-665.0, 7.6, -180.0],
+      "target": [-730.0, 15.5, -180.0],
+      "fov": 67.0
+    },
+    {
+      "name": "i95_ramp_interchange",
+      "label": "VA-195 Ramp Stack (eye 10.5m -> Multi-level Ramps)",
+      "position": [-790.0, 10.5, -260.0],
+      "target": [-740.0, 16.5, -140.0],
+      "fov": 67.0
+    },
+    {
+      "name": "i95_north_abutment",
+      "label": "North Bluff Approach (eye 21.5m -> South Down Viaduct)",
+      "position": [-675.0, 21.5, -510.0],
+      "target": [-725.0, 18.0, -340.0],
+      "fov": 67.0
+    },
+    {
+      "name": "i95_va195_ramp",
+      "label": "VA-195 / I-195 Downtown Expressway Ramp West",
+      "position": [-1055.0, 31.0, -245.0],
+      "target": [-1180.0, 23.0, -325.0],
+      "fov": 67.0
+    },
+    {
+      "name": "i95_downtown_i64_branch",
+      "label": "Downtown I-95 North Towards I-95 / I-64 Split",
+      "position": [-645.0, 27.5, -575.0],
+      "target": [-535.0, 19.0, -760.0],
+      "fov": 67.0
+    }
+  ]
+}

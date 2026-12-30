@@ -1,4 +1,4 @@
-# RVA art direction — Aggressive Altruism / The Pilot
+# RVA art direction — The Pilot
 
 Status vocabulary used throughout this repository:
 
@@ -13,9 +13,8 @@ Status vocabulary used throughout this repository:
 Godot 4.7.2 with the GL Compatibility renderer, real Richmond geography, individual
 building identities, the existing Church Hill and Shockoe slice, the existing
 gameplay systems, the nineteen-mission Pilot campaign direction, offline play,
-$0 additional spend, and the autonomous quality gates. The Pilot with Ren Marlowe,
-Gladys and the Utopia Pilot Program remains the authoritative story. The Unreal and
-Mara Bell material stays legacy.
+$0 additional spend, and the autonomous quality gates. The Pilot with Wilson White,
+SUAV and the Utopia Pilot Program remains the authoritative story.
 
 ## Experimental artistic direction
 
@@ -77,7 +76,7 @@ linework at openings, cornices and rooflines, modest texture resolution, minimal
 reflection, restrained halftone. Characters: simplified expressive low-poly forms,
 distinctive silhouette and accessories, illustrated 2D dialogue portraits carrying
 most expression. Vehicles: recognizable silhouette, two-tone paint, selective
-outlines, slightly exaggerated proportions; Gladys is the mascot and should be the
+outlines, slightly exaggerated proportions; SUAV is the mascot and should be the
 first asset rebuilt under this language. Vegetation and street furniture: simplified
 foliage, reusable meshes, small palettes, recognizable Richmond signage, fences and
 utility infrastructure. Lighting: broad readable shadows, two or three bands, warm
@@ -104,7 +103,7 @@ photographic input.
 ## Mission presentation
 
 The signature moments stay supported by, but were not built in, this pass: Miss
-Birdie's House paperwork boss fight, the Donor Retreat woodcut flood, the Craving
+Wilma's House paperwork boss fight, the Donor Retreat woodcut flood, the Craving
 aroma ribbons and tasting-menu failure screen, The Standing Committee skeleton
 costumes and ordinance clues, and Charter Day's document layouts and motion
 graphics. The reusable techniques these need — printed linework, halftone surfaces,
@@ -119,6 +118,6 @@ here.
 3. Whether the shared photogrammetric facades stay photographic under variant D or
    are stylized in the bake (the Python stylizer exists for the latter).
 4. Printed graphic design for the civic interface, which is unbuilt.
-5. Character and vehicle rebuilds under the new language, starting with Gladys.
+5. Character and vehicle rebuilds under the new language, starting with SUAV.
 6. Whether Jackson Ward needs additional authoring controls beyond a palette profile
    (reduced HUD activity, animation amplitude) — those live in gameplay, not here.

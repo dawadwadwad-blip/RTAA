@@ -1,0 +1,49 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "church_hill_north21_walk",
+  "description": "Existing Church Hill playable route (252837453-walk, North 21st Street) derived from outputs/facades/church_hill/ten-building-batch/route-views.json",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [1280, 720],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [-0.45, 0.72, -0.53],
+  "sun_energy": 1.35,
+  "sun_color": [1.0, 0.96, 0.90],
+  "warmup_frames": 24,
+  "sample_frames": 30,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "n21_start",
+      "label": "Start (North 21st St)",
+      "position": [-96.117332, 29.670212, -228.110315],
+      "target": [-98.855280, 43.411069, -250.400327],
+      "fov": 67.0
+    },
+    {
+      "name": "n21_mid",
+      "label": "Midpoint (North 21st St)",
+      "position": [-85.933032, 30.405259, -240.867615],
+      "target": [-98.855280, 43.411069, -250.400327],
+      "fov": 67.0
+    },
+    {
+      "name": "n21_end",
+      "label": "End (North 21st St)",
+      "position": [-75.748732, 31.154485, -253.624915],
+      "target": [-98.855280, 43.411069, -250.400327],
+      "fov": 67.0
+    }
+  ]
+}
