@@ -76,6 +76,25 @@ def _extract_scene_generation(scene_path: Path) -> str:
     return fallback.group(1) if fallback else ""
 
 
+def _is_expanded_scene(scene_path: Path) -> bool:
+    """An expanded cooked scene already carries its complete street network."""
+    return "metadata/neighborhood_extension = " in scene_path.read_text(encoding="utf-8")
+
+
+def _edge_way_id(edge: dict) -> int:
+    """Return the OSM way id of a cooked base-network edge.
+
+    The circle cook can write a different value into the edge's ``way`` field than the
+    way encoded in its ``osm/way/<id>/<index>`` id (306 edges on the circle map). The id
+    way matches the raw OSM node order and the edge one-way flags, so prefer it and use
+    ``way`` only when the id has no OSM way form.
+    """
+    parts = str(edge.get("id", "")).split("/")
+    if len(parts) == 4 and parts[0] == "osm" and parts[1] == "way" and parts[2].isdigit():
+        return int(parts[2])
+    return int(float(edge.get("way", 0)))
+
+
 def _load_raw_ways(path: Path = RAW_ROADS_PATH) -> dict[int, dict]:
     """Load OSM way metadata. The raw road file is required: without it one-way
     and access tags cannot be evaluated and every metro way would silently
@@ -87,8 +106,15 @@ def _load_raw_ways(path: Path = RAW_ROADS_PATH) -> dict[int, dict]:
     raw_ways: dict[int, dict] = {}
     for feat in raw_geojson.get("features", []):
         props = feat.get("properties", {})
-        if "osm_id" in props:
-            raw_ways[int(props["osm_id"])] = props
+        if "osm_id" not in props:
+            continue
+        try:
+            way_id = int(props["osm_id"])
+        except (TypeError, ValueError):
+            # Clipped helper features can carry synthetic ids such as "clip/...";
+            # they are not OSM ways and never match a graph way id.
+            continue
+        raw_ways[way_id] = props
     return raw_ways
 
 
@@ -124,7 +150,8 @@ def _raw_permission_signature(way_ids: list[int], raw_ways: dict[int, dict]) -> 
 
 
 def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: bytes, metro: dict,
-                             raw_ways: dict[int, dict], scene_generation: str = "") -> dict:
+                             raw_ways: dict[int, dict], scene_generation: str = "",
+                             source_mode: str = "base_plus_metro") -> dict:
     """Pure graph construction from already loaded sources (deterministic)."""
     if (not isinstance(base_net, dict) or not isinstance(base_net.get("nodes"), list)
             or not isinstance(base_net.get("edges"), list) or not base_net["nodes"] or not base_net["edges"]):
@@ -177,7 +204,7 @@ def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: byt
         v = id_to_idx[str(e["b"])]
         if u == v:
             continue
-        way_id = int(float(e.get("way", 0)))
+        way_id = _edge_way_id(e)
         raw_props = raw_ways.get(way_id)
         flags = 0
         if e.get("forward", True):
@@ -270,6 +297,7 @@ def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: byt
     gen_hasher = hashlib.sha256()
     gen_hasher.update(manifest_sha.encode("utf-8"))
     gen_hasher.update(scene_generation.encode("utf-8"))
+    gen_hasher.update(source_mode.encode("utf-8"))
     gen_hasher.update(metro_bytes)
     gen_hasher.update(json.dumps(base_net, sort_keys=True, separators=(",", ":")).encode("utf-8"))
     gen_hasher.update(json.dumps(raw_permissions, sort_keys=True, separators=(",", ":")).encode("utf-8"))
@@ -294,6 +322,7 @@ def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: byt
         "schema": "rva-gps-graph/1",
         "scene_manifest_sha256": manifest_sha,
         "scene_generation": scene_generation,
+        "source_mode": source_mode,
         "generation_hash": generation_hash,
         "streets": streets,
         "nodes": nodes,
@@ -312,13 +341,19 @@ def build_graph(scene_path: Path = SCENE_PATH, raw_roads_path: Path = RAW_ROADS_
     if not scene_generation:
         raise ValueError("Scene has no metadata/free_drive_generation; assemble the scene with "
                          "tools/assemble_free_drive.gd before building the GPS graph: " + str(scene_path))
+    raw_ways = _load_raw_ways(raw_roads_path)
+    if _is_expanded_scene(scene_path):
+        # The expanded circle scene already contains its complete cooked street
+        # network. Legacy metro_drive.json predates this geometry and would add
+        # stale duplicate ways and disconnected near-intersections.
+        return build_graph_from_sources(base_net, manifest_sha, b"", {}, raw_ways,
+                                        scene_generation=scene_generation, source_mode="expanded_scene")
     if not metro_path.exists():
         raise FileNotFoundError("Metro drive data is missing: " + str(metro_path))
     metro_bytes = metro_path.read_bytes()
     metro = json.loads(metro_bytes.decode("utf-8"))
-    raw_ways = _load_raw_ways(raw_roads_path)
     return build_graph_from_sources(base_net, manifest_sha, metro_bytes, metro, raw_ways,
-                                    scene_generation=scene_generation)
+                                    scene_generation=scene_generation, source_mode="base_plus_metro")
 
 
 def main() -> int:
@@ -335,7 +370,8 @@ def main() -> int:
         return 2
     write_json(args.out, graph)
     print(f"Wrote {args.out}: {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, "
-          f"{len(graph['streets'])} streets, generation={graph['scene_generation']}, "
+          f"{len(graph['streets'])} streets, mode={graph['source_mode']}, "
+          f"generation={graph['scene_generation']}, "
           f"hash={graph['generation_hash'][:16]}, {args.out.stat().st_size} bytes")
     return 0
 

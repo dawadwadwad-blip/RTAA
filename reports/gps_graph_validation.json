@@ -1,14 +1,14 @@
 {
 	"bad_access_edges_count": 0,
 	"bad_access_edges_sample": [],
-	"disconnected_car_nodes": 2197,
-	"edge_count": 20097,
-	"isolated_car_nodes": 80,
-	"node_count": 19044,
-	"oneway_entry_only_nodes": 1064,
-	"oneway_exit_only_nodes": 1053,
+	"disconnected_car_nodes": 666,
+	"edge_count": 19324,
+	"isolated_car_nodes": 1,
+	"node_count": 17630,
+	"oneway_entry_only_nodes": 346,
+	"oneway_exit_only_nodes": 319,
 	"scene_manifest_sha256": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
-	"supported_edges": 20097,
+	"supported_edges": 19324,
 	"unsupported_edges_count": 0,
 	"unsupported_edges_sample": []
 }

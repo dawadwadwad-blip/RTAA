@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from atomic_output import write_json
-from build_gps_graph import _extract_scene_generation, _extract_scene_network, _load_raw_ways
+from build_gps_graph import _edge_way_id, _extract_scene_generation, _extract_scene_network, _load_raw_ways
 from pilot_street_graph import permitted_directions
 
 SCHEMA = "rva-gps-connectivity-audit/1"
@@ -227,7 +227,7 @@ def _terminal_context(point_xz, raw_ways, ways_in_graph, all_raw_ways_index, inc
         car_ok = ("car" in fwd) or ("car" in bwd)
         ways_here.append({
             "way": int(way_id),
-            "node": int(node_id) if node_id is not None else None,
+            "node": _as_int(node_id),
             "highway": tags.get("highway", ""),
             "name": tags.get("name") or tags.get("ref") or "",
             "oneway": tags.get("oneway"),
@@ -311,12 +311,14 @@ def _integrity_checks(graph: dict) -> dict:
     foot_only_edges = 0
     car_edges = 0
     pairs: Counter = Counter()
+    same_way_pairs: Counter = Counter()
     for edge in edges:
         u, v, length, flags, street_idx = edge[0], edge[1], edge[2], edge[3], edge[4]
         if not (0 <= u < count and 0 <= v < count and 0 <= street_idx < len(streets)) or u == v or length <= 0:
             malformed += 1
             continue
         pairs[(min(u, v), max(u, v))] += 1
+        same_way_pairs[(min(u, v), max(u, v), edge[5])] += 1
         if flags == 0:
             flag_zero += 1
         if (flags & FREEWAY) and (flags & (FOOT_FWD | FOOT_BWD)):
@@ -331,11 +333,69 @@ def _integrity_checks(graph: dict) -> dict:
         "street_count": len(streets),
         "malformed_edges": malformed,
         "flag_zero_edges": flag_zero,
-        "duplicate_node_pairs": sum(1 for value in pairs.values() if value > 1),
+        # Only two edges of the SAME OSM way on the same node pair are an accidental duplicate.
+        "duplicate_node_pairs": sum(1 for value in same_way_pairs.values() if value > 1),
+        # Parallel edges from different OSM ways are normal on divided streets and twin carriageways.
+        "parallel_distinct_way_pairs": sum(1 for value in pairs.values() if value > 1),
         "freeway_with_foot_edges": freeway_foot,
         "car_edges": car_edges,
         "foot_only_edges": foot_only_edges,
     }
+
+
+def _as_int(value) -> int | None:
+    """Parse an OSM id. Synthetic helper ids (for example clip/6035734/13) return None."""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _base_node_lookup(base_net: dict) -> dict[str, tuple[float, float]]:
+    lookup: dict[str, tuple[float, float]] = {}
+    for node in base_net.get("nodes", []):
+        xz = node.get("xz")
+        if isinstance(xz, (list, tuple)) and len(xz) >= 2:
+            lookup[str(node.get("id"))] = (float(xz[0]), float(xz[1]))
+    return lookup
+
+
+def _clip_edge_raw_forward(edge: dict, props: dict, node_lookup: dict[str, tuple[float, float]]) -> bool | None:
+    """Infer the raw OSM way direction of a base edge that touches synthetic clip nodes.
+
+    The circle cook splits ways at clip/<way>/<n> helper nodes. They have no OSM node id,
+    so the raw node order cannot classify the edge. Compare the edge vector with the
+    nearest segment of the raw way centerline instead: the sign of the dot product says
+    whether the edge runs along (True) or against (False) the raw way direction.
+    """
+    a = node_lookup.get(str(edge.get("a")))
+    b = node_lookup.get(str(edge.get("b")))
+    points = props.get("centerline_local_xz_m") or []
+    if a is None or b is None or len(points) < 2:
+        return None
+    mx, mz = (a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5
+    ex, ez = b[0] - a[0], b[1] - a[1]
+    best_dist: float | None = None
+    best_dot = 0.0
+    for p1, p2 in zip(points, points[1:]):
+        sx, sz = p2[0] - p1[0], p2[1] - p1[1]
+        seg_len2 = sx * sx + sz * sz
+        if seg_len2 <= 1e-12:
+            continue
+        t = max(0.0, min(1.0, ((mx - p1[0]) * sx + (mz - p1[1]) * sz) / seg_len2))
+        qx, qz = p1[0] + sx * t, p1[1] + sz * t
+        dist = (mx - qx) ** 2 + (mz - qz) ** 2
+        dot = sx * ex + sz * ez
+        if best_dist is None or dist < best_dist - 1e-9:
+            best_dist = dist
+            best_dot = dot
+    if best_dist is None:
+        return None
+    if best_dot > 1e-6:
+        return True
+    if best_dot < -1e-6:
+        return False
+    return None
 
 
 def _direction_checks(graph: dict, raw_ways: dict | None, base_net: dict | None,
@@ -343,11 +403,12 @@ def _direction_checks(graph: dict, raw_ways: dict | None, base_net: dict | None,
     """Compare OSM one-way / access tags against the graph edge flags."""
     result = {"osm_available": raw_ways is not None, "metro_edge_flag_mismatches": 0,
               "metro_edge_flag_mismatch_sample": [], "base_network_permission_mismatches": 0,
-              "base_network_permission_mismatch_sample": []}
+              "base_network_permission_mismatch_sample": [], "base_network_unverified_edges": 0,
+              "base_network_unverified_sample": [], "base_network_clip_edges_checked": 0}
     if raw_ways is None:
         return result
     metro_ids = {int(w["id"]) for w in (metro or {}).get("ways", [])}
-    base_ids = {int(float(e.get("way", 0))) for e in (base_net or {}).get("edges", [])}
+    base_ids = {_edge_way_id(e) for e in (base_net or {}).get("edges", [])}
     flags_by_way: dict[int, set[int]] = defaultdict(set)
     for edge in graph["edges"]:
         flags_by_way[int(edge[5])].add(int(edge[3]))
@@ -385,32 +446,51 @@ def _direction_checks(graph: dict, raw_ways: dict | None, base_net: dict | None,
     if base_net is not None:
         raw_node_order: dict[int, list[int]] = {}
         for way_id, props in raw_ways.items():
-            raw_node_order[way_id] = [nid for nid in (props.get("osm_node_ids") or []) if nid is not None]
+            raw_node_order[way_id] = [nid for nid in (_as_int(v) for v in (props.get("osm_node_ids") or [])) if nid is not None]
+        base_node_xz = _base_node_lookup(base_net)
         for edge in base_net.get("edges", []):
-            way_id = int(float(edge.get("way", 0)))
+            way_id = _edge_way_id(edge)
             props = raw_ways.get(way_id)
             if props is None:
                 continue
             tags = props.get("tags", {})
             fwd, bwd = permitted_directions(tags)
             node_order = raw_node_order.get(way_id, [])
-            a, b = int(edge["a"]), int(edge["b"])
-            raw_forward = True
-            # Match adjacent pairs: roundabout ways repeat the first node id at the end.
-            if any(node_order[pos:pos + 2] == [b, a] for pos in range(len(node_order) - 1)) and not any(
-                    node_order[pos:pos + 2] == [a, b] for pos in range(len(node_order) - 1)):
-                raw_forward = False
-            car_fwd_ok = ("car" in (fwd if raw_forward else bwd)) and bool(edge.get("forward", True))
-            car_bwd_ok = ("car" in (bwd if raw_forward else fwd)) and bool(edge.get("backward", True))
+            a, b = _as_int(edge.get("a")), _as_int(edge.get("b"))
+            raw_forward: bool | None = None
+            if a is not None and b is not None:
+                raw_forward = True
+                # Match adjacent pairs: roundabout ways repeat the first node id at the end.
+                if any(node_order[pos:pos + 2] == [b, a] for pos in range(len(node_order) - 1)) and not any(
+                        node_order[pos:pos + 2] == [a, b] for pos in range(len(node_order) - 1)):
+                    raw_forward = False
+            else:
+                # Synthetic clip node: decide the raw direction from the raw way geometry.
+                raw_forward = _clip_edge_raw_forward(edge, props, base_node_xz)
+                if raw_forward is not None:
+                    result["base_network_clip_edges_checked"] += 1
+            if raw_forward is None:
+                # The edge cannot be compared with OSM tags. Report it instead of trusting it.
+                result["base_network_unverified_edges"] += 1
+                if len(result["base_network_unverified_sample"]) < 10:
+                    result["base_network_unverified_sample"].append({
+                        "edge": edge.get("id"), "way": way_id, "a": edge.get("a"), "b": edge.get("b")})
+                continue
+            # Both directions must agree: a base edge may not add a direction OSM forbids
+            # (wrong-way routing) and may not drop a direction OSM allows.
             expected_car_fwd = "car" in (fwd if raw_forward else bwd)
             expected_car_bwd = "car" in (bwd if raw_forward else fwd)
-            if car_fwd_ok != expected_car_fwd or car_bwd_ok != expected_car_bwd:
+            base_fwd = bool(edge.get("forward", False))
+            base_bwd = bool(edge.get("backward", False))
+            if base_fwd != expected_car_fwd or base_bwd != expected_car_bwd:
                 result["base_network_permission_mismatches"] += 1
                 if len(result["base_network_permission_mismatch_sample"]) < 10:
                     result["base_network_permission_mismatch_sample"].append({
                         "edge": edge.get("id"), "way": way_id, "name": edge.get("name", ""),
                         "oneway": tags.get("oneway"), "forward": edge.get("forward"), "backward": edge.get("backward"),
-                        "expected_car_forward": expected_car_fwd, "expected_car_backward": expected_car_bwd})
+                        "expected_car_forward": expected_car_fwd, "expected_car_backward": expected_car_bwd,
+                        "grants_forbidden_direction": (base_fwd and not expected_car_fwd) or (base_bwd and not expected_car_bwd),
+                        "clip_nodes": a is None or b is None})
     return result
 
 
@@ -424,7 +504,7 @@ def _intersection_checks(graph: dict, raw_ways: dict | None, metro: dict | None,
     for way in (metro or {}).get("ways", []):
         selected.add(int(way["id"]))
     for edge in (base_net or {}).get("edges", []):
-        selected.add(int(float(edge.get("way", 0))))
+        selected.add(_edge_way_id(edge))
     node_ways: dict[int, set[int]] = defaultdict(set)
     node_xy: dict[int, tuple[float, float]] = {}
     for way_id in selected:
@@ -432,10 +512,12 @@ def _intersection_checks(graph: dict, raw_ways: dict | None, metro: dict | None,
         if not props:
             continue
         for node_id, xy in zip(props.get("osm_node_ids") or [], props.get("centerline_local_xz_m") or []):
-            if node_id is None:
+            node_key = _as_int(node_id)
+            if node_key is None:
+                # Synthetic clip ids are helper geometry; only real OSM node ids can be shared junctions.
                 continue
-            node_ways[node_id].add(way_id)
-            node_xy[node_id] = (xy[0], xy[1])
+            node_ways[node_key].add(way_id)
+            node_xy[node_key] = (xy[0], xy[1])
     shared = {nid: ways for nid, ways in node_ways.items() if len(ways) >= 2}
     # graph node coordinates, quantized to 1 cm buckets (exact merge match) and 16 m buckets (proximity)
     buckets: dict[tuple[int, int], list[int]] = defaultdict(list)
@@ -444,9 +526,13 @@ def _intersection_checks(graph: dict, raw_ways: dict | None, metro: dict | None,
         buckets[(round(x * 100), round(z * 100))].append(idx)
         coarse[(int(math.floor(x / 16.0)), int(math.floor(z / 16.0)))].append(idx)
     node_edge_ways: dict[int, set[int]] = defaultdict(set)
+    way_node_points: dict[int, list[tuple[float, float]]] = defaultdict(list)
     for edge in graph["edges"]:
-        node_edge_ways[edge[0]].add(int(edge[5]))
-        node_edge_ways[edge[1]].add(int(edge[5]))
+        way_id = int(edge[5])
+        node_edge_ways[edge[0]].add(way_id)
+        node_edge_ways[edge[1]].add(way_id)
+        way_node_points[way_id].append(tuple(graph["nodes"][edge[0]]))
+        way_node_points[way_id].append(tuple(graph["nodes"][edge[1]]))
     unrepresented = []
     outside_graph = 0
     for node_id in sorted(shared):
@@ -463,15 +549,31 @@ def _intersection_checks(graph: dict, raw_ways: dict | None, metro: dict | None,
                 break
         if represented:
             continue
-        # Only an intersection that the built graph actually reaches can be an unmerged intersection.
-        cx, cz = int(math.floor(x / 16.0)), int(math.floor(z / 16.0))
-        nearest = None
-        for gx in (cx - 1, cx, cx + 1):
-            for gz in (cz - 1, cz, cz + 1):
-                for idx in coarse.get((gx, gz), ()):
-                    dist = math.hypot(graph["nodes"][idx][0] - x, graph["nodes"][idx][1] - z)
-                    if nearest is None or dist < nearest:
-                        nearest = dist
+        if graph.get("source_mode") == "expanded_scene":
+            # Expanded graphs copy the cooked scene's node ids verbatim; a shared raw node
+            # missing from the graph was cut by the street cook, not split by the builder.
+            outside_graph += 1
+            continue
+        # A shared OSM node clipped by the cooked road selection is outside the built network.
+        # It is an unmerged intersection only when at least two of its ways reach the junction
+        # in the graph (each has a graph node within reach), as happens when a cook left both
+        # branches present but split across two nearby graph nodes.
+        reaching = 0
+        nearest_for_reaching = None
+        for way_id in shared[node_id]:
+            way_best = None
+            for gx, gz in way_node_points.get(way_id, ()):
+                dist = math.hypot(gx - x, gz - z)
+                if way_best is None or dist < way_best:
+                    way_best = dist
+            if way_best is not None and way_best <= INTERSECTION_REACH_M:
+                reaching += 1
+                if nearest_for_reaching is None or way_best < nearest_for_reaching:
+                    nearest_for_reaching = way_best
+        if reaching < 2:
+            outside_graph += 1
+            continue
+        nearest = nearest_for_reaching
         if nearest is None or nearest > INTERSECTION_REACH_M:
             outside_graph += 1
             continue
@@ -491,9 +593,50 @@ def _intersection_checks(graph: dict, raw_ways: dict | None, metro: dict | None,
 # Main-component split, appendage components, terminals
 # ---------------------------------------------------------------------------
 
+def _missing_way_truncated_by_cook(node_xz, row, raw_ways, nodes, edges) -> bool:
+    """True when an expanded-scene graph has no edge for the raw way at this junction.
+
+    In an expanded scene the graph copies the cooked street package's edges. If the
+    raw way's segments touching this node are absent from the graph, the cook stopped
+    the way before the junction (selection boundary), it is not a builder merge error.
+    """
+    way_id = int(row.get("way", 0))
+    way = raw_ways.get(way_id) if raw_ways else None
+    if not way:
+        return False
+    node_ids = way.get("osm_node_ids") or []
+    coords = way.get("centerline_local_xz_m") or []
+    raw_node = row.get("node")
+    indices = [i for i, nid in enumerate(node_ids) if raw_node is not None and nid == raw_node]
+    if not indices:
+        return False
+    px, pz = node_xz
+    indices.sort(key=lambda i: (coords[i][0] - px) ** 2 + (coords[i][1] - pz) ** 2)
+    if (coords[indices[0]][0] - px) ** 2 + (coords[indices[0]][1] - pz) ** 2 > 4.0:
+        return False
+    i = indices[0]
+    raw_segments = set()
+    for a, b in ((i - 1, i), (i, i + 1)):
+        if 0 <= a < len(coords) and 0 <= b < len(coords):
+            p1 = (round(float(coords[a][0]), 2), round(float(coords[a][1]), 2))
+            p2 = (round(float(coords[b][0]), 2), round(float(coords[b][1]), 2))
+            raw_segments.add(tuple(sorted((p1, p2))))
+    if not raw_segments:
+        return False
+    graph_segments = set()
+    for edge in edges:
+        if int(edge[5]) != way_id:
+            continue
+        p1 = (round(float(nodes[edge[0]][0]), 2), round(float(nodes[edge[0]][1]), 2))
+        p2 = (round(float(nodes[edge[1]][0]), 2), round(float(nodes[edge[1]][1]), 2))
+        graph_segments.add(tuple(sorted((p1, p2))))
+    return not (raw_segments & graph_segments)
+
+
 def _component_report(node_ids: list, index: int, nodes: list, edges: list, streets: list,
                       classes: list[str], out_car: list, in_car: list, core: set[int],
-                      destinations: list, node_grid: dict, raw_ways, raw_hits, ways_in_graph: set[int]):
+                      destinations: list, node_grid: dict, raw_ways, raw_hits, ways_in_graph: set[int],
+                      source_mode: str = ""):
     member_set = set(node_ids)
     out_degree: Counter = Counter()
     in_degree: Counter = Counter()
@@ -551,6 +694,11 @@ def _component_report(node_ids: list, index: int, nodes: list, edges: list, stre
         else:
             context = _terminal_context(nodes[i], raw_ways, ways_in_graph, raw_hits.get(i), incident_ways)
             reason = context["reason"]
+            if reason == "missing_way_connection" and source_mode == "expanded_scene":
+                missing = context.get("missing_graph_ways", [])
+                if missing and all(_missing_way_truncated_by_cook(nodes[i], row, raw_ways, nodes, edges)
+                                   for row in missing):
+                    reason = "selection_boundary"
         row = {
             "node": i,
             "role": role,
@@ -747,9 +895,10 @@ def analyse_connectivity(graph: dict, spawn_xz, raw_ways: dict | None = None) ->
             raw_hits.setdefault(node_idx, [])
             raw_hits[node_idx].extend(hit)
 
+    source_mode = graph.get("source_mode", "")
     components = [
         _component_report(members, idx, nodes, edges, streets, classes, out_car, in_car, core,
-                          destinations, node_grid, raw_ways, raw_hits, ways_in_graph)
+                          destinations, node_grid, raw_ways, raw_hits, ways_in_graph, source_mode)
         for idx, members in enumerate(comps)
     ]
     return {
@@ -959,13 +1108,18 @@ def audit_graph(graph: dict, spawn_xz, raw_ways: dict | None = None, base_net: d
                         "action": "Strip foot flags from freeway edges in the builder."})
     if integrity["duplicate_node_pairs"]:
         defects.append({"category": "duplicate_edge", "count": integrity["duplicate_node_pairs"],
-                        "action": "De-duplicate node pairs in the builder."})
+                        "action": "Two edges of the same OSM way join the same two nodes; de-duplicate them in the builder."})
     if directions["metro_edge_flag_mismatches"]:
         defects.append({"category": "direction_mismatch", "count": directions["metro_edge_flag_mismatches"],
                         "action": "Regenerate the graph from OSM tags (metro edge flags disagree with permitted_directions)."})
     if directions["base_network_permission_mismatches"]:
         defects.append({"category": "base_direction_mismatch", "count": directions["base_network_permission_mismatches"],
-                        "action": "Fix the locked base network forward/backward flags against OSM one-way tags."})
+                        "action": "Fix the locked base network forward/backward flags against OSM one-way tags; "
+                                  "an edge that grants a direction OSM forbids allows wrong-way routing."})
+    if directions["base_network_unverified_edges"]:
+        defects.append({"category": "base_direction_unverified", "count": directions["base_network_unverified_edges"],
+                        "action": "Rebuild the scene base network so every edge maps to the raw OSM way geometry; "
+                                  "an edge whose direction cannot be checked against OSM tags is not trusted."})
     if intersections.get("unrepresented_shared_osm_nodes"):
         defects.append({"category": "unmerged_intersection", "count": intersections["unrepresented_shared_osm_nodes"],
                         "action": "Merge shared OSM intersection nodes in the builder."})
@@ -1001,13 +1155,24 @@ def audit_graph(graph: dict, spawn_xz, raw_ways: dict | None = None, base_net: d
             "title": meta["title"], "action": meta["action"],
         })
     blocked_pairs = [row for row in closures if row.get("ok") and row["single_edge_closure"]["blocked"] > 0]
+    info_index = len(reasons_by_comp)
     if blocked_pairs:
+        info_index += 1
         findings.append({
-            "id": f"GPS-CONN-F{len(reasons_by_comp) + 1:03d}", "severity": "info", "code": "closure_critical_edges",
+            "id": f"GPS-CONN-F{info_index:03d}", "severity": "info", "code": "closure_critical_edges",
             "title": "Routes with single-edge closure failures",
             "pairs": [f"{row['from']}->{row['to']}" for row in blocked_pairs],
             "action": "These edges are single points of failure for the tested routes; a closure on one of them "
                       "leaves no detour. Expected on one-way segments; review only if a two-way detour should exist.",
+        })
+    if integrity["parallel_distinct_way_pairs"]:
+        info_index += 1
+        findings.append({
+            "id": f"GPS-CONN-F{info_index:03d}", "severity": "info", "code": "parallel_distinct_way_edges",
+            "count": integrity["parallel_distinct_way_pairs"],
+            "title": "Parallel edges from different OSM ways",
+            "action": "No action. Divided streets and twin carriageways can join the same two nodes with "
+                      "different OSM way ids; direction and access flags are checked per way.",
         })
 
     return {
@@ -1017,6 +1182,7 @@ def audit_graph(graph: dict, spawn_xz, raw_ways: dict | None = None, base_net: d
         "graph": {
             "schema": graph.get("schema", ""),
             "scene_manifest_sha256": graph.get("scene_manifest_sha256", ""),
+            "source_mode": graph.get("source_mode", ""),
             "generation_hash": graph.get("generation_hash", ""),
             "node_count": len(nodes),
             "edge_count": len(edges),
@@ -1081,7 +1247,14 @@ def build_report(graph_path: Path = DEFAULT_GRAPH, scene_path: Path = DEFAULT_SC
         raw_ways = _load_raw_ways(raw_roads_path)
     else:
         raw_note = "unavailable: " + str(raw_roads_path)
-    metro = json.loads(metro_path.read_text(encoding="utf-8")) if metro_path.exists() else None
+    metro_status = "available" if metro_path.exists() else "unavailable: " + str(metro_path)
+    if graph.get("source_mode") == "expanded_scene":
+        # Expanded scenes carry the complete cooked street network; legacy metro
+        # ways are intentionally not merged into this graph or audited against it.
+        metro = {}
+        metro_status = "skipped: expanded scene network is authoritative"
+    else:
+        metro = json.loads(metro_path.read_text(encoding="utf-8")) if metro_path.exists() else None
     sources = {
         "graph_sha256": _sha256_file(graph_path),
         "scene_manifest_sha256_from_file": manifest_sha,
@@ -1090,7 +1263,7 @@ def build_report(graph_path: Path = DEFAULT_GRAPH, scene_path: Path = DEFAULT_SC
         "raw_roads_sha256": _sha256_file(raw_roads_path),
         "raw_roads_status": raw_note,
         "metro_drive_sha256": _sha256_file(metro_path),
-        "metro_drive_status": "available" if metro is not None else "unavailable: " + str(metro_path),
+        "metro_drive_status": metro_status,
     }
     report = audit_graph(graph, spawn_xz, raw_ways=raw_ways, base_net=base_net, metro=metro,
                          closure_analysis=closure_analysis, source_files=sources)
