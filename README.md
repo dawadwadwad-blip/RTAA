@@ -23,13 +23,15 @@ Published branches:
 
 | Branch | Scope | Notes |
 | --- | --- | --- |
-| `feat/gps-navigation` | GPS routing, map and navigation | Draft PR; 47 checks passed. |
-| `checkpoint/the-pilot-20261230` | The Pilot docs/rename, Free Drive world tools, tests and authoring records | Draft PR stacked on `feat/gps-navigation`; generated assets, meshes, imagery, recordings, caches and credentials excluded. |
-| `feat/expanded-ambient-traffic` | Expanded Church Hill, Shockoe and Downtown traffic and pedestrians | Draft PR stacked on the checkpoint branch; 22 checks passed. |
-| `codex/street-network-completion` | Whole-circle Free Drive street build and terrain join | Draft PR; one pre-existing Python network test still fails. |
+| `feat/gps-navigation` | GPS routing, map and navigation | Draft PR #36; 47 checks passed. |
+| `checkpoint/the-pilot-20261230` | The Pilot docs/rename, Free Drive world tools, tests and authoring records | Draft PR #37 stacked on `feat/gps-navigation`; generated assets, meshes, imagery, recordings, caches and credentials excluded. |
+| `feat/expanded-ambient-traffic` | Expanded Church Hill, Shockoe and Downtown traffic and pedestrians | Draft PR #38 stacked on the checkpoint branch; 22 checks passed. |
+| `codex/street-network-completion` | Whole-circle Free Drive street build and terrain join | Draft PR #39; one pre-existing Python network test still fails. |
 | `codex/rva-gis-east-main-dressing` | Streamed East Main storefronts and props | Updated draft PR #26. |
-| `antigravity/r-tr-02-church-hill-traffic` | Standalone traffic preload path fix | Draft PR; 132 checks passed. |
-| `freebuff/sp03-birdie-mission-12` | Mission 12 Birdie free-drive entry and exit | Draft PR stacked on `freebuff/sp03-birdie-house`. |
+| `codex/provider-neutral-quality-gates` | Quality gates and acceptance contract | Updated draft PR #27; 11 local commits published. |
+| `codex/quality-gate-local-integration` | Quality gate check against the local Church Hill demo | Draft PR; depends on `codex/provider-neutral-quality-gates`. |
+| `antigravity/r-tr-02-church-hill-traffic` | Standalone traffic preload path fix | Draft PR #40; 132 checks passed. |
+| `freebuff/sp03-birdie-mission-12` | Mission 12 Birdie free-drive entry and exit | Draft PR #41 stacked on `freebuff/sp03-birdie-house`. |
 | `perf/render-batching-pilot`, `perf/streaming-chunk-priority`, `perf/texture-atlas-pilot` | Streaming and rendering measurements | Pushed as reference experiments. |
 
 Local-only work and publishing notes:
