@@ -80,6 +80,7 @@ var ambient: AMBIENT
 var traffic: TRAFFIC
 var tour_status: Label
 var input_resume_frame := 0
+var _batch_poll := 0.0
 var on_foot := false
 var river := preload("res://james_open_world.gd").new()
 var daylight: Environment
@@ -140,6 +141,8 @@ func _ready() -> void:
 	add_child(movement_audio)
 	DisplayServer.window_set_title("RVA | The Pilot")
 	survey_stream = get_parent().get_node("GISLayers")
+	# Per-chunk static batching (draw-call pilot); RVA_BATCH=0 forces legacy.
+	survey_stream.set("batch_static_geometry", OS.get_environment("RVA_BATCH") != "0")
 	franklin_bank = get_parent().get_meta("east_franklin_bank", {})
 	if cinematic:
 		survey_stream.cell_ready.connect(preload("res://art_style/cinematic.gd").dress_street)
@@ -245,6 +248,9 @@ func _ready() -> void:
 	add_child(river)
 	campaign.saved.connect(show_save_message.bind("Progress saved"))
 	campaign.save_failed.connect(show_save_message)
+	# Batch cells attached at preview focus, before installs existed.
+	if survey_stream.has_method("batch_resident"):
+		survey_stream.call("batch_resident")
 	await reset_spawn()
 	if initialized:
 		permit.place()
@@ -752,6 +758,11 @@ func sync_cargo() -> void:
 
 
 func _process(delta: float) -> void:
+	if church_hill != null and OS.get_environment("RVA_BATCH") != "0":
+		_batch_poll -= delta
+		if _batch_poll <= 0.0:
+			_batch_poll = 2.0
+			_batch_photo_groups()
 	_step_puffs(delta)
 	if command_wheel != null:
 		command_wheel.step(delta)
@@ -813,6 +824,34 @@ func _process(delta: float) -> void:
 			permit_objective.modulate.a = permit_alpha
 		_refresh_objective_visibility()
 
+
+
+## Church Hill photo chunks are built asynchronously after cell attach and
+## carry their own LOD0/1/2 switching. Batch inside each LOD subtree once
+## the group is complete so LOD visibility and collision stay untouched.
+func _batch_photo_groups() -> void:
+	var active: Dictionary = church_hill.get("active")
+	if active == null:
+		return
+	var batching = preload("res://tools/static_batching.gd")
+	var started := Time.get_ticks_usec()
+	for path: String in active.keys():
+		var group: Node = active[path]
+		if not is_instance_valid(group) or group.has_meta("rva_batched"):
+			continue
+		var finished := true
+		for chunk: Node in group.get_children():
+			for lod_name: String in ["LOD0", "LOD1", "LOD2"]:
+				var lod := chunk.get_node_or_null(lod_name) as Node3D
+				if lod == null:
+					continue
+				var stats: Dictionary = batching.batch_layer(lod, [], 8.0)
+				if not bool(stats.get("complete", true)):
+					finished = false
+				if float(Time.get_ticks_usec() - started) / 1000.0 > 8.0:
+					return
+		if finished:
+			group.set_meta("rva_batched", true)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_G, KEY_B]:

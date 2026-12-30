@@ -229,6 +229,8 @@ def run(args: argparse.Namespace) -> dict:
         env['RVA_STREAM_BENCH_MAIN_METERS'] = str(args.main_meters)
     if args.cold_warm:
         env['RVA_STREAM_BENCH_COLD_WARM'] = '1'
+    if args.batch is not None:
+        env['RVA_STREAM_BENCH_BATCH'] = '1' if args.batch else '0'
     cmd = [str(godot), '--path', str(PROJECT.relative_to(ROOT)), '--script', 'res://' + SCRIPT]
     if args.laptop:
         cmd += ['--', '--laptop']
@@ -278,6 +280,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--laptop', action='store_true', help='Pass --laptop to the game (reduced shadow/3D scale mode)')
     parser.add_argument('--cold-warm', action='store_true',
                         help='Run each scenario twice in-process: cold, then an identical warm repeat')
+    parser.add_argument('--batch', action=argparse.BooleanOptionalAction, default=None,
+                        help='Static geometry batching on/off for A/B runs (default: game default)')
     parser.add_argument('--timeout', type=int, default=900)
     parser.add_argument('--json', action='store_true', help='Print the run.json payload')
     return parser

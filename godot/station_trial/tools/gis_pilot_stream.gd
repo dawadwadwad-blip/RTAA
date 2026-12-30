@@ -18,6 +18,13 @@ extends Node3D
 ##   near `at` (spawn/teleport landings) and leaves the rest to the threaded
 ##   queue. `load_now(at)` keeps the historical attach-everything behavior
 ##   for editor/tool callers that probe `resident_layer()` right away.
+## - With `batch_static_geometry`, each attached cell's static opaque
+##   geometry is merged per material group after cell_ready handlers run
+##   (see tools/static_batching.gd). Draw calls drop; pixels do not change.
+
+const StaticBatching = preload("res://tools/static_batching.gd")
+const BATCH_KINDS: Array[String] = ["facade", "street", "dressing", "streetscape", "corner", "viaducts", "landmark"]
+const BATCH_SUBTREES: Array[String] = ["PhotoReconstruction", "BroadTerrace", "JeffersonAvenue", "JeffersonCrest", "LibbyHill"]
 
 signal cell_ready(path: String, layer: Node3D)
 signal cell_attached(path: String, kind: String, elapsed_us: int)
@@ -34,6 +41,12 @@ signal cell_detached(path: String, kind: String)
 ## Seconds a gradually-culled cell must stay resident before it can be
 ## removed on the hysteresis path (load_now still culls immediately).
 @export var min_resident_seconds := 1.0
+## Merge static opaque geometry per attached cell by material group.
+## Off by default; FreeDrive enables it (RVA_BATCH=0 disables). Runs after
+## cell_ready handlers so their runtime additions/dressing are included.
+## Buildings cells are limited to runtime-added prop subtrees; terrain and
+## the authored building cell are never batched.
+@export var batch_static_geometry := false
 
 @export var cells: Array[Dictionary] = []:
 	set(value):
@@ -124,7 +137,7 @@ func pending_count() -> int:
 ## True while any wanted cell is still pending or queued for a later scan.
 ## Benchmarks and tests poll this instead of guessing settle times.
 func is_streaming() -> bool:
-	if not _pending.is_empty() or not _ready_assets.is_empty():
+	if not _pending.is_empty() or not _ready_assets.is_empty() or not _batch_queue.is_empty():
 		return true
 	var support := _support_paths()
 	for entry: Dictionary in cells:
@@ -338,18 +351,19 @@ func _process(delta: float) -> void:
 		return
 	_timer -= delta
 	var scan_due := _timer <= 0.0
-	if not scan_due and _pending.is_empty() and _ready_assets.is_empty():
+	if not scan_due and _pending.is_empty() and _ready_assets.is_empty() and _batch_queue.is_empty():
 		return
 	# A worker may take many frames. Reuse the dependency set until the
 	# next spatial scan, and check the live position before attaching.
 	if scan_due:
 		_timer = 0.16
-		if _pending.is_empty() and _ready_assets.is_empty() and _settled_at == Vector2(_focus.x, _focus.z):
+		if _pending.is_empty() and _ready_assets.is_empty() and _batch_queue.is_empty() and _settled_at == Vector2(_focus.x, _focus.z):
 			return
 		_support = _support_paths()
 		_prune_ready(_support)
 	var support := _support
 	var added := _attach_ready(support)
+	_drain_batch_queue()
 	if not scan_due:
 		return
 	# Avoid detaching an entire block on a frame that just attached one,
@@ -483,6 +497,8 @@ func _cull(support: Dictionary, max_remove := -1, respect_min_age := false) -> b
 		layer.queue_free()
 		_resident.erase(path)
 		_resident_since.erase(path)
+		_batch_queued.erase(path)
+		_batch_queue.erase(path)
 		_cull_counts[kind] = int(_cull_counts.get(kind, 0)) + 1
 		cell_detached.emit(path, kind)
 		removed += 1
@@ -509,6 +525,52 @@ func _add(path: String, asset: PackedScene, kind := "") -> void:
 		kind = _kind_of.get(path, "")
 	_attach_counts[kind] = int(_attach_counts.get(kind, 0)) + 1
 	cell_ready.emit(path, layer)
+	if batch_static_geometry and layer is Node3D:
+		_enqueue_batch(path)
 	var elapsed := Time.get_ticks_usec() - start
 	_attach_ms_max = maxf(_attach_ms_max, float(elapsed) / 1000.0)
 	cell_attached.emit(path, kind, elapsed)
+
+
+var _batch_queue: Array[String] = []
+var _batch_queued: Dictionary = {}
+
+
+func _enqueue_batch(path: String) -> void:
+	if not _batch_queued.has(path):
+		_batch_queued[path] = true
+		_batch_queue.append(path)
+
+
+func _apply_batching(kind: String, layer: Node3D, deadline_ms := 0.0) -> Dictionary:
+	var stats: Dictionary = {}
+	if BATCH_KINDS.has(kind):
+		stats = StaticBatching.batch_layer(layer, [], deadline_ms)
+	elif kind == "buildings":
+		stats = StaticBatching.batch_layer(layer, BATCH_SUBTREES, deadline_ms)
+	if OS.get_environment("RVA_BATCH_DEBUG") == "1" and not stats.is_empty():
+		print("BATCH kind=", kind, " layer=", layer.name, " stats=", str(stats))
+	return stats
+
+
+## Batch every currently resident layer. Used for cells attached before
+## cell_ready installs were connected (preview focus at scene _ready).
+## Work runs time-sliced from _process, never on the attach tick itself.
+func batch_resident() -> void:
+	if not batch_static_geometry:
+		return
+	for path: String in _resident.keys():
+		_enqueue_batch(path)
+
+
+func _drain_batch_queue() -> void:
+	if _batch_queue.is_empty() or not _pending.is_empty():
+		return
+	var path: String = _batch_queue.pop_front()
+	_batch_queued.erase(path)
+	var layer: Node = _resident.get(path)
+	if not (layer is Node3D):
+		return
+	var stats := _apply_batching(String(_kind_of.get(path, "")), layer, 10.0)
+	if not bool(stats.get("complete", true)):
+		_enqueue_batch(path)

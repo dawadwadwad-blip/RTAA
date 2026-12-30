@@ -135,6 +135,61 @@ risk, out of scope for this pass. Benchmarks above were on the current
 cooked map (scene sha `1b3fcc3b…`); repeating on Freebuff's expanded map
 is pending until that build is assembled and verified in this worktree.
 
+## Rendering batching pilot (Church Hill / Shockoe)
+
+Branch `perf/render-batching-pilot`. Per-chunk static batching
+(`tools/static_batching.gd`, streamer `batch_static_geometry`, FreeDrive
+opt-in via `RVA_BATCH`, default on; `RVA_BATCH=0` restores legacy):
+opaque StandardMaterial3D surfaces merge per chunk by full material
+equality + shadow/visibility/GI settings, vertices baked to layer-local
+space. Runs time-sliced from the streamer's `_process` queue (never on
+the attach tick; vertex caps skip uneconomic layers), and inside each
+PhotoReconstruction LOD subtree via a throttled FreeDrive poll.
+Collision nodes, shell anchors (`buildings` kind excluded except named
+runtime subtrees), terrain and the authored building cell are untouched.
+MultiMesh was not applicable: repeated props ship as unique baked
+ArrayMesh resources per chunk, so there is no shared mesh to instance
+without rebaking.
+
+Profiling (raw cooked cells, surfaces mergeable by full material key):
+facade 1273 surfaces → 130 saved (10%, per-building unique tints);
+street 355 → 80; streetscape 36 → 32; landmark 77 → 37. At runtime the
+big counts are runtime-added subtrees (PhotoReconstruction 408
+instances, BroadTerrace 280, JeffersonAvenue 96 in the two resident
+Church Hill cells), but they already sit behind authored visibility
+ranges (75–170 m) and PhotoReconstruction LOD0/1/2 switching, so most
+are culled at any given pose before draw submission.
+
+Alternating A/B drive60 runs (baseline, batch, baseline, batch;
+thermal variance between runs is large, matched pairs are the signal):
+
+| Run | p95 ms | p99 ms | Worst ms | >33 ms | >100 ms | Draws median |
+|---|---:|---:|---:|---:|---:|---:|
+| baseline 1 | 51.9 | 61.5 | 236 | 285 | 9 | 885 |
+| batch 1 | 24.9 | 49.3 | 731* | 49 | 7 | 904 |
+| baseline 2 | 23.8 | 48.2 | 229 | 42 | 10 | 888 |
+| batch 2 | 25.1 | 41.6 | 181 | 44 | 5 | ~891 |
+
+\* pre-fix unbounded photo-poll spike, since fixed (8 ms poll budget).
+Matched-pose draws (spawn / libby / broad_terrace / shockoe):
+1105→1102, 1253→1247, 1137→1103, 1159→1157. Peak memory +~14 MB at
+startup (merged copies coexist briefly); startup batching continues in
+the background after `session_ready` (~6 s of settle in benchmarks).
+Teleport scenario passes unchanged with batching on.
+
+**Verdict:** the 25% draw-call aim is not reachable with per-chunk
+material batching on this map — facade materials are per-building
+unique and the dense prop counts are already range/LOD culled. What
+would be needed (out of pilot scope, needs a rebake decision): texture
+atlasing per block, or cross-cell neighborhood batching with
+attach/detach rebuilds. No new LOD was introduced; the authored
+visibility ranges and PhotoReconstruction LODs already cover the
+proven-expensive geometry. Screenshots: `outputs/stream-bench/
+capture-baseline2/` vs `capture-batch/` (PSNR ∞ on spawn and
+broad_terrace, 56 dB libby, 47 dB shockoe — differences are sub-visible
+shadow/AA noise in the latter two). Clip:
+`outputs/stream-bench/streaming_batch_drive60.mp4`.
+
 ## Tests
 
 - `godot/station_trial/tools/verify_streaming_priority.gd` (headless,
@@ -144,3 +199,9 @@ is pending until that build is assembled and verified in this worktree.
   and CLI defaults. 4 tests pass.
 - Existing `verify_hill_cache.gd` passes; short `profile_free_drive.gd`
   prefix run passes with the required summary keys.
+- `godot/station_trial/tools/verify_static_batching.gd` (headless,
+  synthetic): material-group merging, transform baking, exclusions
+  (transparent/visibility/singleton/shadow-mode), collision preservation,
+  subtree filtering, time-sliced completion. Matched-pose captures via
+  `tools/capture_dense_pose.gd`; A/B via `benchmark_streaming.py
+  --batch/--no-batch`.
