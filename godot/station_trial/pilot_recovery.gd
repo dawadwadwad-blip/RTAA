@@ -29,8 +29,8 @@ const VEHICLE_LIFT := 0.25
 const VEHICLE_WIDTH := 1.8
 const VEHICLE_HEIGHT := 1.6
 const VEHICLE_LENGTH := 4.0
-## Worst-case centre distance between two vehicle footprints, so a restore
-## cannot overlap traffic in any orientation.
+## Legacy XZ-circle radii for traffic APIs that expose no vehicle list. Free
+## Drive uses oriented, height-aware footprints and keeps these as fallback.
 const VEHICLE_TRAFFIC_RADIUS := 4.6
 const PLAYER_RADIUS := 0.32
 const PLAYER_HEIGHT := 1.75
@@ -59,8 +59,8 @@ const GEOMETRY_DEFECT_REASONS := [
 var support_mask := SUPPORT_MASK_DEFAULT
 var obstacle_mask := OBSTACLE_MASK_DEFAULT
 var void_y := VOID_Y
-## Optional Callable(at: Vector3, radius: float) -> bool. True means traffic
-## occupies the circle around `at`.
+## Optional Callable(at: Vector3, yaw: float, mode: String) -> bool. True means
+## traffic occupies the pose footprint around `at`.
 var traffic_query: Callable
 var log_path := "user://pilot_recovery.jsonl"
 var logging_enabled := true
@@ -163,6 +163,7 @@ func validate_vehicle(space: PhysicsDirectSpaceState3D, at: Vector3, yaw: float,
 	var max_ground := -INF
 	var sum_ground := 0.0
 	var wheels := 0
+	var support_ok := true
 	var ground_rids := {}
 	var minimum_normal := cos(deg_to_rad(SLOPE_LIMIT_DEGREES))
 	for along: float in VEHICLE_WHEEL_ALONG:
@@ -175,6 +176,8 @@ func validate_vehicle(space: PhysicsDirectSpaceState3D, at: Vector3, yaw: float,
 				if not _ground_hit(space, wheel, at.y + 1.3, at.y - 40.0).is_empty():
 					return {"ok": false, "reason": REASON_INVALID_POSITION}
 				return {"ok": false, "reason": REASON_UNAVAILABLE_COLLISION}
+			if not _is_support_surface(hit):
+				support_ok = false
 			if float(hit.normal.y) < minimum_normal:
 				return {"ok": false, "reason": REASON_UNSUPPORTED_SLOPE}
 			var ground := float(hit.position.y)
@@ -187,8 +190,11 @@ func validate_vehicle(space: PhysicsDirectSpaceState3D, at: Vector3, yaw: float,
 			ground_rids[hit.rid] = true
 	if max_ground - min_ground > VEHICLE_AXLE_TOLERANCE:
 		return {"ok": false, "reason": REASON_WHEEL_UNSUPPORTED}
+	if not support_ok:
+		# A roof, dock or other building body is never wheel support.
+		return {"ok": false, "reason": REASON_OBSTRUCTED}
 	var ground_y := sum_ground / float(wheels)
-	if _traffic_blocked(Vector3(at.x, ground_y, at.z), VEHICLE_TRAFFIC_RADIUS):
+	if _traffic_blocked(Vector3(at.x, ground_y, at.z), yaw, "vehicle"):
 		return {"ok": false, "reason": REASON_TRAFFIC}
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _vehicle_shape
@@ -224,7 +230,7 @@ func validate_player(space: PhysicsDirectSpaceState3D, at: Vector3, yaw: float, 
 	var ground_y := float(hit.position.y)
 	if absf(ground_y - at.y) > PLAYER_GROUND_TOLERANCE:
 		return {"ok": false, "reason": REASON_INVALID_POSITION}
-	if _traffic_blocked(Vector3(at.x, ground_y, at.z), PLAYER_TRAFFIC_RADIUS):
+	if _traffic_blocked(Vector3(at.x, ground_y, at.z), yaw, "player"):
 		return {"ok": false, "reason": REASON_TRAFFIC}
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _player_shape
@@ -239,6 +245,31 @@ func validate_player(space: PhysicsDirectSpaceState3D, at: Vector3, yaw: float, 
 		"snapped": Vector3(at.x, ground_y + 0.025, at.z)}
 
 
+## Layer 1 also carries building collision. Only dedicated road/sidewalk
+## layers or named terrain bodies may supply wheel support and be exempt from
+## the vehicle clearance box.
+func _is_support_surface(hit: Dictionary) -> bool:
+	var collider: Variant = hit.get("collider")
+	if not collider is CollisionObject3D:
+		return false
+	var body := collider as CollisionObject3D
+	var layer := body.collision_layer
+	if layer & (2 | 8) != 0 or layer == 16:
+		return true
+	if layer & 1 == 0:
+		return false
+	var node := body as Node
+	if String(node.name) == "TerrainCollision":
+		return true
+	var current: Node = node
+	while current != null:
+		var current_name := String(current.name)
+		if current_name.begins_with("terrain_") or current_name.begins_with("ModeledSiteTerrain"):
+			return true
+		current = current.get_parent()
+	return false
+
+
 func _ground_hit(space: PhysicsDirectSpaceState3D, at: Vector3, top_y: float, bottom_y: float) -> Dictionary:
 	for offset: Vector3 in [Vector3.ZERO] + SEAM_PROBES:
 		var from := Vector3(at.x, top_y, at.z) + offset
@@ -250,10 +281,10 @@ func _ground_hit(space: PhysicsDirectSpaceState3D, at: Vector3, top_y: float, bo
 	return {}
 
 
-func _traffic_blocked(at: Vector3, radius: float) -> bool:
+func _traffic_blocked(at: Vector3, yaw: float, mode: String) -> bool:
 	if not traffic_query.is_valid():
 		return false
-	return bool(traffic_query.call(at, radius))
+	return bool(traffic_query.call(at, yaw, mode))
 
 
 ## Restores the newest validated entry for `mode`. Before each validation the

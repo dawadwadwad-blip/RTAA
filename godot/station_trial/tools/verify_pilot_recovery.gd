@@ -188,6 +188,9 @@ func run() -> void:
 		await physics_frame
 	_check("vehicle_exit_works", exited and driver.on_foot)
 	if exited:
+		_check("player_safe_position_recorded_immediately", recovery.player_history.size() >= 1 and
+			recovery.player_history[recovery.player_history.size() - 1].position.distance_to(
+				driver.walker.global_position) < 0.8, str(recovery.player_history))
 		for _tick in range(24):
 			await physics_frame
 		_check("player_safe_position_recorded", recovery.player_history.size() >= 1,
@@ -291,7 +294,135 @@ func run() -> void:
 	_check("recovery_log_has_both_event_kinds", not events_of("recovery").is_empty() and
 		not events_of("geometry_defect").is_empty(),
 		str(events_of("recovery").size()) + "/" + str(events_of("geometry_defect").size()))
+	await run_traffic_checks(packed)
 	finish()
+
+
+func find_isolated_vehicle(traffic_parent: Node) -> Node3D:
+	var vehicles_value: Variant = traffic_parent.get("vehicles")
+	if not vehicles_value is Array:
+		return null
+	var vehicles: Array = vehicles_value
+	var visible_nodes: Array[Node3D] = []
+	for entry: Variant in vehicles:
+		if not entry is Dictionary:
+			continue
+		var node := (entry as Dictionary).get("node") as Node3D
+		if node != null and is_instance_valid(node) and node.is_visible_in_tree():
+			visible_nodes.append(node)
+	for node: Node3D in visible_nodes:
+		var isolated := true
+		for other: Node3D in visible_nodes:
+			if other == node:
+				continue
+			if Vector2(other.global_position.x - node.global_position.x,
+					other.global_position.z - node.global_position.z).length() < 14.0:
+				isolated = false
+				break
+		if isolated:
+			return node
+	return null
+
+
+## Ambient traffic stays enabled here. The production traffic query is checked
+## directly against a real traffic node, then a full recovery runs with the
+## real traffic list present and frozen for determinism.
+func run_traffic_checks(packed: PackedScene) -> void:
+	OS.set_environment("RVA_TRAFFIC_TRIAL", "1")
+	if world != null:
+		world.queue_free()
+		await process_frame
+		world = null
+	var traffic_campaign := "user://pilot_recovery_traffic_fixture.cfg"
+	remove_file(traffic_campaign)
+	var traffic_world := packed.instantiate() as Node3D
+	var traffic_driver: Node = traffic_world.get_node("FreeDrive")
+	traffic_driver.campaign_path = traffic_campaign
+	root.add_child(traffic_world)
+	await traffic_driver.session_ready
+	var traffic_parent: Node = traffic_driver.traffic
+	_check("traffic_enabled_world", traffic_parent != null)
+	var vehicle_node: Node3D = null
+	if traffic_parent != null:
+		for _tick in range(900):
+			vehicle_node = find_isolated_vehicle(traffic_parent)
+			if vehicle_node != null:
+				break
+			await physics_frame
+	_check("traffic_vehicle_available", vehicle_node != null)
+	if traffic_parent == null or vehicle_node == null:
+		traffic_world.queue_free()
+		await process_frame
+		remove_file(traffic_campaign)
+		return
+	traffic_parent.process_mode = Node.PROCESS_MODE_DISABLED
+	var car_pos := vehicle_node.global_position
+	var basis := vehicle_node.global_transform.basis
+	var along := Vector3(basis.x.x, 0.0, basis.x.z)
+	if along.length_squared() < 0.0001:
+		along = Vector3(basis.z.x, 0.0, basis.z.z)
+	along = along.normalized()
+	var across := Vector3(-along.z, 0.0, along.x)
+	var car_yaw := atan2(along.x, along.z)
+	var blocks := func(at: Vector3, yaw: float, mode: String) -> bool:
+		return bool(traffic_driver.call("_recovery_traffic_blocks", at, yaw, mode))
+	_check("traffic_query_blocks_same_vehicle_pose", blocks.call(car_pos, car_yaw, "vehicle"))
+	_check("traffic_query_blocks_same_player_pose", blocks.call(car_pos, car_yaw, "player"))
+	_check("traffic_query_ignores_bridge_height_vehicle",
+		not blocks.call(car_pos + Vector3.UP * 6.0, car_yaw, "vehicle"))
+	_check("traffic_query_ignores_bridge_height_player",
+		not blocks.call(car_pos + Vector3.UP * 6.0, car_yaw, "player"))
+	_check("traffic_query_allows_adjacent_lane_vehicle",
+		not blocks.call(car_pos + across * 3.2, car_yaw, "vehicle"))
+	_check("traffic_query_allows_adjacent_lane_player",
+		not blocks.call(car_pos + across * 3.2, car_yaw, "player"))
+	_check("traffic_query_blocks_overlapping_lane_vehicle",
+		blocks.call(car_pos + across * 1.5, car_yaw, "vehicle"))
+	_check("traffic_query_blocks_overlapping_lane_player",
+		blocks.call(car_pos + across * 1.5, car_yaw, "player"))
+	_check("traffic_query_blocks_same_lane_ahead_vehicle",
+		blocks.call(car_pos + along * 4.0, car_yaw, "vehicle"))
+	_check("traffic_query_allows_clear_same_lane_ahead_vehicle",
+		not blocks.call(car_pos + along * 5.6, car_yaw, "vehicle"))
+
+	var traffic_recovery: RECOVERY = traffic_driver.recovery_system
+	traffic_recovery.logging_enabled = false
+	traffic_recovery.clear_events()
+	traffic_recovery.clear_history()
+	var space: PhysicsDirectSpaceState3D = traffic_world.get_world_3d().direct_space_state
+	var exclude: Array = [traffic_driver.walker.get_rid(), traffic_driver.body.get_rid()]
+	var spawn: Vector3 = traffic_driver.body.position
+	var yaw := float(traffic_driver.yaw)
+	var candidate := Vector3.INF
+	for z_step: float in [0.0, -2.5, 2.5, -5.0, 5.0]:
+		for x_step: int in range(-15, 16):
+			if candidate.is_finite():
+				break
+			var probe := Vector3(spawn.x + float(x_step) * 2.0, spawn.y, spawn.z + z_step)
+			var probe_check: Dictionary = traffic_recovery.validate_vehicle(space, probe, yaw, exclude)
+			if bool(probe_check.get("ok", false)):
+				candidate = probe_check.snapped
+	_check("traffic_clear_safe_candidate_found", candidate.is_finite(), str(candidate))
+	if not candidate.is_finite():
+		candidate = spawn
+	var recorded: bool = traffic_recovery.record_vehicle(space, candidate, yaw, exclude)
+	_check("traffic_clear_candidate_recorded", recorded and traffic_recovery.vehicle_history.size() == 1,
+		str(traffic_recovery.vehicle_history))
+	traffic_driver.body.position = Vector3(candidate.x, candidate.y + 35.0, candidate.z)
+	var traffic_stuck: bool = await traffic_driver.recover_to_safe(RECOVERY.REASON_STUCK)
+	_check("traffic_enabled_recovery_succeeds", traffic_stuck and
+		traffic_driver.body.position.distance_to(candidate) < 0.8,
+		str(traffic_driver.body.position) + " vs " + str(candidate))
+	_check("traffic_enabled_recovery_logged_restored", not traffic_recovery.events.is_empty() and
+		String(traffic_recovery.events[-1].event) == "recovery" and
+		String(traffic_recovery.events[-1].outcome) == "restored" and
+		traffic_recovery.geometry_defects == 0, str(traffic_recovery.events))
+	_check("traffic_enabled_recovery_pose_clear_of_traffic",
+		not blocks.call(traffic_driver.body.position, float(traffic_driver.yaw), "vehicle"))
+	traffic_parent.process_mode = Node.PROCESS_MODE_INHERIT
+	traffic_world.queue_free()
+	await process_frame
+	remove_file(traffic_campaign)
 
 
 func finish() -> void:

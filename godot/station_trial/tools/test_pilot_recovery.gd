@@ -158,7 +158,8 @@ func build_world() -> void:
 	# Road B: x [22, 32], top y = 0. Its collision layer can be unloaded.
 	road_b = _box(world, "RoadChunkB", Vector3(27.0, -0.5, 0.0), Vector3(10.0, 1.0, 12.0), 2)
 	# Terrain patch on the building/support layer: x [42, 60], top y = 2.
-	_box(world, "Terrain", Vector3(51.0, 1.0, 0.0), Vector3(18.0, 2.0, 16.0), 1)
+	# Real terrain collision bodies are named TerrainCollision in terrain layers.
+	_box(world, "TerrainCollision", Vector3(51.0, 1.0, 0.0), Vector3(18.0, 2.0, 16.0), 1)
 	# Solid building over road A: x [8, 12], y [0, 3], z [-2, 2].
 	_box(world, "Building", Vector3(10.0, 1.5, 0.0), Vector3(4.0, 3.0, 4.0), 1)
 	# Raised dock: top y = 0.9, x [-3, 3], z [4, 8]. Straddling wheels are invalid.
@@ -252,6 +253,7 @@ func test_recording_and_validation() -> void:
 		"vehicle_floating_rejected": [recovery.validate_vehicle(space, Vector3(-10.0, 3.0, 0.0), 0.0), "invalid_position"],
 		"vehicle_gap_no_collision_rejected": [recovery.validate_vehicle(space, Vector3(19.0, 0.04, 0.0), 0.0), "unavailable_collision"],
 		"vehicle_inside_building_rejected": [recovery.validate_vehicle(space, Vector3(10.0, 0.04, 0.0), 0.0), "obstructed"],
+		"vehicle_on_building_roof_rejected": [recovery.validate_vehicle(space, Vector3(10.0, 3.04, 0.0), 0.0), "obstructed"],
 		"vehicle_straddling_dock_rejected": [recovery.validate_vehicle(space, Vector3(0.0, 0.04, 3.5), 0.0), "wheel_unsupported"],
 	}
 	for label: String in checks:
@@ -275,13 +277,23 @@ func test_recording_and_validation() -> void:
 	_check("player_terrain_collision_valid", bool(terrain_player.ok), str(terrain_player))
 
 	# Fake traffic circle around the origin.
-	var car_at_origin := func(at: Vector3, radius: float) -> bool:
-		return Vector2(at.x, at.z).length() < radius
+	var car_at_origin := func(at: Vector3, _yaw: float, _mode: String) -> bool:
+		return Vector2(at.x, at.z).length() < 4.6
 	recovery.traffic_query = car_at_origin
 	_check("vehicle_traffic_rejected",
 		String(recovery.validate_vehicle(space, Vector3(0.0, 0.04, 0.0), 0.0).reason) == "traffic")
 	_check("player_traffic_rejected",
 		String(recovery.validate_player(space, Vector3(0.0, 0.025, 0.0), 0.0).reason) == "traffic")
+	var query_args: Array = []
+	recovery.traffic_query = func(_at: Vector3, query_yaw: float, query_mode: String) -> bool:
+		query_args.append([query_yaw, query_mode])
+		return false
+	recovery.validate_vehicle(space, Vector3(-10.0, 0.04, 0.0), 0.7)
+	recovery.validate_player(space, Vector3(-10.0, 0.025, 0.0), 0.2)
+	_check("traffic_query_receives_yaw_and_mode", query_args.size() == 2 and
+		is_equal_approx(float(query_args[0][0]), 0.7) and String(query_args[0][1]) == "vehicle" and
+		is_equal_approx(float(query_args[1][0]), 0.2) and String(query_args[1][1]) == "player",
+		str(query_args))
 	recovery.traffic_query = Callable()
 
 	# Invalid positions are never recorded.
@@ -290,6 +302,10 @@ func test_recording_and_validation() -> void:
 	harness.vehicle_position = Vector3(19.0, 0.04, 0.0)
 	_check("invalid_vehicle_not_recorded", not harness.observe() and
 		recovery.vehicle_history.size() == vehicle_count)
+	var before_roof := recovery.vehicle_history.size()
+	_check("building_roof_support_not_recorded",
+		not recovery.record_vehicle(space, Vector3(10.0, 3.04, 0.0), 0.0) and
+		recovery.vehicle_history.size() == before_roof)
 	harness.exit_to(Vector3(19.0, 0.025, 0.0), 0.0)
 	var player_count := recovery.player_history.size()
 	_check("invalid_player_not_recorded", not harness.observe() and
@@ -303,8 +319,8 @@ func test_traffic_fallback() -> void:
 	_check("traffic_setup_record_a", harness.observe())
 	harness.vehicle_position = Vector3(-4.0, 0.04, 0.0)
 	_check("traffic_setup_record_b", harness.observe())
-	var car_at_b := func(at: Vector3, radius: float) -> bool:
-		return Vector2(at.x + 4.0, at.z).length() < radius
+	var car_at_b := func(at: Vector3, _yaw: float, _mode: String) -> bool:
+		return Vector2(at.x + 4.0, at.z).length() < 4.6
 	recovery.traffic_query = car_at_b
 	harness.vehicle_position = Vector3(19.0, 0.04, 0.0)
 	var result: Dictionary = await harness.recover(RECOVERY.REASON_MANUAL)

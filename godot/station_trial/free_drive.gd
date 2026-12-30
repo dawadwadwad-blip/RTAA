@@ -44,6 +44,13 @@ const CHECKPOINTS := preload("res://pilot_checkpoints.gd")
 const RECOVERY := preload("res://pilot_recovery.gd")
 const TOUR := preload("res://pilot_tour.gd")
 const RECOVERY_POLL_SECONDS := 0.15
+## Ambient traffic collider footprint is 1.75 x 4.1 m. Recovery adds a 0.35 m
+## margin and ignores traffic outside a 2.6 m vertical band so bridge traffic
+## or an adjacent lane does not block a legitimately clear pose.
+const TRAFFIC_HALF_LENGTH := 2.10
+const TRAFFIC_HALF_WIDTH := 0.95
+const TRAFFIC_RECOVERY_MARGIN := 0.35
+const TRAFFIC_HEIGHT_BAND := 2.6
 const TRAFFIC := preload("res://ambient_traffic.gd")
 const AMBIENT := preload("res://ambient_pedestrians.gd")
 const FACADES := preload("res://facade_runtime.gd")
@@ -466,7 +473,7 @@ func reset_spawn() -> void:
 		await restore_pedestrian()
 	initialized = true
 	recovery_poll = 0.0
-	_record_safe_position()
+	_record_current_pose()
 	update_hud()
 
 
@@ -773,9 +780,8 @@ func restore_pedestrian() -> void:
 	walker.step_out(at, walk_yaw)
 	sync_cargo()
 	update_walk_camera()
-	if initialized:
-		recovery_poll = 0.0
-		_record_safe_position()
+	recovery_poll = 0.0
+	_record_player_immediately()
 
 
 func _recovery_space() -> PhysicsDirectSpaceState3D:
@@ -785,12 +791,75 @@ func _recovery_space() -> PhysicsDirectSpaceState3D:
 	return world.direct_space_state if world != null else null
 
 
-func _recovery_traffic_blocks(at: Vector3, radius: float) -> bool:
+func _recovery_traffic_blocks(at: Vector3, yaw: float, mode: String) -> bool:
 	if traffic == null or not is_instance_valid(traffic):
 		return false
-	if not traffic.has_method("is_crossing_clear"):
+	var vehicles_value: Variant = traffic.get("vehicles")
+	if not vehicles_value is Array:
+		# Older traffic nodes expose only the XZ circle query.
+		if traffic.has_method("is_crossing_clear"):
+			var legacy_radius: float = RECOVERY.PLAYER_TRAFFIC_RADIUS if mode == "player" else RECOVERY.VEHICLE_TRAFFIC_RADIUS
+			return not bool(traffic.call("is_crossing_clear", at, legacy_radius))
 		return false
-	return not bool(traffic.call("is_crossing_clear", at, radius))
+	var traffic_vehicles: Array = vehicles_value
+	var truck_fwd := Vector2(sin(yaw), cos(yaw))
+	var truck_right := Vector2(-truck_fwd.y, truck_fwd.x)
+	var player_radius: float = RECOVERY.PLAYER_RADIUS + TRAFFIC_RECOVERY_MARGIN
+	var traffic_half_length := TRAFFIC_HALF_LENGTH + TRAFFIC_RECOVERY_MARGIN
+	var traffic_half_width := TRAFFIC_HALF_WIDTH + TRAFFIC_RECOVERY_MARGIN
+	var truck_half_length: float = RECOVERY.VEHICLE_LENGTH * 0.5
+	var truck_half_width: float = RECOVERY.VEHICLE_WIDTH * 0.5
+	for entry: Variant in traffic_vehicles:
+		if not entry is Dictionary:
+			continue
+		var node := (entry as Dictionary).get("node") as Node3D
+		if node == null or not is_instance_valid(node) or not node.is_visible_in_tree():
+			continue
+		var pos := node.global_position
+		if not pos.is_finite() or absf(pos.y - at.y) > TRAFFIC_HEIGHT_BAND:
+			continue
+		var offset := Vector2(at.x - pos.x, at.z - pos.z)
+		if offset.length_squared() > 81.0:
+			continue
+		var basis := node.global_transform.basis
+		var along := Vector2(basis.x.x, basis.x.z)
+		if along.length_squared() < 0.0001:
+			along = Vector2(basis.z.x, basis.z.z)
+		if along.length_squared() < 0.0001:
+			if offset.length() < traffic_half_length + truck_half_length:
+				return true
+			continue
+		along = along.normalized()
+		var across := Vector2(-along.y, along.x)
+		var local_along := offset.dot(along)
+		var local_across := offset.dot(across)
+		if mode == "player":
+			var closest_along := clampf(local_along, -traffic_half_length, traffic_half_length)
+			var closest_across := clampf(local_across, -traffic_half_width, traffic_half_width)
+			var d_along := local_along - closest_along
+			var d_across := local_across - closest_across
+			if d_along * d_along + d_across * d_across < player_radius * player_radius:
+				return true
+			continue
+		# Separating-axis test between the target truck box and this traffic box.
+		var along_projection := truck_half_length * absf(truck_fwd.dot(along)) \
+			+ truck_half_width * absf(truck_right.dot(along))
+		if absf(local_along) > traffic_half_length + along_projection:
+			continue
+		var across_projection := truck_half_length * absf(truck_fwd.dot(across)) \
+			+ truck_half_width * absf(truck_right.dot(across))
+		if absf(local_across) > traffic_half_width + across_projection:
+			continue
+		if absf(offset.dot(truck_fwd)) > truck_half_length \
+				+ traffic_half_length * absf(along.dot(truck_fwd)) \
+				+ traffic_half_width * absf(across.dot(truck_fwd)):
+			continue
+		if absf(offset.dot(truck_right)) > truck_half_width \
+				+ traffic_half_length * absf(along.dot(truck_right)) \
+				+ traffic_half_width * absf(across.dot(truck_right)):
+			continue
+		return true
+	return false
 
 
 func _observe_recovery(delta: float) -> void:
@@ -804,19 +873,43 @@ func _observe_recovery(delta: float) -> void:
 func _record_safe_position() -> bool:
 	if not initialized or recovery_busy or recovery_system == null or walker == null or body == null:
 		return false
-	var space := _recovery_space()
-	if space == null:
-		return false
-	var exclude: Array = [walker.get_rid(), body.get_rid()]
 	if on_foot:
 		if river != null and river.afloat:
 			return false
 		if not walker.is_on_floor() or walker._climbing or walker._rolling:
 			return false
-		return recovery_system.record_player(space, walker.global_position, walk_yaw, exclude)
+		return _record_player_immediately()
 	if not body.position.is_finite():
 		return false
+	var space := _recovery_space()
+	if space == null:
+		return false
+	var exclude: Array = [walker.get_rid(), body.get_rid()]
 	return recovery_system.record_vehicle(space, body.position, yaw, exclude)
+
+
+## Records a validated on-foot pose right after step_out, before the walker
+## reports is_on_floor(). This seeds recovery at session start and on exit.
+func _record_player_immediately() -> bool:
+	if not on_foot or recovery_busy or recovery_system == null or walker == null:
+		return false
+	if river != null and river.afloat:
+		return false
+	var space := _recovery_space()
+	if space == null:
+		return false
+	var exclude: Array = [walker.get_rid(), body.get_rid()]
+	var recorded: bool = recovery_system.record_player(space, walker.global_position, walk_yaw, exclude)
+	if recorded:
+		recovery_poll = 0.0
+	return recorded
+
+
+func _record_current_pose() -> void:
+	if on_foot:
+		_record_player_immediately()
+	else:
+		_record_safe_position()
 
 
 func _auto_recover(reason: String) -> void:
@@ -1051,6 +1144,7 @@ func interact_with_truck() -> bool:
 		walker.step_out(door, yaw)
 		recovery_poll = 0.0
 		update_walk_camera()
+		_record_player_immediately()
 		return true
 	show_interaction("Move beside a clear truck door." if on_foot else "Both truck exits are blocked.")
 	return false
