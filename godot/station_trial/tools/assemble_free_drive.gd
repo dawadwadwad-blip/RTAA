@@ -34,6 +34,11 @@ func assemble() -> void:
 		fail("Unsupported offline road package.")
 		return
 	var package: Dictionary = parsed
+	# JSON numbers parse as floats; large OSM way ids lose digits when Godot
+	# serializes those floats again.  Store them as integers so the saved scene
+	# keeps the exact way id from the edge id.
+	for edge_entry: Dictionary in package.get("network", {}).get("edges", []):
+		edge_entry["way"] = int(edge_entry.get("way", 0))
 	var destination := OS.get_environment("RVA_FREE_DRIVE_OUTPUT")
 	if destination.is_empty():
 		destination = OUTPUT
@@ -49,6 +54,12 @@ func assemble() -> void:
 	world.set_meta("offline_only", true)
 	world.set_meta("free_drive_checks", package.checks)
 	world.set_meta("free_drive_probes", package.probes)
+	# Every OSM way the cooked network touches; runtime metro overlays skip these
+	# so one street never has two road meshes at different heights.
+	var cooked_ways := {}
+	for edge: Dictionary in package.network.get("edges", []):
+		cooked_ways[int(edge.way)] = true
+	world.set_meta("cooked_street_ways", cooked_ways.keys())
 	world.set_meta("neighborhood_coverage", package.get("neighborhood_coverage", {}))
 	var stream: Node = world.get_node("GISLayers")
 	# Older GIS stream scripts use their built-in attach budget and radius.
@@ -70,11 +81,13 @@ func assemble() -> void:
 		revision += FileAccess.get_sha256(approach.intersection.scene)
 		revision += FileAccess.get_sha256(approach.frontage_dressing)
 	var generation := "res://assets/rva_gis/pilot/free_drive_" + revision.sha256_text().left(16)
+	world.set_meta("free_drive_generation", generation.get_file())
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(generation)) != OK:
 		world.free()
 		fail("Cannot create the free-drive layer directory.")
 		return
-	var points := Surfaces.vertices(package)
+	# Large packages keep their street cells in shards; small ones stay in one file.
+	var points: PackedVector3Array = Surfaces.vertices(package) if package.has("vertices") else PackedVector3Array()
 	var materials := Surfaces.materials(package.palette)
 	materials.merge({"corridor_road": ASPHALT, "corridor_setts": SETTS,
 		"corridor_crossing": PAVERS, "corridor_brick_walk": PAVERS, "corridor_walk": CONCRETE,
@@ -104,28 +117,46 @@ func assemble() -> void:
 		if not add_site_terrain(stream, generation, approach):
 			world.free()
 			return
+	var extension: Dictionary = package.get("neighborhood_extension", {})
+	if not extension.is_empty():
+		var ext_extent: Array = extension.extent_en
+		terrain = Rect2(ext_extent[0], -ext_extent[3], ext_extent[2]-ext_extent[0], ext_extent[3]-ext_extent[1])
+		world.set_meta("gis_extent_xz", terrain)
+		world.set_meta("neighborhood_extension", {"manifest_sha256": extension.manifest_sha256,
+			"seam_blend_m": extension.seam_blend_m, "tiles": extension.tiles.size(),
+			"existing_extent_en": extension.existing_extent_en})
+		if not add_neighborhood_terrain(stream, generation, extension):
+			world.free()
+			return
 	var count := 0
-	for id: String in package.parts:
-		var layer := Surfaces.layer(id, package.parts[id], points, materials, terrain, true)
-		if layer.is_empty():
-			world.free()
-			fail("Invalid free-drive mesh " + id)
-			return
-		var path := generation.path_join(id + ".scn")
-		layer.root.name = id
-		if not save_scene(layer.root, path):
-			world.free()
-			return
-		var dependencies := PackedStringArray()
-		for entry: Dictionary in stream.cells:
-			if entry.kind == "terrain" and entry.bounds.intersects(layer.bounds, true):
-				dependencies.append(entry.path)
-		if dependencies.is_empty():
-			world.free()
-			fail("Free-drive roads have no supporting terrain.")
-			return
-		stream.cells.append({"path": path, "bounds": layer.bounds, "kind": "street", "terrain_dependencies": dependencies})
-		count += 1
+	if package.has("part_shards"):
+		var shard_dir: String = input.get_base_dir().path_join(str(package.get("part_shards_dir", "streets_parts")))
+		for shard_name: String in package.part_shards:
+			var shard_file := FileAccess.open(shard_dir.path_join(shard_name), FileAccess.READ)
+			if shard_file == null:
+				world.free()
+				fail("Missing cooked street shard " + shard_name)
+				return
+			var shard_parsed: Variant = JSON.parse_string(shard_file.get_as_text())
+			shard_file.close()
+			if not shard_parsed is Dictionary or not shard_parsed.get("parts") is Dictionary:
+				world.free()
+				fail("Invalid cooked street shard " + shard_name)
+				return
+			var shard: Dictionary = shard_parsed
+			var shard_points := Surfaces.vertices(shard)
+			for id: String in shard.parts:
+				if not add_street_layer(world, stream, generation, id, shard.parts[id], shard_points, materials, terrain):
+					return
+				count += 1
+			shard_parsed = null
+			shard = {}
+			shard_points = PackedVector3Array()
+	else:
+		for id: String in package.parts:
+			if not add_street_layer(world, stream, generation, id, package.parts[id], points, materials, terrain):
+				return
+			count += 1
 	var corner: Dictionary = package.get("franklin_corner", {})
 	if not corner.is_empty():
 		if corner.has("crossing_drive"):
@@ -236,13 +267,31 @@ func assemble() -> void:
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary), ProjectSettings.globalize_path(destination)) != OK:
 		fail("Cannot publish the Free Drive scene.")
 		return
-	var gps_script := ProjectSettings.globalize_path("res://../../tools/build_gps_graph.py").simplify_path()
-	if FileAccess.file_exists(gps_script):
-		var py_out := []
-		OS.execute("python", [gps_script], py_out, true)
 	print("PASS: Built offline Free Drive with ", count, " street layers, ", facade_count,
 		" styled façade layers and ", total_layers, " total layers. ", destination)
 	quit()
+
+
+func add_street_layer(world: Node3D, stream: Node, generation: String, id: String, parts: Dictionary, points: PackedVector3Array, materials: Dictionary, terrain: Rect2) -> bool:
+	var layer := Surfaces.layer(id, parts, points, materials, terrain, true)
+	if layer.is_empty():
+		world.free()
+		fail("Invalid free-drive mesh " + id)
+		return false
+	var path := generation.path_join(id + ".scn")
+	layer.root.name = id
+	if not save_scene(layer.root, path):
+		return false
+	var dependencies := PackedStringArray()
+	for entry: Dictionary in stream.cells:
+		if entry.kind == "terrain" and entry.bounds.intersects(layer.bounds, true):
+			dependencies.append(entry.path)
+	if dependencies.is_empty():
+		world.free()
+		fail("Free-drive roads have no supporting terrain.")
+		return false
+	stream.cells.append({"path": path, "bounds": layer.bounds, "kind": "street", "terrain_dependencies": dependencies})
+	return true
 
 
 func use_reviewed_storefront(stream: Node, generation: String, source: String) -> bool:
@@ -324,6 +373,76 @@ func add_site_terrain(stream: Node, generation: String, approach: Dictionary) ->
 			return false
 		stream.cells.append({"path": path, "bounds": Rect2(start,span), "kind": "terrain"})
 	return true
+
+
+func add_neighborhood_terrain(stream: Node, generation: String, extension: Dictionary) -> bool:
+	var aerial: Dictionary = extension.aerial
+	var image := Image.load_from_file(aerial.file)
+	if image == null or image.is_empty():
+		fail("Missing the expanded neighbourhood aerial image.")
+		return false
+	var aerial_origin := Vector2(aerial.xz[0], aerial.xz[1])
+	var meters_per_pixel := Vector2(aerial.span[0], aerial.span[1]) / Vector2(image.get_size())
+	var added := 0
+	for index in extension.tiles.size():
+		var tile: Dictionary = extension.tiles[index]
+		var rows: Array = tile.heights
+		var columns: int = rows[0].size()
+		var start := Vector2(tile.xz[0], tile.xz[1])
+		var spacing := Vector2(tile.spacing[0], tile.spacing[1])
+		var span := Vector2(columns-1, rows.size()-1)*spacing
+		var top_left := Vector2i(((start-aerial_origin)/meters_per_pixel).floor())-Vector2i(2,2)
+		var bottom_right := Vector2i(((start+span-aerial_origin)/meters_per_pixel).ceil())+Vector2i(2,2)
+		var crop := Rect2i(top_left,bottom_right-top_left).intersection(Rect2i(Vector2i.ZERO,image.get_size()))
+		var verts := PackedVector3Array()
+		var indices := PackedInt32Array()
+		var uv := PackedVector2Array()
+		for row in rows.size():
+			for col in columns:
+				var offset := Vector2(col,row)*spacing
+				verts.append(Vector3(offset.x,rows[row][col],offset.y))
+				uv.append(((start+offset-aerial_origin)/meters_per_pixel-Vector2(crop.position))/Vector2(crop.size))
+				if row < rows.size()-1 and col < columns-1:
+					var at := row*columns+col
+					indices.append_array([at,at+1,at+columns+1,at,at+columns+1,at+columns])
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for vertex in verts.size():
+			surface.set_uv(uv[vertex])
+			surface.add_vertex(verts[vertex])
+		for vertex in indices:
+			surface.add_index(vertex)
+		surface.generate_normals()
+		var mesh := surface.commit()
+		var material := StandardMaterial3D.new()
+		var pixels := image.get_region(crop)
+		pixels.generate_mipmaps()
+		material.albedo_texture = ImageTexture.create_from_image(pixels)
+		material.roughness = .96
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		mesh.surface_set_material(0,material)
+		var part := Node3D.new()
+		part.name = "NeighborhoodTerrain_%d" % index
+		part.position = Vector3(start.x,0,start.y)
+		var ground := MeshInstance3D.new()
+		ground.name = "Ground"
+		ground.mesh = mesh
+		part.add_child(ground)
+		var body := StaticBody3D.new()
+		body.name = "TerrainCollision"
+		part.add_child(body)
+		var shape := CollisionShape3D.new()
+		shape.shape = mesh.create_trimesh_shape()
+		body.add_child(shape)
+		for node: Node in part.find_children("*","",true,false):
+			node.owner = part
+		var path := generation.path_join("neighborhood_terrain_%d.scn" % index)
+		if not save_scene(part,path):
+			return false
+		stream.cells.append({"path": path, "bounds": Rect2(start,span), "kind": "terrain"})
+		added += 1
+	print("Neighborhood terrain tiles: ", added)
+	return added == extension.tiles.size()
 
 
 func add_modeled_intersection(stream: Node, generation: String, site: Dictionary) -> bool:

@@ -75,6 +75,7 @@ var _tier_near_count := 0
 var _tier_mid_count := 0
 var _tier_far_count := 0
 var _active_slot_budget := 999
+var traffic_generation_verified := false
 
 # Compatibility aliases mirroring the lead northbound/southbound vehicles
 var START := Vector3(-166.667709350586, 23.6655197143555, -151.065612792969)
@@ -155,6 +156,18 @@ func _load_config() -> void:
 	for raw_route in config.get("routes", []):
 		if raw_route is Dictionary:
 			routes.append(raw_route)
+
+	traffic_generation_verified = false
+	var config_generation := str(config.get("source_scene_generation", ""))
+	var config_manifest := str(config.get("source_scene_manifest_sha256", ""))
+	var host := get_parent()
+	var scene_root: Node = host.get_parent() if host != null else null
+	if scene_root != null and scene_root.has_meta("free_drive_generation"):
+		var scene_generation := str(scene_root.get_meta("free_drive_generation", ""))
+		var scene_manifest := str(scene_root.get_meta("source_manifest_sha256", ""))
+		traffic_generation_verified = not scene_generation.is_empty() and config_generation == scene_generation and config_manifest == scene_manifest
+		if not traffic_generation_verified:
+			push_warning("Expanded traffic config generation does not match the active scene.")
 
 
 func set_density(new_density: float) -> void:

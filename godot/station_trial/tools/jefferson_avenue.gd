@@ -71,11 +71,24 @@ static func _fit_shops(layer: Node3D) -> void:
 		push_warning("Jefferson Avenue building mesh not found")
 		return
 	var copy := ArrayMesh.new()
-	for s in mesh_node.mesh.get_surface_count():
-		var arrays := mesh_node.mesh.surface_get_arrays(s)
+	var source_copy := mesh_node.mesh
+	for s in source_copy.get_surface_count():
+		var arrays := source_copy.surface_get_arrays(s)
 		_lower(arrays[Mesh.ARRAY_VERTEX],mesh_node.global_transform,roofs)
 		copy.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-		copy.surface_set_material(s,mesh_node.mesh.surface_get_material(s))
+		copy.surface_set_material(s,source_copy.surface_get_material(s))
+	var source_surfaces: Variant = source_copy.get("_surfaces")
+	var generated: Variant = copy.get("_surfaces")
+	if source_surfaces is Array and generated is Array:
+		var src: Array = source_surfaces
+		var gen: Array = generated
+		for s in mini(src.size(), gen.size()):
+			var entry: Dictionary = src[s]
+			var table: Array = entry.get("lods", [])
+			if not table.is_empty():
+				var target: Dictionary = gen[s]
+				target["lods"] = table
+		copy.set("_surfaces", gen)
 	mesh_node.mesh = copy
 	for node in mesh_node.find_children("*","CollisionShape3D",true,false):
 		if node.shape is ConcavePolygonShape3D:

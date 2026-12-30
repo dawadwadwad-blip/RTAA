@@ -201,6 +201,17 @@ static func bake(targets: Array) -> Dictionary:
 		if local.is_empty():
 			continue
 		var layer := (load(entry.path) as PackedScene).instantiate() as Node3D
+		# Runtime building tools edit these cells before the facade shells apply.
+		# Mirror those edits so the baked replacement mesh matches the live cell.
+		match entry.path.get_file():
+			"buildings_rva_shockoe_bottom_em001_np000.scn":
+				var entry_script := load("res://tools/north21_entry.gd")
+				if entry_script != null:
+					entry_script.call("attach", entry.path, layer)
+			"buildings_rva_church_hill_ep000_np000.scn":
+				var avenue_script := load("res://tools/jefferson_avenue.gd")
+				if avenue_script != null:
+					avenue_script.call("_fit_shops", layer)
 		for node: MeshInstance3D in layer.find_children("*","MeshInstance3D",true,false):
 			var signs := str(node.name).ends_with("_signs")
 			var owns_collision := not node.find_children("*","CollisionShape3D",true,false).is_empty()

@@ -114,7 +114,17 @@ func loaded_paths() -> Array:
 
 func resident_layer(path: String) -> Node3D:
 	var layer: Variant = _resident.get(path)
-	return layer if layer is Node3D else null
+	if layer is Node3D:
+		return layer
+	# Baked facades and photo manifests may still name a cell from an older
+	# generation folder. Match it to the resident cell with the same file name.
+	var file := path.get_file()
+	for resident_path: String in _resident:
+		if resident_path.get_file() == file:
+			var match_layer: Variant = _resident[resident_path]
+			if match_layer is Node3D:
+				return match_layer
+	return null
 
 
 func pending_count() -> int:

@@ -1,0 +1,167 @@
+{
+  "adapter": "Intel(R) Arc(TM) 140V GPU (16GB)",
+  "base_commit": "91e0fa2",
+  "checks": [
+    {
+      "detail": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+      "name": "scene_loads",
+      "passed": true
+    },
+    {
+      "detail": "FreeDrive",
+      "name": "driver_found",
+      "passed": true
+    },
+    {
+      "detail": "generation=free_drive_43432375149e9e72 expected=free_drive_43432375149e9e72 manifest=825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d scene_sha256=5241ff8f3bd0a642e1de8090d61d1c63c513bd165ccfd685ace60e2df79c242f",
+      "name": "active_map_generation",
+      "passed": true
+    },
+    {
+      "detail": "ready=true locked=false signal=true wait_frames=4 timeout_frames=1200 timed_out=false",
+      "name": "deferred_initialization_ready",
+      "passed": true
+    },
+    {
+      "detail": "load_now_critical=true metrics=true",
+      "name": "streaming_priority_integrated",
+      "passed": true
+    },
+    {
+      "detail": "extent=8286x7246m area=60.0km2 edges=19324 nodes=17631 neighborhood_tiles=970",
+      "name": "expanded_map_geometry_loaded",
+      "passed": true
+    },
+    {
+      "detail": "graph_generation=free_drive_43432375149e9e72 scene_generation=free_drive_43432375149e9e72 graph_hash=8eea8412a9ce8523dd6c89b27208e725faa22f4d020b11c31df5f404d0d70067 navigator_verified=true",
+      "name": "gps_generation_matches_scene",
+      "passed": true
+    },
+    {
+      "detail": "config_generation=free_drive_43432375149e9e72 config_hash=8eea8412a9ce8523dd6c89b27208e725faa22f4d020b11c31df5f404d0d70067 graph_hash=8eea8412a9ce8523dd6c89b27208e725faa22f4d020b11c31df5f404d0d70067",
+      "name": "traffic_config_matches_generation",
+      "passed": true
+    },
+    {
+      "detail": "routes=16 inters=29 slots=34 density=1.0 runtime_generation_verified=true",
+      "name": "expanded_traffic_integrated",
+      "passed": true
+    },
+    {
+      "detail": "present=true tracks=2 crosswalks=4",
+      "name": "ambient_pedestrians_present",
+      "passed": true
+    },
+    {
+      "detail": "visible=4 visible_after=4 moved=2 active_snapshot=4 total_respawns=0",
+      "name": "traffic_operates_in_scene",
+      "passed": true
+    },
+    {
+      "detail": "walkers=2 crossers=4 tracked=6 moved=4",
+      "name": "pedestrians_operate_in_scene",
+      "passed": true
+    },
+    {
+      "detail": "ch_to_sb=644.0m sb_to_dt=1233.6m total=1877.6m points=73 min_shockoe=0.0m",
+      "name": "cross_district_route_planned",
+      "passed": true
+    },
+    {
+      "detail": "dist_m=1877.6/1877.6 hits=8498 misses=0 support=100.0%",
+      "name": "realistic_drive_ground_support",
+      "passed": true
+    },
+    {
+      "detail": "completed_m=1877.6 total_m=1877.6 frames=8498 speed=13.4m/s",
+      "name": "cross_district_drive_completed",
+      "passed": true
+    },
+    {
+      "detail": "p50=16.69 p95=36.31 p99=43.22 max=192.00 >100=1 >250=0",
+      "name": "realistic_drive_frame_times",
+      "passed": true
+    },
+    {
+      "detail": "walk_ok=true reenter_ok=true",
+      "name": "exit_walk_reenter_vehicle",
+      "passed": true
+    },
+    {
+      "detail": "ch_to_sb=644.0m sb_to_dt=1233.6m total=1877.6m points=73 min_shockoe=0.0m",
+      "name": "gps_multi_district_routing",
+      "passed": true
+    },
+    {
+      "detail": "shockoe_bottom:337ms(y=16.3), church_hill:211ms(y=24.8)",
+      "name": "teleport_collision_first_landing",
+      "passed": true
+    },
+    {
+      "detail": "idlewood_west:road=63.2/support=63.2, south_randolph_sw:road=59.8/support=59.8, monteiro_north:road=38.8/support=38.8, juniper_north:road=41.7/support=41.7, sheppard_far_north:road=44.8/support=44.8, south_4th:road=43.9/support=43.9, church_hill_east:road=52.3/support=52.3, shockoe_deep:road=14.2/support=14.2",
+      "name": "expanded_boundary_samples_supported",
+      "passed": true
+    }
+  ],
+  "deferred_init_frames": 4,
+  "deferred_init_signal": true,
+  "drive_distance_m": 1877.6,
+  "drive_frames": 8498,
+  "drive_route": {
+    "ch_to_sb_m": 644.0,
+    "completed_m": 1877.6,
+    "frames": 8498,
+    "from": "church_hill",
+    "points": 73,
+    "sb_to_dt_m": 1233.6,
+    "to": "downtown",
+    "total_m": 1877.6,
+    "via": "shockoe_bottom"
+  },
+  "failed": 0,
+  "frames_over_100ms": 1,
+  "frames_over_250ms": 0,
+  "generated_at": "2026-12-30T13:33:35",
+  "gps_generation_hash": "8eea8412a9ce8523dd6c89b27208e725faa22f4d020b11c31df5f404d0d70067",
+  "ground_support_pct": 100.0,
+  "map_area_km2": 60.0,
+  "map_extent_xz": [
+    -5921.80615234375,
+    -5336.609375,
+    8286.0,
+    7246.0
+  ],
+  "max_ms": 192.0,
+  "mem_delta_mb": 10.3,
+  "mem_end_mb": 796.6,
+  "mem_peak_mb": 850.0,
+  "mem_start_mb": 839.6,
+  "neighborhood_tiles": 970,
+  "network_edges": 19324,
+  "network_nodes": 17631,
+  "p50_ms": 16.69,
+  "p95_ms": 36.31,
+  "p99_ms": 43.22,
+  "passed": 20,
+  "pedestrians_operational": {
+    "crossers": 4,
+    "moved": 4,
+    "tracked": 6,
+    "walkers": 2
+  },
+  "rc_branch": "rc/the-pilot-20261230",
+  "resolution": "1280x720",
+  "scene_generation": "free_drive_43432375149e9e72",
+  "scene_manifest_sha256": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
+  "scene_path": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "scene_sha256": "5241ff8f3bd0a642e1de8090d61d1c63c513bd165ccfd685ace60e2df79c242f",
+  "total": 20,
+  "traffic_operational": {
+    "moved_vehicles": 2,
+    "runtime_generation_verified": true,
+    "total_respawns": 0,
+    "total_vehicles": 34,
+    "visible_after": 4
+  },
+  "traffic_source_generation_hash": "8eea8412a9ce8523dd6c89b27208e725faa22f4d020b11c31df5f404d0d70067"
+}

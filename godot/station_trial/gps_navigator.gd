@@ -100,15 +100,21 @@ var minimap: GpsMinimap
 
 func setup(parent_driver: Node, hud_canvas: Control) -> void:
 	driver = parent_driver
-	if not router.load_default_graph():
-		if driver != null and driver.get("network") is Dictionary and not driver.network.is_empty():
-			router.load_from_dictionary(driver.network)
 	var expected_sha := ""
+	var expected_generation := ""
 	if driver != null and driver.get_parent() != null:
 		expected_sha = str(driver.get_parent().get_meta("source_manifest_sha256", ""))
-	generation_verified = router.verify_generation(expected_sha)
-	if not generation_verified and router.loaded:
-		push_warning("GPS graph generation_hash / manifest mismatch with current scene.")
+		expected_generation = str(driver.get_parent().get_meta("free_drive_generation", ""))
+	var compact_loaded := router.load_default_graph()
+	generation_verified = compact_loaded and not expected_generation.is_empty() and router.verify_generation(expected_sha, expected_generation)
+	if compact_loaded and not generation_verified:
+		# A stale or unverifiable graph may route over roads that are no longer cooked.
+		# Reject it and use the road network stored inside the current scene instead.
+		push_warning("GPS graph is stale or unverifiable for the current scene; rejecting it and using the scene road network.")
+		router = GPS_ROUTER.new()
+		compact_loaded = false
+	if not compact_loaded and driver != null and driver.get("network") is Dictionary and not driver.network.is_empty():
+		router.load_from_dictionary(driver.network)
 	if hud_canvas != null:
 		_build_hud(hud_canvas)
 

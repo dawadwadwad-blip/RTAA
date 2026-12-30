@@ -51,6 +51,13 @@ func _run_all() -> void:
 	var cfg_path := "res://data/richmond_expanded_traffic.json"
 	_assert("expanded_config_exists", FileAccess.file_exists(cfg_path), cfg_path)
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(cfg_path))
+	_assert("config_generation_matches_graph",
+		not str(cfg.get("source_generation_hash", "")).is_empty()
+		and str(cfg.get("source_generation_hash", "")) == str(router.generation_hash)
+		and str(cfg.get("source_scene_manifest_sha256", "")) == str(router.scene_manifest_sha256)
+		and not str(cfg.get("source_scene_generation", "")).is_empty()
+		and str(cfg.get("source_scene_generation", "")) == str(router.scene_generation),
+		"config=%s graph=%s" % [str(cfg.get("source_scene_generation", "")), str(router.scene_generation)])
 	var districts_seen := {}
 	var oneway_routes: Array[String] = []
 	var turning_routes: Array[String] = []

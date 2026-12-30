@@ -15,6 +15,10 @@ func _init() -> void:
 		push_error("Failed to load rva_gps_graph.json")
 		quit(1)
 		return
+	if router.generation_hash.is_empty() or router.scene_manifest_sha256.is_empty() or router.scene_generation.is_empty():
+		push_error("GPS graph lacks scene generation metadata; rebuild it against the active scene.")
+		quit(1)
+		return
 
 	var base_cfg: Dictionary = {}
 	if FileAccess.file_exists(BASE_CHURCH_HILL_CONFIG):
@@ -70,7 +74,7 @@ func _init() -> void:
 			"district": "church_hill_shockoe",
 			"direction": "westbound",
 			"from": Vector2(-74.95, -263.63),  # N 21st x E Broad
-			"to": Vector2(-630.0, -708.0),     # Broad St / I-95 edge (Downtown)
+			"to": Vector2(-711.12, -783.91),     # Broad St / I-95 edge (Downtown)
 			"vehicles": 3,
 			"initial_delays_s": [0.5, 14.0, 28.0],
 			"right_lane": true,
@@ -79,7 +83,7 @@ func _init() -> void:
 			"id": "ch_sb_broad_eb",
 			"district": "church_hill_shockoe",
 			"direction": "eastbound",
-			"from": Vector2(-630.0, -708.0),
+			"from": Vector2(-711.12, -783.91),
 			"to": Vector2(-74.95, -263.63),
 			"vehicles": 3,
 			"initial_delays_s": [3.0, 17.0, 31.0],
@@ -106,12 +110,12 @@ func _init() -> void:
 			"initial_delays_s": [5.0, 19.0],
 			"right_lane": true,
 		},
-		# Downtown: East Broad St west corridor
+		# Downtown: East Broad St blocks (validated ~300 m local pair so cars complete/recycle)
 		{
 			"id": "dt_broad_wb",
 			"district": "downtown",
 			"direction": "westbound",
-			"from": Vector2(-630.0, -708.0),
+			"from": Vector2(-1000.41, -1143.41),
 			"to": Vector2(-1054.0, -1058.0),   # Downtown · East Broad St
 			"vehicles": 2,
 			"initial_delays_s": [2.0, 18.0],
@@ -122,7 +126,7 @@ func _init() -> void:
 			"district": "downtown",
 			"direction": "eastbound",
 			"from": Vector2(-1054.0, -1058.0),
-			"to": Vector2(-630.0, -708.0),
+			"to": Vector2(-1000.41, -1143.41),
 			"vehicles": 2,
 			"initial_delays_s": [6.0, 22.0],
 			"right_lane": true,
@@ -277,6 +281,9 @@ func _init() -> void:
 		"schema": "rva-neighborhood-traffic/2",
 		"corridor_id": "richmond_expanded_ch_sb_dt",
 		"source": "assets/rva_gis/pilot/rva_gps_graph.json",
+		"source_generation_hash": router.generation_hash,
+		"source_scene_manifest_sha256": router.scene_manifest_sha256,
+		"source_scene_generation": router.scene_generation,
 		"center_xz": [-420.0, -320.0],
 		"spawn_radius_m": 260.0,
 		"despawn_radius_m": 320.0,
@@ -304,7 +311,7 @@ func _init() -> void:
 		return
 	f.store_string(JSON.stringify(out_cfg, "  "))
 	f.close()
-	print("WROTE %s routes=%d intersections=%d" % [OUTPUT_PATH, routes.size(), intersections.size()])
+	print("WROTE %s routes=%d intersections=%d generation=%s hash=%s" % [OUTPUT_PATH, routes.size(), intersections.size(), router.scene_generation, router.generation_hash.left(16)])
 	quit(0)
 
 
@@ -352,6 +359,8 @@ func _find_oneway_corridors(router) -> Array:
 	var targets := [
 		["sb_cary_oneway", "shockoe_bottom", "East Cary Street", Vector2(-780.0, -350.0), Vector2(-280.0, 120.0)],
 		["dt_slip_oneway", "downtown", "Shockoe Slip", Vector2(-1380.0, -450.0), Vector2(-780.0, 220.0)],
+		["dt_canal_oneway", "downtown", "East Canal Street", Vector2(-2150.0, -1160.0), Vector2(-1170.0, -380.0)],
+		["dt_9th_oneway", "downtown", "South 9th Street", Vector2(-1660.0, -790.0), Vector2(-1280.0, -360.0)],
 	]
 	for t in targets:
 		var rid: String = t[0]

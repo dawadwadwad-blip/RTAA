@@ -147,10 +147,19 @@ func _run() -> void:
 	var max_phys := 0
 	var max_rays := 0
 
+	var downtown_dwell_s := 40.0
+	var downtown_dwell_point := Vector2(-1000.41, -1143.41) # end of the dt_broad_eb block
 	for f in range(frames):
 		# Occasionally dwell briefly in each district so routes finish naturally while player is nearby
 		var cycle_t := fposmod(float(f) * DT, 95.0)
 		var spd := 2.0 if cycle_t > 80.0 else player_speed
+		# Hold a short downtown dwell at the end of the validated Broad St blocks so
+		# downtown routes can complete and recycle while the player stays nearby.
+		if downtown_dwell_s > 0.0:
+			var probe := _sample_tour(tour, player_dist + spd * DT)
+			if probe.pos.distance_to(downtown_dwell_point) <= 10.0:
+				downtown_dwell_s -= DT
+				spd = 0.5
 		player_dist += spd * DT
 		var pose := _sample_tour(tour, player_dist)
 		var p2: Vector2 = pose.pos
@@ -222,10 +231,17 @@ func _run() -> void:
 							already_near_ghost_overlaps += 1
 
 	# Tally per-district completions and respawns
+	var route_stats := {}
 	for v: Dictionary in traffic.vehicles:
 		var dl := String(v.district)
 		var c := int(v.completions)
 		var r := int(v.respawns)
+		var rid := String(v.route_id)
+		var acc: Array = route_stats.get(rid, [0, 0, 0])
+		acc[0] = int(acc[0]) + c
+		acc[1] = int(acc[1]) + r
+		acc[2] = int(acc[2]) + int(v.spawn_count)
+		route_stats[rid] = acc
 		if dl.begins_with("church_hill") or dl == "shockoe_church_hill":
 			completions_by_district["church_hill"] += c
 			respawns_by_district["church_hill"] += r
@@ -241,7 +257,7 @@ func _run() -> void:
 	_check(
 		"all_three_districts_complete_and_recycle",
 		completions_by_district["church_hill"] > 0 and completions_by_district["shockoe_bottom"] > 0 and completions_by_district["downtown"] > 0 and traffic.total_respawns > 0,
-		"completions=%s respawns=%s total_respawns=%d" % [JSON.stringify(completions_by_district), JSON.stringify(respawns_by_district), traffic.total_respawns]
+		"completions=%s respawns=%s total_respawns=%d routes=%s" % [JSON.stringify(completions_by_district), JSON.stringify(respawns_by_district), traffic.total_respawns, JSON.stringify(route_stats)]
 	)
 	_check("no_non_finite_vehicle_positions", non_finite_positions == 0, "non_finite=%d" % non_finite_positions)
 	_check("no_visible_teleport_jumps", max_visible_step_jump < 2.0, "max_step_jump_m=%.3f" % max_visible_step_jump)

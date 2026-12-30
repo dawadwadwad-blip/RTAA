@@ -35,9 +35,16 @@ func _ready() -> void:
 	_st_yellow = _new_st()
 	_st_white = _new_st()
 
+	# Ways already built by the streamed street cook must not be built twice:
+	# two road meshes at slightly different heights make lips and bumps.
+	var cooked := {}
+	var owner_node := get_parent()
+	if owner_node != null and owner_node.has_meta("cooked_street_ways"):
+		for way_id in owner_node.get_meta("cooked_street_ways"):
+			cooked[int(way_id)] = true
 	for w in NETWORK.ways:
 		_index_street(w)
-		if NETWORK.by_id.has(int(w.id)):
+		if NETWORK.by_id.has(int(w.id)) or cooked.has(int(w.id)):
 			continue
 		_build_way(w)
 

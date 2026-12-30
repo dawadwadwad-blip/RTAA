@@ -3,6 +3,7 @@ extends Node3D
 ## Free Drive uses continuous freeway decks and retains the original Bellwood rail trestle.
 const NETWORK := preload("res://tools/metro_network.gd")
 var _road_cells := {}
+var _protect_cells := {}
 
 const ROUTE := "../../data/i95_corridor_extended_route.json"
 
@@ -1174,6 +1175,25 @@ func _replace_preview(path: String, layer: Node3D) -> void:
 # The two-metre terrain survey includes the Broad St bridge as solid earth,
 # and a steep bank across the northbound merge. Refit only the terrain strip
 # under these decks. The original baked terrain and other scenes stay intact.
+## Ground-level street segments whose terrain must not be cut by the freeway fit.
+## Each segment is [a: Vector2(x,z), b: Vector2(x,z), radius_m].
+func index_ground_protection(segments: Array) -> void:
+	for segment in segments:
+		var a: Vector2 = segment[0]
+		var b: Vector2 = segment[1]
+		var reach := float(segment[2])
+		var x0 := floori((minf(a.x,b.x)-reach)/32.0)
+		var x1 := floori((maxf(a.x,b.x)+reach)/32.0)
+		var z0 := floori((minf(a.y,b.y)-reach)/32.0)
+		var z1 := floori((maxf(a.y,b.y)+reach)/32.0)
+		for x in range(x0,x1+1):
+			for z in range(z0,z1+1):
+				var key := Vector2i(x,z)
+				if not _protect_cells.has(key):
+					_protect_cells[key] = []
+				_protect_cells[key].append(segment)
+
+
 func _fit_freeway_cut(layer: Node3D) -> void:
 	var ground := layer.get_node_or_null("Ground") as MeshInstance3D
 	var body := layer.get_node_or_null("TerrainCollision") as StaticBody3D
@@ -1190,8 +1210,19 @@ func _fit_freeway_cut(layer: Node3D) -> void:
 		var broad := Rect2(-683,-757,48,46).has_point(at)
 		if not broad and not Rect2(-730,-552,68,82).has_point(at):
 			continue
-		var ceiling := p.y
 		var key := Vector2i(floori(p.x/32),floori(p.z/32))
+		var on_street := false
+		for segment in _protect_cells.get(key,[]):
+			var sa: Vector2 = segment[0]
+			var sb: Vector2 = segment[1]
+			var sab := sb-sa
+			var st := clampf((at-sa).dot(sab)/maxf(.00001,sab.length_squared()),0,1)
+			if at.distance_to(sa+sab*st) <= float(segment[2]):
+				on_street = true
+				break
+		if on_street:
+			continue
+		var ceiling := p.y
 		for segment in _road_cells.get(key,[]):
 			if segment[0] not in [572934557,1539455043,1539455044,601107603,601103323,601107599,175298408,45088311]:
 				continue

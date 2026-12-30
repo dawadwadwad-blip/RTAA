@@ -99,7 +99,14 @@ func set_mode(value: int, announce := false) -> void:
 		label.modulate.a = 1.0
 
 func _apply_shell(path: String, layer: Node) -> void:
-	for entry: Dictionary in shell_meshes.get(path,[]):
+	var entries: Array = shell_meshes.get(path,[])
+	if entries.is_empty():
+		var file := path.get_file()
+		for key: String in shell_meshes:
+			if key.get_file() == file:
+				entries = shell_meshes[key]
+				break
+	for entry: Dictionary in entries:
 		var node := layer.get_node_or_null(NodePath(entry.node)) as MeshInstance3D
 		if node == null:
 			push_error("Missing baked visual shell anchor "+entry.node)
@@ -116,6 +123,12 @@ func _apply_shell(path: String, layer: Node) -> void:
 			node.remove_meta("prior_visual_mesh")
 	if site != null and path in site_shells:
 		site.hide_source_shell(layer)
+	elif site != null:
+		var file := path.get_file()
+		for shell_path: String in site_shells:
+			if shell_path.get_file() == file:
+				site.hide_source_shell(layer)
+				break
 
 
 func set_focus(at: Vector3) -> void:

@@ -4,6 +4,7 @@ extends "res://station_trial.gd"
 
 @export var network: Dictionary = {}
 signal session_ready
+signal deferred_ready_changed(ready: bool)
 
 var laptop_mode := false
 var cinematic := OS.get_cmdline_user_args().has("--cinematic")
@@ -69,6 +70,7 @@ var location_label: Label
 var campaign_path: String = CAMPAIGN.SAVE_PATH
 var session_mode := false
 var session_locked := false
+var deferred_ready := false
 var movement_audio := preload("res://movement_audio.gd").new()
 var save_notice: Label
 var save_notice_until := 0
@@ -139,6 +141,8 @@ var games: Games
 
 
 func _ready() -> void:
+	session_locked = true
+	deferred_ready = false
 	add_child(movement_audio)
 	DisplayServer.window_set_title("RVA | The Pilot")
 	survey_stream = get_parent().get_node("GISLayers")
@@ -287,6 +291,8 @@ func _ready() -> void:
 	if not campaign.error.is_empty():
 		show_save_message(campaign.error)
 	await prewarm_compatibility_shaders()
+	deferred_ready = true
+	deferred_ready_changed.emit(true)
 	session_locked = false
 	if OS.is_debug_build():
 		add_child(preload("res://dev_teleport.gd").new())

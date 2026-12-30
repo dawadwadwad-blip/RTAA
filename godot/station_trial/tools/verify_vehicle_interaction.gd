@@ -17,8 +17,12 @@ func verify() -> void:
 	world = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(world)
 	driver = world.get_node("FreeDrive")
+	var ready_frames := 0
+	while ready_frames < 1200 and not bool(driver.get("deferred_ready")):
+		await process_frame
+		ready_frames += 1
 	await ticks(10)
-	if not require(driver.initialized and world.get_meta("offline_only", false), "Free Drive failed to initialize"):
+	if not require(bool(driver.get("deferred_ready")) and driver.initialized and world.get_meta("offline_only", false), "Free Drive failed to initialize"):
 		return
 	var spawn: Vector3 = driver.body.position
 	var truck_id: int = driver.body.get_instance_id()
@@ -33,19 +37,22 @@ func verify() -> void:
 	Input.action_press("gas")
 	await ticks(90)
 	await tap(INTERACT)
-	if not require(not driver.on_foot and driver.status.text.contains("Stop the truck"),
-			"A moving truck allowed exit or failed to explain the restriction"):
+	if not require(not driver.on_foot and driver.interaction_hint.text.contains("Stop the truck"),
+			"A moving truck allowed exit or failed to explain the restriction (on_foot=%s speed=%.2f hint=%s)" % [str(driver.on_foot), driver.speed, driver.interaction_hint.text]):
 		return
 	await ticks(37)
 	Input.action_release("gas")
 	Input.action_press("brake")
-	await ticks(45)
+	var brake_ticks := 0
+	while brake_ticks < 120 and absf(driver.speed) >= 0.1:
+		await physics_frame
+		brake_ticks += 1
 	Input.action_release("brake")
 	await ticks(46)
 	var parked: Vector3 = driver.body.position
 	var junction_distance := Vector2(parked.x - junction.x, parked.z - junction.z).length()
 	if not require(junction_distance < 18.0 and parked.distance_to(approach) > 10.0 and absf(driver.speed) < 0.1,
-			"Input-driven park missed the Franklin junction: %s (%s m away)" % [parked, junction_distance]):
+			"Input-driven park missed the Franklin junction: %s (%s m away, moved %.1f m, speed %.2f m/s)" % [parked, junction_distance, parked.distance_to(approach), driver.speed]):
 		return
 	report.parked_within_m = snappedf(junction_distance, 0.01)
 	await picture("01-parked")
@@ -58,7 +65,7 @@ func verify() -> void:
 	var right := obstruction(passenger_door)
 	await ticks(3)
 	await tap(INTERACT)
-	if not require(not driver.on_foot and driver.status.text.contains("Both truck exits are blocked"),
+	if not require(not driver.on_foot and driver.interaction_hint.text.contains("Both truck exits are blocked"),
 			"The player exited with both doors obstructed"):
 		return
 	await picture("02-doors-blocked")
@@ -87,7 +94,7 @@ func verify() -> void:
 	report.walk_displacement_m = snappedf(walked, 0.01)
 	report.truck_stayed_parked = true
 	await tap(INTERACT)
-	if not require(driver.on_foot and driver.status.text.contains("Move beside"), "Remote entry was allowed"):
+	if not require(driver.on_foot and driver.interaction_hint.text.contains("Move beside"), "Remote entry was allowed"):
 		return
 	report.rejected_remote_entry = true
 
