@@ -1,0 +1,123 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "princess_anne_corner",
+  "description": "Jefferson Park corner house from Princess Anne and Mosby",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.92,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 60,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Anne",
+      "label": "Anne",
+      "position": [
+        54.8,
+        46.1,
+        -481.2
+      ],
+      "target": [
+        57.5,
+        50.2,
+        -497
+      ],
+      "fov": 53,
+      "light_from": [
+        -0.48,
+        0.79,
+        0.39
+      ],
+      "sun_energy": 0.84
+    },
+    {
+      "name": "Mosby",
+      "label": "Mosby",
+      "position": [
+        32.5,
+        46.8,
+        -508
+      ],
+      "target": [
+        53,
+        50.2,
+        -509
+      ],
+      "fov": 45,
+      "light_from": [
+        -0.48,
+        0.79,
+        0.39
+      ],
+      "sun_energy": 0.84
+    },
+    {
+      "name": "Bend",
+      "label": "Bend",
+      "position": [
+        42.8,
+        46.6,
+        -488
+      ],
+      "target": [
+        55.4,
+        50.1,
+        -501
+      ],
+      "fov": 53,
+      "light_from": [
+        -0.48,
+        0.79,
+        0.39
+      ],
+      "sun_energy": 0.84
+    },
+    {
+      "name": "Steps",
+      "label": "Steps",
+      "position": [
+        61,
+        46,
+        -487
+      ],
+      "target": [
+        58.8,
+        47.7,
+        -496
+      ],
+      "fov": 40,
+      "light_from": [
+        -0.48,
+        0.79,
+        0.39
+      ],
+      "sun_energy": 0.84
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "schema": "rva-ai-queue/1",
+  "queue": "completed",
+  "updated_at": "2026-12-28T02:13:47Z",
+  "work_orders": [
+    {
+      "id": "road-network-regression-tests",
+      "title": "Add regression tests for road network validation edge cases",
+      "priority": 100,
+      "status": "completed",
+      "objective": "Create tests/test_road_network_regressions.py with additional unittest regression cases for the existing tools/road_network_validate.py. Focus on: (1) malformed lane/edge links (for example edges with missing/unknown endpoint node references or malformed node links), (2) disconnected road networks or disconnected intersections, and (3) invalid intersection node references. Build small synthetic fixture JSON files inside the tests with tempfile so existing fixtures are untouched. Do not modify the validator or existing tests; characterize the validator's current deterministic behavior (structured report failures where supported, or explicit non-zero exit/exception rejection for malformed input) and ensure every new test passes against the unmodified tool. Do not modify production gameplay, road geometry, cooked assets, existing test expectations, or generated files outside the owned test file.",
+      "depends_on": [],
+      "owned_files": [
+        "tests/test_road_network_regressions.py"
+      ],
+      "forbidden_files": [
+        "tools/**",
+        "tests/test_road_network_validate.py",
+        "tests/fixtures/**",
+        "godot/**",
+        "data/**",
+        "outputs/**",
+        ".ai/**"
+      ],
+      "context_files": [
+        "AGENTS.md",
+        "docs/Road_Network_Validation.md",
+        "tools/road_network_validate.py",
+        "tests/test_road_network_validate.py"
+      ],
+      "materialize": [
+        "tools/road_network_validate.py",
+        "tests/test_road_network_validate.py",
+        "tests/fixtures/road_network/clean_city.json",
+        "tests/fixtures/road_network/broken_city.json"
+      ],
+      "isolation": "workspace",
+      "timeout_seconds": 1800,
+      "verify": [
+        {
+          "name": "road-network-regression-suite",
+          "command": [
+            "{python}",
+            "-m",
+            "unittest",
+            "tests.test_road_network_validate",
+            "tests.test_road_network_regressions",
+            "-v"
+          ],
+          "timeout_seconds": 180
+        }
+      ],
+      "completed_at": "2026-12-27T23:39:18Z",
+      "model": "google/gemini-3.5-flash-lite",
+      "model_source": "gemini-free",
+      "repair_attempts": 0,
+      "worker_runs": 1,
+      "session_id": "ses_ea470dce055b4991b56d0de4",
+      "workspace": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain",
+      "changes": [
+        "tests/test_road_network_regressions.py"
+      ],
+      "promoted_files": [],
+      "verification": [
+        {
+          "name": "road-network-regression-suite",
+          "command": [
+            "C:\\Users\\dan-w\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+            "-m",
+            "unittest",
+            "tests.test_road_network_validate",
+            "tests.test_road_network_regressions",
+            "-v"
+          ],
+          "returncode": 0,
+          "passed": true,
+          "duration_s": 5.907,
+          "log_path": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\runs\\20261227T233532Z-7b65b594\\main-verify-verify-1-road-network-regression-suite.log",
+          "timed_out": false
+        }
+      ],
+      "run_id": "20261227T233532Z-7b65b594",
+      "tokens": 129909,
+      "verified_in_sandbox": true,
+      "sandbox_root": "C:\\Users\\dan-w\\AppData\\Local\\Temp\\opencode\\rva-real-assignment4",
+      "note": "Real free-model assignment completed by dispatcher in isolated sandbox; deterministic verification rerun in main workspace."
+    },
+    {
+      "id": "street-n21-stops",
+      "priority": 95,
+      "title": "Map the two park-to-frontage walks",
+      "status": "completed",
+      "objective": "Create tools/street_n21_stops.py using Python standard library only. Run from repo root with no arguments. Write reports/street_review/n21_stops.json (direct JSON object keyed as specified, no wrapper) and reports/street_review/n21_stops.svg (standalone, readable labels, viewBox, title, units and legend, at least three text elements, no scripts or external resources). Parse the PASS JSON line. For each stop draw park, exit and frontage in XZ with direct links, vertical rise and nominal truck clearance. Key by zero-based stop index as a string. Return exit_to_front_m (horizontal direct distance), rise_m (frontage Y minus exit Y), and nominal_m. Distinguish straight-line measurement from traversable path. Highlight the tighter nominal clearance. Use only supplied inputs. Retain full precision in JSON. Treat archived data as offline evidence, never proof of live playability. No external requests, inferred architecture or edits to source data. Inspect large JSON via short Python summaries. Run your builder before verification. Report the most actionable finding and its source ID in under 100 words.",
+      "depends_on": [],
+      "owned_files": [
+        "tools/street_n21_stops.py",
+        "reports/street_review/n21_stops.json",
+        "reports/street_review/n21_stops.svg"
+      ],
+      "forbidden_files": [
+        "godot/**",
+        "data/**",
+        "outputs/**",
+        "tests/**",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "context_files": [
+        "outputs/n21/verify_north21_mobility.txt"
+      ],
+      "materialize": [
+        "outputs/n21/verify_north21_mobility.txt",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "isolation": "worktree",
+      "timeout_seconds": 1200,
+      "verify": [
+        {
+          "name": "street-review-n21_stops",
+          "command": [
+            "{python}",
+            "-B",
+            "tools/verify_world_batch.py",
+            "n21_stops"
+          ],
+          "timeout_seconds": 100
+        }
+      ],
+      "lane": "local",
+      "completed_at": "2026-12-28T01:31:34Z",
+      "model": "lmstudio/ornith-1.5-9b",
+      "repair_attempts": 0,
+      "worker_runs": 1,
+      "session_id": "ses_5517380eccaf4d9c8022d979",
+      "workspace": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-n21-stops",
+      "changes": [
+        "reports/street_review/n21_stops.json",
+        "reports/street_review/n21_stops.svg",
+        "tools/street_n21_stops.py"
+      ],
+      "promoted_files": [
+        "reports/street_review/n21_stops.json",
+        "reports/street_review/n21_stops.svg",
+        "tools/street_n21_stops.py"
+      ],
+      "verification": [
+        {
+          "name": "generate-reports",
+          "command": [
+            "C:\\Users\\dan-w\\AppData\\Local\\Python\\pythoncore-3.13-64\\python.exe",
+            "-B",
+            "tools/street_n21_stops.py"
+          ],
+          "returncode": 0,
+          "passed": true,
+          "duration_s": 0.081,
+          "log_path": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\runs\\20261228T013125Z-db5ea5fd\\street-n21-stops\\verify-r0-run1-verify-1-generate-reports.log",
+          "timed_out": false
+        },
+        {
+          "name": "street-review-n21_stops",
+          "command": [
+            "C:\\Users\\dan-w\\AppData\\Local\\Python\\pythoncore-3.13-64\\python.exe",
+            "-B",
+            "tools/verify_world_batch.py",
+            "n21_stops"
+          ],
+          "returncode": 0,
+          "passed": true,
+          "duration_s": 0.229,
+          "log_path": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\runs\\20261228T013125Z-db5ea5fd\\street-n21-stops\\verify-r0-run1-verify-2-street-review-n21_stops.log",
+          "timed_out": false
+        }
+      ],
+      "run_id": "20261228T013125Z-db5ea5fd",
+      "tokens": 444
+    }
+  ]
+}

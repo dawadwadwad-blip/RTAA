@@ -1,0 +1,234 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "jefferson_avenue",
+  "description": "Eastward from Marshall to North 25th",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.92,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 60,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Marshall",
+      "label": "Marshall",
+      "position": [
+        39,
+        37.8,
+        -358.262
+      ],
+      "target": [
+        78,
+        40,
+        -338.262
+      ],
+      "fov": 47
+    },
+    {
+      "name": "First",
+      "label": "First",
+      "position": [
+        94,
+        38.199999999999996,
+        -361.452
+      ],
+      "target": [
+        116,
+        40.4,
+        -347.452
+      ],
+      "fov": 47
+    },
+    {
+      "name": "Circle",
+      "label": "Circle",
+      "position": [
+        133,
+        39.0,
+        -363.714
+      ],
+      "target": [
+        157,
+        41.2,
+        -348.714
+      ],
+      "fov": 47
+    },
+    {
+      "name": "Shops",
+      "label": "Shops",
+      "position": [
+        179,
+        40.0,
+        -366.382
+      ],
+      "target": [
+        192,
+        42.2,
+        -383.382
+      ],
+      "fov": 47
+    },
+    {
+      "name": "Row",
+      "label": "Row",
+      "position": [
+        207,
+        40.699999999999996,
+        -368.006
+      ],
+      "target": [
+        230,
+        42.9,
+        -385.006
+      ],
+      "fov": 47
+    },
+    {
+      "name": "Double",
+      "label": "Double",
+      "position": [
+        245,
+        41.599999999999994,
+        -370.21
+      ],
+      "target": [
+        260,
+        43.8,
+        -385.21
+      ],
+      "fov": 47
+    },
+    {
+      "name": "TwentyThird",
+      "label": "TwentyThird",
+      "position": [
+        285,
+        42.199999999999996,
+        -372.53
+      ],
+      "target": [
+        316,
+        44.4,
+        -387.53
+      ],
+      "fov": 47
+    },
+    {
+      "name": "Wedge",
+      "label": "Wedge",
+      "position": [
+        315,
+        42.3,
+        -374.27
+      ],
+      "target": [
+        335,
+        44.5,
+        -359.27
+      ],
+      "fov": 47
+    },
+    {
+      "name": "Pizza",
+      "label": "Pizza",
+      "position": [
+        379,
+        42.8,
+        -377.982
+      ],
+      "target": [
+        400,
+        45,
+        -392.982
+      ],
+      "fov": 47
+    },
+    {
+      "name": "TwentyFourth",
+      "label": "TwentyFourth",
+      "position": [
+        419,
+        43.199999999999996,
+        -380.302
+      ],
+      "target": [
+        439,
+        45.4,
+        -394.302
+      ],
+      "fov": 47
+    },
+    {
+      "name": "South",
+      "label": "South",
+      "position": [
+        429,
+        43.4,
+        -380.882
+      ],
+      "target": [
+        450,
+        45.6,
+        -365.882
+      ],
+      "fov": 47
+    },
+    {
+      "name": "End",
+      "label": "End",
+      "position": [
+        462,
+        43.5,
+        -382.796
+      ],
+      "target": [
+        485,
+        45.7,
+        -395.796
+      ],
+      "fov": 47
+    },
+    {
+      "name": "Roundabout",
+      "label": "Roundabout",
+      "position": [
+        515,
+        43.8,
+        -385.87
+      ],
+      "target": [
+        537,
+        46,
+        -402.87
+      ],
+      "fov": 47
+    }
+  ]
+}

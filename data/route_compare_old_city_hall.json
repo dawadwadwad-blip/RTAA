@@ -1,0 +1,103 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "old_city_hall",
+  "description": "North 10th and Broad, portrait study",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1920,
+    1080
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.68,
+    0.82,
+    0.21
+  ],
+  "sun_energy": 0.58,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 8,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Tenth",
+      "label": "Tenth",
+      "position": [
+        -986.5,
+        50.8,
+        -1002.5
+      ],
+      "target": [
+        -986,
+        57,
+        -965
+      ],
+      "fov": 68,
+      "shift": 0.285
+    },
+    {
+      "name": "Broad",
+      "label": "Broad",
+      "position": [
+        -964,
+        51,
+        -979
+      ],
+      "target": [
+        -980,
+        65,
+        -961
+      ],
+      "fov": 76,
+      "shift": 0.06
+    },
+    {
+      "name": "Detail",
+      "label": "Detail",
+      "position": [
+        -986.5,
+        50.8,
+        -1002.5
+      ],
+      "target": [
+        -983,
+        84,
+        -965
+      ],
+      "fov": 35,
+      "shift": 0
+    },
+    {
+      "name": "Clock",
+      "label": "Clock",
+      "position": [
+        -986.5,
+        50.8,
+        -1002.5
+      ],
+      "target": [
+        -980,
+        70,
+        -964
+      ],
+      "fov": 69,
+      "shift": 0
+    }
+  ]
+}

@@ -1,0 +1,6857 @@
+{
+  "schema": "rva-facade-visual-observations/1",
+  "walls": {
+    "osm/way/207771807/ring/0/edge/3": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "warehouse",
+      "layout_coverage": "partial",
+      "image_ids": [
+        "365955846303403",
+        "724075693686812"
+      ],
+      "attribution": "Mapillary / yo_scottie_oh / 2024-07-23; echostorm / 2024-11-11",
+      "canopy": {
+        "left": 0.04,
+        "right": 0.82,
+        "height_fraction": 0.55,
+        "depth_m": 2.2
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "pattern": "industrial_grid",
+          "bounds_fraction": {
+            "left": 0.13,
+            "bottom": 0.22,
+            "width": 0.15,
+            "height": 0.21
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.43,
+            "bottom": 0.06,
+            "width": 0.18,
+            "height": 0.32
+          }
+        },
+        {
+          "kind": "window",
+          "pattern": "industrial_grid",
+          "bounds_fraction": {
+            "left": 0.87,
+            "bottom": 0.25,
+            "width": 0.08,
+            "height": 0.18
+          }
+        }
+      ],
+      "review_flags": [
+        "Two oblique views show the dark loading canopy, dark entry and pale masonry return. Cars, shrubs and shade hide parts of the loading platform. The canopy depth and clear bay positions are estimates. Hidden openings are left unspecified."
+      ]
+    },
+    "osm/way/207771785/ring/0/edge/3": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "brick_lofts",
+      "layout_coverage": "partial",
+      "wall_surface": "blue_painted_brick",
+      "finish_hex": "#659aa7",
+      "image_ids": [],
+      "reference_urls": [
+        "https://themasonryapts.com/p/unique-buildings/"
+      ],
+      "attribution": "The Masonry / Greystar, Bobber exterior photograph",
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.08,
+            "bottom": 0.61,
+            "width": 0.09,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.24,
+            "bottom": 0.61,
+            "width": 0.12,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.42,
+            "bottom": 0.61,
+            "width": 0.12,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.61,
+            "bottom": 0.61,
+            "width": 0.075,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.08,
+            "bottom": 0.12,
+            "width": 0.13,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.26,
+            "bottom": 0.12,
+            "width": 0.15,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.48,
+            "bottom": 0.14,
+            "width": 0.08,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.63,
+            "bottom": 0.13,
+            "width": 0.055,
+            "height": 0.28
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.76,
+            "bottom": 0.02,
+            "width": 0.075,
+            "height": 0.43
+          }
+        }
+      ],
+      "review_flags": [
+        "The property manager’s oblique photograph identifies Bobber Flats by its address plate and shows the blue brick, tall entrance and industrial sash. The far wall end and upper right are clipped. Layout dimensions and the leftmost openings are approximate. Mapillary did not provide a usable match."
+      ]
+    },
+    "osm/way/225586245/ring/0/edge/6": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "paneled_apartments",
+      "layout_coverage": "partial",
+      "image_ids": [
+        "474300055637760",
+        "2166589377069854"
+      ],
+      "attribution": "Mapillary / RichmondVA and HKocen / 2024-09-11",
+      "panel_regions": [
+        {
+          "left": 0.0,
+          "width": 0.17,
+          "finish": "iron"
+        },
+        {
+          "left": 0.17,
+          "width": 0.67,
+          "finish": "terracotta_panel"
+        },
+        {
+          "left": 0.84,
+          "width": 0.16,
+          "finish": "iron"
+        }
+      ],
+      "balcony_regions": [
+        {
+          "left": 0.02,
+          "width": 0.14
+        },
+        {
+          "left": 0.84,
+          "width": 0.14
+        }
+      ],
+      "opening_rows": [
+        {
+          "bottom": 0.76,
+          "height": 0.12,
+          "width": 0.13,
+          "centers": [
+            0.33,
+            0.62
+          ]
+        },
+        {
+          "bottom": 0.53,
+          "height": 0.12,
+          "width": 0.13,
+          "centers": [
+            0.33,
+            0.62
+          ]
+        },
+        {
+          "bottom": 0.3,
+          "height": 0.12,
+          "width": 0.13,
+          "centers": [
+            0.33,
+            0.62
+          ]
+        },
+        {
+          "bottom": 0.07,
+          "height": 0.12,
+          "width": 0.13,
+          "centers": [
+            0.33,
+            0.62
+          ]
+        }
+      ],
+      "review_flags": [
+        "The oblique view from North 21st shows the red return and dark balcony stacks. The view locates material fields and approximate repeated window bands. Wall ends and lower details are partly occluded, and fractional dimensions are estimates."
+      ]
+    },
+    "osm/way/207771777/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "brick_lofts",
+      "finish_hex": "#a55643",
+      "image_ids": [
+        "895594862197371"
+      ],
+      "attribution": "Owner-supplied 2020 East Franklin corner photograph; Mapillary / RichmondVA / 2024-09-11 for corner context",
+      "review_flags": [
+        "Use the red building immediately west of the white 2020 gable, which the two adjoining GIS footprints identify. The Mapillary plane projection spills onto the white neighbor and is unsuitable for tracing 2010.",
+        "Three upper window rows and two dark ground-floor storefront sections are visible in the supplied photograph. Opening groups and dimensions are approximate."
+      ],
+      "openings": [
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.09,
+            "bottom": 0.025,
+            "width": 0.33,
+            "height": 0.185
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.5,
+            "bottom": 0.025,
+            "width": 0.39,
+            "height": 0.185
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.08,
+            "bottom": 0.32,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.19,
+            "bottom": 0.32,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.36,
+            "bottom": 0.32,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.47,
+            "bottom": 0.32,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.66,
+            "bottom": 0.32,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.77,
+            "bottom": 0.32,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.08,
+            "bottom": 0.54,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.19,
+            "bottom": 0.54,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.36,
+            "bottom": 0.54,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.47,
+            "bottom": 0.54,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.66,
+            "bottom": 0.54,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.77,
+            "bottom": 0.54,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.08,
+            "bottom": 0.77,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.19,
+            "bottom": 0.77,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.36,
+            "bottom": 0.77,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.47,
+            "bottom": 0.77,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.66,
+            "bottom": 0.77,
+            "width": 0.083,
+            "height": 0.134
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.77,
+            "bottom": 0.77,
+            "width": 0.083,
+            "height": 0.134
+          }
+        }
+      ],
+      "replace_procedural_openings": true
+    },
+    "osm/way/822722116/ring/0/edge/5": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "rowhouse",
+      "window_trim": "painted_sash",
+      "finish_hex": "#884b44",
+      "image_ids": [
+        "2281095285602919",
+        "2166589377069854"
+      ],
+      "attribution": "Mapillary / RichmondVA and HKocen / 2024-09-11",
+      "review_flags": [
+        "The Franklin corner of the continuous red-brick pair is at the right of this elevation. A utility pole crosses the entrance area. Bay positions and the subdivision between the two GIS footprints are approximate."
+      ],
+      "openings": [
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.05,
+            "bottom": 0.025,
+            "width": 0.19,
+            "height": 0.41
+          },
+          "head": "segmental_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.37,
+            "bottom": 0.115,
+            "width": 0.16,
+            "height": 0.29
+          },
+          "head": "segmental_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.37,
+            "bottom": 0.595,
+            "width": 0.16,
+            "height": 0.25
+          },
+          "head": "segmental_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.68,
+            "bottom": 0.115,
+            "width": 0.16,
+            "height": 0.29
+          },
+          "head": "segmental_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.68,
+            "bottom": 0.595,
+            "width": 0.16,
+            "height": 0.25
+          },
+          "head": "segmental_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.067,
+            "bottom": 0.595,
+            "width": 0.15,
+            "height": 0.25
+          },
+          "head": "segmental_arch"
+        }
+      ],
+      "replace_procedural_openings": true
+    },
+    "osm/way/822722117/ring/0/edge/5": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "rowhouse",
+      "window_trim": "painted_sash",
+      "finish_hex": "#884b44",
+      "image_ids": [
+        "2281095285602919",
+        "2166589377069854"
+      ],
+      "attribution": "Mapillary / RichmondVA and HKocen / 2024-09-11",
+      "review_flags": [
+        "The attached left half of the corner rowhouse pair is visible in wider panoramas. The car and utility pole obscure the lowest area. The opening heights and the seam between the two GIS footprints are estimates."
+      ],
+      "openings": [
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.69,
+            "bottom": 0.027,
+            "width": 0.18,
+            "height": 0.4
+          },
+          "head": "segmental_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.13,
+            "bottom": 0.13,
+            "width": 0.16,
+            "height": 0.27
+          },
+          "head": "segmental_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.13,
+            "bottom": 0.595,
+            "width": 0.16,
+            "height": 0.25
+          },
+          "head": "segmental_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.37,
+            "bottom": 0.13,
+            "width": 0.16,
+            "height": 0.27
+          },
+          "head": "segmental_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.37,
+            "bottom": 0.595,
+            "width": 0.16,
+            "height": 0.25
+          },
+          "head": "segmental_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.68,
+            "bottom": 0.595,
+            "width": 0.16,
+            "height": 0.25
+          },
+          "head": "segmental_arch"
+        }
+      ],
+      "replace_procedural_openings": true
+    },
+    "osm/way/746447658/ring/0/edge/0": {
+      "attribution": "Â© Mapillary Â· HKocen Â· 2024-09-11",
+      "cornice": "plain",
+      "family": "frame",
+      "finish_hex": "#4a5065",
+      "image_ids": [
+        "1970510093416374",
+        "3788059554801533"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.16,
+            "height": 0.2,
+            "left": 0.13,
+            "width": 0.09
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.16,
+            "height": 0.19,
+            "left": 0.65,
+            "width": 0.08
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.48,
+            "height": 0.2,
+            "left": 0.13,
+            "width": 0.09
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.48,
+            "height": 0.2,
+            "left": 0.37,
+            "width": 0.09
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.49,
+            "height": 0.12,
+            "left": 0.65,
+            "width": 0.08
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.76,
+            "height": 0.18,
+            "left": 0.13,
+            "width": 0.09
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.76,
+            "height": 0.18,
+            "left": 0.37,
+            "width": 0.09
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.795,
+            "height": 0.11,
+            "left": 0.65,
+            "width": 0.08
+          },
+          "kind": "window"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "approximate dimensions from perspective crops",
+        "right edge partly occluded by neighboring red building",
+        "lower wall partly hidden by fence",
+        "upper and lower faÃ§ade clipped by crop"
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat"
+    },
+    "osm/way/746447813/ring/0/edge/3": {
+      "attribution": "Â© Mapillary Â· RichmondVA Â· 2024-09-11",
+      "cornice": "plain",
+      "family": "rowhouse",
+      "finish_hex": "#a04b3c",
+      "image_ids": [
+        "1270707644066128"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.14,
+            "height": 0.29,
+            "left": 0.14,
+            "width": 0.16
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.01,
+            "height": 0.12,
+            "left": 0.48,
+            "width": 0.15
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.01,
+            "height": 0.12,
+            "left": 0.72,
+            "width": 0.15
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.23,
+            "height": 0.2,
+            "left": 0.47,
+            "width": 0.17
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.23,
+            "height": 0.2,
+            "left": 0.72,
+            "width": 0.17
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.53,
+            "height": 0.19,
+            "left": 0.14,
+            "width": 0.17
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.53,
+            "height": 0.19,
+            "left": 0.47,
+            "width": 0.17
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.53,
+            "height": 0.19,
+            "left": 0.72,
+            "width": 0.17
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.78,
+            "height": 0.16,
+            "left": 0.14,
+            "width": 0.17
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.78,
+            "height": 0.16,
+            "left": 0.47,
+            "width": 0.17
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.78,
+            "height": 0.16,
+            "left": 0.72,
+            "width": 0.17
+          },
+          "kind": "window"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "dimensions inferred from one perspective panorama",
+        "basement window bottoms partly clipped",
+        "raised entry portico visible in the reference; review mesh uses the shared door assembly"
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat"
+    },
+    "osm/way/207706408/ring/0/edge/0": {
+      "storefront_finish": {
+        "lower": "#a68965",
+        "trim": "#4d8b68",
+        "fascia": "#397156",
+        "split": 0.45
+      },
+      "attribution": "Mapillary / HKocen / 2024-11-11",
+      "cornice": "plain",
+      "family": "storefront",
+      "finish_hex": "#a65f45",
+      "image_ids": [
+        "926790325590145"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.57,
+            "height": 0.24,
+            "left": 0.38,
+            "width": 0.15
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.57,
+            "height": 0.24,
+            "left": 0.72,
+            "width": 0.15
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.015,
+            "height": 0.32,
+            "left": 0.27,
+            "width": 0.18
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.06,
+            "height": 0.26,
+            "left": 0.53,
+            "width": 0.39
+          },
+          "kind": "display"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Mapillary image 926790325590145 shows this narrow red-brick shop bay with two upper sash windows and a ground-floor entry/display. The outline reaches the green-trimmed bay; pole and overhead wires remain in the source. Opening measurements are approximate."
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat"
+    },
+    "osm/way/207706409/ring/0/edge/1": {
+      "storefront_finish": {
+        "lower": "#29292c",
+        "trim": "#403f3c",
+        "fascia": "#8c302c",
+        "split": 0.46,
+        "awning": true
+      },
+      "attribution": "Mapillary / RichmondVA / 2024-09-11",
+      "cornice": "plain",
+      "family": "storefront",
+      "finish_hex": "#4d4d4b",
+      "image_ids": [
+        "499059126613999"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.54,
+            "height": 0.24,
+            "left": 0.18,
+            "width": 0.19
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.54,
+            "height": 0.24,
+            "left": 0.61,
+            "width": 0.19
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.015,
+            "height": 0.3,
+            "left": 0.12,
+            "width": 0.21
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.06,
+            "height": 0.25,
+            "left": 0.36,
+            "width": 0.55
+          },
+          "kind": "display"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Address visible on the dark awning. Two tall upper windows and a broad display bay.",
+        "The awning obscures the storefront head. Generic storefront assembly approximates the glazing."
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed"
+    },
+    "osm/way/207706412/ring/0/edge/1": {
+      "storefront_finish": {
+        "lower": "#30302e",
+        "trim": "#4e4a46",
+        "upper_trim": "#d1c2b3",
+        "split": 0.46
+      },
+      "attribution": "Mapillary / HKocen / 2024-09-11",
+      "cornice": "plain",
+      "family": "storefront",
+      "finish_hex": "#ab624e",
+      "image_ids": [
+        "1722692091469217"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.56,
+            "height": 0.23,
+            "left": 0.17,
+            "width": 0.18
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.56,
+            "height": 0.23,
+            "left": 0.57,
+            "width": 0.18
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.08,
+            "height": 0.27,
+            "left": 0.045,
+            "width": 0.28
+          },
+          "kind": "display"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.015,
+            "height": 0.34,
+            "left": 0.39,
+            "width": 0.22
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.08,
+            "height": 0.27,
+            "left": 0.67,
+            "width": 0.27
+          },
+          "kind": "display"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Red masonry bay with two stone-trimmed sash windows and a black storefront. The mapped seam is between the green and black storefronts.",
+        "Door and display dimensions are estimated from the street view."
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat"
+    },
+    "osm/way/207710033/ring/0/edge/0": {
+      "storefront_finish": {
+        "lower": "#353332",
+        "trim": "#b9b6ac",
+        "upper_trim": "#d8cdb8",
+        "split": 0.56,
+        "lower_start": 0.53
+      },
+      "attribution": "Mapillary / RichmondVA / 2024-09-11",
+      "cornice": "plain",
+      "family": "storefront",
+      "finish_hex": "#b7694d",
+      "image_ids": [
+        "1640296320172435"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.58,
+            "height": 0.19,
+            "left": 0.12,
+            "width": 0.1
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.58,
+            "height": 0.19,
+            "left": 0.36,
+            "width": 0.1
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.58,
+            "height": 0.19,
+            "left": 0.62,
+            "width": 0.1
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.58,
+            "height": 0.19,
+            "left": 0.8,
+            "width": 0.09
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.01,
+            "height": 0.32,
+            "left": 0.06,
+            "width": 0.12
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.07,
+            "height": 0.25,
+            "left": 0.215,
+            "width": 0.29
+          },
+          "kind": "display"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.06,
+            "height": 0.28,
+            "left": 0.59,
+            "width": 0.13
+          },
+          "kind": "display"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.01,
+            "height": 0.31,
+            "left": 0.745,
+            "width": 0.095
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.06,
+            "height": 0.27,
+            "left": 0.86,
+            "width": 0.115
+          },
+          "kind": "display"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "The single brick wall contains four sash windows and two distinct street-level storefront bays.",
+        "The current signs and mural are omitted from the preview. Measurements are inferred from the pano and GIS width."
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat"
+    },
+    "osm/way/207710041/ring/0/edge/0": {
+      "attribution": "Mapillary / RichmondVA / 2024-09-11",
+      "cornice": "plain",
+      "family": "storefront",
+      "finish_hex": "#ddd9ce",
+      "image_ids": [
+        "1103440974488064"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.65,
+            "height": 0.18,
+            "left": 0.12,
+            "width": 0.13
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.65,
+            "height": 0.18,
+            "left": 0.43,
+            "width": 0.13
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.65,
+            "height": 0.18,
+            "left": 0.74,
+            "width": 0.13
+          },
+          "kind": "window"
+        }
+      ],
+      "replace_procedural_openings": false,
+      "review_flags": [
+        "Mapillary image 1103440974488064 confirms the pale painted masonry upper frontage and three small upper windows. Foliage blocks most ground-floor openings, so only the visible upper row is photo-guided; lower details remain procedural."
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat",
+      "storefront_finish": {
+        "lower": "#303739",
+        "trim": "#a79c86",
+        "split": 0.46,
+        "upper_trim": "#d3c2a9"
+      }
+    },
+    "osm/way/207693030/ring/0/edge/3": {
+      "attribution": "Mapillary / RichmondVA / 2024-09-11",
+      "cornice": "plain",
+      "family": "storefront",
+      "finish_hex": "#a6503a",
+      "image_ids": [
+        "540323258751886"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.464,
+            "height": 0.166,
+            "left": 0.13,
+            "width": 0.14
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.464,
+            "height": 0.166,
+            "left": 0.43,
+            "width": 0.14
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.464,
+            "height": 0.166,
+            "left": 0.73,
+            "width": 0.14
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.723,
+            "height": 0.163,
+            "left": 0.13,
+            "width": 0.14
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.723,
+            "height": 0.163,
+            "left": 0.43,
+            "width": 0.14
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.723,
+            "height": 0.163,
+            "left": 0.73,
+            "width": 0.14
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.08,
+            "height": 0.242,
+            "left": 0.05,
+            "width": 0.24
+          },
+          "kind": "display"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.015,
+            "height": 0.265,
+            "left": 0.4,
+            "width": 0.16
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.08,
+            "height": 0.242,
+            "left": 0.7,
+            "width": 0.24
+          },
+          "kind": "display"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Mapillary image 540323258751886 shows a red-brick, two-upper-level commercial frontage with three bays and a central entry. The sign text and branding are omitted. Sun glare and street furniture remain; opening positions and dimensions are image-guided estimates.",
+        "The raised shell restores the photographed cornice. The window and storefront height fractions were adjusted to preserve the two separated sash rows on the taller wall."
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat",
+      "roof_fit_m": 19.907
+    },
+    "osm/way/207693036/ring/0/edge/0": {
+      "attribution": "Mapillary / yo_scottie_oh / 2024-08-04",
+      "cornice": "plain",
+      "family": "storefront",
+      "finish_hex": "#9b4938",
+      "image_ids": [
+        "1079420523617340"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.59,
+            "height": 0.23,
+            "left": 0.22,
+            "width": 0.18
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.59,
+            "height": 0.23,
+            "left": 0.62,
+            "width": 0.18
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.015,
+            "height": 0.33,
+            "left": 0.39,
+            "width": 0.17
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.07,
+            "height": 0.29,
+            "left": 0.05,
+            "width": 0.26
+          },
+          "kind": "display"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.07,
+            "height": 0.29,
+            "left": 0.69,
+            "width": 0.26
+          },
+          "kind": "display"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Mapillary image 1079420523617340 shows a narrow red-brick storefront bay with two upper windows and a green-painted storefront. A tree and street pole partly obstruct the image; measurements are approximate."
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat",
+      "storefront_finish": {
+        "lower": "#2f5d51",
+        "trim": "#a79c86",
+        "split": 0.46,
+        "upper_trim": "#d3c2a9"
+      }
+    },
+    "osm/way/207696510/ring/0/edge/0": {
+      "attribution": "Mapillary / echostorm / 2024-11-11",
+      "cornice": "plain",
+      "family": "storefront",
+      "finish_hex": "#353b3c",
+      "image_ids": [
+        "670057286069771"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.16,
+            "height": 0.44,
+            "left": 0.04,
+            "width": 0.27
+          },
+          "kind": "display"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.015,
+            "height": 0.59,
+            "left": 0.39,
+            "width": 0.22
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.16,
+            "height": 0.44,
+            "left": 0.69,
+            "width": 0.27
+          },
+          "kind": "display"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Mapillary image 670057286069771 shows the small dark storefront, central entry and display windows. The tree partly masks the upper wall, so no upper windows are inferred. Opening sizes are approximate."
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat",
+      "storefront_finish": {
+        "lower": "#3d4655",
+        "trim": "#a79c86",
+        "split": 0.46,
+        "upper_trim": "#d3c2a9"
+      }
+    },
+    "osm/way/822722116/ring/0/edge/2": {
+      "attribution": "Mapillary / RichmondVA / 2024-09-11",
+      "cornice": "plain",
+      "family": "rowhouse",
+      "finish_hex": "#944f3d",
+      "image_ids": [
+        "895594862197371"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.56,
+            "height": 0.25,
+            "left": 0.15,
+            "width": 0.21
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.56,
+            "height": 0.25,
+            "left": 0.62,
+            "width": 0.21
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.14,
+            "height": 0.25,
+            "left": 0.15,
+            "width": 0.21
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.14,
+            "height": 0.25,
+            "left": 0.62,
+            "width": 0.21
+          },
+          "kind": "window"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Mapillary image 895594862197371 clearly shows a narrow red-brick side elevation with two sash windows on each of two levels. Cars and utility wires cross the view; geometry and openings are estimated from the photo and existing GIS shell."
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat"
+    },
+    "osm/way/207696494/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#914b40",
+      "image_ids": [
+        "1046449587157622"
+      ],
+      "attribution": "© Mapillary · yo_scottie_oh · 2024-08-04",
+      "cornice": "plain",
+      "window_head": "flat",
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.13,
+            "bottom": 0.57,
+            "width": 0.09,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3,
+            "bottom": 0.57,
+            "width": 0.09,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.49,
+            "bottom": 0.57,
+            "width": 0.09,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.68,
+            "bottom": 0.57,
+            "width": 0.09,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.85,
+            "bottom": 0.57,
+            "width": 0.09,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.13,
+            "bottom": 0.8,
+            "width": 0.09,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3,
+            "bottom": 0.8,
+            "width": 0.09,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.49,
+            "bottom": 0.8,
+            "width": 0.09,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.68,
+            "bottom": 0.8,
+            "width": 0.09,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.85,
+            "bottom": 0.8,
+            "width": 0.09,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.07,
+            "bottom": 0.05,
+            "width": 0.34,
+            "height": 0.38
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.44,
+            "bottom": 0.0,
+            "width": 0.12,
+            "height": 0.58
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.59,
+            "bottom": 0.05,
+            "width": 0.34,
+            "height": 0.38
+          }
+        }
+      ],
+      "replace_procedural_openings": false,
+      "review_flags": [
+        "frontage spans a wide storefront bay",
+        "two upper window bands are partly filtered by trees",
+        "ground storefront divided into broad display bays with a central entry; lower details partly obscured by parked cars and canopy",
+        "opening spacing is estimated from a partial perspective crop"
+      ],
+      "storefront_finish": {
+        "lower": "#4a514c",
+        "trim": "#a79c86",
+        "split": 0.46,
+        "upper_trim": "#d3c2a9"
+      }
+    },
+    "osm/way/822722116/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "rowhouse",
+      "finish_hex": "#7d3d32",
+      "image_ids": [
+        "1634894217434965"
+      ],
+      "attribution": "© Mapillary · RichmondVA · 2024-09-11",
+      "cornice": "plain",
+      "window_head": "flat",
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.16,
+            "bottom": 0.56,
+            "width": 0.12,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.36,
+            "bottom": 0.56,
+            "width": 0.12,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.56,
+            "bottom": 0.56,
+            "width": 0.12,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.76,
+            "bottom": 0.56,
+            "width": 0.12,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.16,
+            "bottom": 0.8,
+            "width": 0.12,
+            "height": 0.16
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.36,
+            "bottom": 0.8,
+            "width": 0.12,
+            "height": 0.16
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.56,
+            "bottom": 0.8,
+            "width": 0.12,
+            "height": 0.16
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.76,
+            "bottom": 0.8,
+            "width": 0.12,
+            "height": 0.16
+          }
+        }
+      ],
+      "replace_procedural_openings": false,
+      "review_flags": [
+        "corner view includes two planes; assigned image shows the red-brick elevation at the street corner",
+        "wall ends are cropped by neighboring structures",
+        "lower openings partly obscured by perspective and vehicles",
+        "opening spacing is estimated from the perspective crop"
+      ]
+    },
+    "osm/way/207706410/ring/0/edge/1": {
+      "storefront_finish": {
+        "lower": "#24456e",
+        "trim": "#c2bcaa",
+        "upper_trim": "#e2d6c0",
+        "fascia": "#c1bba9",
+        "split": 0.53
+      },
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#24456e",
+      "image_ids": [
+        "1137537074439992"
+      ],
+      "attribution": "© Mapillary · HKocen · 2024-11-11",
+      "cornice": "plain",
+      "window_head": "flat",
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1,
+            "bottom": 0.63,
+            "width": 0.11,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.31,
+            "bottom": 0.63,
+            "width": 0.11,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.55,
+            "bottom": 0.63,
+            "width": 0.11,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.78,
+            "bottom": 0.63,
+            "width": 0.11,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.05,
+            "bottom": 0.06,
+            "width": 0.34,
+            "height": 0.4
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.43,
+            "bottom": 0.0,
+            "width": 0.12,
+            "height": 0.53
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.6,
+            "bottom": 0.06,
+            "width": 0.34,
+            "height": 0.4
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "clearer frontal alternate shows one upper window band and a ground-floor storefront on this wall segment",
+        "four sash windows and central entry bays are estimated from perspective crop",
+        "utility wires cross the source; no Mapillary pixels or business signage are baked"
+      ],
+      "accent_hex": "#365a7b"
+    },
+    "osm/way/207696496/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#d2d0c8",
+      "image_ids": [
+        "1137537074439992",
+        "1600097590592427"
+      ],
+      "attribution": "© Mapillary · HKocen · 2024-11-11",
+      "cornice": "plain",
+      "openings": [
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.05,
+            "bottom": 0.08,
+            "width": 0.18,
+            "height": 0.34
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.27,
+            "bottom": 0.08,
+            "width": 0.17,
+            "height": 0.34
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.47,
+            "bottom": 0.0,
+            "width": 0.1,
+            "height": 0.46
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.62,
+            "bottom": 0.08,
+            "width": 0.16,
+            "height": 0.34
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.81,
+            "bottom": 0.08,
+            "width": 0.15,
+            "height": 0.34
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "upper elevation reads as blank pale wall above a continuous dark commercial storefront",
+        "trees and parked cars obscure portions of the lower frontage",
+        "four display bays and a red-entry position are inferred from two distinct views; all signs/logos omitted"
+      ],
+      "accent_hex": "#394147",
+      "storefront_finish": {
+        "lower": "#625648",
+        "trim": "#a79c86",
+        "split": 0.46,
+        "upper_trim": "#d3c2a9"
+      }
+    },
+    "osm/way/207693034/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#94483c",
+      "accent_hex": "#27645c",
+      "image_ids": [
+        "2133528810393095",
+        "712526481538964",
+        "535096788986913"
+      ],
+      "attribution": "© Mapillary · echostorm and HKocen · 2024-11-11; yo_scottie_oh · 2024-08-04",
+      "cornice": "plain",
+      "window_head": "flat",
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.14,
+            "bottom": 0.48,
+            "width": 0.23,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.62,
+            "bottom": 0.48,
+            "width": 0.23,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.14,
+            "bottom": 0.77,
+            "width": 0.23,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.62,
+            "bottom": 0.77,
+            "width": 0.23,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.06,
+            "bottom": 0.06,
+            "width": 0.31,
+            "height": 0.38
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.43,
+            "bottom": 0.0,
+            "width": 0.14,
+            "height": 0.51
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.63,
+            "bottom": 0.06,
+            "width": 0.31,
+            "height": 0.38
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "narrow 4.8 m GIS wall matched to a small shop bay inside a wider Mapillary view",
+        "red brick, two upper sash-window bands, and dark green storefront band are visible; foliage obscures portions",
+        "door/window positions are estimated from low to medium effective resolution; signage and logos omitted"
+      ],
+      "storefront_finish": {
+        "lower": "#2f574b",
+        "trim": "#a79c86",
+        "split": 0.46,
+        "upper_trim": "#d3c2a9"
+      }
+    },
+    "osm/way/207693040/ring/0/edge/5": {
+      "accent_hex": "#788585",
+      "attribution": "Mapillary / HKocen",
+      "cornice": "plain",
+      "family": "storefront",
+      "finish_hex": "#a8acab",
+      "image_ids": [
+        "2456177464760329"
+      ],
+      "layout_coverage": "partial",
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.57,
+            "height": 0.19,
+            "left": 0.17,
+            "width": 0.084
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.57,
+            "height": 0.19,
+            "left": 0.39,
+            "width": 0.084
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.57,
+            "height": 0.19,
+            "left": 0.6,
+            "width": 0.084
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.57,
+            "height": 0.19,
+            "left": 0.8,
+            "width": 0.084
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.105,
+            "height": 0.255,
+            "left": 0.343,
+            "width": 0.2
+          },
+          "kind": "display",
+          "pattern": "shop_glazing"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.1,
+            "height": 0.25,
+            "left": 0.636,
+            "width": 0.235
+          },
+          "kind": "display",
+          "pattern": "shop_glazing"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Two views locate the pale two-storey storefront across the intersection. Used the less branch-obscured 2456177464760329 view for the four readable upper bays and two glazed shopfront heads. The car and tree block the lower openings. Fractions are approximate and the far-left seam and entry are provisional.",
+        "Leave occluded areas blank in the preview. The first render added unsupported sash windows and an entry via the procedural fallback."
+      ],
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "wall_surface": "painted",
+      "window_head": "flat"
+    },
+    "osm/way/207711421/ring/0/edge/3": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "rowhouse",
+      "finish_hex": "#ab7658",
+      "accent_hex": "#c8bcab",
+      "image_ids": [
+        "566194992913887"
+      ],
+      "attribution": "Mapillary / HKocen / 2024-11-11",
+      "window_head": "flat",
+      "replace_procedural_openings": true,
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.034,
+            "bottom": 0.56,
+            "width": 0.092,
+            "height": 0.245
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.174,
+            "bottom": 0.56,
+            "width": 0.092,
+            "height": 0.245
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.314,
+            "bottom": 0.56,
+            "width": 0.092,
+            "height": 0.245
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.454,
+            "bottom": 0.56,
+            "width": 0.092,
+            "height": 0.245
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.594,
+            "bottom": 0.56,
+            "width": 0.092,
+            "height": 0.245
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.734,
+            "bottom": 0.56,
+            "width": 0.092,
+            "height": 0.245
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.874,
+            "bottom": 0.56,
+            "width": 0.092,
+            "height": 0.245
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.024,
+            "bottom": 0.1,
+            "width": 0.112,
+            "height": 0.29
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.164,
+            "bottom": 0.012,
+            "width": 0.112,
+            "height": 0.32
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.304,
+            "bottom": 0.1,
+            "width": 0.112,
+            "height": 0.29
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.444,
+            "bottom": 0.012,
+            "width": 0.112,
+            "height": 0.32
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.584,
+            "bottom": 0.1,
+            "width": 0.112,
+            "height": 0.29
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.724,
+            "bottom": 0.012,
+            "width": 0.112,
+            "height": 0.32
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.864,
+            "bottom": 0.1,
+            "width": 0.112,
+            "height": 0.29
+          },
+          "head": "round_arch"
+        }
+      ],
+      "review_flags": [
+        "Rounded heads on both levels and the deep patterned cornice are visible across the alternate views.",
+        "The tree covers central lower openings. Repeated bay widths, some lower door positions, and the sunlight-neutral brick tone are inferred."
+      ]
+    },
+    "osm/way/207706413/ring/0/edge/1": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#57555a",
+      "accent_hex": "#383745",
+      "image_ids": [
+        "1186845799127282"
+      ],
+      "attribution": "Mapillary / yo_scottie_oh / 2024-08-04",
+      "window_head": "flat",
+      "replace_procedural_openings": false,
+      "preserve_procedural_below_observations": true,
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.19,
+            "bottom": 0.57,
+            "width": 0.2,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.62,
+            "bottom": 0.57,
+            "width": 0.2,
+            "height": 0.25
+          }
+        }
+      ],
+      "review_flags": [
+        "Photos show a dark painted upper wall with two tall windows. A tree, cars, and the awning hide the ground floor.",
+        "The lower entry remains procedural. Its exact position and the glazing behind the awning need a clearer view."
+      ],
+      "cornice": "plain",
+      "storefront_finish": {
+        "lower": "#3d464c",
+        "trim": "#a79c86",
+        "split": 0.46,
+        "upper_trim": "#d3c2a9"
+      }
+    },
+    "osm/way/207771807/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "warehouse",
+      "finish_hex": "#b7b1a2",
+      "accent_hex": "#4b4c49",
+      "image_ids": [
+        "993052169180864"
+      ],
+      "attribution": "Mapillary / yo_scottie_oh / 2024-08-04",
+      "window_head": "flat",
+      "replace_procedural_openings": true,
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.027,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1068,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1866,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2664,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3462,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.426,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5058,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5856,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6654,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7452,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.825,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.9048,
+            "bottom": 0.43,
+            "width": 0.062,
+            "height": 0.225
+          },
+          "pattern": "industrial_grid"
+        }
+      ],
+      "review_flags": [
+        "Mapillary views 993052169180864 and 559903633272566 show a light industrial wall with one continuous row of 12 steel-frame window bays.",
+        "The GIS shell sits above the photographed roof line in the frontal projection. Window heights and bay spacing are estimates and this study retains the GIS shell."
+      ],
+      "cornice": "plain",
+      "wall_surface": "plain"
+    },
+    "osm/way/207693030/ring/0/edge/0": {
+      "accent_hex": "#35615a",
+      "attribution": "Mapillary / yo_scottie_oh / 2024-08-04",
+      "balcony": {
+        "height_fraction": 0.606,
+        "left": 0.17,
+        "right": 0.88
+      },
+      "cornice": "plain",
+      "family": "storefront",
+      "finish_hex": "#a2604b",
+      "image_ids": [
+        "538447055250675"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.075,
+            "height": 0.212,
+            "left": 0.494,
+            "width": 0.092
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.008,
+            "height": 0.26,
+            "left": 0.703,
+            "width": 0.086
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.009,
+            "height": 0.26,
+            "left": 0.837,
+            "width": 0.084
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.392,
+            "height": 0.142,
+            "left": 0.179,
+            "width": 0.1
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.392,
+            "height": 0.142,
+            "left": 0.55,
+            "width": 0.1
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.392,
+            "height": 0.142,
+            "left": 0.743,
+            "width": 0.1
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.633,
+            "height": 0.172,
+            "left": 0.192,
+            "width": 0.096
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.633,
+            "height": 0.172,
+            "left": 0.566,
+            "width": 0.096
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.633,
+            "height": 0.172,
+            "left": 0.76,
+            "width": 0.096
+          },
+          "kind": "window"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Three window bays overlook the iron balcony. The brick frontage and green metal balcony follow the visible photo features.",
+        "A tree partially hides the ground storey. The first window and two doors are approximate. Historic sign and artwork are omitted.",
+        "The main roof uses the LiDAR band. Three shallow parapet steps follow the photo silhouette and their offsets are estimated."
+      ],
+      "roof_fit_m": 19.907,
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat",
+      "parapet_steps": [
+        [
+          0.38,
+          0.62
+        ],
+        [
+          0.68,
+          0.41
+        ],
+        [
+          1.0,
+          0.2
+        ]
+      ]
+    },
+    "osm/way/207710038/ring/0/edge/0": {
+      "accent_hex": "#373e41",
+      "attribution": "Mapillary / echostorm / 2024-11-11",
+      "cornice_tone": "accent",
+      "family": "storefront",
+      "finish_hex": "#805058",
+      "image_ids": [
+        "743786031430756"
+      ],
+      "openings": [
+        {
+          "bounds_fraction": {
+            "bottom": 0.058,
+            "height": 0.335,
+            "left": 0.062,
+            "width": 0.32
+          },
+          "kind": "display",
+          "pattern": "shop_glazing"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.01,
+            "height": 0.32,
+            "left": 0.4225,
+            "width": 0.155
+          },
+          "kind": "door"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.058,
+            "height": 0.335,
+            "left": 0.613,
+            "width": 0.324
+          },
+          "kind": "display",
+          "pattern": "shop_glazing"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.448,
+            "height": 0.137,
+            "left": 0.065,
+            "width": 0.098
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.448,
+            "height": 0.137,
+            "left": 0.214,
+            "width": 0.098
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.448,
+            "height": 0.137,
+            "left": 0.363,
+            "width": 0.098
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.448,
+            "height": 0.137,
+            "left": 0.553,
+            "width": 0.098
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.448,
+            "height": 0.137,
+            "left": 0.702,
+            "width": 0.098
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.448,
+            "height": 0.137,
+            "left": 0.851,
+            "width": 0.098
+          },
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.678,
+            "height": 0.145,
+            "left": 0.0665,
+            "width": 0.095
+          },
+          "head": "round_arch",
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.678,
+            "height": 0.145,
+            "left": 0.2155,
+            "width": 0.095
+          },
+          "head": "round_arch",
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.678,
+            "height": 0.145,
+            "left": 0.3645,
+            "width": 0.095
+          },
+          "head": "round_arch",
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.678,
+            "height": 0.145,
+            "left": 0.5545,
+            "width": 0.095
+          },
+          "head": "round_arch",
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.678,
+            "height": 0.145,
+            "left": 0.7035,
+            "width": 0.095
+          },
+          "head": "round_arch",
+          "kind": "window"
+        },
+        {
+          "bounds_fraction": {
+            "bottom": 0.678,
+            "height": 0.145,
+            "left": 0.8525,
+            "width": 0.095
+          },
+          "head": "round_arch",
+          "kind": "window"
+        }
+      ],
+      "preview_from_source": true,
+      "relief_arches": [
+        {
+          "center": 0.263,
+          "rise": 0.183,
+          "spring": 0.755,
+          "width": 0.426
+        },
+        {
+          "center": 0.751,
+          "rise": 0.183,
+          "spring": 0.755,
+          "width": 0.426
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Mapillary views show dark display glazing, two groups of three rectangular sash windows, and the same two groups with round heads on the third story.",
+        "The third story is fitted to the independently registered LiDAR roof band. Window sizes and arch molding positions are estimated."
+      ],
+      "roof_fit_m": 21.937,
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "window_head": "flat"
+    },
+    "osm/way/225586245/ring/0/edge/5": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "paneled_apartments",
+      "finish_hex": "#e0ded7",
+      "accent_hex": "#c87563",
+      "image_ids": [
+        "575872211533896"
+      ],
+      "attribution": "© Mapillary · RichmondVA · 2024-09-11",
+      "panel_regions": [
+        {
+          "left": 0.0,
+          "width": 0.3,
+          "finish": "terracotta_panel"
+        },
+        {
+          "left": 0.3,
+          "width": 0.14,
+          "finish": "silver_panel"
+        },
+        {
+          "left": 0.44,
+          "width": 0.05,
+          "finish": "iron"
+        },
+        {
+          "left": 0.49,
+          "width": 0.08,
+          "finish": "stone"
+        },
+        {
+          "left": 0.57,
+          "width": 0.23,
+          "finish": "silver_panel"
+        },
+        {
+          "left": 0.8,
+          "width": 0.2,
+          "finish": "terracotta_panel"
+        }
+      ],
+      "source_wall_id": "osm/way/225586245/part/0/ring/0/edge/5",
+      "balcony_regions": [
+        {
+          "left": 0.43,
+          "width": 0.06
+        }
+      ],
+      "opening_rows": [
+        {
+          "bottom": 0.775,
+          "height": 0.105,
+          "width": 0.043,
+          "centers": [
+            0.09,
+            0.18,
+            0.26,
+            0.34,
+            0.4,
+            0.63,
+            0.72,
+            0.85,
+            0.93
+          ]
+        },
+        {
+          "bottom": 0.555,
+          "height": 0.105,
+          "width": 0.043,
+          "centers": [
+            0.09,
+            0.18,
+            0.26,
+            0.34,
+            0.4,
+            0.63,
+            0.72,
+            0.85,
+            0.93
+          ]
+        },
+        {
+          "bottom": 0.335,
+          "height": 0.105,
+          "width": 0.043,
+          "centers": [
+            0.09,
+            0.18,
+            0.26,
+            0.34,
+            0.4,
+            0.63,
+            0.72,
+            0.85,
+            0.93
+          ]
+        },
+        {
+          "bottom": 0.115,
+          "height": 0.105,
+          "width": 0.043,
+          "centers": [
+            0.09,
+            0.18,
+            0.26,
+            0.34,
+            0.4,
+            0.63,
+            0.72,
+            0.85,
+            0.93
+          ]
+        }
+      ],
+      "roof_core": {
+        "left": 0.49,
+        "width": 0.08,
+        "extension_fraction": 0.18,
+        "glazing_fraction": 0.52,
+        "crossbars": 12
+      },
+      "review_flags": [
+        "Frontal cached crop shows a contemporary apartment frontage with red-orange end wings, pale center fields, and a dark recessed vertical core. Parked cars and utility wires obscure the lower wall; no logo/text was transcribed.",
+        "Wall-to-image match supported by active GIS wall geometry, 9.0 m camera distance, near-frontal 140.8 degree panorama crop, and compatible multi-storey frontage. Four rows of approximate opening centers, balcony strip and narrow stone/glass roof tower were traced from the crop; roof mass itself remains outside the view."
+      ]
+    },
+    "osm/way/266954822/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "mural_wall",
+      "finish_hex": "#348da4",
+      "image_ids": [
+        "8414039758703744"
+      ],
+      "attribution": "© Mapillary · HKocen · 2024-09-10",
+      "review_flags": [
+        "Near-frontal cached crop and active GIS wall geometry agree on a long blue-painted wall at 1718 East Franklin. The crop includes a colorful mural and adjacent shop; only the blue wall field is reconstructed to avoid copying the identifiable copyrighted artwork. The wall is unfenestrated in the visible portion.",
+        "Mural color blocks are an abstract artistic approximation from the crop, not a reconstruction of the recognizable mural artwork."
+      ],
+      "paint_shapes": [
+        {
+          "finish": "mural_cream",
+          "points": [
+            [
+              0.05,
+              0.12
+            ],
+            [
+              0.08,
+              0.4
+            ],
+            [
+              0.16,
+              0.7
+            ],
+            [
+              0.27,
+              0.8
+            ],
+            [
+              0.38,
+              0.68
+            ],
+            [
+              0.4,
+              0.47
+            ],
+            [
+              0.27,
+              0.25
+            ]
+          ]
+        },
+        {
+          "finish": "mural_teal",
+          "points": [
+            [
+              0.14,
+              0.2
+            ],
+            [
+              0.2,
+              0.42
+            ],
+            [
+              0.25,
+              0.65
+            ],
+            [
+              0.35,
+              0.75
+            ],
+            [
+              0.43,
+              0.64
+            ],
+            [
+              0.39,
+              0.45
+            ],
+            [
+              0.28,
+              0.26
+            ]
+          ]
+        },
+        {
+          "finish": "mural_dark",
+          "points": [
+            [
+              0.26,
+              0.14
+            ],
+            [
+              0.35,
+              0.22
+            ],
+            [
+              0.5,
+              0.53
+            ],
+            [
+              0.48,
+              0.68
+            ],
+            [
+              0.39,
+              0.73
+            ],
+            [
+              0.3,
+              0.54
+            ]
+          ]
+        },
+        {
+          "finish": "mural_yellow",
+          "points": [
+            [
+              0.39,
+              0.17
+            ],
+            [
+              0.48,
+              0.23
+            ],
+            [
+              0.64,
+              0.56
+            ],
+            [
+              0.68,
+              0.69
+            ],
+            [
+              0.57,
+              0.75
+            ],
+            [
+              0.46,
+              0.59
+            ]
+          ]
+        },
+        {
+          "finish": "mural_coral",
+          "points": [
+            [
+              0.64,
+              0.14
+            ],
+            [
+              0.73,
+              0.2
+            ],
+            [
+              0.9,
+              0.57
+            ],
+            [
+              0.93,
+              0.7
+            ],
+            [
+              0.83,
+              0.76
+            ],
+            [
+              0.71,
+              0.59
+            ]
+          ]
+        }
+      ]
+    },
+    "osm/way/1506312151/ring/0/edge/3": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#824938",
+      "image_ids": [
+        "1486792502324124"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {},
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.52,
+            "bottom": 0.4,
+            "width": 0.14,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.52,
+            "bottom": 0.72,
+            "width": 0.14,
+            "height": 0.23
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Brick side wall and two pale sash windows. Foliage hides the base and the photograph clips the top."
+      ]
+    },
+    "osm/way/207696518/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#97573f",
+      "image_ids": [
+        "1066863458475362"
+      ],
+      "attribution": "Mapillary / RichmondVA / 2024-09-10",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "lower": "#527044",
+        "trim": "#9ca464",
+        "split": 0.46,
+        "upper_trim": "#e3d2b8",
+        "fascia": "#57744c",
+        "lower_end": 0.56
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.09,
+            "bottom": 0.57,
+            "width": 0.16,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.38,
+            "bottom": 0.57,
+            "width": 0.16,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.74,
+            "bottom": 0.57,
+            "width": 0.16,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.285,
+            "bottom": 0.018,
+            "width": 0.15,
+            "height": 0.37
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.07,
+            "bottom": 0.06,
+            "width": 0.18,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.49,
+            "bottom": 0.06,
+            "width": 0.18,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.74,
+            "bottom": 0.06,
+            "width": 0.18,
+            "height": 0.31
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Red brick above a green and darker shopfront. Tree and signage obscure parts of the lower openings."
+      ]
+    },
+    "osm/way/746447783/ring/0/edge/1": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#998b7d",
+      "image_ids": [
+        "894803305478726"
+      ],
+      "attribution": "Mapillary / HKocen / 2024-09-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {},
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.176,
+            "bottom": 0.65,
+            "width": 0.048,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.286,
+            "bottom": 0.65,
+            "width": 0.048,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.396,
+            "bottom": 0.65,
+            "width": 0.048,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.496,
+            "bottom": 0.65,
+            "width": 0.048,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.586,
+            "bottom": 0.65,
+            "width": 0.048,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.676,
+            "bottom": 0.65,
+            "width": 0.048,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.776,
+            "bottom": 0.65,
+            "width": 0.048,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1945,
+            "bottom": 0.29,
+            "width": 0.051,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3945,
+            "bottom": 0.29,
+            "width": 0.051,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5145,
+            "bottom": 0.29,
+            "width": 0.051,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6345,
+            "bottom": 0.29,
+            "width": 0.051,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7845,
+            "bottom": 0.29,
+            "width": 0.051,
+            "height": 0.23
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Pale side masonry, tall upper openings and a sparser lower row. A small area at grade is hidden."
+      ]
+    },
+    "osm/way/207771783/ring/0/edge/3": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#865242",
+      "image_ids": [
+        "1095301905609148"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-04",
+      "layout_coverage": "partial",
+      "storefront_finish": {},
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2075,
+            "bottom": 0.69,
+            "width": 0.125,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6275,
+            "bottom": 0.69,
+            "width": 0.125,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.195,
+            "bottom": 0.018,
+            "width": 0.19,
+            "height": 0.4
+          },
+          "head": "segmental_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.57,
+            "bottom": 0.14,
+            "width": 0.12,
+            "height": 0.27
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.73,
+            "bottom": 0.14,
+            "width": 0.12,
+            "height": 0.27
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Red masonry, two high sashes, and an arched entry with two lower windows. The car hides the threshold."
+      ]
+    },
+    "osm/way/225586244/ring/0/edge/4": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#c6c8bd",
+      "image_ids": [
+        "1038032511130672"
+      ],
+      "attribution": "Mapillary / HKocen / 2024-09-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "lower": "#69787e",
+        "trim": "#39474e",
+        "split": 0.42
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.0595,
+            "bottom": 0.25,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1695,
+            "bottom": 0.25,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3095,
+            "bottom": 0.25,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4395,
+            "bottom": 0.25,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5695,
+            "bottom": 0.25,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7095,
+            "bottom": 0.25,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8395,
+            "bottom": 0.25,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.0595,
+            "bottom": 0.44,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1695,
+            "bottom": 0.44,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3095,
+            "bottom": 0.44,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4395,
+            "bottom": 0.44,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5695,
+            "bottom": 0.44,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7095,
+            "bottom": 0.44,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8395,
+            "bottom": 0.44,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.0595,
+            "bottom": 0.63,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1695,
+            "bottom": 0.63,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3095,
+            "bottom": 0.63,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4395,
+            "bottom": 0.63,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5695,
+            "bottom": 0.63,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7095,
+            "bottom": 0.63,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8395,
+            "bottom": 0.63,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.0595,
+            "bottom": 0.82,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1695,
+            "bottom": 0.82,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3095,
+            "bottom": 0.82,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4395,
+            "bottom": 0.82,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5695,
+            "bottom": 0.82,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7095,
+            "bottom": 0.82,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8395,
+            "bottom": 0.82,
+            "width": 0.061,
+            "height": 0.145
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.1425,
+            "bottom": 0.018,
+            "width": 0.055,
+            "height": 0.18
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "White modern elevation with dark lower cladding and stacked glass bays. Recess depth and edge bays remain approximate."
+      ]
+    },
+    "osm/way/207710032/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#b9ab94",
+      "image_ids": [
+        "660616536291642"
+      ],
+      "attribution": "Mapillary / HKocen / 2024-11-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "lower": "#344351",
+        "trim": "#466075",
+        "split": 0.46,
+        "fascia": "#37404c"
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4675,
+            "bottom": 0.58,
+            "width": 0.085,
+            "height": 0.29
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6475,
+            "bottom": 0.58,
+            "width": 0.085,
+            "height": 0.29
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8075,
+            "bottom": 0.58,
+            "width": 0.085,
+            "height": 0.29
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.37,
+            "bottom": 0.04,
+            "width": 0.18,
+            "height": 0.32
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.61,
+            "bottom": 0.04,
+            "width": 0.18,
+            "height": 0.32
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.79,
+            "bottom": 0.04,
+            "width": 0.18,
+            "height": 0.32
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Cream upper wall and dark blue storefront band. Only the bays visible beside the tree are modeled."
+      ]
+    },
+    "osm/way/751156575/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#a99879",
+      "image_ids": [
+        "1309616220719147"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "lower": "#a99879",
+        "trim": "#3c3a34",
+        "split": 0.77,
+        "fascia": "#363632"
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2175,
+            "bottom": 0.3,
+            "width": 0.065,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2975,
+            "bottom": 0.3,
+            "width": 0.065,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4975,
+            "bottom": 0.3,
+            "width": 0.065,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7475,
+            "bottom": 0.3,
+            "width": 0.065,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8575,
+            "bottom": 0.3,
+            "width": 0.065,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.0775,
+            "bottom": 0.018,
+            "width": 0.105,
+            "height": 0.45
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.705,
+            "bottom": 0.018,
+            "width": 0.09,
+            "height": 0.43
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Low tan masonry frontage with a dark coping line and asymmetric openings. Foreground obstructions limit lower details."
+      ]
+    },
+    "osm/way/207693038/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#87483f",
+      "image_ids": [
+        "1055963529525340"
+      ],
+      "attribution": "Mapillary / HKocen / 2024-09-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "lower": "#263e3d",
+        "trim": "#c3ad97",
+        "split": 0.46
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.175,
+            "bottom": 0.57,
+            "width": 0.19,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.615,
+            "bottom": 0.57,
+            "width": 0.19,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.07,
+            "bottom": 0.07,
+            "width": 0.26,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.66,
+            "bottom": 0.07,
+            "width": 0.26,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.405,
+            "bottom": 0.018,
+            "width": 0.19,
+            "height": 0.35
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Red upper wall and dark teal shopfront. Tree cover hides the upper layout in part. Two upper bays remain estimates."
+      ]
+    },
+    "osm/way/207693029/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#8a473e",
+      "image_ids": [
+        "1061266508711800"
+      ],
+      "attribution": "Mapillary / HKocen / 2024-09-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "lower": "#d3c4ae",
+        "trim": "#c7bda8",
+        "split": 0.43,
+        "awning": true,
+        "awning_spans": [
+          0.22,
+          0.76
+        ]
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.0475,
+            "bottom": 0.55,
+            "width": 0.105,
+            "height": 0.28
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2375,
+            "bottom": 0.55,
+            "width": 0.105,
+            "height": 0.28
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4375,
+            "bottom": 0.55,
+            "width": 0.105,
+            "height": 0.28
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6375,
+            "bottom": 0.55,
+            "width": 0.105,
+            "height": 0.28
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8175,
+            "bottom": 0.55,
+            "width": 0.105,
+            "height": 0.28
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.17,
+            "bottom": 0.018,
+            "width": 0.1,
+            "height": 0.37
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.705,
+            "bottom": 0.018,
+            "width": 0.11,
+            "height": 0.37
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.02,
+            "bottom": 0.06,
+            "width": 0.13,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.305,
+            "bottom": 0.06,
+            "width": 0.13,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.495,
+            "bottom": 0.06,
+            "width": 0.13,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.835,
+            "bottom": 0.06,
+            "width": 0.13,
+            "height": 0.31
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Five upper sashes over a light storefront with two dark awnings."
+      ]
+    },
+    "osm/relation/20806215/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#864239",
+      "image_ids": [
+        "2293342024462340"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "piers": [
+          0.43,
+          0.57,
+          0.72,
+          0.87
+        ]
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.331,
+            "bottom": 0.4,
+            "width": 0.058,
+            "height": 0.5
+          },
+          "head": "pointed_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.471,
+            "bottom": 0.4,
+            "width": 0.058,
+            "height": 0.5
+          },
+          "head": "pointed_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.611,
+            "bottom": 0.4,
+            "width": 0.058,
+            "height": 0.5
+          },
+          "head": "pointed_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.751,
+            "bottom": 0.4,
+            "width": 0.058,
+            "height": 0.5
+          },
+          "head": "pointed_arch"
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Four visible tall church windows between projecting brick piers. The hedge hides ground details."
+      ]
+    },
+    "osm/way/751156572/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#a15e48",
+      "image_ids": [
+        "1305292041300482"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "porch": true,
+        "trim": "#d7cbb8",
+        "upper_trim": "#e4d6be",
+        "bay": {
+          "center": 0.783,
+          "width": 0.415,
+          "depth_m": 0.62,
+          "front_width_fraction": 0.45,
+          "bottom": 0.474,
+          "eave": 0.855,
+          "front_eave_offset_m": 0.1,
+          "window_sill": 0.53,
+          "window_height": 0.26,
+          "deck_rise_m": 0.38,
+          "porch_eave_m": 2.78,
+          "cornice": "#98604f"
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.125,
+            "bottom": 0.535,
+            "width": 0.11,
+            "height": 0.225
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.375,
+            "bottom": 0.535,
+            "width": 0.11,
+            "height": 0.225
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.14,
+            "bottom": 0.098,
+            "width": 0.12,
+            "height": 0.345
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.43,
+            "bottom": 0.098,
+            "width": 0.12,
+            "height": 0.345
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.72,
+            "bottom": 0.155,
+            "width": 0.14,
+            "height": 0.265
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Mapillary shows tall painted sash windows immediately above a raised full-width porch with separate entries, short steps, and a pale balustrade. Shingled roof slopes span the frontage and porch, with the upper roof stepping over the bay. The opposite return and rear roof are obscured. Depths, heights, pitch, and stair dimensions are estimates."
+      ]
+    },
+    "osm/way/225586240/ring/0/edge/4": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#b7b4a5",
+      "image_ids": [
+        "8495120603859168"
+      ],
+      "attribution": "Mapillary / HKocen / 2024-09-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {},
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.0605,
+            "bottom": 0.64,
+            "width": 0.059,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1805,
+            "bottom": 0.64,
+            "width": 0.059,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2805,
+            "bottom": 0.64,
+            "width": 0.059,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4005,
+            "bottom": 0.64,
+            "width": 0.059,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5105,
+            "bottom": 0.64,
+            "width": 0.059,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6205,
+            "bottom": 0.64,
+            "width": 0.059,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7405,
+            "bottom": 0.64,
+            "width": 0.059,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8505,
+            "bottom": 0.64,
+            "width": 0.059,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.069,
+            "bottom": 0.35,
+            "width": 0.062,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.189,
+            "bottom": 0.35,
+            "width": 0.062,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.399,
+            "bottom": 0.35,
+            "width": 0.062,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.509,
+            "bottom": 0.35,
+            "width": 0.062,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.619,
+            "bottom": 0.35,
+            "width": 0.062,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.739,
+            "bottom": 0.35,
+            "width": 0.062,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.849,
+            "bottom": 0.35,
+            "width": 0.062,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.275,
+            "bottom": 0.018,
+            "width": 0.07,
+            "height": 0.31
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Pale industrial masonry with two rows of steel windows. Cars obscure portions of the base."
+      ]
+    },
+    "osm/way/207711434/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#337f74",
+      "image_ids": [
+        "1079420523617340"
+      ],
+      "attribution": "Mapillary / yo_scottie_oh / 2024-08-04",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "lower": "#2d635c",
+        "trim": "#b2634e",
+        "split": 0.63,
+        "fascia": "#aa6859"
+      },
+      "openings": [
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.0835,
+            "bottom": 0.065,
+            "width": 0.153,
+            "height": 0.39
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.3435,
+            "bottom": 0.065,
+            "width": 0.153,
+            "height": 0.39
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.5835,
+            "bottom": 0.065,
+            "width": 0.153,
+            "height": 0.39
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.8135,
+            "bottom": 0.065,
+            "width": 0.153,
+            "height": 0.39
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.495,
+            "bottom": 0.018,
+            "width": 0.11,
+            "height": 0.42
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Low teal storefront with red-brown frames and a long fascia. Signs are represented by plain architectural surfaces."
+      ]
+    },
+    "osm/way/751156582/ring/0/edge/3": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#954d3e",
+      "image_ids": [
+        "24733758166262945"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#c6b39a",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.03,
+            0.95
+          ],
+          "porch_eave_m": 2.73,
+          "porch_depth_m": 1.25
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.13,
+            "bottom": 0.54,
+            "width": 0.22,
+            "height": 0.29
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.62,
+            "bottom": 0.54,
+            "width": 0.22,
+            "height": 0.29
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.61,
+            "bottom": 0.08,
+            "width": 0.22,
+            "height": 0.37
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.145,
+            "bottom": 0.14,
+            "width": 0.21,
+            "height": 0.28
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "The photo resolves two upper sashes, the full-width porch and main cornice. Right entry and porch depth are estimated."
+      ]
+    },
+    "osm/way/207711433/ring/0/edge/3": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#b7b09e",
+      "image_ids": [
+        "1111207550792272"
+      ],
+      "attribution": "Mapillary / HKocen / 2024-11-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#a39780",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0
+        },
+        "lower": "#447f72",
+        "split": 0.22,
+        "fascia": "#518c77",
+        "lower_end": 0.72
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.09,
+            "bottom": 0.55,
+            "width": 0.04,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.28,
+            "bottom": 0.55,
+            "width": 0.04,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6975,
+            "bottom": 0.24,
+            "width": 0.045,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7675,
+            "bottom": 0.24,
+            "width": 0.045,
+            "height": 0.17
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8475,
+            "bottom": 0.24,
+            "width": 0.045,
+            "height": 0.17
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Broad pale side wall; the two strongest upper openings and smaller right-side openings are visible. Base and contrast are limited."
+      ]
+    },
+    "osm/way/266955742/ring/0/edge/1": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#a29578",
+      "image_ids": [
+        "8495120603859168"
+      ],
+      "attribution": "Mapillary / HKocen / 2024-09-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#8d806a",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.0965,
+            "bottom": 0.52,
+            "width": 0.027,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2265,
+            "bottom": 0.52,
+            "width": 0.027,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3365,
+            "bottom": 0.52,
+            "width": 0.027,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4365,
+            "bottom": 0.52,
+            "width": 0.027,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5365,
+            "bottom": 0.52,
+            "width": 0.027,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6565,
+            "bottom": 0.52,
+            "width": 0.027,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7565,
+            "bottom": 0.52,
+            "width": 0.027,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8865,
+            "bottom": 0.52,
+            "width": 0.027,
+            "height": 0.19
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1045,
+            "bottom": 0.18,
+            "width": 0.031,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2645,
+            "bottom": 0.18,
+            "width": 0.031,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4145,
+            "bottom": 0.18,
+            "width": 0.031,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6945,
+            "bottom": 0.18,
+            "width": 0.031,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7945,
+            "bottom": 0.18,
+            "width": 0.031,
+            "height": 0.18
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.528,
+            "bottom": 0.03,
+            "width": 0.064,
+            "height": 0.31
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Low tan industrial side, small upper and lower openings and a service entrance. Vehicles obscure the ground line."
+      ]
+    },
+    "osm/way/751156513/ring/0/edge/5": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#915241",
+      "image_ids": [
+        "726554037052414"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#c6b39a",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.57,
+          "porch_span": [
+            0.32,
+            0.96
+          ],
+          "porch_eave_m": 2.65,
+          "porch_depth_m": 1.12
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1425,
+            "bottom": 0.57,
+            "width": 0.115,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3825,
+            "bottom": 0.57,
+            "width": 0.115,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7025,
+            "bottom": 0.57,
+            "width": 0.115,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.605,
+            "bottom": 0.065,
+            "width": 0.17,
+            "height": 0.37
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.395,
+            "bottom": 0.13,
+            "width": 0.13,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.815,
+            "bottom": 0.13,
+            "width": 0.13,
+            "height": 0.25
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Two-story frontage with three visible upper openings, light roof slope, and a porch over the right half. Hedge hides the stair and foundation."
+      ]
+    },
+    "osm/way/753715527/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#625d54",
+      "image_ids": [
+        "1456064918770679"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#65605a",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.14,
+            0.98
+          ],
+          "porch_eave_m": 2.75,
+          "porch_depth_m": 1.28,
+          "siding_pitch_m": 0.18
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.285,
+            "bottom": 0.58,
+            "width": 0.13,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.585,
+            "bottom": 0.58,
+            "width": 0.13,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.845,
+            "bottom": 0.58,
+            "width": 0.13,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.52,
+            "bottom": 0.07,
+            "width": 0.16,
+            "height": 0.36
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.26,
+            "bottom": 0.15,
+            "width": 0.12,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8,
+            "bottom": 0.15,
+            "width": 0.12,
+            "height": 0.24
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Dark siding, two clear upper sash bays and a third at the edge, plus a long shallow porch. Dark foreground limits ground-floor detail."
+      ]
+    },
+    "osm/way/751156423/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#9b5744",
+      "image_ids": [
+        "787782113730265"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#d5bf9d",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.08,
+            0.39
+          ],
+          "porch_eave_m": 2.81,
+          "porch_depth_m": 0.89
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.135,
+            "bottom": 0.58,
+            "width": 0.13,
+            "height": 0.26
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.405,
+            "bottom": 0.58,
+            "width": 0.13,
+            "height": 0.26
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.695,
+            "bottom": 0.58,
+            "width": 0.13,
+            "height": 0.26
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.15,
+            "bottom": 0.08,
+            "width": 0.18,
+            "height": 0.31
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.485,
+            "bottom": 0.19,
+            "width": 0.13,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.725,
+            "bottom": 0.19,
+            "width": 0.13,
+            "height": 0.25
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Two visible sash tiers and a pale narrow entry hood. Branches obscure the right-side edge and main roof."
+      ]
+    },
+    "osm/way/751156426/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#864637",
+      "image_ids": [
+        "1303275384726395"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#c6b39a",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0
+        },
+        "bay": {
+          "center": 0.51,
+          "width": 0.4,
+          "depth_m": 0.55,
+          "bottom": 0.11,
+          "eave": 0.89,
+          "front_width_fraction": 0.47,
+          "front_eave_offset_m": 0.07,
+          "window_sill": 0.58,
+          "window_height": 0.23,
+          "cornice": "#95928a",
+          "lower_window": [
+            0.17,
+            0.24
+          ]
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1,
+            "bottom": 0.6,
+            "width": 0.1,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8,
+            "bottom": 0.6,
+            "width": 0.1,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.09,
+            "bottom": 0.1,
+            "width": 0.12,
+            "height": 0.32
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.79,
+            "bottom": 0.1,
+            "width": 0.12,
+            "height": 0.32
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Red attached houses share a central canted projection flanked by two entrances. The roof crest and lower bay depth are approximate."
+      ]
+    },
+    "osm/way/751156502/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#87483a",
+      "image_ids": [
+        "1276978690775218"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#c6b39a",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0
+        },
+        "bay": {
+          "center": 0.48,
+          "width": 0.5,
+          "depth_m": 0.6,
+          "bottom": 0.12,
+          "eave": 0.85,
+          "front_width_fraction": 0.47,
+          "front_eave_offset_m": 0.07,
+          "window_sill": 0.56,
+          "window_height": 0.19,
+          "cornice": "#677d6c",
+          "lower_window": [
+            0.17,
+            0.24
+          ],
+          "historic_turret": {
+            "shoulder_m": 0.76,
+            "spire_m": 1.85
+          },
+          "both_returns": true
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.056,
+            "bottom": 0.56,
+            "width": 0.108,
+            "height": 0.2
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.051,
+            "bottom": 0.1,
+            "width": 0.108,
+            "height": 0.32
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "The expanded source shows a narrow slate spire with a finial, a flared green skirt and metal cresting at the left roof run. The tall windows have pale surrounds. The rear landing and porch remain partly obscured."
+      ]
+    },
+    "osm/way/746447596/ring/0/edge/1": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#8c5544",
+      "image_ids": [
+        "1100876712155370"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "lower": "#34383c",
+        "trim": "#4d4a48",
+        "upper_trim": "#dbcab0",
+        "split": 0.44,
+        "fascia": "#4d4a48",
+        "cornice": "#8b5c4f",
+        "frontage": {
+          "painted_sash": true,
+          "parapet_crown_m": 0.72
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.217,
+            "bottom": 0.57,
+            "width": 0.046,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.277,
+            "bottom": 0.57,
+            "width": 0.046,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.497,
+            "bottom": 0.57,
+            "width": 0.046,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.547,
+            "bottom": 0.57,
+            "width": 0.046,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.737,
+            "bottom": 0.57,
+            "width": 0.046,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.787,
+            "bottom": 0.57,
+            "width": 0.046,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.5775,
+            "bottom": 0.04,
+            "width": 0.105,
+            "height": 0.34
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.13,
+            "bottom": 0.07,
+            "width": 0.12,
+            "height": 0.28
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.39,
+            "bottom": 0.07,
+            "width": 0.12,
+            "height": 0.28
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.7,
+            "bottom": 0.07,
+            "width": 0.12,
+            "height": 0.28
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.81,
+            "bottom": 0.07,
+            "width": 0.12,
+            "height": 0.28
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Brick commercial frontage with paired upper sashes, a wide sign band and dark shopfront. The peak and car-obscured shop bays are partial."
+      ]
+    },
+    "osm/way/207771807/ring/0/edge/1": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#b5b4ac",
+      "image_ids": [
+        "1355868952141835"
+      ],
+      "attribution": "Mapillary / echostorm / 2024-11-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#a09b8c",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "industrial_sashes": true,
+          "pilaster_positions": [
+            0.642,
+            0.654
+          ],
+          "entry_lights": [
+            0.151,
+            0.327,
+            0.418,
+            0.515,
+            0.779,
+            0.882
+          ]
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.0335,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1185,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2065,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2945,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3895,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4845,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5685,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6785,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7465,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8175,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8865,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.9435,
+            "bottom": 0.705,
+            "width": 0.043,
+            "height": 0.172
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.0415,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1265,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2145,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2995,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3965,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4905,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5765,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6845,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7505,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8215,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8915,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.9465,
+            "bottom": 0.39,
+            "width": 0.043,
+            "height": 0.168
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.044,
+            "bottom": 0.066,
+            "width": 0.044,
+            "height": 0.174
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.219,
+            "bottom": 0.066,
+            "width": 0.044,
+            "height": 0.174
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.576,
+            "bottom": 0.066,
+            "width": 0.044,
+            "height": 0.174
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.69,
+            "bottom": 0.066,
+            "width": 0.044,
+            "height": 0.174
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.1295,
+            "bottom": 0.004,
+            "width": 0.043,
+            "height": 0.251
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.3055,
+            "bottom": 0.004,
+            "width": 0.043,
+            "height": 0.251
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.3965,
+            "bottom": 0.004,
+            "width": 0.043,
+            "height": 0.251
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.4935,
+            "bottom": 0.004,
+            "width": 0.043,
+            "height": 0.251
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.7575,
+            "bottom": 0.004,
+            "width": 0.043,
+            "height": 0.251
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.9465,
+            "bottom": 0.004,
+            "width": 0.043,
+            "height": 0.251
+          }
+        },
+        {
+          "kind": "double_door",
+          "bounds_fraction": {
+            "left": 0.8485,
+            "bottom": 0.004,
+            "width": 0.067,
+            "height": 0.251
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Expanded Mapillary elevation reveals three tiers, a projecting cornice and a vertical division between the wider and tighter bay rhythms. The ground row mixes windows with dark paneled entries and visible curved wall lamps. Vehicle-covered thresholds and returns remain estimates."
+      ]
+    },
+    "osm/way/746447830/ring/0/edge/4": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#9e5747",
+      "image_ids": [
+        "858760416243219"
+      ],
+      "attribution": "Mapillary / RichmondVA / 2024-09-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#cbbc9f",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.01,
+            0.98
+          ],
+          "porch_eave_m": 2.79,
+          "porch_depth_m": 1.2,
+          "rail_span": [
+            0.07,
+            0.37
+          ]
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.235,
+            "bottom": 0.58,
+            "width": 0.19,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.665,
+            "bottom": 0.58,
+            "width": 0.19,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.66,
+            "bottom": 0.065,
+            "width": 0.24,
+            "height": 0.34
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.21,
+            "bottom": 0.14,
+            "width": 0.22,
+            "height": 0.26
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Compact two-bay brick house, two tall upper sashes and a right-hand entry below a shallow porch. Shrubs hide portions of the steps."
+      ]
+    },
+    "osm/way/751156377/ring/0/edge/7": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#a45643",
+      "image_ids": [
+        "1320863819694746"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#9e947e",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.02,
+            0.99
+          ],
+          "porch_eave_m": 2.82,
+          "porch_depth_m": 1.28,
+          "rail_span": [
+            0.66,
+            0.93
+          ]
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1225,
+            "bottom": 0.57,
+            "width": 0.155,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4325,
+            "bottom": 0.57,
+            "width": 0.155,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7325,
+            "bottom": 0.57,
+            "width": 0.155,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.26,
+            "bottom": 0.075,
+            "width": 0.16,
+            "height": 0.33
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.04,
+            "bottom": 0.13,
+            "width": 0.16,
+            "height": 0.28
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.66,
+            "bottom": 0.13,
+            "width": 0.16,
+            "height": 0.28
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "A plain cornice, shallow full-width porch and three visible upper openings tie the house to its street photograph."
+      ]
+    },
+    "osm/way/751156560/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#9d5543",
+      "image_ids": [
+        "786954593697857"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#c6b39a",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.02,
+            0.98
+          ],
+          "porch_eave_m": 2.72,
+          "porch_depth_m": 1.3,
+          "rail_span": [
+            0.07,
+            0.37
+          ]
+        },
+        "bay": {
+          "center": 0.27,
+          "width": 0.46,
+          "depth_m": 0.51,
+          "bottom": 0.46,
+          "eave": 0.86,
+          "front_width_fraction": 0.47,
+          "front_eave_offset_m": 0.07,
+          "window_sill": 0.52,
+          "window_height": 0.25,
+          "cornice": "#a06454",
+          "turret_rise_m": 0.92
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5025,
+            "bottom": 0.52,
+            "width": 0.135,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7525,
+            "bottom": 0.52,
+            "width": 0.135,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.5475,
+            "bottom": 0.075,
+            "width": 0.145,
+            "height": 0.33
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.185,
+            "bottom": 0.13,
+            "width": 0.15,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.775,
+            "bottom": 0.13,
+            "width": 0.15,
+            "height": 0.25
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "The projecting bay sits at the left end beneath a raised shingle cap. The shallow porch spans most of the frontage. The visible shingle slopes are approximated."
+      ]
+    },
+    "osm/way/746447811/ring/0/edge/3": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#637583",
+      "image_ids": [
+        "894803305478726"
+      ],
+      "attribution": "Mapillary / HKocen / 2024-09-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#c5bdae",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.06,
+            0.82
+          ],
+          "porch_eave_m": 2.83,
+          "porch_depth_m": 1.4,
+          "siding_pitch_m": 0.18,
+          "rail_span": [
+            0.07,
+            0.37
+          ]
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.21,
+            "bottom": 0.59,
+            "width": 0.12,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.47,
+            "bottom": 0.59,
+            "width": 0.12,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.66,
+            "bottom": 0.59,
+            "width": 0.12,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.635,
+            "bottom": 0.07,
+            "width": 0.13,
+            "height": 0.35
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1575,
+            "bottom": 0.14,
+            "width": 0.125,
+            "height": 0.27
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4175,
+            "bottom": 0.14,
+            "width": 0.125,
+            "height": 0.27
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Blue-gray frontage, pale sash surrounds and a broad columned porch. Tree cover hides part of the left bay."
+      ]
+    },
+    "osm/way/751156568/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#a25945",
+      "image_ids": [
+        "1580133703362118"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#bcb297",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.81,
+          "porch_span": [
+            0.55,
+            0.94
+          ],
+          "porch_eave_m": 2.81,
+          "porch_depth_m": 0.93
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.238,
+            "bottom": 0.54,
+            "width": 0.124,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.428,
+            "bottom": 0.54,
+            "width": 0.124,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.638,
+            "bottom": 0.54,
+            "width": 0.124,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.808,
+            "bottom": 0.54,
+            "width": 0.124,
+            "height": 0.22
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.625,
+            "bottom": 0.065,
+            "width": 0.15,
+            "height": 0.34
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.285,
+            "bottom": 0.12,
+            "width": 0.11,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.425,
+            "bottom": 0.12,
+            "width": 0.11,
+            "height": 0.24
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Visible brick frontage has a small columned entry and pitched roof with dormers. Roof slope is approximated at the front and dormers remain under review."
+      ]
+    },
+    "osm/way/746447878/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#bab39e",
+      "image_ids": [
+        "572381911875157"
+      ],
+      "attribution": "Mapillary / RichmondVA / 2024-09-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#c5bdae",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.05,
+            0.99
+          ],
+          "porch_eave_m": 2.67,
+          "porch_depth_m": 1.26,
+          "siding_pitch_m": 0.18,
+          "rail_span": [
+            0.07,
+            0.37
+          ]
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1375,
+            "bottom": 0.56,
+            "width": 0.145,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4175,
+            "bottom": 0.56,
+            "width": 0.145,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6975,
+            "bottom": 0.56,
+            "width": 0.145,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.635,
+            "bottom": 0.065,
+            "width": 0.17,
+            "height": 0.36
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.15,
+            "bottom": 0.13,
+            "width": 0.14,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.39,
+            "bottom": 0.13,
+            "width": 0.14,
+            "height": 0.25
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Pale siding, repeated upper sashes and a long shallow porch. The visible roof appears below the original shell, with the lower boundary estimated from the porch."
+      ]
+    },
+    "osm/way/753721992/ring/0/edge/6": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#925243",
+      "image_ids": [
+        "763024676484244"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#d7c5ae",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.42,
+            0.88
+          ],
+          "porch_eave_m": 2.79,
+          "porch_depth_m": 0.76
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.215,
+            "bottom": 0.58,
+            "width": 0.17,
+            "height": 0.29
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.565,
+            "bottom": 0.58,
+            "width": 0.17,
+            "height": 0.29
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.585,
+            "bottom": 0.08,
+            "width": 0.19,
+            "height": 0.34
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.135,
+            "bottom": 0.16,
+            "width": 0.13,
+            "height": 0.25
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Tall upper sashes and light projecting trim above the right-hand entry. Near edge and roof are partly clipped."
+      ]
+    },
+    "osm/way/753721981/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#aba18a",
+      "image_ids": [
+        "24413954281572790"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#b4a58d",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.22,
+            0.83
+          ],
+          "porch_eave_m": 2.66,
+          "porch_depth_m": 1.03
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.425,
+            "bottom": 0.51,
+            "width": 0.17,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.43,
+            "bottom": 0.064,
+            "width": 0.16,
+            "height": 0.32
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Pale narrow front, one clear centered sash and a centered recessed entrance. The tree conceals part of the left return."
+      ]
+    },
+    "osm/way/746447862/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#635c54",
+      "image_ids": [
+        "2964934550313515"
+      ],
+      "attribution": "Mapillary / RichmondVA / 2024-09-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#746f64",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.04,
+            0.96
+          ],
+          "porch_eave_m": 2.67,
+          "porch_depth_m": 1.35,
+          "siding_pitch_m": 0.18
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.13,
+            "bottom": 0.59,
+            "width": 0.14,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.39,
+            "bottom": 0.59,
+            "width": 0.14,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.68,
+            "bottom": 0.59,
+            "width": 0.14,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.535,
+            "bottom": 0.075,
+            "width": 0.17,
+            "height": 0.34
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.15,
+            "bottom": 0.14,
+            "width": 0.14,
+            "height": 0.27
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.78,
+            "bottom": 0.14,
+            "width": 0.14,
+            "height": 0.27
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Three upper sashes are readable and the porch spans the facade. The low-resolution source limits trim and ground-level interpretation."
+      ]
+    },
+    "osm/way/753715232/ring/0/edge/3": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#a69470",
+      "image_ids": [
+        "1100876712155370"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e0d2bc",
+        "trim": "#c6baa5",
+        "cornice": "#b2a184",
+        "frontage": {
+          "painted_sash": true,
+          "roof_band_m": 0.0,
+          "porch_span": [
+            0.28,
+            0.7
+          ],
+          "porch_eave_m": 3.02,
+          "porch_depth_m": 1.42
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.0415,
+            "bottom": 0.46,
+            "width": 0.057,
+            "height": 0.29
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1515,
+            "bottom": 0.46,
+            "width": 0.057,
+            "height": 0.29
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2715,
+            "bottom": 0.46,
+            "width": 0.057,
+            "height": 0.29
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.5115,
+            "bottom": 0.46,
+            "width": 0.057,
+            "height": 0.29
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6315,
+            "bottom": 0.46,
+            "width": 0.057,
+            "height": 0.29
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.7615,
+            "bottom": 0.46,
+            "width": 0.057,
+            "height": 0.29
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.8715,
+            "bottom": 0.46,
+            "width": 0.057,
+            "height": 0.29
+          },
+          "head": "round_arch"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.07,
+            "bottom": 0.09,
+            "width": 0.06,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.19,
+            "bottom": 0.09,
+            "width": 0.06,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.75,
+            "bottom": 0.09,
+            "width": 0.06,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.86,
+            "bottom": 0.09,
+            "width": 0.06,
+            "height": 0.23
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.44,
+            "bottom": 0.05,
+            "width": 0.14,
+            "height": 0.34
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Tan masonry, tall arched windows and a broad central canopy. Roof is outside the crop and window heads are approximated."
+      ]
+    },
+    "osm/way/751156346/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#b9a78c",
+      "image_ids": [
+        "779755441337745",
+        "1227310099085263"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01; mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e2d4b6",
+        "trim": "#685f47",
+        "cornice": "#b5a48a",
+        "frontage": {
+          "front_gable": 0.229,
+          "front_gable_center": 0.215,
+          "wall_dormer": true,
+          "front_gable_spring_m": 0.74,
+          "front_gable_rise_m": 0.6,
+          "front_gable_depth_m": 0.85,
+          "roof_band_m": 1.34,
+          "slate_roof": true,
+          "porch_span": [
+            0.025,
+            0.99
+          ],
+          "porch_eave_m": 2.8,
+          "porch_depth_m": 1.22,
+          "porch_rise_m": 0.27,
+          "pediment": true,
+          "pediment_center": 0.25,
+          "pediment_width_fraction": 0.36,
+          "entry_steps": 0.26,
+          "shop_paint": "#555645",
+          "porch_posts": [
+            0.035,
+            0.445,
+            0.97
+          ],
+          "rounded_bay": {
+            "center": 0.66,
+            "width": 0.495,
+            "depth_m": 0.79,
+            "bottom": 0.075,
+            "eave": 0.808,
+            "roof_rise_m": 2.15,
+            "lower_sash": [
+              0.131,
+              0.214
+            ],
+            "upper_sash": [
+              0.492,
+              0.253
+            ],
+            "plinth_rise_m": 0.87
+          },
+          "rail_span": [
+            0.53,
+            0.945
+          ],
+          "porch_post_caps": true
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.12,
+            "bottom": 0.485,
+            "width": 0.19,
+            "height": 0.242
+          },
+          "head": "gothic_lancet"
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1715,
+            "bottom": 0.818,
+            "width": 0.087,
+            "height": 0.075
+          },
+          "head": "dormer_lancet"
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.193,
+            "bottom": 0.065,
+            "width": 0.13,
+            "height": 0.308
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.086,
+            "bottom": 0.114,
+            "width": 0.052,
+            "height": 0.22
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "The beige Gothic frontage includes an offset gable and the rounded two-story bay with a bell-shaped shingle cap. The red bay left of the party wall belongs to its neighbor. The glass divisions, bay depth and rear roof are approximated.",
+        "Wider rounded bay with light sash trim, porch trim and a low front balustrade. Depth and obscured baluster spacing are estimates."
+      ]
+    },
+    "osm/way/751156376/ring/0/edge/1": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#756757",
+      "image_ids": [
+        "1320863819694746"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#b1a394",
+        "trim": "#b1a394",
+        "frontage": {
+          "brick_relief": true,
+          "porch_span": [
+            0.84,
+            0.99
+          ],
+          "porch_eave_m": 2.63,
+          "porch_depth_m": 0.79,
+          "porch_rise_m": 0.15
+        },
+        "bay": {
+          "center": 0.55,
+          "width": 0.62,
+          "depth_m": 0.6,
+          "bottom": 0.1,
+          "eave": 0.9,
+          "window_sill": 0.52,
+          "window_height": 0.28,
+          "front_width_fraction": 0.52,
+          "front_eave_offset_m": 0.0,
+          "hood_rise_m": 0.88,
+          "cornice": "#8a7e6c",
+          "both_returns": true,
+          "front_sash_fraction": 0.65,
+          "lower_window": [
+            0.105,
+            0.305
+          ]
+        }
+      },
+      "openings": [
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.85,
+            "bottom": 0.055,
+            "width": 0.12,
+            "height": 0.34
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Gray-brown two-story canted bay with a short hipped hood and layered fascia. Repeated tall sashes are visible on the front and returns. Foundation and the roof behind the hood are partly obscured."
+      ]
+    },
+    "osm/way/207696501/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#8c4b40",
+      "image_ids": [
+        "1053797616728227",
+        "531775826310679"
+      ],
+      "attribution": "Mapillary / echostorm / 2024-11-11; RichmondVA / 2024-09-10",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#d3c4a8",
+        "cornice": "#765247",
+        "lower": "#5e2635",
+        "trim": "#623141",
+        "split": 0.45,
+        "fascia": "#702d3f",
+        "frontage": {
+          "shop_paint": "#773746",
+          "painted_sash": true,
+          "brick_relief": true,
+          "fascia_depth_m": 0.76,
+          "stone_lintels": true
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.2,
+            "bottom": 0.57,
+            "width": 0.18,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.61,
+            "bottom": 0.59,
+            "width": 0.18,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.11,
+            "bottom": 0.02,
+            "width": 0.16,
+            "height": 0.41
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.335,
+            "bottom": 0.02,
+            "width": 0.17,
+            "height": 0.41
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.55,
+            "bottom": 0.028,
+            "width": 0.36,
+            "height": 0.398
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Two lintelled upper sashes above a maroon wood storefront. Transoms, stall panels and separate door leaves follow the visible divisions. Lettering, roof and hidden interior are not reconstructed."
+      ]
+    },
+    "osm/way/746447783/ring/0/edge/0": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#c5b7a2",
+      "image_ids": [
+        "1212079853342557",
+        "904207158270873"
+      ],
+      "attribution": "Mapillary / HKocen / 2024-09-11; HKocen / 2024-09-11",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#e7d6bc",
+        "trim": "#d9c9b2",
+        "cornice": "#a4947e",
+        "frontage": {
+          "painted_sash": true,
+          "siding_pitch_m": 0.17,
+          "shallow_window_bay": {
+            "center": 0.32,
+            "width": 0.41,
+            "depth_m": 0.23,
+            "bottom": 0.5,
+            "top": 0.91
+          },
+          "roof_hip": {
+            "center": 0.5,
+            "width": 0.97,
+            "rise_m": 1.86,
+            "depth_m": 3.25,
+            "peak_fraction": 0.73
+          },
+          "porch_span": [
+            0.035,
+            0.96
+          ],
+          "porch_eave_m": 2.78,
+          "porch_depth_m": 1.48,
+          "porch_rise_m": 0.6,
+          "hip_porch": true,
+          "rail_span": [
+            0.46,
+            0.91
+          ],
+          "entry_steps": 0.21
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.235,
+            "bottom": 0.53,
+            "width": 0.17,
+            "height": 0.3
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.61,
+            "bottom": 0.54,
+            "width": 0.22,
+            "height": 0.29
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.13,
+            "bottom": 0.064,
+            "width": 0.14,
+            "height": 0.36
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.37,
+            "bottom": 0.125,
+            "width": 0.2,
+            "height": 0.26
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6725,
+            "bottom": 0.135,
+            "width": 0.215,
+            "height": 0.25
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Pale house with a high roof hip, broad porch hip, turned-looking posts, and a white balustrade. Power lines and a pole obscure part of the return; porch depth and the far roof face are estimates."
+      ]
+    },
+    "osm/way/751156563/ring/0/edge/3": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#a95946",
+      "image_ids": [
+        "1227310099085263"
+      ],
+      "attribution": "Mapillary / mhpob / 2025-09-01",
+      "layout_coverage": "partial",
+      "storefront_finish": {
+        "upper_trim": "#dfd6c5",
+        "trim": "#bfad91",
+        "cornice": "#9a8f7c",
+        "frontage": {
+          "front_gable": 0.55,
+          "front_gable_center": 0.3,
+          "front_gable_spring_m": 0.66,
+          "front_gable_rise_m": 1.7,
+          "front_gable_depth_m": 1.05,
+          "gable_oculus_m": 0.19,
+          "gable_sashes": true,
+          "roof_band_m": 0.96,
+          "slate_roof": true,
+          "brick_relief": true,
+          "painted_sash": true,
+          "porch_span": [
+            0.02,
+            0.98
+          ],
+          "porch_eave_m": 2.68,
+          "porch_depth_m": 1.13,
+          "porch_rise_m": 0.27,
+          "entry_steps": 0.81,
+          "wall_dormer": true,
+          "shared_lintel": [
+            0.2975,
+            0.425,
+            0.812
+          ],
+          "porch_post_caps": true,
+          "porch_posts": [
+            0.036,
+            0.53,
+            0.955
+          ]
+        }
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1145,
+            "bottom": 0.54,
+            "width": 0.151,
+            "height": 0.253
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.3275,
+            "bottom": 0.54,
+            "width": 0.155,
+            "height": 0.253
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.725,
+            "bottom": 0.54,
+            "width": 0.15,
+            "height": 0.24
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.7185,
+            "bottom": 0.09,
+            "width": 0.183,
+            "height": 0.31
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Tall offset brick gable, four-arm stone surround around a round opening, paired upper sashes, and a shallow porch leading to the right entry. Foliage obscures the left ground-level bay.",
+        "Street photo supports a continuous gable face, a shared cap over the upper sash pair and a right-side entry under the porch."
+      ]
+    },
+    "osm/way/207696507/ring/0/edge/2": {
+      "status": "reviewed",
+      "wall_identity": "confirmed",
+      "family": "storefront",
+      "finish_hex": "#8b4d40",
+      "image_ids": [
+        "531775826310679"
+      ],
+      "attribution": "Mapillary / RichmondVA / 2024-09-10",
+      "storefront_finish": {
+        "upper_trim": "#d5c9b3",
+        "trim": "#9b8b72",
+        "lower": "#d0c5b3",
+        "fascia": "#d0c5b3",
+        "split": 0.49,
+        "frontage": {
+          "shop_paint": "#d0c5b3",
+          "layered_cornice": true,
+          "fascia_depth_m": 0.74,
+          "stone_lintels": true,
+          "fascia_apron_m": 0.135,
+          "brick_relief": true
+        },
+        "cornice": "#633c32"
+      },
+      "layout_coverage": "partial",
+      "openings": [
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.1275,
+            "bottom": 0.59,
+            "width": 0.145,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.4175,
+            "bottom": 0.59,
+            "width": 0.145,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "window",
+          "bounds_fraction": {
+            "left": 0.6975,
+            "bottom": 0.59,
+            "width": 0.145,
+            "height": 0.25
+          }
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.115,
+            "bottom": 0.026,
+            "width": 0.15,
+            "height": 0.42
+          },
+          "paint_hex": "#9d443c",
+          "solid_panel_fraction": 0.56
+        },
+        {
+          "kind": "door",
+          "bounds_fraction": {
+            "left": 0.315,
+            "bottom": 0.026,
+            "width": 0.12,
+            "height": 0.42
+          }
+        },
+        {
+          "kind": "display",
+          "bounds_fraction": {
+            "left": 0.525,
+            "bottom": 0.038,
+            "width": 0.39,
+            "height": 0.42
+          }
+        }
+      ],
+      "replace_procedural_openings": true,
+      "review_flags": [
+        "Three upper sashes, layered entablature, left red leaf and broad display confirmed in the wide and detail views."
+      ]
+    }
+  }
+}

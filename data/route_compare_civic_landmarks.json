@@ -1,0 +1,159 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "civic_landmarks",
+  "description": "Capitol Square and Broad Street",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.82,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 8,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Portico",
+      "label": "Portico",
+      "position": [
+        -1089.24,
+        50,
+        -782.84
+      ],
+      "target": [
+        -1044.6,
+        60,
+        -839.36
+      ],
+      "fov": 56
+    },
+    {
+      "name": "Capitol",
+      "label": "Capitol",
+      "position": [
+        -1140.68,
+        69,
+        -814.54
+      ],
+      "target": [
+        -1044.6,
+        58,
+        -839.36
+      ],
+      "fov": 48
+    },
+    {
+      "name": "Granite",
+      "label": "Granite",
+      "position": [
+        -997.17,
+        51,
+        -879.92
+      ],
+      "target": [
+        -975.34,
+        65,
+        -936.61
+      ],
+      "fov": 64
+    },
+    {
+      "name": "Clock",
+      "label": "Clock",
+      "position": [
+        -986.5,
+        50.8,
+        -1002.5
+      ],
+      "target": [
+        -980,
+        70,
+        -964
+      ],
+      "fov": 69
+    },
+    {
+      "name": "Broad",
+      "label": "Broad",
+      "position": [
+        -1056.68,
+        55,
+        -1053.67
+      ],
+      "target": [
+        -985.6,
+        87,
+        -1079.11
+      ],
+      "fov": 79
+    },
+    {
+      "name": "Tower",
+      "label": "Tower",
+      "position": [
+        -989.14,
+        91,
+        -969.73
+      ],
+      "target": [
+        -985.6,
+        92,
+        -1079.11
+      ],
+      "fov": 62
+    },
+    {
+      "name": "Square",
+      "label": "Square",
+      "position": [
+        -1081.82,
+        122,
+        -671.18
+      ],
+      "target": [
+        -1044.6,
+        74,
+        -839.36
+      ],
+      "fov": 46
+    },
+    {
+      "name": "Skyline",
+      "label": "Skyline",
+      "position": [
+        -1134,
+        172,
+        -1126
+      ],
+      "target": [
+        -1005,
+        73,
+        -963
+      ],
+      "fov": 52
+    }
+  ]
+}

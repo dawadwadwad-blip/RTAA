@@ -1,0 +1,67 @@
+{
+  "schema": "rva-ai-queue/1",
+  "queue": "active",
+  "updated_at": "2026-12-28T02:13:46Z",
+  "work_orders": [
+    {
+      "id": "street-n21-walls",
+      "priority": 94,
+      "title": "Locate gaps along North 21st frontages",
+      "status": "active",
+      "objective": "Create tools/street_n21_walls.py using Python standard library only. Run from repo root with no arguments. Write reports/street_review/n21_walls.json (direct JSON object keyed as specified, no wrapper) and reports/street_review/n21_walls.svg (standalone, readable labels, viewBox, title, units and legend, at least three text elements, no scripts or external resources). For each North 21st Street wall draw wall_a_xz to wall_b_xz and the perpendicular or nearest-endpoint connection from road_xz to that segment. Key by wall_id. Return setback_m (shortest XZ distance to finite segment), width_m (segment length) and side from source. Group street order by side and station. Highlight the smallest setbacks for in-game inspection. Never call setback sidewalk clearance. Use only supplied inputs. Retain full precision in JSON. Treat archived data as offline evidence, never proof of live playability. No external requests, inferred architecture or edits to source data. Inspect large JSON via short Python summaries. Run your builder before verification. Report the most actionable finding and its source ID in under 100 words.",
+      "depends_on": [],
+      "owned_files": [
+        "tools/street_n21_walls.py",
+        "reports/street_review/n21_walls.json",
+        "reports/street_review/n21_walls.svg"
+      ],
+      "forbidden_files": [
+        "godot/**",
+        "data/**",
+        "outputs/**",
+        "tests/**",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "context_files": [
+        "outputs/n21/rows.json"
+      ],
+      "materialize": [
+        "outputs/n21/rows.json",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "isolation": "worktree",
+      "timeout_seconds": 1200,
+      "verify": [
+        {
+          "name": "street-review-n21_walls",
+          "command": [
+            "{python}",
+            "-B",
+            "tools/verify_world_batch.py",
+            "n21_walls"
+          ],
+          "timeout_seconds": 100
+        }
+      ],
+      "lane": "cloud",
+      "execution": {
+        "isolation": "worktree",
+        "workspace": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-n21-walls",
+        "baseline_path": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\state\\baselines\\street-n21-walls.json",
+        "session_id": "ses_e7fda2bc993d408987d10c3a",
+        "model": "google/gemini-3.8-flash",
+        "model_source": "gemini-free",
+        "repair_attempts": 1,
+        "worker_runs": 3,
+        "excluded_models": [
+          "google/gemini-3.5-flash-lite",
+          "opencode/deepseek-v4.1-flash-free"
+        ],
+        "tokens": 67481,
+        "started_at": "2026-12-28T01:59:57Z"
+      }
+    }
+  ]
+}
