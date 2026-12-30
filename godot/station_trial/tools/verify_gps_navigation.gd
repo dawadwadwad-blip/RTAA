@@ -216,6 +216,11 @@ func _run_actual_map_tests() -> void:
 	var driver := world.get_node("FreeDrive")
 	_assert(driver.gps != null and driver.gps.router.loaded, "Live Scene: FreeDrive.gps initialized and loaded")
 	_assert(driver.gps.generation_verified, "Live Scene: GPS graph generation_hash matches scene manifest")
+	_assert(driver.gps.navigation_available and not driver.gps.fallback_active,
+		"Live Scene: navigation runs on the verified compact graph, not the scene fallback network")
+	_assert(not str(world.get_meta("free_drive_generation", "")).is_empty()
+		and str(driver.gps.router.scene_generation) == str(world.get_meta("free_drive_generation", "")),
+		"Live Scene: graph scene generation matches metadata/free_drive_generation")
 	_assert(driver.gps.hud_plate != null and not driver.gps.hud_plate.visible, "Live Scene: GPS HUD plate hidden until destination set")
 
 	# Benchmark idle frame time

@@ -21,6 +21,7 @@ const DEFAULT_ARRIVAL_M := 18.0
 
 var loaded := false
 var scene_manifest_sha256 := ""
+var scene_generation := ""
 var generation_hash := ""
 var node_count := 0
 var edge_count := 0
@@ -74,6 +75,8 @@ func load_from_file(path: String = GRAPH_PATH) -> bool:
 
 func load_from_dictionary(data: Dictionary) -> bool:
 	loaded = false
+	node_count = 0
+	edge_count = 0
 	_nodes_x = PackedFloat32Array()
 	_nodes_z = PackedFloat32Array()
 	_edges_u = PackedInt32Array()
@@ -89,14 +92,31 @@ func load_from_dictionary(data: Dictionary) -> bool:
 	_grid.clear()
 	_edge_grid.clear()
 	scene_manifest_sha256 = ""
+	scene_generation = ""
 	generation_hash = ""
 	reopen_all()
 
+	var ok := false
 	if data.get("schema") == "rva-gps-graph/1":
-		_load_compact(data)
+		ok = _load_compact(data)
 	elif data.has("nodes") and data.has("edges"):
-		_load_legacy_network(data)
-	else:
+		ok = _load_legacy_network(data)
+	if not ok:
+		# A rejected graph must leave no partial state behind.
+		node_count = 0
+		edge_count = 0
+		_streets = PackedStringArray()
+		_nodes_x = PackedFloat32Array()
+		_nodes_z = PackedFloat32Array()
+		_edges_u = PackedInt32Array()
+		_edges_v = PackedInt32Array()
+		_edges_len = PackedFloat32Array()
+		_edges_flags = PackedInt32Array()
+		_edges_street = PackedInt32Array()
+		_edges_way = PackedInt64Array()
+		scene_manifest_sha256 = ""
+		scene_generation = ""
+		generation_hash = ""
 		return false
 
 	_build_indices()
@@ -104,89 +124,220 @@ func load_from_dictionary(data: Dictionary) -> bool:
 	return loaded
 
 
-func _load_compact(data: Dictionary) -> void:
+func _is_number(value: Variant) -> bool:
+	return typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT
+
+
+func _load_compact(data: Dictionary) -> bool:
+	# Validate the whole graph before changing state. A malformed or truncated graph
+	# must never load partially and route with guessed flags.
+	var streets_raw: Variant = data.get("streets", [])
+	var raw_nodes: Variant = data.get("nodes", null)
+	var raw_edges: Variant = data.get("edges", null)
+	var raw_dests: Variant = data.get("destinations", [])
+	if not streets_raw is Array or not raw_nodes is Array or not raw_edges is Array or not raw_dests is Array:
+		return false
+	var street_list: Array = streets_raw
+	var node_list: Array = raw_nodes
+	var edge_list: Array = raw_edges
+	var n_count := node_list.size()
+	var e_count := edge_list.size()
+	var street_count := street_list.size()
+	if n_count == 0 or e_count == 0:
+		return false
+
+	var new_x := PackedFloat32Array()
+	new_x.resize(n_count)
+	var new_z := PackedFloat32Array()
+	new_z.resize(n_count)
+	for i: int in range(n_count):
+		var pt: Variant = node_list[i]
+		if not pt is Array or (pt as Array).size() < 2:
+			return false
+		var node_pt: Array = pt
+		if not _is_number(node_pt[0]) or not _is_number(node_pt[1]):
+			return false
+		var fx := float(node_pt[0])
+		var fz := float(node_pt[1])
+		if not is_finite(fx) or not is_finite(fz):
+			return false
+		new_x[i] = fx
+		new_z[i] = fz
+
+	var new_u := PackedInt32Array()
+	new_u.resize(e_count)
+	var new_v := PackedInt32Array()
+	new_v.resize(e_count)
+	var new_len := PackedFloat32Array()
+	new_len.resize(e_count)
+	var new_flags := PackedInt32Array()
+	new_flags.resize(e_count)
+	var new_street := PackedInt32Array()
+	new_street.resize(e_count)
+	var new_way := PackedInt64Array()
+	new_way.resize(e_count)
+	for i: int in range(e_count):
+		var e: Variant = edge_list[i]
+		if not e is Array or (e as Array).size() < 6:
+			return false
+		var edge: Array = e
+		for k: int in range(6):
+			if not _is_number(edge[k]):
+				return false
+		var u := int(edge[0])
+		var v := int(edge[1])
+		var flags := int(edge[3])
+		var s_idx := int(edge[4])
+		var way_id := int(edge[5])
+		if float(edge[0]) != float(u) or float(edge[1]) != float(v):
+			return false
+		if float(edge[3]) != float(flags) or float(edge[4]) != float(s_idx) or float(edge[5]) != float(way_id):
+			return false
+		if u < 0 or v < 0 or u >= n_count or v >= n_count or u == v:
+			return false
+		var length := float(edge[2])
+		if not is_finite(length) or length < 0.0:
+			return false
+		if flags <= 0 or (flags & ~31) != 0:
+			return false
+		# Freeways never carry foot access.
+		if (flags & FLAG_FREEWAY) != 0 and (flags & (FLAG_FOOT_FWD | FLAG_FOOT_BWD)) != 0:
+			return false
+		if s_idx < 0 or s_idx >= street_count:
+			return false
+		new_u[i] = u
+		new_v[i] = v
+		new_len[i] = length
+		new_flags[i] = flags
+		new_street[i] = s_idx
+		new_way[i] = way_id
+
 	scene_manifest_sha256 = str(data.get("scene_manifest_sha256", ""))
+	scene_generation = str(data.get("scene_generation", ""))
 	generation_hash = str(data.get("generation_hash", ""))
-	for s in data.get("streets", []):
+	for s: Variant in street_list:
 		_streets.append(str(s))
-	var raw_nodes: Array = data.get("nodes", [])
-	node_count = raw_nodes.size()
-	_nodes_x.resize(node_count)
-	_nodes_z.resize(node_count)
-	for i: int in range(node_count):
-		var pt: Array = raw_nodes[i]
-		_nodes_x[i] = float(pt[0])
-		_nodes_z[i] = float(pt[1])
-
-	var raw_edges: Array = data.get("edges", [])
-	edge_count = raw_edges.size()
-	_edges_u.resize(edge_count)
-	_edges_v.resize(edge_count)
-	_edges_len.resize(edge_count)
-	_edges_flags.resize(edge_count)
-	_edges_street.resize(edge_count)
-	_edges_way.resize(edge_count)
-	for i: int in range(edge_count):
-		var e: Array = raw_edges[i]
-		_edges_u[i] = int(e[0])
-		_edges_v[i] = int(e[1])
-		_edges_len[i] = float(e[2])
-		_edges_flags[i] = int(e[3])
-		_edges_street[i] = int(e[4])
-		_edges_way[i] = int(e[5])
-
-	for d in data.get("destinations", []):
+	node_count = n_count
+	_nodes_x = new_x
+	_nodes_z = new_z
+	edge_count = e_count
+	_edges_u = new_u
+	_edges_v = new_v
+	_edges_len = new_len
+	_edges_flags = new_flags
+	_edges_street = new_street
+	_edges_way = new_way
+	for d: Variant in (raw_dests as Array):
 		if d is Dictionary:
-			_destinations.append(d.duplicate(true))
+			_destinations.append((d as Dictionary).duplicate(true))
+	return true
 
 
-func _load_legacy_network(data: Dictionary) -> void:
+func _load_legacy_network(data: Dictionary) -> bool:
+	# The scene road network is the emergency fallback when the compact graph is stale,
+	# missing or malformed. Accept it only when every edge has explicit boolean direction
+	# flags: a missing flag must never default to a two-way street.
+	var raw_nodes: Variant = data.get("nodes", null)
+	var raw_edges: Variant = data.get("edges", null)
+	if not raw_nodes is Array or not raw_edges is Array:
+		return false
+	var node_list: Array = raw_nodes
+	var edge_list: Array = raw_edges
+	if node_list.is_empty() or edge_list.is_empty():
+		return false
 	var id_to_idx := {}
-	var street_to_idx := {}
-	var raw_nodes: Array = data.get("nodes", [])
-	node_count = raw_nodes.size()
-	_nodes_x.resize(node_count)
-	_nodes_z.resize(node_count)
-	for i: int in range(node_count):
-		var n: Dictionary = raw_nodes[i]
-		id_to_idx[str(n.id)] = i
-		_nodes_x[i] = float(n.xz[0])
-		_nodes_z[i] = float(n.xz[1])
+	var new_x := PackedFloat32Array()
+	new_x.resize(node_list.size())
+	var new_z := PackedFloat32Array()
+	new_z.resize(node_list.size())
+	for i: int in range(node_list.size()):
+		var n: Variant = node_list[i]
+		if not n is Dictionary:
+			return false
+		var node: Dictionary = n
+		if not node.has("id") or not node.has("xz"):
+			return false
+		var nid := str(node.get("id", ""))
+		if nid.is_empty() or id_to_idx.has(nid):
+			return false
+		var xz: Variant = node.get("xz")
+		if not xz is Array or (xz as Array).size() < 2:
+			return false
+		var xz_arr: Array = xz
+		if not _is_number(xz_arr[0]) or not _is_number(xz_arr[1]):
+			return false
+		var fx := float(xz_arr[0])
+		var fz := float(xz_arr[1])
+		if not is_finite(fx) or not is_finite(fz):
+			return false
+		id_to_idx[nid] = i
+		new_x[i] = fx
+		new_z[i] = fz
 
-	var raw_edges: Array = data.get("edges", [])
-	var valid_edges: Array = []
-	for e: Dictionary in raw_edges:
-		var a := str(e.get("a", ""))
-		var b := str(e.get("b", ""))
+	var street_to_idx := {}
+	var new_streets := PackedStringArray()
+	var rows: Array = []
+	for e: Variant in edge_list:
+		if not e is Dictionary:
+			return false
+		var ed: Dictionary = e
+		var a := str(ed.get("a", ""))
+		var b := str(ed.get("b", ""))
 		if not id_to_idx.has(a) or not id_to_idx.has(b):
-			continue
+			return false
+		if not ed.has("forward") or not ed.has("backward"):
+			return false
+		if typeof(ed.get("forward")) != TYPE_BOOL or typeof(ed.get("backward")) != TYPE_BOOL:
+			return false
+		if ed.has("car") and typeof(ed.get("car")) != TYPE_BOOL:
+			return false
+		if ed.has("foot") and typeof(ed.get("foot")) != TYPE_BOOL:
+			return false
+		if ed.has("freeway") and typeof(ed.get("freeway")) != TYPE_BOOL:
+			return false
 		var u: int = id_to_idx[a]
 		var v: int = id_to_idx[b]
 		if u == v:
-			continue
-		var s_name := str(e.get("name", "Unnamed street"))
+			return false
+		var way_raw: Variant = ed.get("way", 0)
+		if not _is_number(way_raw):
+			return false
+		var s_name := str(ed.get("name", "Unnamed street")).strip_edges()
+		if s_name.is_empty():
+			s_name = "Unnamed street"
 		if not street_to_idx.has(s_name):
-			street_to_idx[s_name] = _streets.size()
-			_streets.append(s_name)
+			street_to_idx[s_name] = new_streets.size()
+			new_streets.append(s_name)
+		var is_freeway := bool(ed.get("freeway", false))
+		var car_ok := bool(ed.get("car", true))
+		var foot_ok := bool(ed.get("foot", true)) and not is_freeway
 		var flags := 0
-		var car_ok := bool(e.get("car", true))
-		var foot_ok := bool(e.get("foot", true))
-		if bool(e.get("forward", true)):
+		if bool(ed.get("forward")):
 			if car_ok:
 				flags |= FLAG_CAR_FWD
 			if foot_ok:
 				flags |= FLAG_FOOT_FWD
-		if bool(e.get("backward", true)):
+		if bool(ed.get("backward")):
 			if car_ok:
 				flags |= FLAG_CAR_BWD
 			if foot_ok:
 				flags |= FLAG_FOOT_BWD
-		if bool(e.get("freeway", false)):
+		if is_freeway:
 			flags |= FLAG_FREEWAY
-		var length := Vector2(_nodes_x[u], _nodes_z[u]).distance_to(Vector2(_nodes_x[v], _nodes_z[v]))
-		valid_edges.append([u, v, length, flags, street_to_idx[s_name], int(e.get("way", 0))])
+		if flags == 0:
+			continue
+		var length := Vector2(new_x[u], new_z[u]).distance_to(Vector2(new_x[v], new_z[v]))
+		if length < 0.05:
+			continue
+		rows.append([u, v, length, flags, street_to_idx[s_name], int(way_raw)])
+	if rows.is_empty():
+		return false
 
-	edge_count = valid_edges.size()
+	_streets = new_streets
+	node_count = node_list.size()
+	_nodes_x = new_x
+	_nodes_z = new_z
+	edge_count = rows.size()
 	_edges_u.resize(edge_count)
 	_edges_v.resize(edge_count)
 	_edges_len.resize(edge_count)
@@ -194,13 +345,14 @@ func _load_legacy_network(data: Dictionary) -> void:
 	_edges_street.resize(edge_count)
 	_edges_way.resize(edge_count)
 	for i: int in range(edge_count):
-		var row: Array = valid_edges[i]
+		var row: Array = rows[i]
 		_edges_u[i] = row[0]
 		_edges_v[i] = row[1]
 		_edges_len[i] = row[2]
 		_edges_flags[i] = row[3]
 		_edges_street[i] = row[4]
 		_edges_way[i] = row[5]
+	return true
 
 
 func _build_indices() -> void:
@@ -265,8 +417,14 @@ func verify_generation(expected_manifest_sha256: String, expected_generation_has
 		return false
 	if scene_manifest_sha256 != expected_manifest_sha256:
 		return false
-	if not expected_generation_hash.is_empty() and generation_hash != expected_generation_hash:
-		return false
+	if not expected_generation_hash.is_empty():
+		# A token that names a Free Drive scene generation ("free_drive_<hex>") must match the
+		# scene generation recorded in the graph. Any other token is compared with generation_hash.
+		if expected_generation_hash.begins_with("free_drive_"):
+			if scene_generation != expected_generation_hash:
+				return false
+		elif generation_hash != expected_generation_hash:
+			return false
 	return true
 func get_destinations() -> Array[Dictionary]:
 	return _destinations

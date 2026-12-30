@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from atomic_output import write_json
-from build_gps_graph import _extract_scene_network, _load_raw_ways
+from build_gps_graph import _extract_scene_generation, _extract_scene_network, _load_raw_ways
 from pilot_street_graph import permitted_directions
 
 SCHEMA = "rva-gps-connectivity-audit/1"
@@ -1074,6 +1074,7 @@ def build_report(graph_path: Path = DEFAULT_GRAPH, scene_path: Path = DEFAULT_SC
         raise FileNotFoundError("Scene manifest source is missing: " + str(scene_path))
     graph = json.loads(graph_path.read_text(encoding="utf-8"))
     spawn_xz, base_net, manifest_sha = default_spawn_xz(scene_path)
+    scene_generation = _extract_scene_generation(scene_path)
     raw_ways = None
     raw_note = "available"
     if raw_roads_path.exists():
@@ -1084,6 +1085,7 @@ def build_report(graph_path: Path = DEFAULT_GRAPH, scene_path: Path = DEFAULT_SC
     sources = {
         "graph_sha256": _sha256_file(graph_path),
         "scene_manifest_sha256_from_file": manifest_sha,
+        "scene_generation_from_file": scene_generation,
         "scene_file_sha256": _sha256_file(scene_path),
         "raw_roads_sha256": _sha256_file(raw_roads_path),
         "raw_roads_status": raw_note,
@@ -1092,7 +1094,34 @@ def build_report(graph_path: Path = DEFAULT_GRAPH, scene_path: Path = DEFAULT_SC
     }
     report = audit_graph(graph, spawn_xz, raw_ways=raw_ways, base_net=base_net, metro=metro,
                          closure_analysis=closure_analysis, source_files=sources)
-    report["graph"]["scene_manifest_matches_scene_file"] = bool(manifest_sha) and manifest_sha == graph.get("scene_manifest_sha256", "")
+    manifest_ok = bool(manifest_sha) and manifest_sha == graph.get("scene_manifest_sha256", "")
+    generation_ok = bool(scene_generation) and scene_generation == graph.get("scene_generation", "")
+    report["graph"]["scene_manifest_matches_scene_file"] = manifest_ok
+    report["graph"]["scene_generation_from_file"] = scene_generation
+    report["graph"]["scene_generation_matches_scene_file"] = generation_ok
+    if not (manifest_ok and generation_ok):
+        # A graph that does not belong to this exact map generation must never pass the audit.
+        problems = []
+        if not manifest_ok:
+            problems.append("scene_manifest_sha256 does not match metadata/source_manifest_sha256 in the scene file")
+        if not generation_ok:
+            problems.append("scene_generation does not match metadata/free_drive_generation in the scene file")
+        detail = {
+            "category": "stale_graph_generation",
+            "problems": problems,
+            "graph_scene_manifest_sha256": graph.get("scene_manifest_sha256", ""),
+            "graph_scene_generation": graph.get("scene_generation", ""),
+            "scene_manifest_sha256": manifest_sha,
+            "scene_generation": scene_generation,
+            "action": "Regenerate the GPS graph from the current scene with tools/build_gps_graph.py; "
+                      "the checked graph belongs to an older or unknown map generation.",
+        }
+        defect_count = int(report["summary"]["defect_count"])
+        finding = {"id": f"GPS-CONN-D{defect_count + 1:03d}", "severity": "defect", "code": "stale_graph_generation",
+                   "detail": detail}
+        report["findings"].insert(defect_count, finding)
+        report["summary"]["defect_count"] = defect_count + 1
+        report["summary"]["finding_count"] = int(report["summary"]["finding_count"]) + 1
     return report
 
 

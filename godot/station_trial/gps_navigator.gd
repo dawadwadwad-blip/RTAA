@@ -8,6 +8,7 @@ const HUD_STYLE := preload("res://hud_style.gd")
 const REROUTE_COOLDOWN_S := 1.0
 const PROGRESS_INTERVAL_S := 0.15
 const MINIMAP_RADIUS_M := 220.0
+const NAV_DISABLED_MESSAGE := "Navigation unavailable: road graph does not match this map."
 
 
 class GpsMinimap extends Control:
@@ -84,6 +85,10 @@ var avoid_freeways := false
 var minimap_visible := true
 var reroute_count := 0
 var generation_verified := false
+# True only while the compact graph is verified for the current scene generation.
+var fallback_active := false
+# True when a verified compact graph is loaded or a validated scene road network is in use.
+var navigation_available := false
 
 var _pending_req_id := -1
 var _progress_timer := 0.0
@@ -98,21 +103,33 @@ var status_label: Label
 var minimap: GpsMinimap
 
 
-func setup(parent_driver: Node, hud_canvas: Control) -> void:
+func setup(parent_driver: Node, hud_canvas: Control, graph_path: String = "") -> void:
 	driver = parent_driver
 	var expected_sha := ""
+	var expected_generation := ""
 	if driver != null and driver.get_parent() != null:
 		expected_sha = str(driver.get_parent().get_meta("source_manifest_sha256", ""))
-	var compact_loaded := router.load_default_graph()
-	generation_verified = compact_loaded and router.verify_generation(expected_sha)
+		expected_generation = str(driver.get_parent().get_meta("free_drive_generation", ""))
+	var compact_loaded := router.load_from_file(graph_path) if not graph_path.is_empty() else router.load_default_graph()
+	# The base GIS manifest alone does not identify an expanded map cook, so the scene's
+	# free_drive_generation must be present and must match the generation stored in the graph.
+	generation_verified = compact_loaded and not expected_generation.is_empty() and router.verify_generation(expected_sha, expected_generation)
+	fallback_active = false
 	if compact_loaded and not generation_verified:
 		# A stale or unverifiable graph may route over roads that are no longer cooked.
-		# Reject it and use the road network stored inside the current scene instead.
-		push_warning("GPS graph is stale or unverifiable for the current scene; rejecting it and using the scene road network.")
+		# Reject it and try the road network stored inside the current scene instead.
+		push_warning("GPS graph is stale or unverifiable for the current scene; rejecting it and trying the scene road network.")
 		router = GPS_ROUTER.new()
 		compact_loaded = false
-	if not compact_loaded and driver != null and driver.get("network") is Dictionary and not driver.network.is_empty():
-		router.load_from_dictionary(driver.network)
+	if not compact_loaded:
+		var scene_network: Variant = driver.get("network") if driver != null else null
+		if scene_network is Dictionary and not (scene_network as Dictionary).is_empty():
+			if router.load_from_dictionary(scene_network):
+				fallback_active = true
+	navigation_available = router.loaded
+	if not navigation_available:
+		# No verified graph and no safe scene fallback: refuse to route at all.
+		push_warning("GPS navigation disabled: no verified road graph and no valid scene road network.")
 	if hud_canvas != null:
 		_build_hud(hud_canvas)
 
@@ -161,6 +178,14 @@ func get_destinations() -> Array[Dictionary]:
 
 
 func set_destination(dest: Dictionary) -> void:
+	if not navigation_available:
+		# Navigation is disabled without a verified graph or a validated scene road network.
+		active_destination.clear()
+		active_route.clear()
+		last_progress.clear()
+		last_error = NAV_DISABLED_MESSAGE
+		_refresh_hud()
+		return
 	active_destination = dest.duplicate(true)
 	last_error = ""
 	reroute_count = 0
@@ -247,7 +272,7 @@ func _current_heading_xz() -> Vector2:
 
 
 func _request_current_route(is_reroute: bool) -> void:
-	if active_destination.is_empty() or not router.loaded:
+	if not navigation_available or active_destination.is_empty() or not router.loaded:
 		return
 	var xz_arr: Array = active_destination.get("xz", [0.0, 0.0])
 	var to_xz := Vector2(float(xz_arr[0]), float(xz_arr[1]))

@@ -4,17 +4,27 @@ Avoids loading the 15+ MB raw GIS geojson at runtime by pre-indexing nodes,
 directed car/foot permissions, freeway flags, and street names into a compact
 integer-indexed graph under godot/station_trial/assets/rva_gis/pilot/rva_gps_graph.json.
 
-The generation_hash fingerprints every input that can change routing:
-scene manifest, metro_drive.json, FreeDrive.network, and the OSM direction /
-access tags of every way that contributes an edge. A stale graph therefore
-fails GPSRouter.verify_generation() even when only OSM permissions changed.
+The scene must carry explicit metadata: source_manifest_sha256 and
+free_drive_generation (written by tools/assemble_free_drive.gd). Both are copied
+into the graph, so GPSRouter.verify_generation() rejects a graph built for a
+different map generation even when the base GIS manifest is unchanged.
+
+The generation_hash fingerprints every input that can change routing: scene
+manifest, scene generation, metro_drive.json, FreeDrive.network, and the OSM
+direction / access tags of every way that contributes an edge. A stale graph
+therefore fails verification even when only OSM permissions changed.
+
+Usage:
+    python tools/build_gps_graph.py [--scene PATH] [--metro PATH] [--raw-roads PATH] [--out PATH]
 """
 
+import argparse
 from collections import deque
 import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,6 +64,16 @@ def _extract_scene_network(scene_path: Path) -> tuple[dict, str]:
     if end < 0:
         end = len(txt)
     return json.loads(txt[start + len("network = "):end].strip()), manifest_sha
+
+
+def _extract_scene_generation(scene_path: Path) -> str:
+    """Return the explicit map generation id embedded in the scene metadata."""
+    txt = scene_path.read_text(encoding="utf-8")
+    match = re.search(r'metadata/free_drive_generation = "([^"]+)"', txt)
+    if match:
+        return match.group(1)
+    fallback = re.search(r'(free_drive_[0-9a-f]{16})/', txt)
+    return fallback.group(1) if fallback else ""
 
 
 def _load_raw_ways(path: Path = RAW_ROADS_PATH) -> dict[int, dict]:
@@ -104,8 +124,16 @@ def _raw_permission_signature(way_ids: list[int], raw_ways: dict[int, dict]) -> 
 
 
 def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: bytes, metro: dict,
-                             raw_ways: dict[int, dict]) -> dict:
+                             raw_ways: dict[int, dict], scene_generation: str = "") -> dict:
     """Pure graph construction from already loaded sources (deterministic)."""
+    if (not isinstance(base_net, dict) or not isinstance(base_net.get("nodes"), list)
+            or not isinstance(base_net.get("edges"), list) or not base_net["nodes"] or not base_net["edges"]):
+        raise ValueError("Scene base network is missing nodes or edges.")
+    for edge in base_net["edges"]:
+        # A missing direction flag must never silently become a two-way street.
+        if not isinstance(edge.get("forward"), bool) or not isinstance(edge.get("backward"), bool):
+            raise ValueError("Base network edge " + str(edge.get("id", "?"))
+                             + " has no explicit boolean forward/backward flag; one-way rules cannot be trusted.")
     nodes: list[list[float]] = []
     id_to_idx: dict[str, int] = {}
     pos_to_idx: dict[tuple[int, int], int] = {}
@@ -241,6 +269,7 @@ def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: byt
     raw_permissions = _raw_permission_signature([e[5] for e in edges], raw_ways)
     gen_hasher = hashlib.sha256()
     gen_hasher.update(manifest_sha.encode("utf-8"))
+    gen_hasher.update(scene_generation.encode("utf-8"))
     gen_hasher.update(metro_bytes)
     gen_hasher.update(json.dumps(base_net, sort_keys=True, separators=(",", ":")).encode("utf-8"))
     gen_hasher.update(json.dumps(raw_permissions, sort_keys=True, separators=(",", ":")).encode("utf-8"))
@@ -264,6 +293,7 @@ def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: byt
     return {
         "schema": "rva-gps-graph/1",
         "scene_manifest_sha256": manifest_sha,
+        "scene_generation": scene_generation,
         "generation_hash": generation_hash,
         "streets": streets,
         "nodes": nodes,
@@ -272,19 +302,43 @@ def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: byt
     }
 
 
-def build_graph() -> dict:
-    base_net, manifest_sha = _extract_scene_network(SCENE_PATH)
-    metro_bytes = METRO_PATH.read_bytes()
+def build_graph(scene_path: Path = SCENE_PATH, raw_roads_path: Path = RAW_ROADS_PATH,
+                metro_path: Path = METRO_PATH) -> dict:
+    base_net, manifest_sha = _extract_scene_network(scene_path)
+    scene_generation = _extract_scene_generation(scene_path)
+    if not manifest_sha:
+        raise ValueError("Scene has no metadata/source_manifest_sha256; the graph could not be verified: "
+                         + str(scene_path))
+    if not scene_generation:
+        raise ValueError("Scene has no metadata/free_drive_generation; assemble the scene with "
+                         "tools/assemble_free_drive.gd before building the GPS graph: " + str(scene_path))
+    if not metro_path.exists():
+        raise FileNotFoundError("Metro drive data is missing: " + str(metro_path))
+    metro_bytes = metro_path.read_bytes()
     metro = json.loads(metro_bytes.decode("utf-8"))
-    raw_ways = _load_raw_ways(RAW_ROADS_PATH)
-    return build_graph_from_sources(base_net, manifest_sha, metro_bytes, metro, raw_ways)
+    raw_ways = _load_raw_ways(raw_roads_path)
+    return build_graph_from_sources(base_net, manifest_sha, metro_bytes, metro, raw_ways,
+                                    scene_generation=scene_generation)
 
 
-def main() -> None:
-    graph = build_graph()
-    write_json(OUT_PATH, graph)
-    print(f"Wrote {OUT_PATH}: {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, {len(graph['streets'])} streets, {OUT_PATH.stat().st_size} bytes")
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--scene", type=Path, default=SCENE_PATH)
+    parser.add_argument("--metro", type=Path, default=METRO_PATH)
+    parser.add_argument("--raw-roads", type=Path, default=RAW_ROADS_PATH)
+    parser.add_argument("--out", type=Path, default=OUT_PATH)
+    args = parser.parse_args()
+    try:
+        graph = build_graph(args.scene, args.raw_roads, args.metro)
+    except (FileNotFoundError, ValueError) as error:
+        print("GPS_GRAPH_BUILD_ERROR " + str(error), file=sys.stderr)
+        return 2
+    write_json(args.out, graph)
+    print(f"Wrote {args.out}: {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, "
+          f"{len(graph['streets'])} streets, generation={graph['scene_generation']}, "
+          f"hash={graph['generation_hash'][:16]}, {args.out.stat().st_size} bytes")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
