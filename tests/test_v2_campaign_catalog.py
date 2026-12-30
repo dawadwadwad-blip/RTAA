@@ -1,15 +1,17 @@
-"""Validate the canonical v2 design data (not an Unreal gameplay test)."""
+"""Validate the archived prototype fixture (not an Unreal gameplay test)."""
 import json
+import zipfile
 from pathlib import Path
 import unittest
 
-CATALOG = Path(__file__).resolve().parents[1] / "design" / "v2_campaign.json"
+CATALOG = Path(__file__).resolve().parents[1] / "design" / "retired-prototype.zip"
 
 
 class V2CampaignCatalogTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        with zipfile.ZipFile(CATALOG) as archive:
+            cls.data = json.loads(archive.read("design/v2_campaign.json"))
 
     def test_acts_and_mission_sequence(self):
         self.assertEqual([(x["id"], x["mission_count"]) for x in self.data["acts"]],

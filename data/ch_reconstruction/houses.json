@@ -1,0 +1,1345 @@
+{
+  "CH-1521978141": {
+    "address": "2519 East Franklin Street",
+    "benchmark": "Narrow attached duplex",
+    "photos": [
+      "37.529522_-77.419835_prCuQMHVd_h180.jpg",
+      "37.52958_-77.41992_prlrPRkux_h180.jpg"
+    ],
+    "dates": [
+      "2026-04",
+      "2026-04"
+    ],
+    "edge": 3,
+    "frontage_m": 4.78,
+    "depth_m": 12.59,
+    "eave": 10.33,
+    "roof": "flat",
+    "rise": 0,
+    "wall": "#874d42",
+    "trim": "#d2c399",
+    "door": "#17453f",
+    "material": "brick",
+    "cornice": "dentils",
+    "openings": [
+      [
+        0.795,
+        2.89,
+        1.29,
+        2.86,
+        "door"
+      ],
+      [
+        0.194,
+        3.41,
+        0.86,
+        2.11,
+        "arch"
+      ],
+      [
+        0.478,
+        3.41,
+        0.86,
+        2.11,
+        "arch"
+      ],
+      [
+        0.194,
+        6.68,
+        0.88,
+        2.12,
+        "arch"
+      ],
+      [
+        0.478,
+        6.68,
+        0.88,
+        2.12,
+        "arch"
+      ],
+      [
+        0.795,
+        6.68,
+        0.88,
+        2.12,
+        "arch"
+      ]
+    ],
+    "porch": {
+      "x": 0.793,
+      "w": 1.95,
+      "d": 1.52,
+      "y": 2.89,
+      "h": 3.03,
+      "posts": 2,
+      "steps": 8,
+      "style": "turned",
+      "pitch": 0.44,
+      "rail": true,
+      "tread_color": "#426054",
+      "grade": 1.8
+    },
+    "evidence": "Left half of the 2517\u00e2\u20ac\u201c19 pair. Cream segmental arches, paired green entry leaves, raised shared canopy and two visible sashes on the lower left. Tree hides part of upper left. Flat roof from inventory. Projection simplified.",
+    "dimensions": "OSM wall span and footprint depth. Heights, offsets, concealed returns and projection dimensions are visual estimates. Elevations relative to terrain at building datum. Datum shifted to GIS terrain at approach or threshold. Step elevations estimated from the local heightfield.",
+    "inventory": "VA DHR 127-0192 St John's Church district 1990 amendment, section 7, continuation sheet 20",
+    "source_url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/127-0192_St._Johns_Church_HD_1990_Final_Nomination_Amendment.pdf",
+    "grade": 1.43
+  },
+  "CH-746447718": {
+    "address": "2403 East Grace Street",
+    "benchmark": "Stepped gable with dormers",
+    "photos": [
+      "37.531254_-77.420401_pCAoSFkNJ_h180.jpg",
+      "37.53144_-77.42044_pf3TzQiwu_h180.jpg"
+    ],
+    "dates": [
+      "2022-09",
+      "2011-07"
+    ],
+    "edge": 2,
+    "frontage_m": 8.71,
+    "depth_m": 16.33,
+    "eave": 9.13,
+    "roof": "side",
+    "rise": 2.84,
+    "wall": "#855242",
+    "trim": "#d4cfba",
+    "door": "#344842",
+    "material": "brick",
+    "cornice": "plain",
+    "openings": [
+      [
+        0.82,
+        2.07,
+        1.4,
+        2.86,
+        "door"
+      ],
+      [
+        0.19,
+        2.54,
+        1.08,
+        2.39,
+        "window"
+      ],
+      [
+        0.51,
+        2.54,
+        1.08,
+        2.39,
+        "window"
+      ],
+      [
+        0.19,
+        6.02,
+        1.08,
+        2.26,
+        "window"
+      ],
+      [
+        0.51,
+        6.02,
+        1.08,
+        2.26,
+        "window"
+      ],
+      [
+        0.82,
+        6.02,
+        1.08,
+        2.26,
+        "window"
+      ]
+    ],
+    "porch": {
+      "x": 0.82,
+      "w": 2.82,
+      "d": 1.67,
+      "y": 2.07,
+      "h": 2.88,
+      "posts": 2,
+      "steps": 9,
+      "style": "square",
+      "pitch": 0.1,
+      "rail": false,
+      "stair_width": 2.21,
+      "tread_color": "#b2aea0",
+      "step_rail": true,
+      "grade": 0.49
+    },
+    "chimney": [
+      0.24,
+      3.26
+    ],
+    "dormers": [
+      0.46,
+      0.815
+    ],
+    "side": {
+      "edge": 1,
+      "openings": [],
+      "profile": [
+        [
+          0,
+          0.14
+        ],
+        [
+          0.12,
+          0.14
+        ],
+        [
+          0.12,
+          1.03
+        ],
+        [
+          0.24,
+          1.03
+        ],
+        [
+          0.24,
+          1.83
+        ],
+        [
+          0.36,
+          1.83
+        ],
+        [
+          0.36,
+          2.55
+        ],
+        [
+          0.46,
+          2.55
+        ],
+        [
+          0.46,
+          3.18
+        ],
+        [
+          0.54,
+          3.18
+        ],
+        [
+          0.54,
+          2.55
+        ],
+        [
+          0.64,
+          2.55
+        ],
+        [
+          0.64,
+          1.83
+        ],
+        [
+          0.76,
+          1.83
+        ],
+        [
+          0.76,
+          1.03
+        ],
+        [
+          0.88,
+          1.03
+        ],
+        [
+          0.88,
+          0.14
+        ],
+        [
+          1,
+          0.14
+        ]
+      ]
+    },
+    "evidence": "Brick Greek Revival gable confirmed by inventory. Two visible dormers, tall chimney, right stepped rake and high square portico. Left window axis inferred behind foliage. Rear slope and steps beyond ridge unseen.",
+    "dimensions": "OSM wall span and footprint depth. Heights, offsets, concealed returns and projection dimensions are visual estimates. Elevations relative to terrain at building datum. Datum shifted to GIS terrain at approach or threshold. Step elevations estimated from the local heightfield.",
+    "inventory": "VA DHR 127-0192 St John's Church district 1990 amendment, section 7, continuation sheet 15",
+    "source_url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/127-0192_St._Johns_Church_HD_1990_Final_Nomination_Amendment.pdf",
+    "grade": 0.49
+  },
+  "CH-06": {
+    "address": "2800 East Franklin Street",
+    "benchmark": "Spindle porch",
+    "photos": [
+      "37.52813_-77.41753_p2M82pCVm_h0.jpg"
+    ],
+    "dates": [
+      "2026-04"
+    ],
+    "edge": 0,
+    "frontage_m": 6.43,
+    "depth_m": 15.66,
+    "eave": 8.12,
+    "roof": "shed",
+    "rise": 0.37,
+    "wall": "#8c5247",
+    "trim": "#dfd5be",
+    "door": "#48372b",
+    "material": "brick",
+    "cornice": "brackets",
+    "openings": [
+      [
+        0.16,
+        1.28,
+        1.04,
+        2.19,
+        "window"
+      ],
+      [
+        0.48,
+        1.28,
+        1.04,
+        2.19,
+        "window"
+      ],
+      [
+        0.799,
+        0.72,
+        1.29,
+        2.84,
+        "door"
+      ],
+      [
+        0.16,
+        4.66,
+        1.06,
+        2.27,
+        "window"
+      ],
+      [
+        0.48,
+        4.66,
+        1.06,
+        2.27,
+        "window"
+      ],
+      [
+        0.799,
+        4.66,
+        1.06,
+        2.27,
+        "window"
+      ]
+    ],
+    "porch": {
+      "x": 0.699,
+      "w": 3.79,
+      "d": 1.65,
+      "y": 0.72,
+      "h": 3.06,
+      "posts": 3,
+      "steps": 8,
+      "style": "turned",
+      "pitch": 0.52,
+      "rail": true,
+      "stair_width": 2.3,
+      "tread_color": "#c4bcad",
+      "frieze": true,
+      "grade": -0.66
+    },
+    "evidence": "OSM and corner position indicate 2800, conflicting pilot label 2808. First view shows turned posts, pale spindle band, broad shared steps and three upper axes. Left foliage obscures lower sash. Porch continues on neighbor. Inventory confirms brick shed row.",
+    "dimensions": "OSM wall span and footprint depth. Heights, offsets, concealed returns and projection dimensions are visual estimates. Elevations relative to terrain at building datum. Datum shifted to GIS terrain at approach or threshold. Step elevations estimated from the local heightfield.",
+    "inventory": "VA DHR 127-0192 St John's Church district 1990 amendment, section 7, continuation sheet 21",
+    "source_url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/127-0192_St._Johns_Church_HD_1990_Final_Nomination_Amendment.pdf",
+    "grade": -0.66
+  },
+  "CH-751156512": {
+    "address": "2519 East Grace Street",
+    "benchmark": "Greek Revival corner portico",
+    "photos": [
+      "37.530188_-77.418586_pt0gPhZaG_h270.jpg",
+      "37.530349_-77.418882_pulfRDKMD_h180.jpg",
+      "37.53040_-77.41898_pvkahCw9P_h180.jpg"
+    ],
+    "dates": [
+      "2026-04",
+      "2026-04",
+      "2026-04"
+    ],
+    "edge": 3,
+    "frontage_m": 7.69,
+    "depth_m": 23.57,
+    "eave": 10.0,
+    "roof": "side",
+    "rise": 1.92,
+    "wall": "#925044",
+    "trim": "#e1d1ae",
+    "door": "#373531",
+    "material": "brick",
+    "cornice": "brackets",
+    "openings": [
+      [
+        0.243,
+        2.82,
+        1.08,
+        2.5,
+        "window"
+      ],
+      [
+        0.738,
+        2.82,
+        1.08,
+        2.5,
+        "window"
+      ],
+      [
+        0.243,
+        6.41,
+        1.09,
+        2.25,
+        "window"
+      ],
+      [
+        0.738,
+        6.41,
+        1.09,
+        2.25,
+        "window"
+      ]
+    ],
+    "side": {
+      "edge": 4,
+      "openings": [
+        [
+          0.51,
+          2.19,
+          1.26,
+          2.9,
+          "door"
+        ],
+        [
+          0.51,
+          6.41,
+          1.09,
+          2.25,
+          "window"
+        ]
+      ],
+      "porch": {
+        "x": 0.51,
+        "w": 2.47,
+        "d": 1.75,
+        "y": 2.19,
+        "h": 3.15,
+        "posts": 4,
+        "steps": 7,
+        "style": "round",
+        "pitch": 0.08,
+        "rail": false,
+        "stair_width": 1.93,
+        "tread_color": "#a49a85",
+        "grade": 0.97
+      }
+    },
+    "evidence": "Inventory supports gabled brick Ainslie House. Cream classical portico and prominent bracket cornice. Left entrance occupies collinear continuation edge 4 with the two exposed front columns and two inferred rear columns behind. Close view crops right end, oblique view confirms broad side and gable.",
+    "dimensions": "OSM wall span and footprint depth. Heights, offsets, concealed returns and projection dimensions are visual estimates. Elevations relative to terrain at building datum. Datum shifted to GIS terrain at approach or threshold. Step elevations estimated from the local heightfield.",
+    "inventory": "VA DHR 127-0192 St John's Church district 1990 amendment, section 7, continuation sheet 16",
+    "source_url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/127-0192_St._Johns_Church_HD_1990_Final_Nomination_Amendment.pdf",
+    "main_roof_depth": 15.02,
+    "grade": 0.97,
+    "faces": {
+      "5": {
+        "openings": [],
+        "cornice": "none",
+        "profile": [
+          [
+            0,
+            0.32
+          ],
+          [
+            0.13,
+            0.32
+          ],
+          [
+            0.13,
+            0.86
+          ],
+          [
+            0.43,
+            0.86
+          ],
+          [
+            0.43,
+            1.7
+          ],
+          [
+            0.54,
+            1.7
+          ],
+          [
+            0.54,
+            0.86
+          ],
+          [
+            0.85,
+            0.86
+          ],
+          [
+            0.85,
+            0.32
+          ],
+          [
+            1,
+            0.32
+          ]
+        ],
+        "evidence": "pt0gPhZaG h270 blank brick side and raised center. Tree blocks lower return."
+      }
+    }
+  },
+  "CH-751156545": {
+    "address": "East Grace Street - OSM 751156545",
+    "benchmark": "Painted frame duplex",
+    "photos": [
+      "37.530502_-77.41917_p1cRybK0v_h000.jpg",
+      "37.530606_-77.419365_ppGI-qoal_h090.jpg",
+      "37.530452_-77.419075_pwVN_Q1oB_h000.jpg"
+    ],
+    "dates": [
+      "2026-04",
+      "2026-04",
+      "2026-04"
+    ],
+    "edge": 1,
+    "frontage_m": 10.59,
+    "depth_m": 10.39,
+    "eave": 7.29,
+    "roof": "shed",
+    "rise": 0.42,
+    "wall": "#708592",
+    "trim": "#dad7c8",
+    "door": "#233d47",
+    "material": "clapboard",
+    "cornice": "plain",
+    "openings": [
+      [
+        0.116,
+        0.9,
+        0.8,
+        2.43,
+        "window"
+      ],
+      [
+        0.212,
+        0.9,
+        0.8,
+        2.43,
+        "window"
+      ],
+      [
+        0.788,
+        0.9,
+        0.8,
+        2.43,
+        "window"
+      ],
+      [
+        0.884,
+        0.9,
+        0.8,
+        2.43,
+        "window"
+      ],
+      [
+        0.413,
+        0.48,
+        1.03,
+        2.79,
+        "door"
+      ],
+      [
+        0.587,
+        0.48,
+        1.03,
+        2.79,
+        "door"
+      ],
+      [
+        0.116,
+        4.41,
+        0.8,
+        1.96,
+        "window"
+      ],
+      [
+        0.212,
+        4.41,
+        0.8,
+        1.96,
+        "window"
+      ],
+      [
+        0.413,
+        4.41,
+        0.8,
+        1.96,
+        "window"
+      ],
+      [
+        0.587,
+        4.41,
+        0.8,
+        1.96,
+        "window"
+      ],
+      [
+        0.788,
+        4.41,
+        0.8,
+        1.96,
+        "window"
+      ],
+      [
+        0.884,
+        4.41,
+        0.8,
+        1.96,
+        "window"
+      ],
+      [
+        0.168,
+        -0.75,
+        1.35,
+        0.77,
+        "window"
+      ],
+      [
+        0.832,
+        -0.75,
+        1.35,
+        0.77,
+        "window"
+      ]
+    ],
+    "porch": {
+      "x": 0.5,
+      "w": 3.24,
+      "d": 1.03,
+      "y": 0.48,
+      "h": 0,
+      "posts": 2,
+      "steps": 8,
+      "style": "steps_only",
+      "pitch": 0,
+      "rail": true,
+      "grade": -0.93
+    },
+    "evidence": "Paired outside sash, two central transomed doors, basement lights and blue horizontal cladding across a single footprint. Tree hides right corner in first photo. Likely 2506\u00e2\u20ac\u201c08 E Grace by street order and inventory, address untagged. Stair arrangement simplified.",
+    "dimensions": "OSM wall span and footprint depth. Heights, offsets, concealed returns and projection dimensions are visual estimates. Elevations relative to terrain at building datum. Datum shifted to GIS terrain at approach or threshold. Step elevations estimated from the local heightfield.",
+    "inventory": "VA DHR 127-0192 St John's Church district 1990 amendment, section 7, continuation sheet 16",
+    "source_url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/127-0192_St._Johns_Church_HD_1990_Final_Nomination_Amendment.pdf",
+    "grade": -0.93
+  },
+  "CH-01": {
+    "address": "2702 East Franklin Street",
+    "benchmark": "Queen Anne upper bay",
+    "photos": [
+      "37.52874_-77.418546_pC71fOU30_h090.jpg",
+      "37.52863_-77.41836_pcVCNToDe_h0.jpg"
+    ],
+    "dates": [
+      "2026-04",
+      "2026-04"
+    ],
+    "edge": 2,
+    "frontage_m": 6.4,
+    "depth_m": 22.53,
+    "eave": 7.07,
+    "roof": "mansard",
+    "rise": 1.38,
+    "wall": "#9f5748",
+    "trim": "#e1d6bf",
+    "door": "#543934",
+    "material": "brick",
+    "cornice": "plain",
+    "openings": [
+      [
+        0.176,
+        0.0,
+        1.17,
+        2.91,
+        "door"
+      ],
+      [
+        0.54,
+        0.54,
+        1.24,
+        2.32,
+        "window"
+      ],
+      [
+        0.805,
+        0.54,
+        1.04,
+        2.32,
+        "window"
+      ],
+      [
+        0.176,
+        3.98,
+        1.02,
+        2.34,
+        "window"
+      ]
+    ],
+    "porch": {
+      "x": 0.5,
+      "w": 6.27,
+      "d": 1.88,
+      "y": 0.0,
+      "h": 3.14,
+      "posts": 4,
+      "steps": 7,
+      "style": "turned",
+      "pitch": 0.3,
+      "rail": true,
+      "lattice": true,
+      "tread_color": "#baafa0",
+      "upper_rail": true,
+      "grade": -1.14
+    },
+    "bay": {
+      "x": 0.676,
+      "w": 3.65,
+      "d": 0.85,
+      "base": 3.1100000000000003,
+      "h": 7.11,
+      "openings": [
+        [
+          3.9800000000000004,
+          1.05,
+          2.31
+        ]
+      ]
+    },
+    "evidence": "Near oblique shows a three-faced upper bay, cream balusters, continuous porch, low false mansard with colored metal edge. Second view separates the adjacent pointed turret from this duplex. Left entry placement partly inferred under tree. Inventory confirms 2700\u00e2\u20ac\u201c02 false mansard.",
+    "dimensions": "OSM wall span and footprint depth. Heights, offsets, concealed returns and projection dimensions are visual estimates. Elevations relative to terrain at building datum. Datum shifted to GIS terrain at approach or threshold. Step elevations estimated from the local heightfield.",
+    "inventory": "VA DHR 127-0192 St John's Church district 1990 amendment, section 7, continuation sheet 20",
+    "source_url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/127-0192_St._Johns_Church_HD_1990_Final_Nomination_Amendment.pdf",
+    "belt": {
+      "y": 6.9,
+      "h": 0.36,
+      "color": "#aa8277"
+    },
+    "grade": -1.14
+  },
+  "CH-1518535656": {
+    "address": "2502 East Grace Street",
+    "benchmark": "Italianate pair \u00e2\u20ac\u00a2 west",
+    "photos": [
+      "37.530606_-77.419365_ppGI-qoal_h000.jpg",
+      "37.530502_-77.41917_p1cRybK0v_h000.jpg"
+    ],
+    "dates": [
+      "2026-04",
+      "2026-04"
+    ],
+    "edge": 4,
+    "frontage_m": 4.98,
+    "depth_m": 17.95,
+    "eave": 7.55,
+    "roof": "shed",
+    "rise": 0.57,
+    "wall": "#8c513e",
+    "trim": "#d7ccae",
+    "door": "#60362b",
+    "material": "brick",
+    "cornice": "brackets",
+    "openings": [
+      [
+        0.198,
+        0.19,
+        1.19,
+        2.81,
+        "door"
+      ],
+      [
+        0.802,
+        0.66,
+        1.03,
+        2.33,
+        "window"
+      ],
+      [
+        0.206,
+        4.14,
+        1.06,
+        2.26,
+        "arch"
+      ],
+      [
+        0.785,
+        4.14,
+        1.06,
+        2.26,
+        "arch"
+      ]
+    ],
+    "porch": {
+      "x": 0.5,
+      "w": 5,
+      "d": 1.88,
+      "y": 0.19,
+      "h": 3.03,
+      "posts": 3,
+      "steps": 6,
+      "style": "turned",
+      "pitch": 0.51,
+      "rail": true,
+      "grade": -0.82
+    },
+    "evidence": "Two outer doors flank the shared porch. Tall segment-headed top sash under paneled bracket cornice. Mirrored division checked against neighbor. Parked vehicles conceal the bottom steps. Inventory confirms two Italianate shed rowhouses.",
+    "dimensions": "OSM wall span and footprint depth. Heights, offsets, concealed returns and projection dimensions are visual estimates. Elevations relative to terrain at building datum. Datum shifted to GIS terrain at approach or threshold. Step elevations estimated from the local heightfield.",
+    "inventory": "VA DHR 127-0192 St John's Church district 1990 amendment, section 7, continuation sheet 16",
+    "source_url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/127-0192_St._Johns_Church_HD_1990_Final_Nomination_Amendment.pdf",
+    "belt": {
+      "y": 7.08,
+      "h": 0.59,
+      "color": "#ada99c",
+      "panels": true
+    },
+    "grade": -0.82
+  },
+  "CH-751156474": {
+    "address": "2504 East Grace Street",
+    "benchmark": "Italianate pair \u00e2\u20ac\u00a2 east",
+    "photos": [
+      "37.530502_-77.41917_p1cRybK0v_h000.jpg",
+      "37.530606_-77.419365_ppGI-qoal_h090.jpg"
+    ],
+    "dates": [
+      "2026-04",
+      "2026-04"
+    ],
+    "edge": 1,
+    "frontage_m": 4.8,
+    "depth_m": 17.96,
+    "eave": 7.04,
+    "roof": "shed",
+    "rise": 0.57,
+    "wall": "#8c513e",
+    "trim": "#d7ccae",
+    "door": "#60362b",
+    "material": "brick",
+    "cornice": "brackets",
+    "openings": [
+      [
+        0.802,
+        -0.32,
+        1.19,
+        2.81,
+        "door"
+      ],
+      [
+        0.19799999999999995,
+        0.15,
+        1.03,
+        2.33,
+        "window"
+      ],
+      [
+        0.206,
+        3.63,
+        1.06,
+        2.26,
+        "arch"
+      ],
+      [
+        0.785,
+        3.63,
+        1.06,
+        2.26,
+        "arch"
+      ]
+    ],
+    "porch": {
+      "x": 0.5,
+      "w": 4.7,
+      "d": 1.88,
+      "y": -0.32,
+      "h": 3.03,
+      "posts": 3,
+      "steps": 6,
+      "style": "turned",
+      "pitch": 0.51,
+      "rail": true,
+      "grade": -1.33
+    },
+    "evidence": "Two outer doors flank the shared porch. Tall segment-headed top sash under paneled bracket cornice. Mirrored division checked against neighbor. Parked vehicles conceal the bottom steps. Inventory confirms two Italianate shed rowhouses.",
+    "dimensions": "OSM wall span and footprint depth. Heights, offsets, concealed returns and projection dimensions are visual estimates. Elevations relative to terrain at building datum. Datum shifted to GIS terrain at approach or threshold. Step elevations estimated from the local heightfield.",
+    "inventory": "VA DHR 127-0192 St John's Church district 1990 amendment, section 7, continuation sheet 16",
+    "source_url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/127-0192_St._Johns_Church_HD_1990_Final_Nomination_Amendment.pdf",
+    "belt": {
+      "y": 6.57,
+      "h": 0.59,
+      "color": "#ada99c",
+      "panels": true
+    },
+    "grade": -1.33
+  },
+  "CH-753721987": {
+    "address": "2500 East Main Street",
+    "benchmark": "Corner garage storefront",
+    "photos": [
+      "37.528914_-77.421072_pRUyqQPnY_h090.jpg",
+      "37.528804_-77.420798_pCAoSFkNJ_h000.jpg"
+    ],
+    "dates": [
+      "2026-04",
+      "2022-04"
+    ],
+    "edge": 0,
+    "frontage_m": 14.06,
+    "depth_m": 7.03,
+    "eave": 3.85,
+    "roof": "flat",
+    "rise": 0,
+    "wall": "#2d598d",
+    "trim": "#aac3ce",
+    "door": "#2e4050",
+    "material": "stucco",
+    "cornice": "none",
+    "openings": [
+      [
+        0.192,
+        -0.13,
+        1.25,
+        2.41,
+        "door"
+      ],
+      [
+        0.457,
+        0.22,
+        3.41,
+        2.03,
+        "store"
+      ],
+      [
+        0.814,
+        0.22,
+        3.36,
+        2.03,
+        "store"
+      ]
+    ],
+    "sign": {
+      "x": 0.56,
+      "y": 3.29,
+      "w": 5.67,
+      "h": 0.82,
+      "text": "F&R AUTO SALES"
+    },
+    "side": {
+      "edge": 3,
+      "openings": [
+        [
+          0.32,
+          0.91,
+          1.14,
+          1.23,
+          "window"
+        ],
+        [
+          0.727,
+          0.91,
+          1.14,
+          1.23,
+          "window"
+        ]
+      ]
+    },
+    "evidence": "2026 cropped image establishes current blue fascia and lettering. 2022 wide image records green predecessor, service bays and side windows. New left storefront inferred from old footprint. Fencing, cars, paint marks excluded.",
+    "dimensions": "OSM wall span and footprint depth. Heights, offsets, concealed returns and projection dimensions are visual estimates. Elevations relative to terrain at building datum. Datum shifted to GIS terrain at approach or threshold. Step elevations estimated from the local heightfield.",
+    "hood": {
+      "x": 0.19,
+      "y": 2.61,
+      "d": 0.88,
+      "w": 3.36,
+      "color": "#688db1"
+    },
+    "grade": -0.21
+  },
+  "CH-822722115": {
+    "address": "2418 East Franklin Street",
+    "benchmark": "Church Hill Gables corner",
+    "photos": [
+      "37.52977_-77.42059_pCAoSFkNJ_h0.jpg",
+      "37.530006_-77.420633_pQS0KQh3x_h090.jpg",
+      "37.529855_-77.420386_pU2g-vgOl_h000.jpg",
+      "37.53016_-77.420227_pyd98Ucti_h270.jpg"
+    ],
+    "dates": [
+      "2022-06",
+      "2019-05",
+      "2026-04",
+      "2026-04"
+    ],
+    "edge": 1,
+    "frontage_m": 6.82,
+    "depth_m": 30.92,
+    "eave": 6.2,
+    "roof": "flat",
+    "rise": 0,
+    "wall": "#785141",
+    "trim": "#d5ccba",
+    "door": "#f1ebd9",
+    "material": "brick",
+    "cornice": "dentils",
+    "openings": [
+      [
+        0.179,
+        -0.72,
+        0.94,
+        1.98,
+        "window"
+      ],
+      [
+        0.495,
+        -1.55,
+        1.74,
+        2.79,
+        "door"
+      ],
+      [
+        0.816,
+        -1.3,
+        1.02,
+        2.36,
+        "blind"
+      ],
+      [
+        0.179,
+        2.7,
+        1.05,
+        1.98,
+        "window"
+      ],
+      [
+        0.495,
+        2.7,
+        1.05,
+        1.98,
+        "window"
+      ],
+      [
+        0.816,
+        2.7,
+        1.05,
+        1.98,
+        "window"
+      ]
+    ],
+    "sign": {
+      "x": 0.5,
+      "y": 2.04,
+      "w": 6.69,
+      "h": 0.94,
+      "text": "CHURCH HILL GABLES"
+    },
+    "side": {
+      "edge": 0,
+      "openings": [
+        [
+          0.103,
+          2.846,
+          1.04,
+          1.82,
+          "window"
+        ],
+        [
+          0.222,
+          3.025,
+          1.04,
+          1.82,
+          "window"
+        ],
+        [
+          0.344,
+          3.209,
+          1.04,
+          1.82,
+          "window"
+        ],
+        [
+          0.461,
+          3.386,
+          1.04,
+          1.82,
+          "window"
+        ],
+        [
+          0.578,
+          3.563,
+          1.04,
+          1.82,
+          "window"
+        ],
+        [
+          0.737,
+          3.803,
+          1.04,
+          1.82,
+          "window"
+        ],
+        [
+          0.832,
+          3.946,
+          1.04,
+          1.82,
+          "window"
+        ],
+        [
+          0.944,
+          3.99,
+          1.04,
+          1.82,
+          "window"
+        ],
+        [
+          0.103,
+          -0.22,
+          1.04,
+          1.87,
+          "window"
+        ],
+        [
+          0.222,
+          0.18,
+          1.04,
+          1.87,
+          "window"
+        ],
+        [
+          0.344,
+          -0.29,
+          1.12,
+          2.51,
+          "door"
+        ],
+        [
+          0.461,
+          0.99,
+          1.04,
+          1.87,
+          "window"
+        ],
+        [
+          0.578,
+          0.5,
+          1.12,
+          2.51,
+          "door"
+        ],
+        [
+          0.737,
+          1.04,
+          1.12,
+          2.1,
+          "door"
+        ],
+        [
+          0.832,
+          1.36,
+          1.12,
+          2.1,
+          "door"
+        ],
+        [
+          0.944,
+          2.04,
+          1.04,
+          1.43,
+          "window"
+        ]
+      ],
+      "cornice": "none"
+    },
+    "evidence": "2022 full view and 2019 detail show dark name panel, center double entry, right blind arch and stepped cap. 2026 side views establish 8 upper axes and door spacing. Blind arch filled with recessed brick. Sloping thresholds approximate.",
+    "dimensions": "OSM wall span and footprint depth. Heights, offsets, concealed returns and projection dimensions are visual estimates. Elevations relative to terrain at building datum. Datum shifted to GIS terrain at approach or threshold. Step elevations estimated from the local heightfield.",
+    "blind": {
+      "x": 0.816,
+      "y": -1.35,
+      "w": 1.04,
+      "h": 2.41
+    },
+    "double_leaf": true,
+    "belt": {
+      "y": 5.62,
+      "h": 0.25,
+      "color": "#b4a690"
+    },
+    "profile": [
+      [
+        0,
+        0.18
+      ],
+      [
+        1,
+        0.18
+      ]
+    ],
+    "grade": -1.62
+  },
+  "CH-266957167": {
+    "address": "2619 East Main Street",
+    "benchmark": "Modern brick infill",
+    "photos": [
+      "37.52817_-77.41986_pBAn-4WOu_h180.jpg",
+      "37.52836_-77.41970_p2OZ5yf86_h180.jpg",
+      "37.52779_-77.42000_pDSSVcZf9_h0.jpg"
+    ],
+    "dates": [
+      "2021-07",
+      "2026-04",
+      "2023-06"
+    ],
+    "edge": 0,
+    "frontage_m": 5.03,
+    "depth_m": 14.61,
+    "eave": 9.31,
+    "roof": "flat",
+    "rise": 0,
+    "wall": "#7d4a40",
+    "trim": "#c4b69e",
+    "door": "#362f29",
+    "material": "brick",
+    "cornice": "plain",
+    "openings": [
+      [
+        0.215,
+        1.9,
+        1.18,
+        2.67,
+        "door"
+      ],
+      [
+        0.705,
+        2.26,
+        1.98,
+        2.07,
+        "arch"
+      ],
+      [
+        0.215,
+        5.36,
+        1.08,
+        2.01,
+        "arch"
+      ],
+      [
+        0.705,
+        5.36,
+        1.98,
+        2.01,
+        "arch"
+      ],
+      [
+        0.215,
+        8.0,
+        1.02,
+        0.96,
+        "window"
+      ],
+      [
+        0.705,
+        0.45,
+        1.82,
+        0.83,
+        "window"
+      ]
+    ],
+    "porch": {
+      "x": 0.215,
+      "w": 1.99,
+      "d": 1.05,
+      "y": 1.9,
+      "h": 2.79,
+      "posts": 2,
+      "steps": 11,
+      "style": "iron",
+      "pitch": 0.05,
+      "rail": false,
+      "step_rail": true,
+      "upper_rail": true,
+      "grade": -0.03
+    },
+    "profile": [
+      [
+        0,
+        0.55
+      ],
+      [
+        0.422,
+        0.55
+      ],
+      [
+        0.422,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "side": {
+      "edge": 2,
+      "openings": [
+        [
+          0.365,
+          -3.32,
+          2.94,
+          2.26,
+          "garage"
+        ],
+        [
+          0.835,
+          -3.31,
+          0.9,
+          2.23,
+          "door"
+        ],
+        [
+          0.36,
+          5.54,
+          1.96,
+          1.46,
+          "window"
+        ],
+        [
+          0.795,
+          5.54,
+          0.95,
+          1.46,
+          "window"
+        ],
+        [
+          0.36,
+          7.56,
+          1.96,
+          1.32,
+          "window"
+        ],
+        [
+          0.795,
+          7.56,
+          0.95,
+          1.32,
+          "window"
+        ]
+      ],
+      "wall": "#b6ac95",
+      "terrace": 3.51
+    },
+    "evidence": "Right end unit. Tall flight and dark door hood, double-width arched sash, small raised clerestory above entry. Rear garage and upper sash from 2023 reverse view, terrace omitted. Modern designation visual only.",
+    "dimensions": "OSM wall span and footprint depth. Heights, offsets, concealed returns and projection dimensions are visual estimates. Elevations relative to terrain at building datum. Datum shifted to GIS terrain at approach or threshold. Step elevations estimated from the local heightfield.",
+    "min_grade": -3.41,
+    "belt": {
+      "y": 1.58,
+      "h": 0.23,
+      "color": "#a59485"
+    },
+    "grade": -0.03
+  }
+}

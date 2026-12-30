@@ -1,0 +1,43 @@
+{
+  "schema": "rva-ai-config/1",
+  "opencode_command": ["opencode"],
+  "opencode_run_flags": ["--standalone"],
+  "agent": "rva-worker",
+  "default_timeout_seconds": 600,
+  "verification_timeout_seconds": 300,
+  "max_tasks_per_run": 3,
+  "max_repair_attempts": 2,
+  "quota_cooldown_seconds": 3600,
+  "discovery_timeout_seconds": 30,
+  "log_excerpt_chars": 1800,
+  "worker_precedence": ["gemini-free", "opencode-free", "lmstudio"],
+  "preferred_models": ["google/gemini-3.8-flash", "google/gemini-3.6-flash", "google/gemini-3.5-flash-lite", "opencode/deepseek-v4.1-flash-free"],
+  "capacity_cooldown_seconds": 180,
+  "reserved_model_patterns": ["*astra*"],
+  "opencode_free": {"enabled": true, "shared_cooldown_seconds": 3600},
+  "gemini_flash": {
+    "enabled": true,
+    "project_id": "projects/114522332590",
+    "billing_tier": "free",
+    "models": [
+      "google/gemini-3.8-flash",
+      "google/gemini-3.6-flash",
+      "google/gemini-3.5-flash-lite"
+    ],
+    "require_env_project": false,
+    "env_var": "RVA_GEMINI_FREE_PROJECT"
+  },
+  "ornith_direct": {
+    "enabled": true,
+    "request_seconds": 300,
+    "max_output_tokens": 3000
+  },
+  "lmstudio": {
+    "enabled": true,
+    "url": "http://127.0.0.1:1234/v1/models",
+    "timeout_seconds": 5,
+    "preferred_model": "ornith-1.5-9b",
+    "provider_prefix": "lmstudio/",
+    "exclude_patterns": ["*embed*", "*rerank*"]
+  }
+}

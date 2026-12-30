@@ -1,0 +1,266 @@
+{
+  "schema": "rva-development-tasks/1",
+  "tasks": [
+    {
+      "id": "context",
+      "title": "Refresh source map and task context",
+      "kind": "local",
+      "priority": 100,
+      "after": [],
+      "command": "context",
+      "timeout": 45,
+      "inputs": [
+        "AGENTS.md",
+        "data/*.json",
+        "tools/*.py",
+        "godot/station_trial/*.gd",
+        "docs/*.md"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/Richmond_Automation.md"
+      ],
+      "artifacts": [
+        "outputs/automation/REPO_MAP.json"
+      ]
+    },
+    {
+      "id": "work-orders",
+      "title": "Compile and validate local work orders",
+      "kind": "local",
+      "priority": 95,
+      "after": [],
+      "command": "work-orders",
+      "timeout": 30,
+      "inputs": [
+        "data/pilot_work_orders.json",
+        "tools/compile_pilot_work_orders.py",
+        "godot/station_trial/pilot_work_orders_data.gd"
+      ],
+      "context": [
+        "data/pilot_work_orders.json",
+        "godot/station_trial/pilot_tour_rules.gd"
+      ],
+      "artifacts": [
+        "godot/station_trial/pilot_work_orders_data.gd"
+      ]
+    },
+    {
+      "id": "world-prep",
+      "title": "Refresh the offline street and façade bake",
+      "kind": "local",
+      "priority": 92,
+      "after": [],
+      "command": "world-prep",
+      "timeout": 1900,
+      "refresh": true,
+      "context": [
+        "docs/Richmond_World_Pipeline.md",
+        "tools/richmond_development.py"
+      ],
+      "artifacts": [
+        "outputs/development/cache/streets.json",
+        "godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn"
+      ]
+    },
+    {
+      "id": "world-index",
+      "title": "Fingerprint streamed world and façade assets",
+      "kind": "local",
+      "priority": 90,
+      "after": ["world-prep"],
+      "command": "world-index",
+      "timeout": 45,
+      "inputs": [
+        "tools/index_richmond_assets.py",
+        "godot/station_trial/assets/rva_gis/pilot/**/*.scn",
+        "godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn",
+        "godot/station_trial/assets/church_hill_facades/index.json",
+        "godot/station_trial/assets/church_hill_facades/manifest.json",
+        "godot/station_trial/assets/church_hill_facades/chunks/*",
+        "godot/station_trial/assets/church_hill_facades/*.png"
+      ],
+      "context": [
+        "tools/world_pipeline.py",
+        "tools/index_richmond_assets.py"
+      ],
+      "artifacts": [
+        "outputs/automation/world-assets.json"
+      ]
+    },
+    {
+      "id": "drive-walk",
+      "title": "Verify driving and on-foot interactions",
+      "kind": "local",
+      "priority": 80,
+      "after": [
+        "work-orders",
+        "world-index"
+      ],
+      "command": "drive-walk",
+      "timeout": 240,
+      "inputs": [
+        "tools/richmond_development.py",
+        "godot/station_trial/free_drive.gd",
+        "godot/station_trial/on_foot.gd",
+        "godot/station_trial/tools/verify_free_drive.gd",
+        "godot/station_trial/tools/verify_vehicle_interaction.gd"
+      ],
+      "context": [
+        "godot/station_trial/free_drive.gd",
+        "godot/station_trial/tools/verify_free_drive.gd"
+      ]
+    },
+    {
+      "id": "tour",
+      "title": "Play all work order choices and reload saves",
+      "kind": "local",
+      "priority": 75,
+      "after": [
+        "work-orders"
+      ],
+      "command": "tour",
+      "timeout": 240,
+      "inputs": [
+        "godot/station_trial/pilot_*.gd",
+        "godot/station_trial/tools/verify_pilot_tour.gd",
+        "tools/richmond_development.py"
+      ],
+      "context": [
+        "data/pilot_work_orders.json",
+        "godot/station_trial/pilot_tour_rules.gd",
+        "godot/station_trial/tools/verify_pilot_tour.gd"
+      ]
+    },
+    {
+      "id": "facades",
+      "title": "Check façade modes, roof inspector and streamed assets",
+      "kind": "local",
+      "priority": 70,
+      "after": [
+        "work-orders",
+        "world-index"
+      ],
+      "command": "facades",
+      "timeout": 180,
+      "inputs": [
+        "godot/station_trial/facade_runtime.gd",
+        "godot/station_trial/tools/verify_facades.gd",
+        "godot/station_trial/tools/roof*.gd",
+        "godot/station_trial/assets/church_hill_facades/roof_review.json"
+      ],
+      "context": [
+        "godot/station_trial/facade_runtime.gd",
+        "godot/station_trial/tools/verify_facades.gd"
+      ]
+    },
+    {
+      "id": "visual-audit",
+      "title": "Score the saved views against the reviewed baseline",
+      "kind": "local",
+      "priority": 60,
+      "after": [
+        "world-index"
+      ],
+      "command": "visual-audit",
+      "timeout": 60,
+      "inputs": [
+        "data/visual_regression.json",
+        "data/church_hill_blue_roof_views.json",
+        "tools/richmond_visual_regression.py",
+        "outputs/facades/church_hill/automation-visual/current/*",
+        "outputs/facades/church_hill/blue-roof/after/*",
+        "outputs/automation/world-assets.json",
+        "godot/station_trial/tools/capture_facades.gd",
+        "godot/station_trial/free_drive.gd",
+        "godot/station_trial/project.godot",
+        "godot/station_trial/assets/shockoe_materials/*"
+      ],
+      "context": [
+        "data/visual_regression.json",
+        "tools/richmond_visual_regression.py"
+      ],
+      "artifacts": [
+        "outputs/automation/visual-regression.json"
+      ]
+    },
+    {
+      "id": "package",
+      "title": "Produce the next verified offline Windows package",
+      "kind": "local",
+      "priority": 50,
+      "after": [
+        "drive-walk",
+        "tour",
+        "facades"
+      ],
+      "command": "package",
+      "timeout": 900,
+      "inputs": [
+        "tools/richmond_development.py",
+        "tools/package_richmond_free_drive.py",
+        "tools/world*.py",
+        "data/*.json",
+        "godot/station_trial/*.gd",
+        "godot/station_trial/tools/*.gd"
+      ],
+      "context": [
+        "tools/richmond_development.py",
+        "tools/package_richmond_free_drive.py"
+      ]
+    },
+    {
+      "id": "church-hill-approval",
+      "title": "Review the Church Hill visual direction before expanding the map",
+      "kind": "decision",
+      "priority": 40,
+      "after": [
+        "package"
+      ],
+      "context": [
+        "docs/Church_Hill_Blue_Roof.md"
+      ]
+    },
+    {
+      "id": "visual-triage",
+      "title": "Summarize unresolved visual changes using the local report",
+      "kind": "ai-review",
+      "priority": 30,
+      "after": [
+        "visual-audit"
+      ],
+      "timeout": 120,
+      "inputs": [
+        "outputs/automation/visual-regression.json",
+        "docs/Church_Hill_Blue_Roof.md"
+      ],
+      "context": [
+        "outputs/automation/visual-regression.json",
+        "docs/Church_Hill_Blue_Roof.md"
+      ],
+      "prompt": "Read the current visual regression JSON and the blue-house handoff. Summarize up to three genuine review exceptions with file paths. Stop if all views are within thresholds. Do not modify files.",
+      "when": "visual-flags"
+    },
+    {
+      "id": "photo-quality",
+      "title": "Score cached façade crops locally",
+      "kind": "local",
+      "priority": 65,
+      "after": [],
+      "command": "photo-quality",
+      "timeout": 45,
+      "inputs": [
+        "tools/richmond_photo_quality.py",
+        "outputs/facades/church_hill/ten-building-batch/ledger.json",
+        "outputs/facades/church_hill/openfacades/*.jpg"
+      ],
+      "artifacts": [
+        "outputs/automation/photo-quality.json"
+      ],
+      "context": [
+        "tools/richmond_photo_quality.py",
+        "docs/Church_Hill_Facade_Workflow.md"
+      ]
+    }
+  ]
+}

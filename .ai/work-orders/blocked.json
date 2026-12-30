@@ -1,0 +1,245 @@
+{
+  "schema": "rva-ai-queue/1",
+  "queue": "blocked",
+  "updated_at": "2026-12-28T02:13:46Z",
+  "work_orders": [
+    {
+      "id": "street-n26-grade",
+      "priority": 89,
+      "title": "Identify 26th Street footprint grade risks",
+      "status": "blocked",
+      "objective": "Create tools/street_n26_grade.py using Python standard library only. Run from repo root with no arguments. Write reports/street_review/n26_grade.json (direct JSON object keyed as specified, no wrapper) and reports/street_review/n26_grade.svg (standalone, readable labels, viewBox, title, units and legend, at least three text elements, no scripts or external resources). For every CH id across both files return spread_m = b.ground_y minus b.ground_y_min, frontage_m = length of selected polygon edge in b.pts_xz_world (wrap final vertex), and address. Draw a ranked chart of the top ten spreads with frontage widths and IDs. Label these as footprint elevation differences, not measured entrance steps. Identify candidates for checking floating bases or buried porches. Use only supplied inputs. Retain full precision in JSON. Treat archived data as offline evidence, never proof of live playability. No external requests, inferred architecture or edits to source data. Inspect large JSON via short Python summaries. Run your builder before verification. Report the most actionable finding and its source ID in under 100 words.",
+      "depends_on": [],
+      "owned_files": [
+        "tools/street_n26_grade.py",
+        "reports/street_review/n26_grade.json",
+        "reports/street_review/n26_grade.svg"
+      ],
+      "forbidden_files": [
+        "godot/**",
+        "data/**",
+        "outputs/**",
+        "tests/**",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "context_files": [
+        "data/ch_26_massing.json",
+        "data/ch_reconstruction/street26.json"
+      ],
+      "materialize": [
+        "data/ch_26_massing.json",
+        "data/ch_reconstruction/street26.json",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "isolation": "worktree",
+      "timeout_seconds": 1200,
+      "verify": [
+        {
+          "name": "street-review-n26_grade",
+          "command": [
+            "{python}",
+            "-B",
+            "tools/verify_world_batch.py",
+            "n26_grade"
+          ],
+          "timeout_seconds": 100
+        }
+      ],
+      "lane": "local",
+      "blocked_at": "2026-12-28T01:38:39Z",
+      "category": "repeated_failure",
+      "reason": "Identical failed repair. Stop before another model call.",
+      "model": "lmstudio/ornith-1.5-9b",
+      "repair_attempts": 2,
+      "worker_runs": 3,
+      "session_id": "ses_dfe3ac409bb8417b9bc4388c",
+      "workspace": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-n26-grade",
+      "run_id": "20261228T013125Z-db5ea5fd",
+      "verification": [
+        {
+          "name": "generate-reports",
+          "command": [
+            "C:\\Users\\dan-w\\AppData\\Local\\Python\\pythoncore-3.13-64\\python.exe",
+            "-B",
+            "tools/street_n26_grade.py"
+          ],
+          "returncode": 1,
+          "expected_exit_codes": [
+            0
+          ],
+          "timed_out": false,
+          "passed": false,
+          "duration_s": 0.25,
+          "log_path": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\runs\\20261228T013125Z-db5ea5fd\\street-n26-grade\\verify-r1-run2-verify-1-generate-reports.log",
+          "output_excerpt": "[stderr]\nTraceback (most recent call last):\n  File \"C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-n26-grade\\tools\\street_n26_grade.py\", line 83, in <module>\n    main()\n    ~~~~^^\n  File \"C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-n26-grade\\tools\\street_n26_grade.py\", line 12, in main\n    houses = data(\"data/ch_26_massing\")\n  File \"C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-n26-grade\\tools\\street_n26_grade.py\", line 4, in data\n    with open(name, encoding=\"utf-8\") as f:\n         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'data/ch_26_massing'"
+        }
+      ]
+    },
+    {
+      "id": "street-jp-profile",
+      "priority": 88,
+      "title": "Plot Jefferson Park stairs and landing grades",
+      "status": "blocked",
+      "objective": "Create tools/street_jp_profile.py using Python standard library only. Run from repo root with no arguments. Write reports/street_review/jp_profile.json (direct JSON object keyed as specified, no wrapper) and reports/street_review/jp_profile.svg (standalone, readable labels, viewBox, title, units and legend, at least three text elements, no scripts or external resources). For each way keyed by string osm_id return kind from highway, run_m (sum of XZ segment lengths), rise_m (absolute first-to-last Y difference), length_m (summed 3D distance). Draw an elevation profile from bottom sidewalk toward overlook using connected endpoints, reversing ways where necessary. Distinguish steps from footways and mark the three named anchors at nearest profile positions. Show discontinuities rather than bridging gaps. Do not infer riser counts. Use only supplied inputs. Retain full precision in JSON. Treat archived data as offline evidence, never proof of live playability. No external requests, inferred architecture or edits to source data. Inspect large JSON via short Python summaries. Run your builder before verification. Report the most actionable finding and its source ID in under 100 words.",
+      "depends_on": [],
+      "owned_files": [
+        "tools/street_jp_profile.py",
+        "reports/street_review/jp_profile.json",
+        "reports/street_review/jp_profile.svg"
+      ],
+      "forbidden_files": [
+        "godot/**",
+        "data/**",
+        "outputs/**",
+        "tests/**",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "context_files": [
+        "data/jefferson_park_stairs_route.json"
+      ],
+      "materialize": [
+        "data/jefferson_park_stairs_route.json",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "isolation": "worktree",
+      "timeout_seconds": 1200,
+      "verify": [
+        {
+          "name": "street-review-jp_profile",
+          "command": [
+            "{python}",
+            "-B",
+            "tools/verify_world_batch.py",
+            "jp_profile"
+          ],
+          "timeout_seconds": 100
+        }
+      ],
+      "lane": "local",
+      "blocked_at": "2026-12-28T01:48:39Z",
+      "category": "repeated_failure",
+      "reason": "Identical failed repair. Stop before another model call.",
+      "model": "lmstudio/ornith-1.5-9b",
+      "repair_attempts": 2,
+      "worker_runs": 3,
+      "session_id": "ses_7c4b3d388c7b402a97987f12",
+      "workspace": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-jp-profile",
+      "run_id": "20261228T013125Z-db5ea5fd",
+      "verification": [
+        {
+          "name": "generate-reports",
+          "command": [
+            "C:\\Users\\dan-w\\AppData\\Local\\Python\\pythoncore-3.13-64\\python.exe",
+            "-B",
+            "tools/street_jp_profile.py"
+          ],
+          "returncode": 1,
+          "expected_exit_codes": [
+            0
+          ],
+          "timed_out": false,
+          "passed": false,
+          "duration_s": 0.515,
+          "log_path": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\runs\\20261228T013125Z-db5ea5fd\\street-jp-profile\\verify-r1-run2-verify-1-generate-reports.log",
+          "output_excerpt": "[stderr]\nTraceback (most recent call last):\n  File \"C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-jp-profile\\tools\\street_jp_profile.py\", line 85, in <module>\n    main()\n    ~~~~^^\n  File \"C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-jp-profile\\tools\\street_jp_profile.py\", line 62, in main\n    profile_pts_str = \" \".join(\"%d,%d\" % (sx(pt[1][0]), sy(pt[1][1])) for _, pt in profile_pts)\n  File \"C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-jp-profile\\tools\\street_jp_profile.py\", line 62, in <genexpr>\n    profile_pts_str = \" \".join(\"%d,%d\" % (sx(pt[1][0]), sy(pt[1][1])) for _, pt in profile_pts)\n                                             ~~~~~^^^\nTypeError: 'float' object is not subscriptable"
+        }
+      ]
+    },
+    {
+      "id": "street-jp-views",
+      "priority": 87,
+      "title": "Check Jefferson Park before and after camera alignment",
+      "status": "blocked",
+      "objective": "Create tools/street_jp_views.py using Python standard library only. Run from repo root with no arguments. Write reports/street_review/jp_views.json (direct JSON object keyed as specified, no wrapper) and reports/street_review/jp_views.svg (standalone, readable labels, viewBox, title, units and legend, at least three text elements, no scripts or external resources). Match points by name. Return eye_delta_m and target_delta_m (3D distances between presets), and matched (true only if both deltas <=0.01m and effective FOV agrees within 0.01 degrees). Draw both poses and sight lines for each pair in separate panels. Name changed views and recommend one fixed preset for repeat captures. Do not attribute image differences to geometry when poses changed. Use only supplied inputs. Retain full precision in JSON. Treat archived data as offline evidence, never proof of live playability. No external requests, inferred architecture or edits to source data. Inspect large JSON via short Python summaries. Run your builder before verification. Report the most actionable finding and its source ID in under 100 words.",
+      "depends_on": [],
+      "owned_files": [
+        "tools/street_jp_views.py",
+        "reports/street_review/jp_views.json",
+        "reports/street_review/jp_views.svg"
+      ],
+      "forbidden_files": [
+        "godot/**",
+        "data/**",
+        "outputs/**",
+        "tests/**",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "context_files": [
+        "data/route_compare_jefferson_park_before.json",
+        "data/route_compare_jefferson_park.json"
+      ],
+      "materialize": [
+        "data/route_compare_jefferson_park_before.json",
+        "data/route_compare_jefferson_park.json",
+        "tools/verify_world_batch.py",
+        "AGENTS.md"
+      ],
+      "isolation": "worktree",
+      "timeout_seconds": 1200,
+      "verify": [
+        {
+          "name": "street-review-jp_views",
+          "command": [
+            "{python}",
+            "-B",
+            "tools/verify_world_batch.py",
+            "jp_views"
+          ],
+          "timeout_seconds": 100
+        }
+      ],
+      "lane": "local",
+      "blocked_at": "2026-12-28T02:13:46Z",
+      "category": "verification_failed",
+      "reason": "Deterministic verification failed after 2 automatic repair attempt(s)",
+      "model": "lmstudio/ornith-1.5-9b",
+      "repair_attempts": 2,
+      "worker_runs": 4,
+      "session_id": "ses_5e193b5632984875b116a9ef",
+      "workspace": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-jp-views",
+      "run_id": "20261228T015954Z-33bbb320",
+      "verification": [
+        {
+          "name": "generate-reports",
+          "command": [
+            "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\.tools\\rva-gis-python\\Scripts\\python.exe",
+            "-B",
+            "tools/street_jp_views.py"
+          ],
+          "returncode": 0,
+          "expected_exit_codes": [
+            0
+          ],
+          "timed_out": false,
+          "passed": true,
+          "duration_s": 0.266,
+          "log_path": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\runs\\20261228T015954Z-33bbb320\\street-jp-views\\verify-r2-run4-verify-1-generate-reports.log",
+          "output_excerpt": "Most actionable finding: jp_upper_overlook vs jp_upper_overlook changed (eye_delta 25.0899m, target_delta 105.8989m). Source: jefferson_park_stairs_before vs jefferson_park_stairs."
+        },
+        {
+          "name": "street-review-jp_views",
+          "command": [
+            "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\.tools\\rva-gis-python\\Scripts\\python.exe",
+            "-B",
+            "tools/verify_world_batch.py",
+            "jp_views"
+          ],
+          "returncode": 1,
+          "expected_exit_codes": [
+            0
+          ],
+          "timed_out": false,
+          "passed": false,
+          "duration_s": 0.468,
+          "log_path": "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\runs\\20261228T015954Z-33bbb320\\street-jp-views\\verify-r2-run4-verify-2-street-review-jp_views.log",
+          "output_excerpt": "Most actionable finding: jp_upper_overlook vs jp_upper_overlook changed (eye_delta 25.0899m, target_delta 105.8989m). Source: jefferson_park_stairs_before vs jefferson_park_stairs.\n\n[stderr]\nTraceback (most recent call last):\n  File \"C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-jp-views\\tools\\verify_world_batch.py\", line 145, in <module>\n    check(key,read(paths[0]))\n  File \"C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\RTAA-EastMain\\.ai\\worktrees\\street-jp-views\\tools\\verify_world_batch.py\", line 125, in check\n    assert len(rows)==len(a[\"points\"])==len(b[\"points\"])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        }
+      ]
+    }
+  ]
+}

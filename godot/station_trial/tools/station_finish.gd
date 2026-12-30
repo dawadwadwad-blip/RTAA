@@ -1,6 +1,6 @@
 extends Node3D
-## Visual additions in the authored headhouse frame (X along Main, +Z toward street).
-## The streamed resource and the station's existing physics are left untouched.
+## Station details in the authored headhouse frame (X along Main, +Z toward street).
+## The Franklin paving and curbs share the lifetime of this streamed instance.
 const IRON := "242e30"
 const WOOD := "69402c"
 const PANEL := "442922"
@@ -38,6 +38,7 @@ static func install(stream: Node) -> void:
 		var detail := new()
 		detail.name = "StationFinish"
 		house.add_child(detail)
+		detail._franklin(layer)
 		detail._surfaces(layer)
 		detail._entrance()
 		detail._roof()
@@ -247,25 +248,27 @@ func _plaza() -> void:
 # Retain the local viaduct slab contours. Only duplicate downward faces over
 # the station approach, with an underside finish visible from either side.
 func _soffit(world: Node) -> void:
-	var deck := world.get_node_or_null("I95ShockoeViaduct/DeckSlabsConcrete") as MeshInstance3D
-	if not deck or not deck.mesh:
+	if not is_inside_tree(): return
+	var viaduct := world.get_node_or_null("I95ShockoeViaduct") as Node3D
+	if not viaduct:
 		return
-	var data := deck.mesh.surface_get_arrays(0)
-	if data[Mesh.ARRAY_INDEX] != null:
-		return
-	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
-	var dirs: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+	var area := AABB(Vector3(-762, 0, -375), Vector3(65, 60, 95))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var count := 0
-	for i in range(0,points.size(),3):
-		var p := points[i]
-		if p.x < -762 or p.x > -697 or p.z < -375 or p.z > -280 or dirs[i].y > -0.85:
+	for deck in viaduct.get_children():
+		if not deck.has_meta(&"deck_slab") or not area.intersects(deck.get_aabb()):
 			continue
-		for j in 3:
-			st.set_normal(Vector3.DOWN)
-			st.add_vertex(points[i+j]+Vector3.DOWN*0.018)
-		count += 1
+		var data: Array = deck.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var dirs: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+		for i in range(0, points.size(), 3):
+			if dirs[i].y > -0.85 or not area.has_point(points[i]):
+				continue
+			for j in 3:
+				st.set_normal(Vector3.DOWN)
+				st.add_vertex(points[i+j] + Vector3.DOWN * 0.018)
+			count += 1
 	if not count:
 		return
 	var item := MeshInstance3D.new()
@@ -276,7 +279,7 @@ func _soffit(world: Node) -> void:
 	item.mesh = st.commit()
 	item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(item)
-	item.global_transform = deck.global_transform
+	item.global_transform = viaduct.global_transform
 
 func _garden() -> void:
 	for base: Vector3 in [Vector3(32,0.44,1),Vector3(31.9,0.44,4.46)]:
@@ -292,6 +295,7 @@ func _garden() -> void:
 
 # Follow the cooked terrain triangles without modifying their material or physics.
 func _paving(stream: Node) -> void:
+	if not is_inside_tree(): return
 	for child in stream.get_children():
 		if child.name in ["EastMain_East_Main_Approach_East_Station_Walk","EastMain_East_Main_Approach_North_Walk"]:
 			for walk: MeshInstance3D in child.find_children("*","MeshInstance3D",true,false):
@@ -351,3 +355,89 @@ func _walk_surface(walk: MeshInstance3D) -> void:
 		item.mesh = st.commit()
 		item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(item)
+
+# Local bay 12-14 opens onto Franklin. Older cooked cells have diagonal rods
+# in every bay. Keep the shared scene immutable and omit only these four rods.
+func _franklin(layer:Node3D):
+	var shed=layer.find_child("MSS Restored train shed",true,false) as MeshInstance3D
+	if not shed:return
+	var mesh=shed.mesh
+	for i in mesh.get_surface_count():
+		if shed.get_active_material(i).resource_name!="MSS Riveted trestle steel":continue
+		var a=mesh.surface_get_arrays(i)
+		var pts:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
+		var ids:PackedInt32Array=a[Mesh.ARRAY_INDEX]
+		var kept=PackedInt32Array()
+		for j in range(0,ids.size(),3):
+			var drop=true
+			for k in 3:
+				var p=pts[ids[j+k]]
+				if p.y<-.05 or p.y>5.84 or p.z< -103.38 or p.z> -92.25:drop=false
+			if not drop:kept.append_array(ids.slice(j,j+3))
+		if ids.size()-kept.size()!=192:break # already open or unfamiliar topology
+		print("Franklin trestle triangles removed ",(ids.size()-kept.size())/3)
+		a[Mesh.ARRAY_INDEX]=kept
+		var revised=ArrayMesh.new()
+		for j in mesh.get_surface_count():
+			revised.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a if j==i else mesh.surface_get_arrays(j))
+			revised.surface_set_material(j,mesh.surface_get_material(j))
+		shed.mesh=revised
+		break
+	var z=-97.82
+	var brick=ShaderMaterial.new()
+	brick.shader=preload("res://tools/station_masonry.gdshader")
+	brick.set_shader_parameter("body",Color("955d49"))
+	brick.set_shader_parameter("joint",Color("786055"))
+	brick.set_shader_parameter("course",Vector2(.225,.112))
+	brick.set_shader_parameter("gap",.009)
+	# Terrain probes in the headhouse frame. Carry the western rise into the
+	# passage, clear the old slab at -.32 and feather into the eastern lot.
+	var levels=[Vector2(-7.1,.33),Vector2(10,-.267),Vector2(33.67,-.267),Vector2(41.67,-1.61)]
+	for i in range(1,levels.size()):
+		var a:Vector2=levels[i-1]
+		var b:Vector2=levels[i]
+		var angle=(b-a).angle()
+		var at=Vector3((a.x+b.x)*.5,(a.y+b.y)*.5,z)
+		var depth=1.38
+		at-=Basis(Vector3.BACK,angle)*Vector3.UP*(depth*.5)
+		_walk_block(at,Vector3(a.distance_to(b),depth,6.32),brick,angle)
+	for i in 20:
+		var x=-3.41+1.92*i
+		_box(Vector3(x,5.61,z),Vector3(.18,.76,10.75),IRON)
+		_box(Vector3(x,5.24,z),Vector3(.35,.088,10.75),"423c39")
+	for side in [-1,1]:
+		var edge=z+side*3.29
+		var curb=StandardMaterial3D.new()
+		curb.albedo_color=Color("948675")
+		_walk_block(Vector3(14.87,.01,edge),Vector3(37.22,.64,.36),curb,0.)
+		for i in 8:
+			var x=-3.3+5.19*i
+			_box(Vector3(x,2.94,edge),Vector3(.28,5.39,.29),IRON)
+			_box(Vector3(x,.65,edge),Vector3(.39,.86,.385),"a29889")
+			if i<7:
+				_box(Vector3(x+2.595,5.23,edge),Vector3(5.2,.71,.31),"473c36")
+				for k in [-1,1]:
+					_rod(Vector3(x,.38 if k==1 else 4.91,edge),Vector3(x+5.19,4.91 if k==1 else .38,edge),.068,"74523e")
+		var face=14.87+side*18.67
+		for i in [-1,0,1]:
+			var p=Vector3(face,.19 if side<0 else -.28,z+i*2.04)
+			_rod(p,p+Vector3.UP*.98,.079,IRON)
+			_ball(p+Vector3.UP*.98,.099,IRON)
+		for level in [6.91,7.66]:
+			_box(Vector3(face,level,-103.14),Vector3(.09,.083,148.88),IRON)
+		for i in 141:
+			_box(Vector3(face,7.19,-28.7-1.0634*i),Vector3(.052,.98,.052),IRON)
+
+func _walk_block(at:Vector3,size:Vector3,finish:Material,angle:float):
+	var body=StaticBody3D.new()
+	body.transform=Transform3D(Basis(Vector3.BACK,angle),at)
+	var shape=CollisionShape3D.new()
+	shape.shape=BoxShape3D.new()
+	shape.shape.size=size
+	body.add_child(shape)
+	var surface=MeshInstance3D.new()
+	surface.mesh=BoxMesh.new()
+	surface.mesh.size=size
+	surface.material_override=finish
+	body.add_child(surface)
+	add_child(body)

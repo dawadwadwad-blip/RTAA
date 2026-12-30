@@ -1,6 +1,6 @@
 {
   "schema": "rva-art-style/1",
-  "description": "Aggressive Altruism / The Pilot stylized rendering profiles. Variants are reversible presentation layers over unchanged geometry; variant A leaves every material untouched.",
+  "description": "The Pilot stylized rendering profiles. Variants are reversible presentation layers over unchanged geometry; variant A leaves every material untouched.",
   "variants": {
     "A": {
       "label": "Existing presentation",

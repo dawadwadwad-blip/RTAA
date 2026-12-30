@@ -266,10 +266,10 @@ func _tree(spot: Vector3, trunk: Material, leaf_a: Material, leaf_b: Material) -
 		holder.add_child(instance)
 
 
-## Gladys: a kei truck with a two-tone paint scheme and a distinct silhouette.
+## SUAV: a kei truck with a two-tone paint scheme and a distinct silhouette.
 func _build_gladys(origin: Vector3) -> void:
 	var truck := Node3D.new()
-	truck.name = "Gladys"
+	truck.name = "SUAV"
 	truck.position = origin
 	add_child(truck)
 	var teal := _entry_material("gladys_teal", PALETTE.truck_teal, null, 0.6)

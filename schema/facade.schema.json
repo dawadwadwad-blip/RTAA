@@ -1,0 +1,1086 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rva.local/schema/facade.schema.json",
+  "title": "RVA FacadeSpec 1",
+  "description": "One street-facing wall of a stable building unit. Domain values carry evidence and confidence. Measurements are in metres.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "facade_id",
+    "building_id",
+    "address",
+    "frame",
+    "ground",
+    "roof",
+    "finish",
+    "openings",
+    "porches",
+    "stairs",
+    "cornices",
+    "locked_fields",
+    "sources",
+    "licenses",
+    "foundation",
+    "bays"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "rva-facade/1"
+    },
+    "facade_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "building_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "address": {
+      "type": "string",
+      "minLength": 1
+    },
+    "frame": {
+      "$ref": "#/$defs/factFrame"
+    },
+    "ground": {
+      "$ref": "#/$defs/factGround"
+    },
+    "roof": {
+      "$ref": "#/$defs/factRoof"
+    },
+    "finish": {
+      "$ref": "#/$defs/factFinish"
+    },
+    "openings": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/factOpening"
+      },
+      "minProperties": 0
+    },
+    "porches": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/factPorch"
+      },
+      "minProperties": 0
+    },
+    "stairs": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/factStair"
+      },
+      "minProperties": 0
+    },
+    "cornices": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/factCornice"
+      },
+      "minProperties": 0
+    },
+    "locked_fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^/"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/source"
+      },
+      "minProperties": 1
+    },
+    "licenses": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/license"
+      },
+      "minProperties": 1
+    },
+    "foundation": {
+      "$ref": "#/$defs/factFoundation"
+    },
+    "bays": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/bayId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/factBay"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "locator"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "license": {
+      "type": "object",
+      "required": [
+        "applies_to",
+        "reference",
+        "status",
+        "attribution"
+      ],
+      "properties": {
+        "applies_to": {
+          "enum": [
+            "structural_facts",
+            "raw_pixels",
+            "derived_texture",
+            "architecture",
+            "signage",
+            "model_weights"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "review_required",
+            "cleared",
+            "restricted"
+          ]
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "kind",
+        "reference",
+        "capture_date",
+        "license_refs"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "photo",
+            "survey",
+            "map",
+            "inventory",
+            "assessor",
+            "lidar",
+            "dem",
+            "human_note",
+            "model"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capture_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "license_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "sample": {
+      "type": "object",
+      "required": [
+        "u_m",
+        "z_m"
+      ],
+      "properties": {
+        "u_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "z_m": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "frame": {
+      "type": "object",
+      "required": [
+        "world_frame_id",
+        "axis_convention",
+        "span_m",
+        "origin_x_m",
+        "origin_z_m",
+        "right_x",
+        "right_z",
+        "outward_x",
+        "outward_z"
+      ],
+      "properties": {
+        "world_frame_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "axis_convention": {
+          "const": "X-east/Y-up/Z-south"
+        },
+        "span_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "origin_x_m": {
+          "type": "number"
+        },
+        "origin_z_m": {
+          "type": "number"
+        },
+        "right_x": {
+          "type": "number"
+        },
+        "right_z": {
+          "type": "number"
+        },
+        "outward_x": {
+          "type": "number"
+        },
+        "outward_z": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "roof": {
+      "type": "object",
+      "required": [
+        "form",
+        "profile_kind",
+        "upper_edge"
+      ],
+      "properties": {
+        "form": {
+          "enum": [
+            "flat",
+            "shed",
+            "gable",
+            "hip",
+            "mansard",
+            "stepped",
+            "complex"
+          ]
+        },
+        "profile_kind": {
+          "enum": [
+            "eave",
+            "coping",
+            "visible_silhouette"
+          ]
+        },
+        "upper_edge": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sample"
+          },
+          "minItems": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "finish": {
+      "type": "object",
+      "required": [
+        "material",
+        "color_srgb"
+      ],
+      "properties": {
+        "material": {
+          "enum": [
+            "brick",
+            "painted_brick",
+            "stone",
+            "wood_siding",
+            "metal_siding",
+            "stucco",
+            "concrete",
+            "mixed",
+            "other"
+          ]
+        },
+        "color_srgb": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "opening": {
+      "type": "object",
+      "required": [
+        "kind",
+        "left_u_m",
+        "width_m",
+        "sill_z_m",
+        "height_m",
+        "head"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "window",
+            "door",
+            "display",
+            "vent"
+          ]
+        },
+        "left_u_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sill_z_m": {
+          "type": "number"
+        },
+        "height_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "head": {
+          "enum": [
+            "flat",
+            "segmental",
+            "round",
+            "pointed",
+            "other",
+            "unknown"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "porch": {
+      "type": "object",
+      "required": [
+        "left_u_m",
+        "width_m",
+        "depth_m",
+        "deck_z_m"
+      ],
+      "properties": {
+        "left_u_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "depth_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "deck_z_m": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "stair": {
+      "type": "object",
+      "required": [
+        "porch_id",
+        "door_id",
+        "center_u_m",
+        "width_m",
+        "porch_edge_outward_m",
+        "lower_z_m",
+        "upper_z_m",
+        "riser_count",
+        "tread_depth_m"
+      ],
+      "properties": {
+        "porch_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+        },
+        "door_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+        },
+        "center_u_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "porch_edge_outward_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "lower_z_m": {
+          "type": "number"
+        },
+        "upper_z_m": {
+          "type": "number"
+        },
+        "riser_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tread_depth_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "cornice": {
+      "type": "object",
+      "required": [
+        "left_u_m",
+        "width_m",
+        "base_z_m",
+        "height_m",
+        "projection_m"
+      ],
+      "properties": {
+        "left_u_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "base_z_m": {
+          "type": "number"
+        },
+        "height_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "projection_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "factFrame": {
+      "type": "object",
+      "required": [
+        "value",
+        "source",
+        "conf",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/frame"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "manual",
+            "observed",
+            "inventory",
+            "assessor",
+            "lidar",
+            "dem",
+            "map",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "factGround": {
+      "type": "object",
+      "required": [
+        "value",
+        "source",
+        "conf",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/sample"
+              },
+              "minItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "manual",
+            "observed",
+            "inventory",
+            "assessor",
+            "lidar",
+            "dem",
+            "map",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "factRoof": {
+      "type": "object",
+      "required": [
+        "value",
+        "source",
+        "conf",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/roof"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "manual",
+            "observed",
+            "inventory",
+            "assessor",
+            "lidar",
+            "dem",
+            "map",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "factFinish": {
+      "type": "object",
+      "required": [
+        "value",
+        "source",
+        "conf",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/finish"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "manual",
+            "observed",
+            "inventory",
+            "assessor",
+            "lidar",
+            "dem",
+            "map",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "factOpening": {
+      "type": "object",
+      "required": [
+        "value",
+        "source",
+        "conf",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/opening"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "manual",
+            "observed",
+            "inventory",
+            "assessor",
+            "lidar",
+            "dem",
+            "map",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "factPorch": {
+      "type": "object",
+      "required": [
+        "value",
+        "source",
+        "conf",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/porch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "manual",
+            "observed",
+            "inventory",
+            "assessor",
+            "lidar",
+            "dem",
+            "map",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "factStair": {
+      "type": "object",
+      "required": [
+        "value",
+        "source",
+        "conf",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/stair"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "manual",
+            "observed",
+            "inventory",
+            "assessor",
+            "lidar",
+            "dem",
+            "map",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "factCornice": {
+      "type": "object",
+      "required": [
+        "value",
+        "source",
+        "conf",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/cornice"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "manual",
+            "observed",
+            "inventory",
+            "assessor",
+            "lidar",
+            "dem",
+            "map",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "foundation": {
+      "type": "object",
+      "required": [
+        "mode",
+        "top_z_m",
+        "step_breaks_u_m"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "follow_grade",
+            "stepped"
+          ]
+        },
+        "top_z_m": {
+          "type": "number"
+        },
+        "step_breaks_u_m": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "bay": {
+      "type": "object",
+      "required": [
+        "shape",
+        "left_u_m",
+        "width_m",
+        "projection_m",
+        "bottom_z_m",
+        "top_z_m",
+        "cap"
+      ],
+      "properties": {
+        "shape": {
+          "enum": [
+            "canted",
+            "rounded",
+            "rectangular"
+          ]
+        },
+        "left_u_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "projection_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bottom_z_m": {
+          "type": "number"
+        },
+        "top_z_m": {
+          "type": "number"
+        },
+        "cap": {
+          "enum": [
+            "none",
+            "shed",
+            "hip",
+            "bell",
+            "unknown"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "factFoundation": {
+      "type": "object",
+      "required": [
+        "value",
+        "source",
+        "conf",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/foundation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "manual",
+            "observed",
+            "inventory",
+            "assessor",
+            "lidar",
+            "dem",
+            "map",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "factBay": {
+      "type": "object",
+      "required": [
+        "value",
+        "source",
+        "conf",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/bay"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "manual",
+            "observed",
+            "inventory",
+            "assessor",
+            "lidar",
+            "dem",
+            "map",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "conf": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "bayId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+    }
+  }
+}

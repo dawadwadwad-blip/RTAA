@@ -12,7 +12,7 @@ families already authored in the slice: the tall brick school mass with three wi
 rows and a heavy cornice, the pale low painted commercial frontage with a roll-up
 shutter, the three-bay portico house with porch, columns and steps, a corner
 storefront with a glazed band and signboard, a narrow side-street rowhouse, street
-trees, utility poles, signs, kerbs and brick sidewalks, Gladys as a two-tone kei
+trees, utility poles, signs, kerbs and brick sidewalks, SUAV as a two-tone kei
 truck, and one low-poly pedestrian.
 
 This is a **test rig**, not the Church Hill world scene. The actual streamed Church

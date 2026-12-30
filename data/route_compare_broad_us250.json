@@ -1,0 +1,63 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "broad_st_us250_bridge_and_hill",
+  "description": "US 250 / East Broad Street bridge over I-95 and Broad Street Hill climbing west to Downtown / VCU Health (MCV Campus).",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [1280, 720],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [-0.45, 0.72, -0.53],
+  "sun_energy": 1.35,
+  "sun_color": [1.0, 0.96, 0.90],
+  "warmup_frames": 24,
+  "sample_frames": 30,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "broad_bridge_over_i95",
+      "label": "US 250 / Broad St Bridge East Approach Looking West Over I-95",
+      "position": [-530.0, 29.0, -630.0],
+      "target": [-620.0, 26.0, -705.0],
+      "fov": 67.0
+    },
+    {
+      "name": "broad_under_from_i95",
+      "label": "From I-95 Looking Under the US 250 / Broad St Overpass",
+      "position": [-555.0, 22.0, -625.0],
+      "target": [-600.0, 26.0, -690.0],
+      "fov": 67.0
+    },
+    {
+      "name": "broad_hill_to_vcu",
+      "label": "Broad St Hill Climbing West to Downtown / VCU Campus",
+      "position": [-640.0, 31.0, -720.0],
+      "target": [-790.0, 44.0, -840.0],
+      "fov": 67.0
+    },
+    {
+      "name": "vcu_health_broad_st",
+      "label": "East Broad St Passing VCU Health (MCV Campus)",
+      "position": [-1060.0, 56.5, -1060.0],
+      "target": [-1215.0, 54.0, -1185.0],
+      "fov": 67.0
+    },
+    {
+      "name": "jackson_ward_broad_st",
+      "label": "West Broad St Corridor Entering Jackson Ward",
+      "position": [-1760.0, 58.0, -1622.0],
+      "target": [-1960.0, 52.8, -1780.0],
+      "fov": 67.0
+    }
+  ]
+}

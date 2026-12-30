@@ -1,5 +1,5 @@
 shader_type spatial;
-// Shared stylized architectural surface for the Aggressive Altruism art direction.
+// Shared stylized architectural surface for the art direction for The Pilot.
 // One shader covers every building, prop, character and vehicle so the whole city
 // shares parameters instead of compiling a custom shader per asset.
 // Compatibility renderer: no screen-space effects, no compute, no depth prepass.

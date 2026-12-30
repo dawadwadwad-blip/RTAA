@@ -1,0 +1,11 @@
+{
+  "views": "data/church_hill_blue_roof_views.json",
+  "baseline": "outputs/facades/church_hill/blue-roof/after",
+  "mode": "hybrid",
+  "thresholds": {
+    "pixel_threshold": 24,
+    "max_changed_fraction": 0.045,
+    "draw_call_increase": 35,
+    "video_memory_increase_bytes": 33554432
+  }
+}

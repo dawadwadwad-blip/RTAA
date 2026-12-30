@@ -1,0 +1,710 @@
+{
+  "CH-751156391": {
+    "address": "2508 East Franklin Street",
+    "benchmark": "Stepped party wall and slate roof",
+    "photos": [
+      "37.52969_-77.420113_pZaMWTSjQ_h090.jpg",
+      "37.52958_-77.41992_prlrPRkux_h0.jpg"
+    ],
+    "edge": 0,
+    "frontage_m": 5.981,
+    "eave": 6.35,
+    "roof": "side",
+    "rise": 1.84,
+    "wall": "#985b47",
+    "trim": "#bcc3c0",
+    "door": "#425665",
+    "material": "brick",
+    "openings": [
+      [
+        0.79,
+        0.95,
+        1.22,
+        2.58,
+        "door"
+      ],
+      [
+        0.265,
+        1.46,
+        1.31,
+        1.97,
+        "window"
+      ],
+      [
+        0.234,
+        4.03,
+        1.12,
+        1.83,
+        "window"
+      ],
+      [
+        0.686,
+        4.03,
+        1.12,
+        1.83,
+        "window"
+      ]
+    ],
+    "transom": true,
+    "front_end": 3,
+    "side": {
+      "edge": 5,
+      "openings": [],
+      "cornice": "none",
+      "profile": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.19,
+          0.22
+        ],
+        [
+          0.19,
+          1.44
+        ],
+        [
+          0.4,
+          1.44
+        ],
+        [
+          0.4,
+          2.26
+        ],
+        [
+          0.6,
+          2.26
+        ],
+        [
+          0.6,
+          1.44
+        ],
+        [
+          0.81,
+          1.44
+        ],
+        [
+          0.81,
+          0.22
+        ],
+        [
+          1,
+          0.22
+        ]
+      ]
+    },
+    "porch": {
+      "x": 0.775,
+      "w": 2.23,
+      "d": 1.52,
+      "y": 0.95,
+      "h": 2.94,
+      "posts": 2,
+      "steps": 7,
+      "style": "square",
+      "grade": -0.23,
+      "pitch": 0.09,
+      "rail": true,
+      "tread_color": "#b3b1a7"
+    },
+    "evidence": "Oblique left edge shows two upper sashes, gray pitched roof and stepped wall. Right stoop. Tree obscures much of lower facade. Width and left sash inferred.",
+    "grade": -0.23
+  },
+  "CH-753721976": {
+    "address": "2501 East Franklin Street",
+    "benchmark": "James Fox & Sons \u2022 sloping industrial frontage",
+    "photos": [
+      "37.52969_-77.420113_pZaMWTSjQ_h270.jpg",
+      "37.530006_-77.420633_pQS0KQh3x_h180.jpg"
+    ],
+    "edge": 2,
+    "frontage_m": 36.429,
+    "eave": 5.51,
+    "roof": "shed",
+    "rise": 0.26,
+    "wall": "#804e41",
+    "trim": "#bba991",
+    "door": "#49332a",
+    "material": "brick",
+    "openings": [
+      [
+        0.076,
+        3.82,
+        1.29,
+        1.55,
+        "arch"
+      ],
+      [
+        0.18,
+        2.94,
+        1.16,
+        2.21,
+        "door"
+      ],
+      [
+        0.263,
+        3.04,
+        1.28,
+        1.78,
+        "arch"
+      ],
+      [
+        0.354,
+        2.66,
+        1.32,
+        1.94,
+        "arch"
+      ],
+      [
+        0.42,
+        1.93,
+        1.11,
+        2.34,
+        "door"
+      ],
+      [
+        0.467,
+        1.74,
+        1.16,
+        2.31,
+        "door"
+      ],
+      [
+        0.524,
+        1.5,
+        1.22,
+        2.34,
+        "door"
+      ],
+      [
+        0.6,
+        1.63,
+        1.31,
+        1.83,
+        "arch"
+      ],
+      [
+        0.692,
+        1.25,
+        1.22,
+        1.87,
+        "arch"
+      ],
+      [
+        0.78,
+        0.88,
+        1.25,
+        1.92,
+        "arch"
+      ],
+      [
+        0.873,
+        0.04,
+        1.18,
+        2.15,
+        "door"
+      ],
+      [
+        0.954,
+        0.15,
+        1.19,
+        1.56,
+        "arch"
+      ]
+    ],
+    "transom": true,
+    "cornice": "none",
+    "profile": [
+      [
+        0,
+        0.22
+      ],
+      [
+        0.14,
+        0.22
+      ],
+      [
+        0.14,
+        0.49
+      ],
+      [
+        0.157,
+        0.49
+      ],
+      [
+        0.157,
+        0.2
+      ],
+      [
+        0.94,
+        0.2
+      ],
+      [
+        0.94,
+        0.48
+      ],
+      [
+        0.961,
+        0.48
+      ],
+      [
+        0.961,
+        0.2
+      ],
+      [
+        1,
+        0.2
+      ]
+    ],
+    "side": {
+      "edge": 1,
+      "openings": [
+        [
+          0.157,
+          2.66,
+          1.28,
+          1.76,
+          "arch"
+        ],
+        [
+          0.37,
+          2.66,
+          1.28,
+          1.76,
+          "arch"
+        ],
+        [
+          0.577,
+          2.66,
+          1.28,
+          1.76,
+          "arch"
+        ],
+        [
+          0.762,
+          2.66,
+          1.28,
+          1.76,
+          "arch"
+        ],
+        [
+          0.91,
+          2.66,
+          1.28,
+          1.76,
+          "arch"
+        ],
+        [
+          0.075,
+          -1.56,
+          1.06,
+          2.56,
+          "door"
+        ],
+        [
+          0.165,
+          -0.64,
+          1.0,
+          1.6,
+          "window"
+        ],
+        [
+          0.232,
+          -0.64,
+          1.0,
+          1.6,
+          "window"
+        ],
+        [
+          0.356,
+          -1.51,
+          1.11,
+          2.41,
+          "door"
+        ],
+        [
+          0.562,
+          -0.73,
+          1.28,
+          1.65,
+          "arch"
+        ],
+        [
+          0.77,
+          -1.4,
+          1.04,
+          2.28,
+          "door"
+        ],
+        [
+          0.91,
+          -0.78,
+          1.08,
+          1.55,
+          "arch"
+        ]
+      ],
+      "stacks": [
+        [
+          0.02,
+          1.07
+        ],
+        [
+          0.32,
+          1.14
+        ],
+        [
+          0.684,
+          0.98
+        ]
+      ],
+      "cornice": "none"
+    },
+    "min_grade": -2.65,
+    "evidence": "Matched sloping low brick wing and two-storey return at 25th. Trees obscure parapet and mid-block openings. Sill steps and obscured repeats inferred. No signage attributed to the adjacent factory. Second view confirms five upper sash and three projecting brick stacks on 25th.",
+    "grade": -0.62,
+    "street_gradient": [
+      -0.115,
+      0.1
+    ]
+  },
+  "CH-753721979": {
+    "address": "2515 East Franklin Street",
+    "benchmark": "Raised paired classical portico",
+    "photos": [
+      "37.52958_-77.41992_prlrPRkux_h180.jpg",
+      "37.52969_-77.420113_pZaMWTSjQ_h180.jpg"
+    ],
+    "edge": 4,
+    "frontage_m": 5.113,
+    "eave": 10.06,
+    "roof": "shed",
+    "rise": -0.99,
+    "wall": "#915444",
+    "trim": "#ded5ba",
+    "door": "#21372e",
+    "material": "brick",
+    "openings": [
+      [
+        0.78,
+        3.16,
+        1.23,
+        2.95,
+        "door"
+      ],
+      [
+        0.228,
+        3.53,
+        0.99,
+        2.29,
+        "shutters"
+      ],
+      [
+        0.205,
+        6.89,
+        0.95,
+        2.15,
+        "window"
+      ],
+      [
+        0.485,
+        6.89,
+        0.95,
+        2.15,
+        "window"
+      ],
+      [
+        0.786,
+        6.89,
+        0.95,
+        2.15,
+        "window"
+      ],
+      [
+        0.22,
+        1.59,
+        1.1,
+        1.33,
+        "window"
+      ]
+    ],
+    "transom": true,
+    "porch": {
+      "x": 0.774,
+      "w": 2.46,
+      "d": 1.69,
+      "y": 3.16,
+      "h": 3.44,
+      "posts": 4,
+      "steps": 9,
+      "style": "round",
+      "grade": 1.34,
+      "pitch": 0.04,
+      "rail": true,
+      "tread_color": "#78867b"
+    },
+    "cornice": "dentils",
+    "evidence": "Paired light portico and dark doors, transom, shuttered sash, separate green stairs and basement. Canopy split at GIS boundary. Foliage masks actual cornice and shared limit.",
+    "grade": 1.34
+  },
+  "CH-751156384": {
+    "address": "101 North 25th Street",
+    "benchmark": "Stepped brick end house",
+    "photos": [
+      "37.52969_-77.420113_pZaMWTSjQ_h000.jpg",
+      "37.529855_-77.420386_pU2g-vgOl_h090.jpg",
+      "37.530006_-77.420633_pQS0KQh3x_h090.jpg",
+      "37.53016_-77.420227_pyd98Ucti_h180.jpg"
+    ],
+    "edge": 3,
+    "frontage_m": 4.571,
+    "eave": 6.94,
+    "roof": "side",
+    "rise": 2.05,
+    "wall": "#aa684e",
+    "trim": "#dad1b6",
+    "door": "#304148",
+    "material": "brick",
+    "openings": [
+      [
+        0.202,
+        1.06,
+        1,
+        2.56,
+        "door"
+      ],
+      [
+        0.691,
+        1.44,
+        0.96,
+        2.12,
+        "window"
+      ],
+      [
+        0.26,
+        4.43,
+        0.93,
+        1.92,
+        "window"
+      ],
+      [
+        0.733,
+        4.43,
+        0.93,
+        1.92,
+        "window"
+      ]
+    ],
+    "transom": true,
+    "porch": {
+      "x": 0.239,
+      "w": 2.16,
+      "d": 1.31,
+      "y": 1.06,
+      "h": 2.9,
+      "posts": 2,
+      "steps": 5,
+      "style": "square",
+      "grade": 0.22,
+      "pitch": 0.21,
+      "rail": true
+    },
+    "side": {
+      "edge": 0,
+      "openings": [
+        [
+          0.406,
+          0.84,
+          0.87,
+          1.96,
+          "window"
+        ],
+        [
+          0.406,
+          4.43,
+          0.87,
+          1.92,
+          "window"
+        ]
+      ],
+      "profile": [
+        [
+          0,
+          0.32
+        ],
+        [
+          0.19,
+          0.32
+        ],
+        [
+          0.19,
+          1.34
+        ],
+        [
+          0.38,
+          1.34
+        ],
+        [
+          0.38,
+          2.41
+        ],
+        [
+          0.62,
+          2.41
+        ],
+        [
+          0.62,
+          1.46
+        ],
+        [
+          0.82,
+          1.46
+        ],
+        [
+          0.82,
+          0.42
+        ],
+        [
+          1,
+          0.42
+        ]
+      ],
+      "cornice": "none",
+      "stacks": [
+        [
+          0.16,
+          1.39
+        ]
+      ]
+    },
+    "evidence": "Two vertically aligned side sash, stepped gable, visible chimney, pale porch and slate roof. Terrace wall and entry below canopy obscured in part. Stair count inferred. h090 shows iron balcony on edge 1. h000 shows portico on edge 3.",
+    "grade": 0.22,
+    "street_gradient": [
+      0.06,
+      0.053
+    ],
+    "faces": {
+      "1": {
+        "terrace": 1.41,
+        "openings": [
+          [
+            0.246,
+            1.43,
+            0.95,
+            2.36,
+            "door"
+          ],
+          [
+            0.736,
+            1.43,
+            0.95,
+            2.36,
+            "door"
+          ],
+          [
+            0.252,
+            4.39,
+            0.93,
+            1.99,
+            "window"
+          ],
+          [
+            0.735,
+            4.39,
+            0.93,
+            1.99,
+            "window"
+          ],
+          [
+            0.65,
+            -0.81,
+            1.19,
+            1.44,
+            "window"
+          ]
+        ]
+      }
+    }
+  },
+  "CH-751156387": {
+    "address": "2510 East Franklin Street",
+    "benchmark": "Full hipped porch and tall sash",
+    "photos": [
+      "37.52958_-77.41992_prlrPRkux_h0.jpg",
+      "37.52969_-77.420113_pZaMWTSjQ_h090.jpg",
+      "37.529522_-77.419835_prCuQMHVd_h000.jpg"
+    ],
+    "edge": 0,
+    "frontage_m": 6.776,
+    "eave": 7.51,
+    "roof": "shed",
+    "rise": 0.39,
+    "wall": "#834939",
+    "trim": "#b5ad83",
+    "door": "#4a3532",
+    "material": "brick",
+    "openings": [
+      [
+        0.167,
+        0.91,
+        1.14,
+        2.69,
+        "door"
+      ],
+      [
+        0.515,
+        1.38,
+        0.98,
+        2.13,
+        "window"
+      ],
+      [
+        0.856,
+        1.38,
+        0.98,
+        2.13,
+        "window"
+      ],
+      [
+        0.155,
+        4.63,
+        1.02,
+        2.11,
+        "window"
+      ],
+      [
+        0.514,
+        4.63,
+        1.02,
+        2.11,
+        "window"
+      ],
+      [
+        0.856,
+        4.63,
+        1.02,
+        2.11,
+        "window"
+      ]
+    ],
+    "transom": true,
+    "front_end": 2,
+    "porch": {
+      "x": 0.5,
+      "w": 6.53,
+      "d": 1.91,
+      "y": 0.91,
+      "h": 2.96,
+      "posts": 5,
+      "steps": 6,
+      "style": "turned",
+      "grade": -0.08,
+      "pitch": 0.58,
+      "rail": true
+    },
+    "cornice": "brackets",
+    "evidence": "Dark brick, full-width roof, left stairs and narrow posts, three upper sashes. Street tree obscures left edge. Rear grade and roof pitch inferred.",
+    "grade": -0.08
+  }
+}

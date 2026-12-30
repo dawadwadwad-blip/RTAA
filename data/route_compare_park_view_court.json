@@ -1,0 +1,114 @@
+{
+  "schema": "rva-route-compare/1",
+  "route_name": "park_view_court",
+  "description": "2202 Jefferson Avenue",
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "renderer": "gl_compatibility",
+  "viewport_px": [
+    1280,
+    720
+  ],
+  "fov": 67.0,
+  "horizontal_fov": false,
+  "light_from": [
+    -0.45,
+    0.72,
+    -0.53
+  ],
+  "sun_energy": 0.92,
+  "sun_color": [
+    1.0,
+    0.96,
+    0.9
+  ],
+  "warmup_frames": 24,
+  "sample_frames": 60,
+  "pixel_diff_threshold": 16,
+  "max_repeatability_changed_fraction": 0.005,
+  "required_gis_files": [
+    "outputs/rva_gis/rva_gis_manifest.json",
+    "outputs/rva_gis/rva_heightmap.r16",
+    "outputs/rva_gis/rva_roads.geojson",
+    "outputs/rva_gis/rva_buildings.geojson"
+  ],
+  "required_scene_files": [
+    "assets/rva_gis/pilot/richmond_free_drive.tscn"
+  ],
+  "points": [
+    {
+      "name": "Corner",
+      "label": "Corner",
+      "position": [
+        186,
+        40.35,
+        -373
+      ],
+      "target": [
+        188,
+        40,
+        -384
+      ],
+      "fov": 58
+    },
+    {
+      "name": "East",
+      "label": "East",
+      "position": [
+        201,
+        40.7,
+        -362
+      ],
+      "target": [
+        189,
+        40,
+        -383
+      ],
+      "fov": 40
+    },
+    {
+      "name": "West",
+      "label": "West",
+      "position": [
+        172,
+        40,
+        -371
+      ],
+      "target": [
+        186,
+        40,
+        -383
+      ],
+      "fov": 43
+    },
+    {
+      "name": "Walk",
+      "label": "Walk",
+      "position": [
+        189,
+        40.2,
+        -376
+      ],
+      "target": [
+        188,
+        39.8,
+        -384
+      ],
+      "fov": 64
+    },
+    {
+      "name": "Arrival",
+      "label": "Patio from Jefferson",
+      "position": [
+        191,
+        40.23,
+        -369.4
+      ],
+      "target": [
+        189.8,
+        40.14,
+        -381.8
+      ],
+      "fov": 42
+    }
+  ]
+}
