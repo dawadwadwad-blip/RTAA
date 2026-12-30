@@ -42,7 +42,10 @@ var spawn_radius := 260.0
 var despawn_radius := 320.0
 var near_physics_radius := 95.0
 var mid_kinematic_radius := 220.0
-var spawn_min_player_dist := 14.0
+var near_hysteresis_m := 8.0
+var mid_hysteresis_m := 12.0
+var spawn_min_player_dist := 28.0
+var spawn_forward_clear_m := 45.0
 var exit_clearance := 16.0
 var target_speed := 6.2
 var turn_speed := 3.8
@@ -62,6 +65,8 @@ var total_intersection_stops := 0
 var total_gridlock_recoveries := 0
 var total_chunk_holds := 0
 var total_turns_completed := 0
+var total_collision_deferred_overlaps := 0
+var total_spawn_path_blocks := 0
 var _shared_mats: Dictionary = {}
 var _frame_counter := 0
 var _physics_queries_last_frame := 0
@@ -117,7 +122,8 @@ func _load_config() -> void:
 	mid_kinematic_radius = maxf(near_physics_radius + 20.0, float(config.get("mid_kinematic_radius_m", 220.0)))
 	spawn_radius = minf(float(config.get("spawn_radius_m", 205.0)), mid_kinematic_radius - 10.0)
 	despawn_radius = maxf(mid_kinematic_radius + 25.0, float(config.get("despawn_radius_m", 260.0)))
-	spawn_min_player_dist = float(config.get("spawn_min_player_dist_m", 14.0))
+	spawn_min_player_dist = maxf(28.0, float(config.get("spawn_min_player_dist_m", 28.0)))
+	spawn_forward_clear_m = maxf(spawn_min_player_dist, float(config.get("spawn_forward_clear_m", 45.0)))
 	exit_clearance = float(config.get("exit_clearance_m", 16.0))
 	target_speed = float(config.get("target_speed_mps", 6.2))
 	turn_speed = float(config.get("turn_speed_mps", 3.8))
@@ -412,6 +418,7 @@ func _build_vehicles() -> void:
 				"last_y": NAN,
 				"last_seg_idx": 0,
 				"lod": LOD_FAR,
+				"collision_deferred": false,
 				"density_enabled": true,
 				"completed": false,
 				"respawn_delay": init_delay,
@@ -627,6 +634,8 @@ func perf_stats() -> Dictionary:
 		"tier_far": _tier_far_count,
 		"physics_queries_last_frame": _physics_queries_last_frame,
 		"raycasts_last_frame": _raycasts_last_frame,
+		"total_collision_deferred_overlaps": total_collision_deferred_overlaps,
+		"total_spawn_path_blocks": total_spawn_path_blocks,
 	}
 
 
@@ -673,6 +682,8 @@ func route_status() -> Dictionary:
 		"total_turns_completed": total_turns_completed,
 		"total_gridlock_recoveries": total_gridlock_recoveries,
 		"total_chunk_holds": total_chunk_holds,
+		"total_collision_deferred_overlaps": total_collision_deferred_overlaps,
+		"total_spawn_path_blocks": total_spawn_path_blocks,
 		"vehicles": per_vehicle,
 	}
 
@@ -689,6 +700,7 @@ func _reset_vehicle(v: Dictionary, delay: float) -> void:
 	v.stuck_secs = 0.0
 	v.last_seg_idx = 0
 	v.lod = LOD_FAR
+	v.collision_deferred = false
 	v.completed = false
 	v.respawn_delay = delay
 	var cleared: Array = v.cleared
@@ -782,9 +794,20 @@ func _update_vehicle(v: Dictionary, delta: float, driver: Node, focus: Vector3, 
 		var spawn_dist := Vector2(spawn_pos.x - focus_xz.x, spawn_pos.z - focus_xz.y).length()
 		if spawn_dist < spawn_min_player_dist or spawn_dist > spawn_radius:
 			return
-		if not outside_view_node(node, camera, spawn_pos - node.global_position):
+		if _is_in_player_immediate_path(driver, spawn_pos):
+			total_spawn_path_blocks += 1
 			return
-		if not _spawn_clear(query, spawn_pos, spawn_dir):
+		# Sample actual road elevation BEFORE frustum and physics overlap checks (fixes hardcoded y=25 bug).
+		var init_y: float = driver.road_height(spawn_pos)
+		_raycasts_last_frame += 1
+		if not is_finite(init_y):
+			return
+		spawn_pos.y = init_y
+		if not outside_view_at_pose(camera, spawn_pos, spawn_dir):
+			total_spawn_path_blocks += 1
+			return
+		if not _spawn_clear(query, spawn_pos, spawn_dir) or _overlaps_player_body(driver, spawn_pos, spawn_dir):
+			total_collision_deferred_overlaps += 1
 			return
 		if bool(v.was_active_once):
 			v.respawns = int(v.respawns) + 1
@@ -792,33 +815,48 @@ func _update_vehicle(v: Dictionary, delta: float, driver: Node, focus: Vector3, 
 		v.was_active_once = true
 		v.spawn_count = int(v.spawn_count) + 1
 		_apply_variant(v, int(v.slot) + int(v.spawn_count))
-		var init_y: float = driver.road_height(spawn_pos)
-		_raycasts_last_frame += 1
-		if not is_finite(init_y):
-			init_y = focus.y
-		spawn_pos.y = init_y
 		v.last_y = init_y
-		node.global_position = spawn_pos
+		var back := -spawn_dir
+		var side := back.cross(Vector3.UP).normalized()
+		node.global_transform = Transform3D(Basis(back, side.cross(back), side), spawn_pos)
 		v.travel = spawn_s
 		v.speed = 0.0
 		v.wait_secs = 0.0
 		v.stuck_secs = 0.0
 		v.last_seg_idx = int(spawn_pose.seg_idx)
 		v.completed = false
+		v.collision_deferred = false
 		var cleared: Array = v.cleared
 		for i in range(cleared.size()):
 			cleared[i] = (float(v.stops[i].stop_at) < spawn_s)
 		node.show()
-		body.collision_layer = 1 if focus_xz.distance_to(Vector2(spawn_pos.x, spawn_pos.z)) <= near_physics_radius else 0
+		body.collision_layer = 0
 
+	var prev_lod: int = int(v.lod)
 	var dist_now := Vector2(node.global_position.x - focus_xz.x, node.global_position.z - focus_xz.y).length()
-	var new_lod := LOD_NEAR if dist_now <= near_physics_radius else (LOD_MID if dist_now <= mid_kinematic_radius else LOD_FAR)
+	var near_cutoff := near_physics_radius + (near_hysteresis_m if prev_lod == LOD_NEAR else 0.0)
+	var mid_cutoff := mid_kinematic_radius + (mid_hysteresis_m if prev_lod <= LOD_MID else 0.0)
+	var new_lod := LOD_NEAR if dist_now <= near_cutoff else (LOD_MID if dist_now <= mid_cutoff else LOD_FAR)
 	v.lod = new_lod
 	if new_lod == LOD_FAR:
 		node.hide()
 		body.collision_layer = 0
+		v.collision_deferred = false
 		return
-	body.collision_layer = 1 if new_lod == LOD_NEAR else 0
+	if new_lod == LOD_NEAR:
+		if body.collision_layer == 0:
+			var cur_pose := _sample_route_pose(geom, float(v.travel))
+			var cur_dir: Vector3 = cur_pose.dir
+			if _overlaps_player_body(driver, node.global_position, cur_dir) or not _spawn_clear(query, node.global_position, cur_dir):
+				v.collision_deferred = true
+				total_collision_deferred_overlaps += 1
+				body.collision_layer = 0
+			else:
+				v.collision_deferred = false
+				body.collision_layer = 1
+	else:
+		v.collision_deferred = false
+		body.collision_layer = 0
 
 	_step_vehicle(v, delta, driver, new_lod, camera)
 	if float(v.travel) >= r_len - 0.05:
@@ -934,7 +972,11 @@ func _step_vehicle(v: Dictionary, delta: float, driver: Node, lod: int, camera: 
 	# Track obstacle-induced gridlock recovery (never despawns right in front of the player).
 	if blocked and lane_speed < 0.25:
 		stuck_secs += delta
-		if stuck_secs >= gridlock_timeout_s * 1.5 and outside_view_node(node, camera):
+		var dist_from_player := 999.0
+		if driver.body != null:
+			var bp: Vector3 = driver.body.global_position
+			dist_from_player = Vector2(node.global_position.x - bp.x, node.global_position.z - bp.z).length()
+		if stuck_secs >= gridlock_timeout_s * 1.5 and dist_from_player > exit_clearance and outside_view_node(node, camera):
 			v.gridlock_recoveries = int(v.gridlock_recoveries) + 1
 			total_gridlock_recoveries += 1
 			_reset_vehicle(v, respawn_delay_cfg)
@@ -987,6 +1029,64 @@ func _spawn_clear(query: PhysicsShapeQueryParameters3D, pos: Vector3, dir: Vecto
 	query.motion = Vector3.ZERO
 	_physics_queries_last_frame += 1
 	return space.intersect_shape(query, 1).is_empty()
+
+
+func _overlaps_player_body(driver: Node, pos: Vector3, dir: Vector3) -> bool:
+	var check_pos := Vector3.ZERO
+	var has_body := false
+	if driver.body != null:
+		check_pos = driver.body.global_position
+		has_body = true
+	elif bool(driver.get("on_foot")) and driver.walker != null:
+		check_pos = driver.walker.global_position
+		has_body = true
+	if not has_body:
+		return false
+	var dy := absf(pos.y - check_pos.y)
+	if dy > 2.6:
+		return false
+	var d_xz := Vector2(pos.x - check_pos.x, pos.z - check_pos.z).length()
+	if d_xz < 5.6:
+		return true
+	var rel := Vector2(check_pos.x - pos.x, check_pos.z - pos.z)
+	var fwd := Vector2(dir.x, dir.z).normalized()
+	var right := Vector2(-fwd.y, fwd.x)
+	return absf(rel.dot(fwd)) < 4.9 and absf(rel.dot(right)) < 2.8
+
+
+func _is_in_player_immediate_path(driver: Node, spawn_pos: Vector3) -> bool:
+	if driver.body == null:
+		return false
+	var player_node := driver.body as Node3D
+	var p_pos := player_node.global_position
+	var rel_xz := Vector2(spawn_pos.x - p_pos.x, spawn_pos.z - p_pos.z)
+	var dist := rel_xz.length()
+	if dist < spawn_min_player_dist:
+		return true
+	var fwd3 := -player_node.global_transform.basis.z
+	var fwd_xz := Vector2(fwd3.x, fwd3.z)
+	if fwd_xz.length_squared() > 0.001:
+		fwd_xz = fwd_xz.normalized()
+		var along := rel_xz.dot(fwd_xz)
+		var lateral := absf(rel_xz.dot(Vector2(-fwd_xz.y, fwd_xz.x)))
+		if along > 0.0 and along < spawn_forward_clear_m and lateral < 22.0:
+			return true
+	return false
+
+
+func outside_view_at_pose(camera: Camera3D, pos: Vector3, dir: Vector3) -> bool:
+	if camera == null:
+		return true
+	var back := -dir
+	var side := back.cross(Vector3.UP).normalized()
+	var xform := Transform3D(Basis(back, side.cross(back), side), pos)
+	for along: float in [-2.6, 0.0, 2.6]:
+		for across: float in [-1.25, 1.25]:
+			for up: float in [0.2, 1.5]:
+				var point := xform * Vector3(along, up, across)
+				if camera.is_position_in_frustum(point):
+					return false
+	return true
 
 
 func outside_view(camera: Camera3D, offset := Vector3.ZERO) -> bool:
