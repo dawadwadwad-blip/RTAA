@@ -1,0 +1,187 @@
+{
+  "schema": "rva-neighborhood-traffic/1",
+  "corridor_id": "church_hill_n21_3int",
+  "source": "outputs/development/cache/streets.json",
+  "center_xz": [
+    -150.344,
+    -168.751
+  ],
+  "corridor_length_m": 320.16,
+  "spawn_radius_m": 175.0,
+  "despawn_radius_m": 205.0,
+  "spawn_min_player_dist_m": 12.0,
+  "exit_clearance_m": 14.0,
+  "target_speed_mps": 5.5,
+  "respawn_delay_s": 4.0,
+  "lane_offset_m": 1.8,
+  "models": [
+    "sedan",
+    "camry_2004",
+    "prius_2004"
+  ],
+  "paint_palette": [
+    "#3d5770",
+    "#8c292e",
+    "#4a634f",
+    "#a8b0b8",
+    "#c2b8a3",
+    "#30363d",
+    "#9e7a38",
+    "#2e6166"
+  ],
+  "intersections": [
+    {
+      "id": "n21_franklin",
+      "name": "N 21st St x E Franklin St",
+      "node_id": "569028311",
+      "xz": [
+        -227.364,
+        -73.541
+      ],
+      "control": "stop",
+      "stop_seconds": 1.25,
+      "clearance_radius_m": 10.0,
+      "stop_setback_m": 10.5,
+      "crosswalk": {
+        "center_xz": [
+          -231.122,
+          -68.864
+        ],
+        "a_xz": [
+          -234.63,
+          -71.682
+        ],
+        "b_xz": [
+          -227.614,
+          -66.045
+        ]
+      }
+    },
+    {
+      "id": "n21_grace",
+      "name": "N 21st St x E Grace St",
+      "node_id": "2724379775",
+      "xz": [
+        -150.344,
+        -168.751
+      ],
+      "control": "yield",
+      "stop_seconds": 0.9,
+      "clearance_radius_m": 10.0,
+      "stop_setback_m": 10.5,
+      "crosswalk": {
+        "center_xz": [
+          -154.102,
+          -164.074
+        ],
+        "a_xz": [
+          -157.61,
+          -166.892
+        ],
+        "b_xz": [
+          -150.594,
+          -161.255
+        ]
+      }
+    },
+    {
+      "id": "n21_broad",
+      "name": "N 21st St x E Broad St",
+      "node_id": "569028312",
+      "xz": [
+        -74.952,
+        -263.626
+      ],
+      "control": "stop",
+      "stop_seconds": 1.4,
+      "clearance_radius_m": 11.5,
+      "stop_setback_m": 11.0,
+      "crosswalk": {
+        "center_xz": [
+          -79.337,
+          -258.169
+        ],
+        "a_xz": [
+          -82.845,
+          -260.987
+        ],
+        "b_xz": [
+          -75.829,
+          -255.35
+        ]
+      }
+    }
+  ],
+  "routes": [
+    {
+      "id": "nb_n21",
+      "direction": "northbound",
+      "start_xz": [
+        -247.865,
+        -45.329
+      ],
+      "end_xz": [
+        -47.335,
+        -294.913
+      ],
+      "vehicles": 2,
+      "initial_delays_s": [
+        0.0,
+        22.0
+      ],
+      "intersections": [
+        "n21_franklin",
+        "n21_grace",
+        "n21_broad"
+      ]
+    },
+    {
+      "id": "sb_n21",
+      "direction": "southbound",
+      "start_xz": [
+        -50.141,
+        -297.168
+      ],
+      "end_xz": [
+        -250.672,
+        -47.584
+      ],
+      "vehicles": 2,
+      "initial_delays_s": [
+        3.0,
+        26.0
+      ],
+      "intersections": [
+        "n21_broad",
+        "n21_grace",
+        "n21_franklin"
+      ]
+    }
+  ],
+  "sidewalk_tracks": [
+    [
+      [
+        -145.03339,
+        25.45129,
+        -185.1021
+      ],
+      [
+        -115.2061,
+        27.28415,
+        -222.7097
+      ]
+    ],
+    [
+      [
+        -105.8042,
+        27.63904,
+        -215.25288
+      ],
+      [
+        -135.63147,
+        25.81927,
+        -177.64528
+      ]
+    ]
+  ]
+}
