@@ -82,6 +82,7 @@ var tour_status: Label
 var input_resume_frame := 0
 var on_foot := false
 var river := preload("res://james_open_world.gd").new()
+var world_interactions: Node
 var daylight: Environment
 var walk_yaw := 0.0
 var interaction_message := ""
@@ -112,6 +113,7 @@ var _last_permit_text := ""
 const COMMAND_WHEEL := preload("res://command_wheel.gd")
 const GPS_NAV := preload("res://gps_navigator.gd")
 const HUD_STYLE := preload("res://hud_style.gd")
+const WORLD_INTERACTION := preload("res://world_interaction/pilot_world_adapter.gd")
 const HUD_MARGIN := 26.0
 const HUD_TOP := 21.0
 const HUD_DETAILS_WIDTH := 344.0
@@ -249,6 +251,10 @@ func _ready() -> void:
 	add_child(gps)
 	gps.setup(self, hud_canvas)
 	add_child(river)
+	world_interactions = WORLD_INTERACTION.new()
+	world_interactions.name = "WorldInteractions"
+	add_child(world_interactions)
+	world_interactions.install(self)
 	campaign.saved.connect(show_save_message.bind("Progress saved"))
 	campaign.save_failed.connect(show_save_message)
 	await reset_spawn()
@@ -458,7 +464,15 @@ func update_daylight(at: Vector3) -> void:
 		daylight.fog_density = lerpf(0.00135, 0.0021 if cinematic else 0.0017, city)
 
 
+func _interaction_claimed(action: StringName) -> bool:
+	if world_interactions == null:
+		return false
+	return world_interactions.was_consumed(action) or world_interactions.owns_input(action)
+
+
 func _physics_process(delta: float) -> void:
+	if world_interactions != null:
+		world_interactions.step(delta)
 	if not initialized or session_locked or Engine.get_physics_frames() < input_resume_frame:
 		return
 	if tour != null and tour.map != null and tour.map.is_open:
@@ -496,7 +510,11 @@ func _physics_process(delta: float) -> void:
 		if traffic != null:
 			traffic.update_traffic(delta, self, focus)
 	interaction_time = maxf(0.0, interaction_time - delta)
-	if Input.is_action_just_pressed(&"vehicle_interact"):
+	if world_interactions != null and world_interactions.was_consumed(&"vehicle_interact"):
+		if world_interactions.action_succeeded(&"vehicle_interact"):
+			update_hud()
+			return
+	if Input.is_action_just_pressed(&"vehicle_interact") and not _interaction_claimed(&"vehicle_interact"):
 		if on_foot and permit.accepts_at(walker.global_position, STREET_MASK | TRUCK_LAYER):
 			permit.phase = PERMIT.Phase.ISSUED
 			show_interaction("Keep deliveries here, or close the bay for walking space.")
@@ -504,8 +522,8 @@ func _physics_process(delta: float) -> void:
 			update_hud()
 			return
 	if on_foot:
-		var keep := Input.is_action_just_pressed(&"permit_keep")
-		var close := Input.is_action_just_pressed(&"permit_close")
+		var keep := Input.is_action_just_pressed(&"permit_keep") and not _interaction_claimed(&"permit_keep")
+		var close := Input.is_action_just_pressed(&"permit_close") and not _interaction_claimed(&"permit_close")
 		if (keep or close) and permit.choose_at(walker.global_position, STREET_MASK | TRUCK_LAYER):
 			if not permit.complete(PERMIT.Phase.KEEP if keep else PERMIT.Phase.CLOSE):
 				show_interaction("Could not save the pilot decision. Try again.")
@@ -784,11 +802,14 @@ func _process(delta: float) -> void:
 	if interaction_hint != null:
 		var climb_hint := on_foot and (river == null or not river.afloat) and walker.can_climb
 		var timed_hint := interaction_time > 0.0 and not interaction_message.is_empty()
-		var want_hint := timed_hint or climb_hint
+		var world_prompt := str(world_interactions.prompt()) if world_interactions != null else ""
+		var want_hint := timed_hint or climb_hint or not world_prompt.is_empty()
 		if timed_hint:
 			interaction_hint.text = interaction_message
 		elif climb_hint:
 			interaction_hint.text = walker.climb_label
+		elif not world_prompt.is_empty():
+			interaction_hint.text = world_prompt
 		var hint_rate := 10.0 if want_hint else 5.5
 		interaction_alpha = lerpf(interaction_alpha, 1.0 if want_hint else 0.0, 1.0 - exp(-hint_rate * delta))
 		var hint_plate: Control = interaction_plate if interaction_plate != null else interaction_hint

@@ -4,6 +4,7 @@ extends Node3D
 ## scene does not load the terrain textures, building meshes or road paths.
 
 signal cell_ready(path: String, layer: Node3D)
+signal cell_removed(path: String, layer: Node3D)
 signal cell_attached(path: String, kind: String, elapsed_us: int)
 
 @export_range(1, 3) var async_attach_per_frame := 1
@@ -220,6 +221,7 @@ func _cull(support: Dictionary, max_remove := -1) -> bool:
 		if (_resident.has(entry.path) and not _wanted(entry, support)
 				and _distance(entry) > load_radius_m + unload_margin_m):
 			var layer: Node = _resident[entry.path]
+			cell_removed.emit(entry.path, layer as Node3D)
 			remove_child(layer)
 			layer.queue_free()
 			_resident.erase(entry.path)

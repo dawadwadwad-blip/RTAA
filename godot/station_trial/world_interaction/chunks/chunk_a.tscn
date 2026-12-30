@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://world_interaction/chunks/chunk_fixture.gd" id="1_fixture"]
+[ext_resource type="Script" path="res://world_interaction/world_interactable.gd" id="2_interactable"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate"]
+size = Vector3(0.8, 2, 0.24)
+
+[node name="ChunkA" type="Node3D"]
+script = ExtResource("1_fixture")
+marker = "A"
+
+[node name="ChunkGate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -2)
+script = ExtResource("2_interactable")
+interaction_id = &"chunk_gate"
+display_name = "chunk gate"
+focus_offset = Vector3(0, 1, 0)
+max_distance = 2.5
+
+[node name="Visual" type="MeshInstance3D" parent="ChunkGate"]
+mesh = SubResource("BoxMesh_gate")
