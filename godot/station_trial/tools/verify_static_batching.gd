@@ -131,6 +131,54 @@ func run() -> void:
 		"sliced batching removes all merged originals")
 	layer2.free()
 
+	# Atlas batching: distinct albedo textures, identical other params.
+	var layer3 := Node3D.new()
+	layer3.name = "AtlasRoot"
+	root.add_child(layer3)
+	var atlas_img := Image.create_empty(64, 64, false, Image.FORMAT_RGBA8)
+	atlas_img.fill(Color(1, 1, 1))
+	var atlas_tex := ImageTexture.create_from_image(atlas_img)
+	var img_a := Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+	img_a.fill(Color(1, 0, 0))
+	var tex_a := ImageTexture.create_from_image(img_a)
+	tex_a.resource_path = "test/tex_a.png"
+	var img_b := Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+	img_b.fill(Color(0, 1, 0))
+	var tex_b := ImageTexture.create_from_image(img_b)
+	tex_b.resource_path = "test/tex_b.png"
+	var mat_a := StandardMaterial3D.new()
+	mat_a.albedo_texture = tex_a
+	mat_a.roughness = 0.8
+	var mat_b := StandardMaterial3D.new()
+	mat_b.albedo_texture = tex_b
+	mat_b.roughness = 0.8
+	layer3.add_child(_box_instance("G1", mat_a, Vector3(0, 0, 0)))
+	layer3.add_child(_box_instance("G2", mat_b, Vector3(5, 0, 0)))
+	await process_frame
+	var atlas := {
+		"texture": atlas_tex,
+		"size": Vector2(64, 64),
+		"rects": {"test/tex_a.png": Rect2i(0, 0, 32, 32), "test/tex_b.png": Rect2i(32, 0, 32, 32)},
+	}
+	var astats: Dictionary = BATCHING.batch_layer(layer3, [], 0.0, atlas)
+	_check(int(astats.groups) == 1, "atlas surfaces merge into one group (got %s)" % str(astats))
+	var glued: Array = layer3.find_children("BatchedStatic*", "MeshInstance3D", true, false)
+	_check(glued.size() == 1, "one atlas BatchedStatic instance")
+	if glued.size() == 1:
+		var merged := glued[0] as MeshInstance3D
+		var gm := merged.material_override as StandardMaterial3D
+		_check(gm != null and gm.albedo_texture == atlas_tex, "merged material uses atlas texture")
+		_check(gm != null and is_equal_approx(gm.roughness, 0.8), "merged material keeps representative params")
+		var arrs: Array = merged.mesh.surface_get_arrays(0)
+		var uvs: PackedVector2Array = arrs[Mesh.ARRAY_TEX_UV]
+		var lo := 2.0
+		var hi := -1.0
+		for uv: Vector2 in uvs:
+			lo = minf(lo, uv.x)
+			hi = maxf(hi, uv.x)
+		_check(lo < 0.01 and hi > 0.99, "UVs remapped across both atlas rects (%.3f..%.3f)" % [lo, hi])
+	layer3.free()
+
 	layer.free()
 	_finished = true
 	if failures.is_empty():

@@ -190,6 +190,50 @@ broad_terrace, 56 dB libby, 47 dB shockoe — differences are sub-visible
 shadow/AA noise in the latter two). Clip:
 `outputs/stream-bench/streaming_batch_drive60.mp4`.
 
+## Texture-atlas pilot (one Church Hill block) — measured, stopped
+
+Branch `perf/texture-atlas-pilot`. Offline builder
+`tools/atlas_pilot_build.gd` packs the pilot block's facade albedo
+textures (Rect2(200,20,260,190): 26 facade cells, 351 surfaces) at
+native resolution with 16 px edge-replicated padding into one
+2048×1024 atlas (18 unique 320×320 textures, 49 KB PNG;
+`tools/static_batching.gd` remaps UVs at batch time and clones the
+representative material with the atlas albedo, keeping the shared
+Bricks097 normal/roughness maps). Rooflines, geometry, collision, LOD
+ranges and per-surface UV placement are unchanged; runtime regenerates
+mipmaps over the bleed padding. Atlas output is gitignored
+(`godot/station_trial/atlas_pilot/`); regenerate with the builder.
+Runtime is opt-in (`RVA_ATLAS=1`, benchmark `--atlas`) — see verdict.
+
+Results (alternating runs; matched pairs are the signal):
+
+| Run | p95 ms | p99 ms | Worst ms | >33 ms | Draws median |
+|---|---:|---:|---:|---:|---:|
+| baseline 1 | 51.9 | 61.5 | 236 | 285 | 885 |
+| batch | 25.1 | 41.6 | 181 | 44 | 895 |
+| baseline 2 | 23.8 | 48.2 | 229 | 42 | 888 |
+| atlas 1 | 21.6 | 50.6 | 224 | 54 | 917 |
+| atlas 2 | 20.3 | 32.2 | 155 | 29 | 917 |
+
+Matched poses (baseline → atlas draws): spawn 1105→1101, libby
+1253→1247, broad_terrace 1137→1103, shockoe 1159→1157 — identical to
+plain batching. Texture VRAM: atlas 11.2 MB vs 9.8 MB for the source
+textures (+14%, padding/pow2 waste); disk PNG is 49 KB but the source
+textures remain embedded in the cell scenes, so nothing is saved
+citywide without a rebake. Screenshots (`capture-baseline2/` vs
+`capture-atlas/`): spawn pixel-identical (PSNR ∞), libby 56 dB,
+broad_terrace 48 dB, shockoe 47 dB — sub-visible mip/filter
+differences only; no visible near-field degradation.
+
+**Verdict: stop, do not scale up.** Only 23 of 351 block surfaces are
+atlas-compatible and they sit 1–3 per cell with distinct tints, so
+per-chunk atlas merging saves ~0–4 draws per cell; the shared
+normal/roughness maps were already single textures. There is no
+substantial performance benefit to pursue without a citywide rebake
+(cross-cell atlasing + removing embedded textures), which is out of
+scope. The pipeline code and tests remain as verified infrastructure,
+default-off.
+
 ## Tests
 
 - `godot/station_trial/tools/verify_streaming_priority.gd` (headless,

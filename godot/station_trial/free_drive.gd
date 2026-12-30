@@ -143,6 +143,9 @@ func _ready() -> void:
 	survey_stream = get_parent().get_node("GISLayers")
 	# Per-chunk static batching (draw-call pilot); RVA_BATCH=0 forces legacy.
 	survey_stream.set("batch_static_geometry", OS.get_environment("RVA_BATCH") != "0")
+	# Atlas pilot showed no measurable benefit (see docs/Streaming_Performance.md);
+	# opt-in only via RVA_ATLAS=1.
+	survey_stream.set("atlas_batching", OS.get_environment("RVA_ATLAS") == "1")
 	franklin_bank = get_parent().get_meta("east_franklin_bank", {})
 	if cinematic:
 		survey_stream.cell_ready.connect(preload("res://art_style/cinematic.gd").dress_street)

@@ -22,10 +22,11 @@ const MAX_SURFACE_VERTS := 60000
 const MAX_LAYER_VERTS := 220000
 
 
-static func _material_key(material: Material, cache: Dictionary) -> String:
+static func _material_key(material: Material, cache: Dictionary, exclude_albedo := false) -> String:
 	var cache_id := material.get_instance_id()
-	if cache.has(cache_id):
-		return String(cache[cache_id])
+	var cache_key := cache_id if not exclude_albedo else -cache_id - 1
+	if cache.has(cache_key):
+		return String(cache[cache_key])
 	var result := ""
 	if material is StandardMaterial3D:
 		var sm := material as StandardMaterial3D
@@ -35,6 +36,8 @@ static func _material_key(material: Material, cache: Dictionary) -> String:
 				var pname: String = prop.name
 				if pname in ["resource_name", "resource_path", "resource_local_to_scene"]:
 					continue
+				if exclude_albedo and pname == "albedo_texture":
+					continue
 				var value: Variant = sm.get(pname)
 				if value is Texture2D:
 					parts.append(pname + "=" + (value as Texture2D).resource_path)
@@ -43,7 +46,7 @@ static func _material_key(material: Material, cache: Dictionary) -> String:
 				else:
 					parts.append(pname + "=" + str(value))
 			result = "|".join(parts)
-	cache[cache_id] = result
+	cache[cache_key] = result
 	return result
 
 
@@ -55,25 +58,38 @@ static func _attribute_mask(arrays: Array) -> int:
 	return mask
 
 
-static func _surface_candidate(mi: MeshInstance3D, surface: int, key_cache: Dictionary) -> Dictionary:
+static func _surface_candidate(mi: MeshInstance3D, surface: int, key_cache: Dictionary, atlas: Dictionary = {}) -> Dictionary:
 	if mi.mesh == null:
 		return {}
 	if mi.mesh.has_method("get_blend_shape_count") and int(mi.mesh.get_blend_shape_count()) > 0:
+		return {}
+	if mi.mesh.has_method("surface_get_array_len") and int(mi.mesh.surface_get_array_len(surface)) > MAX_SURFACE_VERTS:
 		return {}
 	var material: Material = mi.material_override
 	if material == null:
 		material = mi.mesh.surface_get_material(surface)
 	if material == null:
 		return {}
-	var key := _material_key(material, key_cache)
-	if key.is_empty():
-		return {}
-	if mi.mesh.has_method("surface_get_array_len") and int(mi.mesh.surface_get_array_len(surface)) > MAX_SURFACE_VERTS:
-		return {}
 	var arrays: Array = mi.mesh.surface_get_arrays(surface)
 	if arrays[Mesh.ARRAY_VERTEX] == null or arrays[Mesh.ARRAY_BONES] != null or arrays[Mesh.ARRAY_WEIGHTS] != null:
 		return {}
-	return {"material": material, "key": key, "mask": _attribute_mask(arrays), "arrays": arrays, "vcount": (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()}
+	var atlas_rect := Rect2i()
+	var key := ""
+	if not atlas.is_empty() and material is StandardMaterial3D:
+		var sm := material as StandardMaterial3D
+		var rects: Dictionary = atlas.get("rects", {})
+		if sm.albedo_texture != null and rects.has(sm.albedo_texture.resource_path) \
+				and arrays[Mesh.ARRAY_TEX_UV] != null and arrays[Mesh.ARRAY_TEX_UV2] == null:
+			atlas_rect = rects[sm.albedo_texture.resource_path] as Rect2i
+			key = _material_key(material, key_cache, true) + "|ATLAS"
+	if key.is_empty():
+		key = _material_key(material, key_cache)
+	if key.is_empty():
+		return {}
+	var cand := {"material": material, "key": key, "mask": _attribute_mask(arrays), "arrays": arrays, "vcount": (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()}
+	if atlas_rect.size.x > 0:
+		cand["atlas_rect"] = atlas_rect
+	return cand
 
 
 static func _collect_candidates(layer: Node3D, subtree_names: Array) -> Array:
@@ -95,6 +111,19 @@ static func _collect_candidates(layer: Node3D, subtree_names: Array) -> Array:
 	return candidates
 
 
+## Representative material for a merged group: clones atlas candidates and
+## swaps their albedo to the shared atlas texture (all other parameters,
+## including shared normal/roughness maps, stay identical by group key).
+static func _group_material(cand: Dictionary, atlas: Dictionary) -> Material:
+	var material: Material = cand.material
+	if cand.has("atlas_rect") and not atlas.is_empty():
+		var clone := material.duplicate() as StandardMaterial3D
+		if clone != null:
+			clone.albedo_texture = atlas.get("texture") as Texture2D
+			return clone
+	return material
+
+
 static func _group_key(mi: MeshInstance3D, cand: Dictionary) -> String:
 	return "%s|shadow=%d|mask=%d|vis=%.3f/%.3f fade=%d gi=%d" % [
 		cand.key, mi.cast_shadow, int(cand.mask),
@@ -104,7 +133,7 @@ static func _group_key(mi: MeshInstance3D, cand: Dictionary) -> String:
 
 ## Batch one streamed layer. Returns stats:
 ## {instances_before, instances_after, surfaces_merged, groups}
-static func batch_layer(layer: Node3D, subtree_names: Array = [], deadline_ms := 0.0) -> Dictionary:
+static func batch_layer(layer: Node3D, subtree_names: Array = [], deadline_ms := 0.0, atlas: Dictionary = {}) -> Dictionary:
 	var stats := {"instances_before": 0, "instances_after": 0, "surfaces_merged": 0, "groups": 0, "complete": true, "skipped": false}
 	if layer == null or not layer.is_inside_tree():
 		return stats
@@ -139,7 +168,7 @@ static func batch_layer(layer: Node3D, subtree_names: Array = [], deadline_ms :=
 			continue
 		var per_surface: Array = []
 		for surface: int in range(mi.mesh.get_surface_count()):
-			per_surface.append(_surface_candidate(mi, surface, key_cache))
+			per_surface.append(_surface_candidate(mi, surface, key_cache, atlas))
 		cand_map[iid] = per_surface
 	if OS.get_environment("RVA_BATCH_DEBUG") == "1":
 		print("BATCHDBG ", layer.name, " collect+candidates ms=", float(Time.get_ticks_usec() - _t0) / 1000.0, " n=", candidates.size())
@@ -209,7 +238,7 @@ static func batch_layer(layer: Node3D, subtree_names: Array = [], deadline_ms :=
 			var gkey := _group_key(mi, cand)
 			if not final_groups.has(gkey):
 				final_groups[gkey] = {
-					"material": cand.material,
+					"material": _group_material(cand, atlas),
 					"cast_shadow": mi.cast_shadow,
 					"mask": cand.mask,
 					"verts": [],
@@ -256,7 +285,14 @@ static func batch_layer(layer: Node3D, subtree_names: Array = [], deadline_ms :=
 						tt /= ln
 					gt.append_array([tt.x, tt.y, tt.z, tangents[i + 3]])
 			if arrays[Mesh.ARRAY_TEX_UV] != null:
-				gu.append_array(arrays[Mesh.ARRAY_TEX_UV])
+				if cand.has("atlas_rect"):
+					var a_rect: Rect2i = cand.atlas_rect as Rect2i
+					var a_size: Vector2 = atlas.get("size", Vector2.ONE) as Vector2
+					var uvs_src: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+					for uv: Vector2 in uvs_src:
+						gu.append((Vector2(a_rect.position) + uv * Vector2(a_rect.size)) / a_size)
+				else:
+					gu.append_array(arrays[Mesh.ARRAY_TEX_UV])
 			if arrays[Mesh.ARRAY_TEX_UV2] != null:
 				gu2.append_array(arrays[Mesh.ARRAY_TEX_UV2])
 			if arrays[Mesh.ARRAY_INDEX] != null:

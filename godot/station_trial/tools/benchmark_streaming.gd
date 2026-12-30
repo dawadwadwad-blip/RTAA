@@ -95,6 +95,11 @@ func run() -> void:
 		OS.set_environment("RVA_BATCH", "0")
 	elif batch_choice == "1":
 		OS.set_environment("RVA_BATCH", "1")
+	var atlas_choice := OS.get_environment("RVA_STREAM_BENCH_ATLAS")
+	if atlas_choice == "0":
+		OS.set_environment("RVA_ATLAS", "0")
+	elif atlas_choice == "1":
+		OS.set_environment("RVA_ATLAS", "1")
 
 	var start_us := Time.get_ticks_usec()
 	var scene := load(SCENE) as PackedScene
@@ -144,6 +149,7 @@ func run() -> void:
 		"graphics_mode": _graphics_mode(),
 		"traffic_enabled": false,
 		"batching_enabled": OS.get_environment("RVA_BATCH") != "0",
+		"atlas_enabled": OS.get_environment("RVA_ATLAS") != "0",
 		"dev_teleport_available": teleport != null,
 		"engine_fps_cap": Engine.max_fps,
 		"vsync_mode": DisplayServer.window_get_vsync_mode(),

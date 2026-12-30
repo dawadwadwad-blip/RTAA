@@ -47,6 +47,10 @@ signal cell_detached(path: String, kind: String)
 ## Buildings cells are limited to runtime-added prop subtrees; terrain and
 ## the authored building cell are never batched.
 @export var batch_static_geometry := false
+## Also batch pilot-block facade textures through the offline atlas
+## (tools/atlas_pilot_build.gd). No-op when res://atlas_pilot/manifest.json
+## is absent. FreeDrive enables via RVA_ATLAS (default on when present).
+@export var atlas_batching := false
 
 @export var cells: Array[Dictionary] = []:
 	set(value):
@@ -542,10 +546,48 @@ func _enqueue_batch(path: String) -> void:
 		_batch_queue.append(path)
 
 
+var _atlas: Dictionary = {}
+var _atlas_tried := false
+
+
+## Load res://atlas_pilot/{manifest.json,atlas.png} once. Returns {} when
+## the pilot atlas has not been built (tools/atlas_pilot_build.gd).
+func _load_atlas() -> Dictionary:
+	if _atlas_tried:
+		return _atlas
+	_atlas_tried = true
+	var manifest_path := "res://atlas_pilot/manifest.json"
+	if not FileAccess.file_exists(manifest_path):
+		return _atlas
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
+	if not (data is Dictionary):
+		return _atlas
+	var png_path: String = (data as Dictionary).get("atlas", "atlas.png")
+	var full_png := ProjectSettings.globalize_path("res://atlas_pilot/" + png_path.get_file())
+	var image := Image.load_from_file(full_png)
+	if image == null:
+		push_warning("Atlas pilot: could not load " + full_png)
+		return _atlas
+	image.generate_mipmaps()
+	var rects := {}
+	var raw_rects: Dictionary = (data as Dictionary).get("textures", {})
+	for tex_path: String in raw_rects:
+		var r: Array = raw_rects[tex_path]
+		rects[tex_path] = Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3]))
+	var size_arr: Array = (data as Dictionary).get("atlas_size", [image.get_width(), image.get_height()])
+	_atlas = {
+		"texture": ImageTexture.create_from_image(image),
+		"size": Vector2(float(size_arr[0]), float(size_arr[1])),
+		"rects": rects,
+	}
+	return _atlas
+
+
 func _apply_batching(kind: String, layer: Node3D, deadline_ms := 0.0) -> Dictionary:
 	var stats: Dictionary = {}
 	if BATCH_KINDS.has(kind):
-		stats = StaticBatching.batch_layer(layer, [], deadline_ms)
+		var atlas: Dictionary = _load_atlas() if (atlas_batching and kind == "facade") else {}
+		stats = StaticBatching.batch_layer(layer, [], deadline_ms, atlas)
 	elif kind == "buildings":
 		stats = StaticBatching.batch_layer(layer, BATCH_SUBTREES, deadline_ms)
 	if OS.get_environment("RVA_BATCH_DEBUG") == "1" and not stats.is_empty():
