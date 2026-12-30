@@ -149,13 +149,16 @@ signals. `cell_ready` scans the new layer for interactables. `cell_removed` and
 bridge again replaces the old connections instead of duplicating them.
 
 `godot/station_trial/tools/gis_pilot_stream.gd` emits `cell_removed(path, layer)`
-before removing a layer during culling. Interactables self-register on tree enter and
-self-unregister on tree exit. The registry rejects a duplicate live `interaction_id`
-and keeps the existing entry. Unloading removes only the entries owned by the
-unloaded layer; restoring the chunk registers fresh objects with no stale references
-or duplicate events. Use the bridge for standard streamed chunks. For custom loaders
-call `register_subtree(layer)` after adding a layer and `unregister_subtree(layer)`
-before freeing it.
+before removing a layer during culling. The streaming policy branch
+`perf/multi-district-streaming-fix` (`5cf8e3c`) uses `cell_detached(path, kind)` and
+removes the layer from the tree before freeing it. The bridge does not require either
+removal signal: layer `tree_exiting` unregisters the layer's entries on both streamer
+versions. Interactables self-register on tree enter and self-unregister on tree exit.
+The registry rejects a duplicate live `interaction_id` and keeps the existing entry.
+Unloading removes only the entries owned by the unloaded layer; restoring the chunk
+registers fresh objects with no stale references or duplicate events. Use the bridge
+for standard streamed chunks. For custom loaders call `register_subtree(layer)` after
+adding a layer and `unregister_subtree(layer)` before freeing it.
 
 ## FreeDrive integration
 
@@ -200,4 +203,58 @@ conditions, hold release/lost-focus/inactive/unavailable cancellation, hold comp
 cooldown blocking and expiry, pickup single use, multi-action selection, directional
 selection, line-of-sight occlusion, streamed chunk unload/swap/unload-all/restore
 with repeated bridge installation, generic event shape and adapter reuse of
-`interact_with_truck()`.
+`interact_with_truck()`. It accepts streamers that emit either `cell_removed` or
+`cell_detached`, and passed 189 checks against the baseline streamer and against
+`perf/multi-district-streaming-fix` (`5cf8e3c`) streamer code.
+
+## Vehicle interaction regression gate
+
+`godot/station_trial/tools/verify_vehicle_interaction.gd` exercises the real Free Drive
+world at 20th and Franklin with fixed physics ticks. It covers keyboard E and controller
+A input events, adapter ownership and single-shot consumption, rejected moving and
+remote entry, blocked exits at both doors, passenger-door fallback, repeated exit and
+re-entry, driving and walking reset, and the original truck, walker and camera. It
+checks the real interaction hint label, message and visibility, and brakes until the
+truck stops instead of using a fixed brake duration.
+
+The gate runs against the baseline and against the world-interaction adapter:
+
+```sh
+cd godot/station_trial
+<godot console binary> --headless --fixed-fps 60 --path . --script res://tools/verify_vehicle_interaction.gd
+```
+
+`godot/station_trial/tools/verify_vehicle_interaction_negative.gd` runs the same gate
+with test-only faults from `vehicle_interaction_faults.gd`. Each fault must make the
+gate fail with the matching check: moving exit, blocked exit, remote entry, missing
+passenger-door fallback, rejected re-entry, duplicate toggle and missing feedback.
+
+```sh
+<godot console binary> --headless --fixed-fps 60 --path . --script res://tools/verify_vehicle_interaction_negative.gd
+```
+
+Exact results on the corrected branch:
+
+- Baseline `53f8c54` without the adapter: gate passed; park `3.25 m` from the junction
+  with speed `0.0`, walk `22.17 m`, reset and re-entry checks passed.
+- Branch `feat/world-interaction` with the adapter: gate passed; adapter outcomes
+  `5` completed and `3` failed, keyboard/controller ownership, blocked exits and
+  repeated interactions passed.
+- Framework suite: `189` checks passed on both the baseline streamer and the
+  `perf/multi-district-streaming-fix` streamer.
+- Negative controls: `7` of `7` faults caught on both the baseline and the adapter
+  build.
+
+Remaining integration requirements:
+
+- The gate needs the generated `godot/station_trial/assets` and `.godot` data, which
+  are not stored in the worktree; use a temporary project copy with junctions to the
+  main checkout, or run it in an integrated checkout that has those assets.
+- Keep existing E, 1 and 2 handlers behind `_interaction_claimed`; a consumed rejected
+  vehicle action must continue the normal physics frame. A consumed successful action
+  keeps the original early return.
+- When porting to a newer streamer, no signal change is required for interaction
+  cleanup because layer `tree_exiting` is handled. The optional `cell_removed` emission
+  in `gis_pilot_stream.gd` is still useful for other listeners.
+- Do not expose story, dialogue, permit, reward or campaign state as interactables
+  unless a later mission explicitly owns that state outside this framework.

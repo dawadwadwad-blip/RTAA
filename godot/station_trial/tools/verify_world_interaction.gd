@@ -23,7 +23,7 @@ var events: Array[Dictionary] = []
 var chunk_registered: Array = []
 var chunk_unregistered := 0
 var completed_by_id: Dictionary = {}
-var cell_removed_count := 0
+var cell_removals: Array[String] = []
 
 
 class StubDriver extends Node3D:
@@ -183,8 +183,12 @@ func _on_unregistered(id: StringName) -> void:
 		chunk_unregistered += 1
 
 
-func _on_cell_removed(_path: String, _layer: Node3D) -> void:
-	cell_removed_count += 1
+func _on_cell_removed(path: String, _layer: Node3D) -> void:
+	cell_removals.append(path)
+
+
+func _on_cell_detached(path: String, _kind: String) -> void:
+	cell_removals.append(path)
 
 
 func run() -> void:
@@ -198,7 +202,12 @@ func run() -> void:
 	registry.interaction_event.connect(_on_event)
 	registry.interactable_registered.connect(_on_registered)
 	registry.interactable_unregistered.connect(_on_unregistered)
-	scene.streamer.cell_removed.connect(_on_cell_removed)
+	check(scene.streamer.has_signal("cell_removed") or scene.streamer.has_signal("cell_detached"),
+		"Streamer exposes a chunk removal notification")
+	if scene.streamer.has_signal("cell_removed"):
+		scene.streamer.cell_removed.connect(_on_cell_removed)
+	if scene.streamer.has_signal("cell_detached"):
+		scene.streamer.cell_detached.connect(_on_cell_detached)
 	if registry.get_interactable(&"chunk_gate") != null:
 		chunk_registered.append(registry.get_interactable(&"chunk_gate").get_instance_id())
 
@@ -495,7 +504,7 @@ func _test_streamed_chunks() -> void:
 	await physics_frame
 	check(scene.streamer.resident_layer(CHUNK_A) == null, "Chunk A unloaded at distant focus")
 	check(scene.streamer.resident_layer(CHUNK_B) != null, "Chunk B loaded at new focus")
-	check(cell_removed_count == 1, "Streamer emitted cell_removed for chunk A")
+	check(cell_removals == [CHUNK_A], "Streamer notified chunk A removal: " + str(cell_removals))
 	check(chunk_unregistered >= 1, "Chunk A interactable unregistered on unload")
 	check(not is_instance_valid(chunk_a_before), "Unloaded chunk A instance was freed")
 	var chunk_b: Node3D = scene.streamer.resident_layer(CHUNK_B) as Node3D
@@ -517,7 +526,7 @@ func _test_streamed_chunks() -> void:
 	await process_frame
 	await physics_frame
 	check(scene.streamer.resident_layer(CHUNK_B) == null, "Chunk B unloaded at far focus")
-	check(cell_removed_count == 2, "Streamer emitted cell_removed for chunk B")
+	check(cell_removals == [CHUNK_A, CHUNK_B], "Streamer notified chunk B removal: " + str(cell_removals))
 	check(chunk_unregistered >= 2, "Chunk B interactable unregistered on unload")
 	check(not is_instance_valid(chunk_b), "Unloaded chunk B instance was freed")
 	check(registry.get_interactable(&"chunk_gate") == null, "No chunk gate remains registered after unload")
