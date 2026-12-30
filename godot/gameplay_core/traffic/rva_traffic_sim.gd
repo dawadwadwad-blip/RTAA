@@ -13,9 +13,9 @@ extends RefCounted
 ## car-following, pedestrian crossings, distance-based level of detail, and the
 ## compact statistics/hash used by the tests and benchmark.
 
-const SignalController := preload("res://traffic/rva_traffic_signal.gd")
-const Vehicle := preload("res://traffic/rva_vehicle_agent.gd")
-const Pedestrian := preload("res://traffic/rva_pedestrian_agent.gd")
+const SignalController := preload("rva_traffic_signal.gd")
+const Vehicle := preload("rva_vehicle_agent.gd")
+const Pedestrian := preload("rva_pedestrian_agent.gd")
 
 const STOP_DWELL := 1.2
 const CROSS_GAP := 18.0
