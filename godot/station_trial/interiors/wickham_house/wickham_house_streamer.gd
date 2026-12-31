@@ -121,6 +121,7 @@ func load_interior() -> Node3D:
 	inst.set("include_streetscape", false)
 	inst.set("spawn_player", false)
 	add_child(inst)
+	_build_city_sidewalk_apron(inst)
 
 	_interior = inst
 	_is_loaded = true
@@ -129,6 +130,66 @@ func load_interior() -> Node3D:
 	set_day_night_factor(_night_factor)
 	interior_loaded.emit(inst)
 	return inst
+
+
+func _build_city_sidewalk_apron(parent: Node3D) -> void:
+	## Bridges local grade (y = 0.0, GIS y_avg = 51.98 m) down to the cooked
+	## East Clay Street sidewalk (measured at ~51.36 m, delta = -0.62 m) without
+	## altering the standalone scene or lowering the main historic block.
+	var apron := Node3D.new()
+	apron.name = "CitySidewalkApron"
+	parent.add_child(apron)
+
+	var granite := StandardMaterial3D.new()
+	granite.albedo_color = Color("7b7d7c")
+	granite.roughness = 0.88
+
+	var stone_base := StandardMaterial3D.new()
+	stone_base.albedo_color = Color("a69e8e")
+	stone_base.roughness = 0.90
+
+	var base_y := -1.05
+	# Portico plinth skirt beneath PorticoDeck (z = 0.0 .. -2.35)
+	_add_apron_box(apron, "PorticoPlinthSkirt", Vector3(5.6, 0.0 - base_y, 2.35), Vector3(0.0, base_y * 0.5, -1.175), granite)
+	# Under-stair masonry skirt so side views never show a gap below EntryStep_0..5
+	_add_apron_box(apron, "EntryStepsSkirt", Vector3(3.40, 0.0 - base_y, 2.18), Vector3(0.0, base_y * 0.5, -3.44), granite)
+
+	# 3 uniform granite threshold steps stepping down from y=0.0 to ~-0.62 m (0.21 m rise <= 0.29 m STEP_HEIGHT)
+	var top_ys := [0.0, -0.21, -0.42]
+	var step_run := 0.36
+	var start_z := -4.51
+	for i in range(top_ys.size()):
+		var top_y: float = top_ys[i]
+		var h: float = top_y - base_y
+		var cz: float = start_z - (i + 0.5) * step_run
+		_add_apron_box(apron, "ApronStep_%d" % i, Vector3(3.40, h, step_run + 0.04), Vector3(0.0, base_y + h * 0.5, cz), granite)
+
+	# Extended lower stone cheek walls flanking the apron steps
+	for side in [-1.0, 1.0]:
+		var cheek_top := 0.0
+		var cheek_h := cheek_top - base_y
+		_add_apron_box(apron, "ApronCheek_%d" % int(side), Vector3(0.42, cheek_h, 3.30), Vector3(side * 1.92, base_y + cheek_h * 0.5, -3.98), stone_base)
+
+
+func _add_apron_box(parent: Node3D, node_name: String, size: Vector3, pos: Vector3, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = pos
+	parent.add_child(mi)
+
+	var sb := StaticBody3D.new()
+	sb.name = node_name + "_Col"
+	sb.position = pos
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	sb.add_child(cs)
+	parent.add_child(sb)
 
 
 func unload_interior() -> void:

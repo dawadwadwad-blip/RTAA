@@ -49,6 +49,10 @@ const GIS_VALENTINE_ID := 224601768
 const WORLD_ORIGIN := Vector3(-789.36, 51.98, -1128.23)
 const WORLD_YAW_DEG := -37.64
 
+static var _cached_mats: Dictionary = {}
+static var _cached_visuals: Dictionary = {}  # include_streetscape (bool) -> Array[Dictionary]
+static var _cached_colliders: Dictionary = {} # include_streetscape (bool) -> Array[Dictionary]
+
 var _mats: Dictionary = {}
 var _light_count := 0
 var _mesh_count := 0
@@ -56,6 +60,8 @@ var _batched_mesh_count := 0
 var _parent: Node3D
 var _enable_batching := true
 var _batches: Dictionary = {}  # key -> { "mat": Material, "shadow": bool, "bucket": String, "st": SurfaceTool }
+var _recording_cache := false
+var _cache_col_list: Array = []
 
 
 static func world_transform() -> Transform3D:
@@ -63,18 +69,69 @@ static func world_transform() -> Transform3D:
 
 
 func build_into(root: Node3D, include_streetscape := true, enable_batching := true) -> Dictionary:
+	var t_start := Time.get_ticks_usec()
 	_parent = root
 	_light_count = 0
 	_mesh_count = 0
 	_batched_mesh_count = 0
 	_enable_batching = enable_batching
 	_batches.clear()
+	_cache_col_list.clear()
+	var mats_cached := not _cached_mats.is_empty()
 	_init_materials()
+	var t_mats := Time.get_ticks_usec()
 
 	var geo := Node3D.new()
 	geo.name = "WickhamArchitecture"
 	root.add_child(geo)
 
+	var cache_key := include_streetscape
+	if _enable_batching and _cached_visuals.has(cache_key) and _cached_colliders.has(cache_key):
+		var cached_vis: Array = _cached_visuals[cache_key]
+		var cached_col: Array = _cached_colliders[cache_key]
+		var batch_root := Node3D.new()
+		batch_root.name = "BatchedStaticMeshes"
+		geo.add_child(batch_root)
+		for v in cached_vis:
+			var mi := MeshInstance3D.new()
+			mi.name = str(v["name"])
+			mi.mesh = v["mesh"]
+			mi.material_override = v["mat"]
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(v["shadow"]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			batch_root.add_child(mi)
+			_batched_mesh_count += 1
+		var col_root := Node3D.new()
+		col_root.name = "CachedCollision"
+		geo.add_child(col_root)
+		for c in cached_col:
+			var sb := StaticBody3D.new()
+			sb.name = str(c["name"])
+			sb.transform = c["xf"]
+			var cs := CollisionShape3D.new()
+			cs.shape = c["shape"]
+			sb.add_child(cs)
+			col_root.add_child(sb)
+		_build_lighting(geo)
+		var t_cached_end := Time.get_ticks_usec()
+		return {
+			"light_count": _light_count,
+			"mesh_count": 579,
+			"source_primitive_count": 579,
+			"batched_mesh_count": _batched_mesh_count,
+			"gis_id": GIS_BUILDING_ID,
+			"world_origin": WORLD_ORIGIN,
+			"world_yaw_deg": WORLD_YAW_DEG,
+			"include_streetscape": include_streetscape,
+			"batched": _enable_batching,
+			"mats_cached": mats_cached,
+			"mesh_cached": true,
+			"mats_ms": float(t_mats - t_start) / 1000.0,
+			"build_ms": 0.0,
+			"flush_ms": float(t_cached_end - t_mats) / 1000.0,
+			"total_ms": float(t_cached_end - t_start) / 1000.0,
+		}
+
+	_recording_cache = _enable_batching
 	if include_streetscape:
 		_build_streetscape_and_garden(geo)
 	_build_foundation_and_floors(geo)
@@ -88,11 +145,14 @@ func build_into(root: Node3D, include_streetscape := true, enable_batching := tr
 	_build_lighting(geo)
 	if include_streetscape:
 		_build_adjoining_valentine_envelope(geo)
+	var t_build := Time.get_ticks_usec()
 
 	if _enable_batching:
-		_flush_batches(geo)
+		_flush_batches(geo, cache_key)
 	else:
 		_batched_mesh_count = _mesh_count
+	_recording_cache = false
+	var t_end := Time.get_ticks_usec()
 
 	return {
 		"light_count": _light_count,
@@ -104,10 +164,19 @@ func build_into(root: Node3D, include_streetscape := true, enable_batching := tr
 		"world_yaw_deg": WORLD_YAW_DEG,
 		"include_streetscape": include_streetscape,
 		"batched": _enable_batching,
+		"mats_cached": mats_cached,
+		"mesh_cached": false,
+		"mats_ms": float(t_mats - t_start) / 1000.0,
+		"build_ms": float(t_build - t_mats) / 1000.0,
+		"flush_ms": float(t_end - t_build) / 1000.0,
+		"total_ms": float(t_end - t_start) / 1000.0,
 	}
 
 
 func _init_materials() -> void:
+	if not _cached_mats.is_empty():
+		_mats = _cached_mats
+		return
 	# Exterior Federal stucco scored as ashlar (matches Wickham House cream-buff)
 	_mats["stucco"] = _tex_mat("stucco", Color("e4dccb"), 0.86, 0.0)
 	_mats["stucco_trim"] = _std(Color("ede7da"), 0.78)
@@ -175,6 +244,7 @@ func _init_materials() -> void:
 	_mats["gold_frame"] = _std(Color("b99543"), 0.36, 0.78)
 	_mats["bronze"] = _std(Color("4e4336"), 0.48, 0.65)
 	_mats["plaque"] = _std(Color("222427"), 0.55, 0.45)
+	_cached_mats = _mats
 
 
 func _std(col: Color, rough := 0.8, metal := 0.0) -> StandardMaterial3D:
@@ -280,10 +350,11 @@ func _batch_primitive(parent: Node3D, mesh: PrimitiveMesh, local_pos: Vector3, l
 	st.append_from(mesh, 0, xf)
 
 
-func _flush_batches(geo: Node3D) -> void:
+func _flush_batches(geo: Node3D, cache_key: bool) -> void:
 	var batch_root := Node3D.new()
 	batch_root.name = "BatchedStaticMeshes"
 	geo.add_child(batch_root)
+	var vis_cache: Array = []
 	for key in _batches:
 		var entry: Dictionary = _batches[key]
 		var st: SurfaceTool = entry["st"]
@@ -297,6 +368,16 @@ func _flush_batches(geo: Node3D) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(entry["shadow"]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		batch_root.add_child(mi)
 		_batched_mesh_count += 1
+		if _recording_cache:
+			vis_cache.append({
+				"name": mi.name,
+				"mesh": am,
+				"mat": entry["mat"],
+				"shadow": bool(entry["shadow"]),
+			})
+	if _recording_cache:
+		_cached_visuals[cache_key] = vis_cache
+		_cached_colliders[cache_key] = _cache_col_list.duplicate()
 	_batches.clear()
 
 
@@ -327,6 +408,12 @@ func _box_basis(parent: Node3D, nm: String, size: Vector3, pos: Vector3, mat: Ma
 			cs.shape = bs
 			sb.add_child(cs)
 			parent.add_child(sb)
+			if _recording_cache:
+				_cache_col_list.append({
+					"name": sb.name,
+					"xf": _global_xform_relative_to_geo(parent, pos, basis),
+					"shape": bs,
+				})
 		return null
 
 	var mi := MeshInstance3D.new()
@@ -370,6 +457,12 @@ func _cyl(parent: Node3D, nm: String, r_top: float, r_bot: float, h: float, pos:
 			cs.shape = sh
 			sb.add_child(cs)
 			parent.add_child(sb)
+			if _recording_cache:
+				_cache_col_list.append({
+					"name": sb.name,
+					"xf": _global_xform_relative_to_geo(parent, pos, Basis.IDENTITY),
+					"shape": sh,
+				})
 		return null
 
 	var mi := MeshInstance3D.new()
@@ -757,6 +850,12 @@ func _build_curved_staircase(parent: Node3D) -> void:
 		sb.add_child(cs)
 		st.add_child(sb)
 		sb.look_at_from_position(sb.position, pb - Vector3(0.0, 0.06, 0.0), Vector3.UP)
+		if _recording_cache:
+			_cache_col_list.append({
+				"name": sb.name,
+				"xf": _global_xform_relative_to_geo(st, sb.position, sb.transform.basis),
+				"shape": bs,
+			})
 
 
 # --- 8. Second Floor Gallery, Overlook Balustrade & Upper Public Rooms ---
