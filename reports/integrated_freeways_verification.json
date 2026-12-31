@@ -1,0 +1,67 @@
+{
+  "auto_cap_node_present": true,
+  "auto_caps_built": [
+    "KanawhaPlazaCap",
+    "NinthToTenthCap"
+  ],
+  "auto_caps_pass": true,
+  "auto_overpass_pilot_present": true,
+  "auto_overpasses_built": [
+    "osm_way_374729954_1",
+    "osm_way_38231001_1",
+    "osm_way_6038562_4",
+    "osm_way_266493115_2"
+  ],
+  "auto_overpasses_pass": true,
+  "day_night_present": true,
+  "generation": "free_drive_f79f3ddfd1a21456",
+  "generation_preserved": true,
+  "gps_graph_present": true,
+  "i95_under_broad_drive": {
+    "direction": "I-95 SB under Broad St (US-250)",
+    "min_overhead_clear_m": 7.65,
+    "on_floor_ratio": 1.0,
+    "overhead_hits": 5,
+    "pass": true,
+    "peak_mph": 60.0,
+    "reached_end": true,
+    "ticks": 615,
+    "wall_hits": 0
+  },
+  "overall_pass": true,
+  "streaming_present": true,
+  "surface_9th_10th": {
+    "hits": 15,
+    "pass": true,
+    "surface": "9th-10th St Cap Surface",
+    "total": 15
+  },
+  "surface_kanawha": {
+    "hits": 9,
+    "pass": true,
+    "surface": "Kanawha Plaza Cap Surface",
+    "total": 9
+  },
+  "va195_eb_drive": {
+    "direction": "VA-195 EB (beneath caps)",
+    "min_overhead_clear_m": 5.87,
+    "on_floor_ratio": 0.991,
+    "overhead_hits": 496,
+    "pass": true,
+    "peak_mph": 60.0,
+    "reached_end": true,
+    "ticks": 843,
+    "wall_hits": 0
+  },
+  "va195_wb_drive": {
+    "direction": "VA-195 WB (beneath caps)",
+    "min_overhead_clear_m": 5.87,
+    "on_floor_ratio": 1.0,
+    "overhead_hits": 491,
+    "pass": true,
+    "peak_mph": 60.0,
+    "reached_end": true,
+    "ticks": 833,
+    "wall_hits": 0
+  }
+}
