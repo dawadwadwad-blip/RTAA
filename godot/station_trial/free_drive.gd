@@ -72,6 +72,7 @@ var session_mode := false
 var session_locked := false
 var deferred_ready := false
 var movement_audio := preload("res://movement_audio.gd").new()
+var environmental_ambience := preload("res://environmental_ambience.gd").new()
 var audio_settings: AudioSettings
 var save_notice: Label
 var save_notice_until := 0
@@ -151,6 +152,9 @@ func _ready() -> void:
 		audio_settings.apply_to_buses()
 	add_child(movement_audio)
 	movement_audio.bind_settings(audio_settings)
+	add_child(environmental_ambience)
+	environmental_ambience.bind_settings(audio_settings)
+	environmental_ambience.bind_driver(self)
 	DisplayServer.window_set_title("RVA | The Pilot")
 	survey_stream = get_parent().get_node("GISLayers")
 	franklin_bank = get_parent().get_meta("east_franklin_bank", {})

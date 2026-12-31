@@ -125,6 +125,8 @@ func pause_menu() -> void:
 	var driver: Node = world.get_node("FreeDrive")
 	if driver.movement_audio != null:
 		driver.movement_audio.pause_audio()
+	if driver.get("environmental_ambience") != null:
+		driver.environmental_ambience.pause_audio()
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	mode = "pause"
 	var campaign: Node = driver.campaign
@@ -207,6 +209,8 @@ func load_profile(path: String) -> bool:
 		var old_driver: Node = world.get_node("FreeDrive")
 		if old_driver.movement_audio != null:
 			old_driver.movement_audio.stop_all()
+		if old_driver.get("environmental_ambience") != null:
+			old_driver.environmental_ambience.stop_all()
 		world.queue_free()
 		await get_tree().process_frame
 	world = WORLD.instantiate()
@@ -241,6 +245,8 @@ func resume() -> void:
 	for action in ["gas", "brake", "left", "right", "permit_keep", "permit_close", "retry"]:
 		if InputMap.has_action(action):
 			Input.action_release(action)
+	if driver.get("environmental_ambience") != null:
+		driver.environmental_ambience.resume_audio()
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 	get_viewport().gui_release_focus()
 	canvas.hide()
