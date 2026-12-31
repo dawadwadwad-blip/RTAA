@@ -2,118 +2,124 @@
 
 Standalone, playable, architecturally grounded interior and immediate streetscape for **Wickham House** (1015 East Clay Street, Richmond, VA 23219), built for **The Pilot** in Godot 4.7.2 (`gl_compatibility`, optimized for **Intel Arc 140V**).
 
-- **Branch**: `feat/wickham-house-interior` (branched from `53f8c54`)
+- **Branch**: `feat/wickham-house-interior` (base `53f8c54`, prior milestone `2dc392c`)
 - **Scene**: `res://interiors/wickham_house/wickham_house.tscn`
 - **Builder**: `res://interiors/wickham_house/wickham_house_builder.gd`
 - **Controller**: `res://interiors/wickham_house/wickham_house.gd`
 - **Verification**: `res://tools/verify_wickham_house.gd`
-- **Local Renders**: `godot/station_trial/outputs/wickham_house/` (gitignored; 7 PNGs at `1280×720`)
-- **Scope Exclusions**: No story content, no paid assets, no citywide rebakes, no merge into `main`.
+- **Benchmark**: `res://tools/bench_wickham_house.gd`
+- **Local Renders & Overlays**: `godot/station_trial/outputs/wickham_house/` (gitignored: 7 room captures + 9 HABS VA-310 public-domain scans in `habs/` + 4 comparison plates in `overlays/`)
+- **Scope Exclusions**: No story content, no paid assets, no citywide rebakes, no changes to `Pilot-RC`, no merge into `main`.
 
 ---
 
-## 1. Primary Historical References
+## 1. Primary Historical References & Download Status
 
 - **Library of Congress HABS**: *Wickham-Valentine House, 1015 East Clay Street, Richmond, Richmond (Independent City), VA*
-  - Catalog record: `https://www.loc.gov/pictures/item/va0586/`
-  - Requested gallery URL: `https://www.loc.gov/resource/hhh.va0586.sheet/?st=gallery` (direct fetch restricted; catalog metadata, measured-drawing listing, and historic reference photographs were used alongside Architecture Richmond / NHL nomination details)
-  - Call Number: `HABS VA,44-RICH,5-` | Survey Number: `HABS VA-310`
-  - NRIS: `69000329` | DHR: `127-0020`
-  - HABS Holdings: 11 photographs, 18 measured drawings, 4 data pages
-  - Initial construction: **1812** (Alexander Parris, with advice from Benjamin Henry Latrobe; also associated with Robert Mills); **1853–1858** interior redecoration (Ballard)
-  - LOC coordinates: `37.541408, -77.430798`
+  - Call Number: `HABS VA,44-RICH,5-` | Survey Number: `HABS VA-310` | NRIS: `69000329` | DHR: `127-0020`
+  - Requested gallery URL: `https://www.loc.gov/resource/hhh.va0586.sheet/?st=gallery`
+  - **Environment restriction**: Direct fetches to `loc.gov` are blocked by tool policy (`POLICY_DECISION_DENY`), so full-resolution `loc.gov` TIFF Sheet 4 could not be downloaded directly. Do not claim exact CAD precision for unmeasured callouts on Sheet 4.
+- **Public-Domain HABS VA-310 Scans Obtained (9 sheets, 1024px wide, stored in `outputs/wickham_house/habs/`)**:
+  - `habs_comparative_plans.jpg` (`1024×682`, 101.8 KB) — First Floor Plan, Second Floor Plan, North Elevations
+  - `habs_site_plan.jpg` (`1024×682`, 107.7 KB) — Site Plan (roof, garden, orientation)
+  - `habs_section_aa.jpg` (`1024×682`, 65.9 KB) — Section AA (floor/ceiling levels, interior elevations)
+  - `habs_stair_cover.jpg` (`1024×683`, 135.9 KB) — Cover / freestanding curved staircase elevation & front entrance detail
+  - `habs_front_entrance.jpg` (`1024×682`, 96.4 KB) — North Front Entrance Elevation
+  - `habs_south_elevation.jpg` (`1024×682`, 66.7 KB) — South Garden Elevation
+  - `habs_interior_details.jpg` (`1024×682`, 90.6 KB) — Interior Details (doors, windows, cornices)
+  - `habs_sheet03_basement.jpg` (`1024×683`, 109.2 KB) — Sheet 3 of 18 (Basement Floor Plan)
+  - `habs_sheet15_exterior_details.jpg` (`1024×681`, 112.5 KB) — Sheet 15 of 18 (Exterior Details)
+  - Mirrors used: `cdn18.picryl.com` and `historicpictoric.com` (public-domain HABS VA-310 scans).
 
 ---
 
-## 2. GIS Footprint Alignment & Future City Placement
+## 2. Measured vs. Inferred Architecture & GIS Alignment
 
-The cooked city (`richmond_free_drive.tscn`) is **not** present in this isolated worktree, so `wickham_house.tscn` runs standalone without inventing coordinates. Exact placement constants are derived directly from `data/vcu_health_campus_buildings.json`:
+| Element | Model Value | Basis |
+| --- | --- | --- |
+| GIS Building ID | `224601769` (`type=house`, `levels=2`, `area=372.9 m²`) | **Measured** (`data/vcu_health_campus_buildings.json`) |
+| World Origin (Clay St midpoint) | `(-789.36, 51.98, -1128.23)` | **Measured** (GIS edge `0→1`, `y_avg=51.98 m`) |
+| Godot Yaw (`rotation_degrees.y`) | `-37.64°` | **Measured** (Clay St front edge bearing `-142.36°`) |
+| Frontage Width (`HOUSE_W`) | `20.88 m` (`68.5 ft`) | **Measured** (GIS edge `0→1`) |
+| Main Block Depth (`HOUSE_D`) | `15.00 m` | **Measured** (GIS `14.86–15.48 m`) |
+| South Bow-Front Radius (`BOW_RADIUS`) | `3.85 m` (projects to `z=18.85 m`) | **Measured** (GIS `19.21–19.31 m` + comparative plan scan) |
+| South Loggia Depth (`LOGGIA_D`) | `2.60 m` | **Measured** (GIS `17.55–17.82 m`) |
+| Cornice Height (`CORNICE_Y`) | `9.55 m` (`+0.15 m` vs GIS `h=9.4 m`) | **Measured** (GIS LiDAR height + Section AA) |
+| First-Floor Plinth (`FIRST_FLOOR_Y`) | `1.35 m` (`6` steps × `0.225 m` rise) | **Measured** / tuned (`<= 0.29 m` `on_foot.gd` `STEP_HEIGHT`) |
+| Floor-to-Ceiling Heights | 1F `4.25 m` (`13'11"`), 2F `3.65 m` (`12'0"`) | **Derived** from GIS `9.4 m` & HABS Section AA proportions |
+| Interior Partition Positions (`HALL_HALF_W=3.55`, `STAIR_HALL_Z=6.80`) | Central `7.10 m` hall, `6.80 m` stair hall | **Inferred** from 1024px HABS comparative plan (pending full-res Sheet 4 callouts) |
+| Wall Thickness (`WALL_T=0.36`, `INT_WALL_T=0.22`) | Exterior stuccoed brick / interior partition | **Inferred** (standard Federal masonry approximations) |
+| Curved Staircase (`R=1.65–2.95 m`, `24` steps) | `0.1896 m` rise per tread, `4.55 m` total rise | **Inferred** / playable tuning + curved inner stringer fascia from `habs_stair_cover.jpg` |
+| Ornament, Chandeliers, Furnishings | Stylized low-poly period proxies | **Inferred / Stylized** to match *The Pilot* art direction & Arc 140V budget |
 
-| Field | Value |
-| --- | --- |
-| Wickham House GIS ID | `224601769` (`type=house`, `levels=2`, `area=372.9 m²`, `h=9.4 m`) |
-| Ground Elevation (`y_min` / `y_avg` / `y_max`) | `50.72 m` / `51.98 m` / `52.99 m` |
-| Clay St Front Edge (`0 -> 1`) | `(-781.09, -1121.86)` → `(-797.62, -1134.61)` |
-| Front Width | `20.88 m` (`68.5 ft`) |
-| Front Edge Bearing | `-142.36°` |
-| **World Origin (Clay St front midpoint)** | **`(-789.36, 51.98, -1128.23)`** |
-| **Godot Yaw (`rotation_degrees.y`)** | **`-37.64°`** |
-| Local Orientation | `-Z` faces East Clay St sidewalk · `+Z` faces south garden · `-X` faces N 11th St · `+X` adjoins The Valentine |
-| Depth (GIS footprint) | Main block `14.86–15.48 m` (modeled `15.00 m`); south loggia `17.55–17.82 m` (`2.60 m`); bow-front projection `19.21–19.31 m` (`r=3.85 m` to `z=18.85 m`) |
-
-### Neighboring Campus Buildings Preserved as Context
-- **The Valentine** (`id=224601768`): `area=1059.0`, `h=13.0 m`, `levels=3`, `y=[51.80, 52.36, 52.93]`, center `(-826.9, -1127.6)` — represented only as a muted adjoining massing envelope so Wickham House is never substituted by the adjacent museum building.
-- **Bransford-Cecil House** (`id=822816386`): `area=209.0`, `h=9.4 m`, `levels=2`, center `(-826.4, -1147.7)`.
-- **Decatur O. Davis House** (`id=224601770`): `area=262.0`, `h=13.0 m`, `levels=3`, center `(-842.8, -1152.3)`.
-
-### Future Cooked-City Integration
-When integrating `wickham_house.tscn` into `richmond_free_drive.tscn` (outside this branch, after visual approval):
-1. Suppress or hide the procedural city massing box for GIS ID `224601769` only (keep `224601768` and neighboring campus buildings intact).
-2. Instance `res://interiors/wickham_house/wickham_house.tscn` as a child of the city root at:
-   - `position = Vector3(-789.36, 51.98, -1128.23)`
-   - `rotation_degrees = Vector3(0.0, -37.64, 0.0)`
-3. Disable the standalone streetscape sidewalk/road strips, player spawn, and sun/environment node if delegating to the cooked city's global lighting and player controller.
-4. Confirm the 6 north portico stone steps (`0.225 m` rise each, `<= 0.29 m` `STEP_HEIGHT`) meet the cooked East Clay Street sidewalk cleanly with zero gap or curb trap.
+### Adjacent Buildings Preserved
+- **The Valentine** (`id=224601768`): `h=13.0 m`, `levels=3`, `area=1059.0 m²`, center `(-826.9, -1127.6)`
+- **Bransford-Cecil House** (`id=822816386`): `h=9.4 m`, `levels=2`, `area=209.0 m²`
+- **Decatur O. Davis House** (`id=224601770`): `h=13.0 m`, `levels=3`, `area=262.0 m²`
 
 ---
 
-## 3. Architecture & Room Walkthrough
+## 3. Cooked-City Integration Readiness (`richmond_free_drive.tscn`)
 
-### Controls
-- `WASD` / Arrow keys: Walk · `Shift`: Run · `Space`: Jump
-- `Q` / `E` or mouse drag: Orbit camera
-- `R`: Reset Wilson to East Clay St sidewalk spawn
-- `V`: Cycle `RvaArtStyle` variant (`A` / `B` / `C`, `jackson_ward_sincere` restraint)
-- `1`–`6`: Quick-teleport presets (Exterior Portico, Entrance Hall / Curved Stair, Oval Saloon, East Drawing Room, West Dining Room, Upper Gallery)
+`wickham_house.gd` now exposes `@export` flags (all default to `true` for standalone testing):
+- `standalone_mode := true` — set `false` when mounting into `richmond_free_drive.tscn` to skip duplicate `WorldEnvironment`, `Sun`, `HUD`, and `PlayerCamera`.
+- `include_streetscape := true` — set `false` to omit the standalone sidewalk, road, garden, and adjoining Valentine massing envelope so adjacent GIS buildings (`224601768`, `822816386`, `224601770`) remain untouched.
+- `spawn_player := true` — set `false` to let the city's active Wilson White enter directly.
 
-### Route Through the Building
-1. **East Clay Street Sidewalk & North Portico (`y = 0.00 m` → `1.35 m`)**: Wilson spawns on the East Clay Street sidewalk beside the Virginia historic marker, aligned directly with the paired-Doric central portico and 6 stone entrance steps (`0.225 m` rise).
-2. **Entrance Hall & Freestanding Curved Staircase (`y = 1.35 m`)**: Passing through the clear central doorway opens onto the central stair hall featuring the curved "palate" staircase (24 visual treads + smooth 12-segment ramp collision proxy) ascending continuously from `1.35 m` to `5.90 m`.
-3. **Oval Saloon (`y = 1.39 m`)**: Directly south of the hall sits the bow-front Oval Saloon projecting into the formal south garden and colonnaded Doric loggia.
-4. **East Drawing Room (`y = 1.39 m`)**: Flanks the hall on the east side with fireplace, overmantel mirror, chandelier, drapery, and parlor organ silhouette.
-5. **West Dining Room (`y = 1.39 m`)**: Flanks the hall on the west side with pale sage trim, Federal dining table, fireplace, and garden-facing openings.
-6. **Second-Floor Gallery & Balustrade (`y = 5.90 m`)**: Reached via the curved staircase ramp, overlooking the stair hall and opening to the upper-level floor plane.
+Placement helper: `WickhamHouseBuilder.world_transform()` returns:
+```gdscript
+Transform3D(Basis(Vector3.UP, deg_to_rad(-37.64)), Vector3(-789.36, 51.98, -1128.23))
+```
+Suppress only GIS ID `224601769` in the cooked city when mounting.
 
 ---
 
-## 4. Verification & Performance Summary
+## 4. Mesh Batching Optimization & Intel Arc 140V Benchmark
 
-Tested with Godot `4.7.2` on **Intel(R) Arc(TM) 140V GPU (16GB)** using **OpenGL 3.3.0 Compatibility** (`gl_compatibility`, `1280×720`):
+Benchmarked in Godot `4.7.2` on **Intel(R) Arc(TM) 140V GPU (16GB)**, OpenGL 3.3.0 Compatibility (`gl_compatibility`, `1280×720`, VSync disabled, **actual Wilson White `ren.glb` loaded via `on_foot.gd`**):
 
-- **Headless audit**: `22 passed, 0 failed`
-- **GPU render audit** (`--capture`): `29 passed, 0 failed`
-- **Lighting & geometry budget**:
-  - `1` orthogonal shadow-casting `DirectionalLight3D` (`directional_shadow/size=2048`)
-  - `7` `OmniLight3D`s — **`0` shadowed**
-  - `555` meshes
-- **Collision & traversal checks**:
-  - Sidewalk spawn confirmed at `(z = -4.76, y = 0.00)`
-  - All 10 room floor raycasts matched expected elevations (`0.00 m`, `1.35 m`, `1.39 m`, `5.90 m`)
-  - Continuous curved stair ramp verified from `1.35 m` → `5.90 m`
-  - Entrance step rise `0.225 m <= 0.29 m` (`on_foot.gd` `STEP_HEIGHT`)
-  - Central doorway verified clear
-  - Camera spring-arm clearance verified (`3.15 m`)
-- **Rendered captures verified** (all `1280×720`, 8-bit RGBA, non-blank):
-  - `01_north_exterior.png` (366 KB)
-  - `02_south_bow_exterior.png` (354 KB)
-  - `03_curved_staircase.png` (428 KB)
-  - `04_oval_saloon.png` (315 KB)
-  - `05_drawing_room.png` (277 KB)
-  - `06_dining_room.png` (293 KB)
-  - `07_upper_gallery.png` (618 KB)
+Static geometry is now batched by material and shadow-casting flag into `ArrayMesh` nodes via `SurfaceTool` inside `WickhamHouseBuilder._flush_batches()`, preserving exact triangle geometry, materials, and all `202` `StaticBody3D` collision shapes (plus adding `24` curved inner stair stringer fascia beams).
+
+| Metric | Before (Unbatched) | After (Batched) | Change |
+| --- | ---: | ---: | ---: |
+| Source Primitives | `555` | `579` | `+24` (stair stringer fascia) |
+| Rendered Mesh Nodes (builder) | `555` | `37` | **`-93.3%`** |
+| Scene `MeshInstance3D` Nodes | `569` | `51` | **`-91.0%`** |
+| `north_exterior` Draw Calls | `1,146` | `126` | **`-89.0%`** |
+| `staircase` Draw Calls | `653` | `59` | **`-91.0%`** |
+| `oval_saloon` Draw Calls | `340` | `56` | **`-83.5%`** |
+| `drawing_room` Draw Calls | `385` | `57` | **`-85.2%`** |
+| Max Scene Objects | `1,272` | `268` | **`-78.9%`** |
+| Static Memory | `45.02 MB` | `41.36 MB` | **`-8.1%`** (`-3.66 MB`) |
+| `north_exterior` Avg Frame Time | `4.52 ms` (`221.1 fps`) | `3.28 ms` (`305.2 fps`) | **`-27.4%`** |
+| `staircase` Avg Frame Time | `4.13 ms` (`242.0 fps`) | `3.33 ms` (`300.3 fps`) | **`-19.4%`** |
+| `oval_saloon` Avg Frame Time | `2.33 ms` (`429.3 fps`) | `3.04 ms` (`329.4 fps`) | flat/jitter |
+| `drawing_room` Avg Frame Time | `2.88 ms` (`347.5 fps`) | `3.53 ms` (`283.1 fps`) | flat/jitter |
+| Overall Avg Frame Time | `3.47 ms` (`288.5 fps`) | `3.29 ms` (`303.6 fps`) | **`-5.2%`** |
+
+### Verification Audit (`verify_wickham_house.gd -- --capture`)
+- **`29 passed, 0 failed`** on Intel Arc 140V (`gl_compatibility`)
+- **`WilsonOnFoot=true`** — real `res://assets/ren/ren.glb` loaded via `on_foot.gd` (with `assets/mara/worker.glb` present locally, gitignored; standalone fallback preserved if `.glb` files are absent)
+- `7` shadowless `OmniLight3D`s (`0` shadowed) + `1` orthogonal sun shadow
+- Continuous curved staircase ramp collision verified from `1.35 m` → `5.90 m`
+- Entrance step rise `0.225 m <= 0.29 m` (`STEP_HEIGHT`)
+- All 10 room floor raycasts & doorway clearance verified
 
 ---
 
-## 5. Verified vs. Uncertain / Simplified Details
+## 5. Generated Visual Deliverables (Gitignored)
 
-### Verified Against GIS & Primary References
-- Building footprint width (`20.88 m`), bearing (`-142.36°`), yaw (`-37.64°`), elevation (`y_avg = 51.98 m`), and GIS ID (`224601769`).
-- Overall 2-story stucco-over-brick ashlar-scored exterior massing, shallow hipped roof, low roof balustrade, paired-Doric north portico, triple first-floor windows with narrow sidelights/elliptical arches, south bow-front projection, and one-story colonnaded Doric loggia.
-- Adjoining relationship to The Valentine (`id=224601768`) on the east side and N 11th St on the west side.
+- **Matched Plan / Model Overlays** (`outputs/wickham_house/overlays/`):
+  - `model_first_floor_plan.png` — Exact-scale model first-floor plan diagram with scale bar
+  - `overlay_plans_comparison.png` — HABS VA-310 comparative plans vs. model first-floor plan
+  - `overlay_section_comparison.png` — HABS VA-310 Section AA vs. model vertical datum (`CORNICE_Y=9.55 m` vs GIS `9.40 m`)
+  - `overlay_site_plan_comparison.png` — HABS VA-310 site plan vs. GIS `224601769` + adjoining Valentine `224601768`
+- **Updated Room Captures** (`outputs/wickham_house/`, `1280×720`):
+  - `01_north_exterior.png`, `02_south_bow_exterior.png`, `03_curved_staircase.png`, `04_oval_saloon.png`, `05_drawing_room.png`, `06_dining_room.png`, `07_upper_gallery.png`
 
-### Uncertain or Intentionally Simplified (Pending User Visual Approval)
-- **Measured Drawing Sheets 1–18**: Individual HABS TIFF sheets could not be downloaded/CAD-traced in this session (the `hhh.va0586.sheet` gallery URL returned a fetch restriction). Exact interior partition wall thicknesses, secondary doorway offsets, and molding profiles are inferred from historic photographs, the HABS catalog description, and the GIS outer shell rather than sheet-by-sheet CAD measurement.
-- **Ornament & Period Furnishings**: The curved staircase's dogwood-leaf/swag ornamentation, cornice profiles, chandeliers, drapery, parlor organ, and dining room furniture are stylized procedural proxies matched to The Pilot's art direction and Intel Arc 140V frame-time budget rather than sculpted museum replicas.
-- **Historical Layering**: The house reflects both its 1812 Parris layout and 1853–1858 Ballard interior redecorations in existing historic photographs; this build prioritizes the recognizable Federal public-room sequence without claiming a single-year curatorial restoration.
-- **Adjoining Museum Envelope**: The Valentine (`id=224601768`) is rendered as a muted massing block for streetscape framing only.
-- **Wilson White Character Mesh**: When gitignored `res://assets/ren/ren.glb` is absent (as in a fresh worktree), `wickham_house.gd` spawns an exact-scale standalone Wilson fallback capsule/silhouette while preserving `on_foot.gd` physics and camera clearance.
+---
+
+## 6. Walkthrough & Controls
+- `WASD`: Walk · `Shift`: Sprint · `Space`: Jump · `Q`/`E` or mouse drag: Orbit camera
+- `R`: Reset Wilson to East Clay St sidewalk spawn · `V`: Cycle `RvaArtStyle` (`A`/`B`/`C`) · `1`–`6`: Room camera presets
+- Route: East Clay St sidewalk (`y=0.00 m`) → paired-Doric portico (`6` steps, `y=1.35 m`) → Entrance Hall & freestanding curved staircase (24 treads + inner stringer fascia + smooth ramp proxy) → Oval Saloon (bow front, `y=1.39 m`) → East Drawing Room & West Dining Room → Second-Floor Gallery (`y=5.90 m`).

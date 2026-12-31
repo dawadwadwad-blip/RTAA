@@ -36,6 +36,11 @@ const CAM_HEIGHT := 1.65
 const CAM_PITCH_DEFAULT := -0.18
 const CAM_FOV := 67.0
 
+# Integration flags (defaults preserve standalone testability; set false when mounting into richmond_free_drive.tscn)
+@export var standalone_mode := true
+@export var include_streetscape := true
+@export var spawn_player := true
+
 var walker: CharacterBody3D
 var _uses_on_foot := false
 var camera: Camera3D
@@ -56,14 +61,17 @@ var _gravity: float = 9.8
 
 func _ready() -> void:
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
-	_ensure_input_actions()
-	_setup_environment()
+	if standalone_mode:
+		_ensure_input_actions()
+		_setup_environment()
 	var builder := BUILDER.new()
-	build_stats = builder.build_into(self)
-	_spawn_wilson()
-	_setup_camera()
-	_setup_art_style()
-	_build_hud()
+	build_stats = builder.build_into(self, include_streetscape, true)
+	if spawn_player:
+		_spawn_wilson()
+	if standalone_mode:
+		_setup_camera()
+		_setup_art_style()
+		_build_hud()
 
 
 func _ensure_input_actions() -> void:
@@ -256,7 +264,8 @@ func _refresh_hud() -> void:
 		return
 	var room := _current_room_name(walker.global_position)
 	var style_name: String = _style_order[_style_idx]
-	info_label.text = "Wickham House · 1015 E Clay St (1812)\n%s  ·  Style %s  |  WASD Walk · Shift Sprint · Q/E or Drag Orbit · R Reset · V Style · 1-6 Views" % [room, style_name]
+	var model_tag := "Wilson (ren.glb)" if _uses_on_foot else "Wilson (fallback)"
+	info_label.text = "Wickham House · 1015 E Clay St (1812) · %s\n%s  ·  Style %s  |  WASD Walk · Shift Sprint · Q/E or Drag Orbit · R Reset · V Style · 1-6 Views" % [model_tag, room, style_name]
 
 
 func _current_room_name(p: Vector3) -> String:

@@ -52,20 +52,31 @@ const WORLD_YAW_DEG := -37.64
 var _mats: Dictionary = {}
 var _light_count := 0
 var _mesh_count := 0
+var _batched_mesh_count := 0
 var _parent: Node3D
+var _enable_batching := true
+var _batches: Dictionary = {}  # key -> { "mat": Material, "shadow": bool, "bucket": String, "st": SurfaceTool }
 
 
-func build_into(root: Node3D) -> Dictionary:
+static func world_transform() -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(WORLD_YAW_DEG)), WORLD_ORIGIN)
+
+
+func build_into(root: Node3D, include_streetscape := true, enable_batching := true) -> Dictionary:
 	_parent = root
 	_light_count = 0
 	_mesh_count = 0
+	_batched_mesh_count = 0
+	_enable_batching = enable_batching
+	_batches.clear()
 	_init_materials()
 
 	var geo := Node3D.new()
 	geo.name = "WickhamArchitecture"
 	root.add_child(geo)
 
-	_build_streetscape_and_garden(geo)
+	if include_streetscape:
+		_build_streetscape_and_garden(geo)
 	_build_foundation_and_floors(geo)
 	_build_exterior_shell(geo)
 	_build_north_portico(geo)
@@ -75,14 +86,24 @@ func build_into(root: Node3D) -> Dictionary:
 	_build_second_floor_gallery(geo)
 	_build_room_trim_and_fixtures(geo)
 	_build_lighting(geo)
-	_build_adjoining_valentine_envelope(geo)
+	if include_streetscape:
+		_build_adjoining_valentine_envelope(geo)
+
+	if _enable_batching:
+		_flush_batches(geo)
+	else:
+		_batched_mesh_count = _mesh_count
 
 	return {
 		"light_count": _light_count,
 		"mesh_count": _mesh_count,
+		"source_primitive_count": _mesh_count,
+		"batched_mesh_count": _batched_mesh_count,
 		"gis_id": GIS_BUILDING_ID,
 		"world_origin": WORLD_ORIGIN,
 		"world_yaw_deg": WORLD_YAW_DEG,
+		"include_streetscape": include_streetscape,
+		"batched": _enable_batching,
 	}
 
 
@@ -221,19 +242,102 @@ func _tex_mat(kind: String, base: Color, rough: float, metal: float) -> Standard
 	return m
 
 
-# --- Primitives with optional collision ---
+# --- Primitives with optional collision & automatic static material batching ---
+func _global_xform_relative_to_geo(parent: Node3D, pos: Vector3, basis: Basis) -> Transform3D:
+	var xf := Transform3D(basis, pos)
+	var cur: Node = parent
+	while cur != null and cur.name != "WickhamArchitecture":
+		if cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
+
+func _should_cast_shadow(mat: Material) -> bool:
+	if mat == _mats.get("glass") or mat == _mats.get("glow") or mat == _mats.get("water"):
+		return false
+	if mat == _mats.get("rug_drawing") or mat == _mats.get("rug_dining") or mat == _mats.get("rug_saloon"):
+		return false
+	if mat == _mats.get("hall_tile") or mat == _mats.get("mirror"):
+		return false
+	return true
+
+
+func _batch_primitive(parent: Node3D, mesh: PrimitiveMesh, local_pos: Vector3, local_basis: Basis, mat: Material) -> void:
+	var shadow := _should_cast_shadow(mat)
+	var key := "%d_%s" % [mat.get_instance_id(), "s" if shadow else "n"]
+	if not _batches.has(key):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_batches[key] = {
+			"mat": mat,
+			"shadow": shadow,
+			"st": st,
+			"name": "Batch_%d_%s" % [_batches.size(), "S" if shadow else "N"],
+		}
+	var st: SurfaceTool = _batches[key]["st"]
+	var xf := _global_xform_relative_to_geo(parent, local_pos, local_basis)
+	st.append_from(mesh, 0, xf)
+
+
+func _flush_batches(geo: Node3D) -> void:
+	var batch_root := Node3D.new()
+	batch_root.name = "BatchedStaticMeshes"
+	geo.add_child(batch_root)
+	for key in _batches:
+		var entry: Dictionary = _batches[key]
+		var st: SurfaceTool = entry["st"]
+		var am := st.commit()
+		if am == null or am.get_surface_count() == 0:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.name = str(entry["name"])
+		mi.mesh = am
+		mi.material_override = entry["mat"]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(entry["shadow"]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		batch_root.add_child(mi)
+		_batched_mesh_count += 1
+	_batches.clear()
+
+
+func _basis_from_rot_deg(rot_deg: Vector3) -> Basis:
+	if rot_deg == Vector3.ZERO:
+		return Basis.IDENTITY
+	var euler := Vector3(deg_to_rad(rot_deg.x), deg_to_rad(rot_deg.y), deg_to_rad(rot_deg.z))
+	return Basis.from_euler(euler)
+
+
 func _box(parent: Node3D, nm: String, size: Vector3, pos: Vector3, mat: Material, collide := true, rot_deg := Vector3.ZERO) -> MeshInstance3D:
+	return _box_basis(parent, nm, size, pos, mat, collide, _basis_from_rot_deg(rot_deg))
+
+
+func _box_basis(parent: Node3D, nm: String, size: Vector3, pos: Vector3, mat: Material, collide := true, basis := Basis.IDENTITY) -> MeshInstance3D:
+	_mesh_count += 1
+	if _enable_batching:
+		var bm := BoxMesh.new()
+		bm.size = size
+		_batch_primitive(parent, bm, pos, basis, mat)
+		if collide:
+			var sb := StaticBody3D.new()
+			sb.name = nm + "_col"
+			sb.transform = Transform3D(basis, pos)
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = size
+			cs.shape = bs
+			sb.add_child(cs)
+			parent.add_child(sb)
+		return null
+
 	var mi := MeshInstance3D.new()
 	mi.name = nm
 	var bm := BoxMesh.new()
 	bm.size = size
 	bm.material = mat
 	mi.mesh = bm
-	mi.position = pos
-	if rot_deg != Vector3.ZERO:
-		mi.rotation_degrees = rot_deg
+	mi.transform = Transform3D(basis, pos)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _should_cast_shadow(mat) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
-	_mesh_count += 1
 	if collide:
 		var sb := StaticBody3D.new()
 		sb.name = nm + "_col"
@@ -247,6 +351,27 @@ func _box(parent: Node3D, nm: String, size: Vector3, pos: Vector3, mat: Material
 
 
 func _cyl(parent: Node3D, nm: String, r_top: float, r_bot: float, h: float, pos: Vector3, mat: Material, collide := false, segs := 16) -> MeshInstance3D:
+	_mesh_count += 1
+	if _enable_batching:
+		var cm := CylinderMesh.new()
+		cm.top_radius = r_top
+		cm.bottom_radius = r_bot
+		cm.height = h
+		cm.radial_segments = segs
+		_batch_primitive(parent, cm, pos, Basis.IDENTITY, mat)
+		if collide:
+			var sb := StaticBody3D.new()
+			sb.name = nm + "_col"
+			sb.position = pos
+			var cs := CollisionShape3D.new()
+			var sh := CylinderShape3D.new()
+			sh.radius = maxf(r_top, r_bot)
+			sh.height = h
+			cs.shape = sh
+			sb.add_child(cs)
+			parent.add_child(sb)
+		return null
+
 	var mi := MeshInstance3D.new()
 	mi.name = nm
 	var cm := CylinderMesh.new()
@@ -257,8 +382,8 @@ func _cyl(parent: Node3D, nm: String, r_top: float, r_bot: float, h: float, pos:
 	cm.material = mat
 	mi.mesh = cm
 	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _should_cast_shadow(mat) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
-	_mesh_count += 1
 	if collide:
 		var sb := StaticBody3D.new()
 		var cs := CollisionShape3D.new()
@@ -587,15 +712,24 @@ func _build_curved_staircase(parent: Node3D) -> void:
 		var bz := STAIR_CENTER.z + sin(ang) * STAIR_INNER_R
 		_cyl(st, "Baluster_%02d" % i, 0.020, 0.020, 0.96, Vector3(bx, py + 0.48, bz), _mats["iron"], false, 6)
 
-		# Curved mahogany handrail segment linking tread to next
+		# Curved mahogany handrail segment linking tread to next (batch-safe basis)
 		var ang_next := lerpf(STAIR_START_ANGLE, STAIR_END_ANGLE, minf(1.0, t1 + 0.01))
 		var h_next_y := FIRST_FLOOR_Y + (i + 2) * step_rise + 0.96
 		var p_a := Vector3(bx, py + 0.96, bz)
 		var p_b := Vector3(STAIR_CENTER.x + cos(ang_next) * STAIR_INNER_R, h_next_y, STAIR_CENTER.z + sin(ang_next) * STAIR_INNER_R)
 		var mid := (p_a + p_b) * 0.5
 		var seg_len := p_a.distance_to(p_b) + 0.04
-		var rail := _box(st, "Handrail_%02d" % i, Vector3(0.075, 0.065, seg_len), mid, _mats["mahogany"], true)
-		rail.look_at_from_position(mid, p_b, Vector3.UP)
+		var rail_dir := (p_b - mid).normalized()
+		var rail_basis := Basis.looking_at(rail_dir, Vector3.UP) if rail_dir.length_squared() > 0.0001 else Basis.IDENTITY
+		_box_basis(st, "Handrail_%02d" % i, Vector3(0.075, 0.065, seg_len), mid, _mats["mahogany"], true, rail_basis)
+
+		# Curved inner fascia stringer beam (echoes freestanding spiral stair elevation on HABS VA-310)
+		var s_a := Vector3(bx, py - 0.14, bz)
+		var s_b := Vector3(STAIR_CENTER.x + cos(ang_next) * STAIR_INNER_R, FIRST_FLOOR_Y + (i + 2) * step_rise - 0.14, STAIR_CENTER.z + sin(ang_next) * STAIR_INNER_R)
+		var s_mid := (s_a + s_b) * 0.5
+		var s_dir := (s_b - s_mid).normalized()
+		var s_basis := Basis.looking_at(s_dir, Vector3.UP) if s_dir.length_squared() > 0.0001 else Basis.IDENTITY
+		_box_basis(st, "StairStringerInner_%02d" % i, Vector3(0.065, 0.24, s_a.distance_to(s_b) + 0.06), s_mid, _mats["trim_cream"], false, s_basis)
 
 	# Bottom carved newel post & classic curved stair hall wall niche with bust pedestal
 	var a_start := STAIR_START_ANGLE
