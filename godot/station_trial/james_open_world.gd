@@ -133,6 +133,7 @@ func channel() -> void:
 	var vertices := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var currents := PackedVector2Array()
+	var flow_attrs := PackedColorArray()
 	var idx := PackedInt32Array()
 	var other := [420,414,418,422,432,452,452,454,456,460,466,480,486,492,510,536,576,614,670,696,732,772]
 	const STEPS = 128
@@ -141,23 +142,45 @@ func channel() -> void:
 		var x := -3250.+column*1.5
 		var north := bank(NORTH,x)-7.
 		var south := bank(SOUTH,x)+7.
+		var width_m := maxf(south - north, 55.0)
 		var shift := maxf(0,x+400)*.72
 		var tangent := channel_tangent(x)
 		var nearby_bars: Array[Vector3] = []
 		for bar in obstacles:
 			if absf(x-bar.x)<maxf(1.,bar.z)*4.5+8.:nearby_bars.append(bar)
 		var rate := .85+whitewater(x)*1.95
+		var drop_slope := clampf(absf(level(x + 8.0) - level(x - 8.0)) / 0.22, 0.0, 1.0)
+		var narrow := clampf(185.0 / width_m, 0.30, 1.0)
 		for row in STRIDE:
 			var f := minf(1.,float(row)/STEPS)
 			var z := lerpf(north,south,f) if row<=STEPS else (550. if x < -1450. else bank(other,x)+7.)
 			var at := vertices.size()
-			vertices.append(Vector3(x,level(x),z+shift))
-			var base := rate*flow_profile(z+shift,north+7.,south-7.)
+			var vz := z + shift
+			vertices.append(Vector3(x,level(x),vz))
+			var prof := flow_profile(vz,north+7.,south-7.)
+			var base := rate*prof
 			var current := tangent*base
+			var rock_prox := 0.0
+			var eddy_val := 0.0
+			var normal_t := Vector2(-tangent.y, tangent.x)
 			for bar in nearby_bars:
-				if absf(z+shift-bar.y)<maxf(1.,bar.z)*4.5+8.:
-					current+=bar_delta(Vector2(x,z+shift),bar,tangent,base)
+				if absf(vz-bar.y)<maxf(1.,bar.z)*4.5+8.:
+					current+=bar_delta(Vector2(x,vz),bar,tangent,base)
+					var rel := Vector2(x - bar.x, vz - bar.y)
+					var rad := maxf(bar.z, 1.0)
+					var dist := rel.length()
+					if dist < rad * 3.8 + 5.5:
+						rock_prox += 1.0 - smoothstep(rad * 0.75, rad * 3.4 + 4.5, dist)
+					var u_b := rel.dot(tangent)
+					var v_b := absf(rel.dot(normal_t))
+					if u_b > -rad * 0.2 and u_b < rad * 4.4 + 6.5 and v_b < rad * 1.65 + 2.2:
+						var wake_l := smoothstep(-rad * 0.1, rad * 0.85, u_b) * (1.0 - smoothstep(rad * 1.2, rad * 4.4 + 6.5, u_b))
+						var wake_w := 1.0 - smoothstep(rad * 0.35, rad * 1.55 + 1.8, v_b)
+						eddy_val = maxf(eddy_val, wake_l * wake_w)
+			var chute := clampf(rock_prox * (0.65 + 0.55 * drop_slope + 0.45 * narrow), 0.0, 1.0)
+			var accel := clampf(narrow * prof * (0.75 + 0.5 * drop_slope), 0.0, 1.0)
 			currents.append(current)
+			flow_attrs.append(Color(drop_slope, chute, eddy_val, accel))
 			uv.append(Vector2(x*.01,f if row<=STEPS else 2.0))
 			if row and column:
 				idx.append(at-STRIDE-1)
@@ -200,6 +223,7 @@ func channel() -> void:
 			var edge_f := minf(f, 1.0 - f) * 2.0
 			var prof := 0.35 + 0.65 * sqrt(clampf(edge_f, 0.0, 1.0))
 			currents.append(tan_vec * (rate_bend * prof))
+			flow_attrs.append(Color(0.0, 0.0, 0.0, lerpf(0.38, 0.22, t) * prof))
 			uv.append(Vector2((pt.x + pt.y) * 0.005, f if row <= STEPS else 2.0))
 			if row:
 				idx.append(at-STRIDE-1)
@@ -213,6 +237,7 @@ func channel() -> void:
 	arrays[Mesh.ARRAY_VERTEX]=vertices
 	arrays[Mesh.ARRAY_TEX_UV]=uv
 	arrays[Mesh.ARRAY_TEX_UV2]=currents
+	arrays[Mesh.ARRAY_COLOR]=flow_attrs
 	arrays[Mesh.ARRAY_INDEX]=idx
 	var water := MeshInstance3D.new()
 	var mesh := ArrayMesh.new()
@@ -233,6 +258,7 @@ func channel() -> void:
 	add_child(bed)
 	water_mat = preload("res://james_water_shader.gd").create_material({
 		"boat_pos": Vector3(-1000.0, 0.0, 15.0),
+		"use_flow_attrs": true,
 	})
 	water.material_override = water_mat
 

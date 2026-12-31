@@ -24,6 +24,7 @@ uniform float is_quarry = 0.0;
 uniform float is_tidal = 0.0;
 uniform float skip_quarry_cutout = 0.0;
 uniform float light_scale = 1.0;
+uniform float use_flow_attrs = 0.0;
 uniform vec2 default_current = vec2(1.0, 0.0);
 
 varying vec3 p;
@@ -32,6 +33,7 @@ varying vec2 current;
 varying vec2 swell_gradient;
 varying float v_bank;
 varying float v_east_t;
+varying vec4 v_flow_attr;
 
 float hash21(vec2 q) {
 	q = fract(q * vec2(123.34, 456.21));
@@ -89,9 +91,11 @@ void vertex() {
 	vec3 world_v = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float fast_river = smoothstep(1080.0, 1220.0, -world_v.x) * (1.0 - 0.88 * smoothstep(1840.0, 2130.0, -world_v.x) * (1.0 - smoothstep(2590.0, 2810.0, -world_v.x)));
 	float fast = fast_river * (1.0 - is_quarry) * (1.0 - is_tidal);
+	vec4 f_attr = (use_flow_attrs > 0.5) ? COLOR : vec4(0.0, 0.0, 0.0, 0.5);
 	// Smoothly converge east-bend parameters to Rocketts tidal channel at z=990 so there is zero step/seam.
 	float east_t = (1.0 - is_quarry) * (1.0 - is_tidal) * smoothstep(660.0, 990.0, world_v.z) * smoothstep(-260.0, 220.0, world_v.x);
-	float w_scale = mix(wave_scale, 0.25, east_t);
+	float rapids_wave_mod = 1.0 + (f_attr.r * 0.42 + f_attr.g * 0.28 - f_attr.b * 0.45) * (1.0 - east_t) * use_flow_attrs;
+	float w_scale = mix(wave_scale * rapids_wave_mod, 0.25, east_t);
 	float wave = wave_h(world_v.x, world_v.z, clock, fast, w_scale);
 	// Use the same gravity waves for hull pitch, water geometry, and highlights.
 	swell_gradient = (vec2(wave_h(world_v.x + 0.1, world_v.z, clock, fast, w_scale),
@@ -100,6 +104,7 @@ void vertex() {
 	p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_fast = fast;
 	v_east_t = east_t;
+	v_flow_attr = f_attr;
 	current = (length(UV2) > 0.001) ? UV2 : default_current;
 	v_bank = (is_quarry > 0.5) ? (0.5 - UV.x * 0.5) : ((is_tidal > 0.5) ? UV.x : UV.y);
 }
@@ -209,11 +214,31 @@ void fragment() {
 	float flash = pow(sun_dot, 540.0) * smoothstep(0.21, 0.53, strokes) * shade;
 	col += vec3(1.0, 0.93, 0.72) * (glint + flash * 2.35);
 
-	// Organic noise-broken lacy whitewater foam (rapids, shoreline surf, and kayak V-wake).
-	float phase = fract(clock * 0.38 * max(f_scale, 0.15));
+	// Organic noise-broken lacy whitewater foam (rapids, directional streaks, rock chutes, eddies, and kayak V-wake).
+	float f_drop = v_flow_attr.r * use_flow_attrs * (1.0 - v_east_t);
+	float f_chute = v_flow_attr.g * use_flow_attrs * (1.0 - v_east_t);
+	float f_eddy = v_flow_attr.b * use_flow_attrs * (1.0 - v_east_t);
+	float f_accel = mix(0.5, v_flow_attr.a, use_flow_attrs);
+	float speed_mag = length(current);
+	vec2 f_dir = (speed_mag > 0.01) ? (current / speed_mag) : vec2(1.0, 0.0);
+	vec2 f_perp = vec2(-f_dir.y, f_dir.x);
+	float phase = fract(clock * 0.38 * max(f_scale, 0.15) * (0.72 + 0.58 * f_accel));
+	float phase_b = fract(phase + 0.5);
 	vec2 drift = current * (0.42 / 0.38);
-	float foam_noise = mix(fbm(p.xz * 0.42 - drift * phase), fbm(p.xz * 0.42 - drift * fract(phase + 0.5) + 13.7), abs(phase * 2.0 - 1.0));
-	float rapid_foam = fast * smoothstep(0.2, 1.75, length(current)) * smoothstep(0.56, 0.82, foam_noise * 0.78 + h0 * 0.45) * fm_scale;
+	float foam_noise = mix(fbm(p.xz * 0.42 - drift * phase), fbm(p.xz * 0.42 - drift * phase_b + 13.7), abs(phase * 2.0 - 1.0));
+	// Flow-aligned elongated streaks rushing downstream through narrow chutes and drops.
+	vec2 flow_uv = vec2(dot(p.xz, f_dir) * 0.22, dot(p.xz, f_perp) * 1.15);
+	float adv_s = speed_mag * (0.55 + 0.85 * f_accel) * 0.95;
+	float s_n0 = vnoise(flow_uv - vec2(adv_s * phase * 2.2, 0.0) + n.xz * 0.65);
+	float s_n1 = vnoise(flow_uv - vec2(adv_s * phase_b * 2.2, 11.3) + n.xz * 0.65);
+	float streak_noise = mix(s_n0, s_n1, abs(phase * 2.0 - 1.0));
+	float rapid_foam = fast * smoothstep(0.2, 1.75, speed_mag) * smoothstep(0.56, 0.82, foam_noise * 0.72 + h0 * 0.42 + streak_noise * 0.18) * fm_scale;
+	float drop_foam = f_drop * smoothstep(0.36, 0.76, streak_noise * 0.72 + h0 * 0.42) * fm_scale * 0.78;
+	float chute_foam = f_chute * smoothstep(0.38, 0.80, streak_noise * 0.62 + foam_noise * 0.48) * (0.48 + 0.52 * f_accel) * fm_scale * 0.72;
+	float flow_streaks = fast * smoothstep(0.55, 1.65, speed_mag) * smoothstep(0.68, 0.92, streak_noise) * (0.20 + 0.45 * f_accel) * fm_scale * (1.0 - v_east_t);
+	// Sheltered leeward eddy pocket behind boulders with delicate swirling shear line.
+	float eddy_ring = smoothstep(0.14, 0.34, f_eddy) * (1.0 - smoothstep(0.42, 0.76, f_eddy));
+	float eddy_foam = eddy_ring * smoothstep(0.42, 0.74, foam_noise) * fm_scale * 0.44;
 	float shore_foam = (1.0 - smoothstep(0.008, 0.09, bank_edge)) * smoothstep(0.48, 0.78, foam_noise + 0.12 * sin(clock * 1.1 + x * 0.3)) * fm_scale;
 
 	vec2 rel = p.xz - boat_pos.xz;
@@ -232,7 +257,10 @@ void fragment() {
 	}
 
 	float ripples = whisker_wave(p.xz, swimmer_a) + whisker_wave(p.xz, swimmer_b);
-	float foam = clamp(rapid_foam * 0.58 + shore_foam * 0.48 + wake * 1.15 + ripples * smoothstep(0.13, 0.39, strokes), 0.0, 1.0);
+	float river_whitewater = (rapid_foam * 0.52 + drop_foam + chute_foam + flow_streaks * 0.48) * (1.0 - f_eddy * 0.68);
+	float foam = clamp(river_whitewater + eddy_foam + shore_foam * 0.46 + wake * 1.15 + ripples * smoothstep(0.13, 0.39, strokes), 0.0, 0.94);
+	// Slightly richer, calmer turquoise inside leeward rock eddies.
+	water_col = mix(water_col, mid_col * 0.88, f_eddy * 0.32);
 	vec3 foam_col = mix(vec3(0.68, 0.76, 0.80), vec3(0.94, 0.98, 1.0), shade);
 	float far_water = smoothstep(18.0, 95.0, d);
 	float visibility = (1.0 - smoothstep(0.06, 0.83, fresnel)) * (1.0 - smoothstep(32.0, 185.0, d));
@@ -277,6 +305,7 @@ static func create_material(options := {}) -> ShaderMaterial:
 	mat.set_shader_parameter("is_quarry", 1.0 if options.get("is_quarry", false) else 0.0)
 	mat.set_shader_parameter("is_tidal", 1.0 if options.get("is_tidal", false) else 0.0)
 	mat.set_shader_parameter("skip_quarry_cutout", 1.0 if options.get("skip_quarry_cutout", false) else 0.0)
+	mat.set_shader_parameter("use_flow_attrs", 1.0 if options.get("use_flow_attrs", false) else 0.0)
 	if options.has("default_current"):
 		mat.set_shader_parameter("default_current", options["default_current"])
 	if options.has("boat_pos"):
