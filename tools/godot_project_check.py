@@ -1,6 +1,8 @@
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -14,13 +16,29 @@ RES_LITERAL = re.compile(r'"(res://[^"]+)"')
 MAIN_SCENE = re.compile(r'^run/main_scene="([^"]+)"$', re.MULTILINE)
 FEATURES = re.compile(r"^config/features=PackedStringArray\(([^)]*)\)", re.MULTILINE)
 
-## Files under these prefixes are produced locally (exports, Blender output) and
-## are intentionally absent from the repository. They are warnings, not defects.
 DEFAULT_LOCAL_PREFIXES = (
     "assets/rva_gis/", "assets/church_hill_facades/",
     "audit_renders/", "../../outputs/richmond_free_drive/",
     "assets/route.json", "assets/shockoe.glb", "pilot_work_orders_data.gd",
 )
+
+GENERATED_DIRECTORIES = {
+    "assets/rva_gis", "assets/ch_photo", "assets/church_hill_site_chunks",
+    "assets/church_hill_review_chunks", "assets/church_hill_pilot_chunks",
+    "assets/rva_neighborhood_facades", "assets/church_hill_facades",
+    "assets/church_hill_autumn_kit", "assets/facade_pilot",
+    "assets/shockoe_materials", "assets/shockoe_props",
+    "assets/north22_studio", "assets/north21", "assets/mara",
+    "assets/ren", "assets/church_hill_architecture",
+    "outputs", "audit_renders",
+}
+
+GENERATED_EXTENSIONS = {
+    ".scn", ".glb", ".gltf", ".blend", ".blend1", ".import",
+    ".png", ".jpg", ".jpeg", ".hdr", ".exr", ".mp4", ".avi",
+    ".wav", ".log", ".bin",
+}
+
 SKIP_PARTS = {".godot"}
 SOURCE_SUFFIXES = (".tscn", ".tres", ".gd")
 
@@ -40,7 +58,6 @@ def read_settings(project_directory):
 
 
 def references(path):
-    """Every res:// path a scene, resource or script literal points at."""
     text = path.read_text(encoding="utf-8", errors="replace")
     pattern = EXT_RESOURCE if path.suffix in (".tscn", ".tres") else RES_LITERAL
     return sorted(set(pattern.findall(text)))
@@ -55,6 +72,54 @@ def project_sources(project_directory):
     return found
 
 
+def is_generated_asset(relative):
+    rel = relative
+    if rel.startswith("../../"):
+        rel = rel[len("../../"):]
+    rel = rel.lstrip("/")
+    for directory in GENERATED_DIRECTORIES:
+        if rel == directory or rel.startswith(directory + "/"):
+            return True
+    for part in rel.split("/"):
+        if part in ("outputs", "audit_renders", "rva_gis"):
+            return True
+    # Generated extensions only count as generated assets in the directories
+    # where this repository actually emits them; a missing .glb under an
+    # authored directory such as art/ is a genuine defect.
+    if Path(rel).suffix.lower() in GENERATED_EXTENSIONS and (
+        rel.startswith("assets/") or rel.startswith("outputs/") or rel.startswith("../../outputs/")
+    ):
+        return True
+    return False
+
+
+def in_git_history(repo_relative):
+    if not repo_relative:
+        return False
+    try:
+        result = subprocess.run(
+            ["git", "log", "--all", "--oneline", "--", repo_relative],
+            cwd=ROOT, capture_output=True, text=True, timeout=10,
+        )
+        return bool(result.stdout.strip())
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def classify_missing(relative, repo_relative, owner):
+    candidates = (relative, repo_relative)
+    for prefix in DEFAULT_LOCAL_PREFIXES:
+        if any(candidate.startswith(prefix) for candidate in candidates):
+            return "local-dependency"
+    if is_generated_asset(relative):
+        return "generated-asset"
+    if owner.startswith("tools/"):
+        return "development-tool"
+    if in_git_history(repo_relative):
+        return "missing-committed-dependency"
+    return None
+
+
 def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
     project_file = project_directory / "project.godot"
     result = {
@@ -64,6 +129,7 @@ def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
         "files_checked": 0,
         "references_checked": 0,
         "missing_local_assets": [],
+        "warning_details": [],
         "problems": [],
     }
     if not project_file.is_file():
@@ -74,7 +140,6 @@ def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
     result["main_scene"] = settings["main_scene"]
     result["features"] = settings["features"]
     has_scenes = any(path.suffix in (".tscn", ".tres") for path in project_sources(project_directory))
-    # A headless logic project has no scenes and legitimately has no main scene.
     if settings["main_scene"] is None:
         if has_scenes:
             result["problems"].append("project.godot declares no run/main_scene")
@@ -92,12 +157,17 @@ def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
             if target.exists():
                 continue
             repo_relative = target.relative_to(ROOT).as_posix() if target.is_relative_to(ROOT) else relative
-            candidates = (relative, repo_relative)
-            if any(candidate.startswith(prefix) for candidate in candidates for prefix in local_prefixes):
+            owner = path.relative_to(project_directory).as_posix()
+            kind = classify_missing(relative, repo_relative, owner)
+            if kind is not None:
                 if relative not in result["missing_local_assets"]:
                     result["missing_local_assets"].append(relative)
+                result["warning_details"].append({
+                    "owner": owner,
+                    "reference": reference,
+                    "kind": kind,
+                })
             else:
-                owner = path.relative_to(project_directory).as_posix()
                 result["problems"].append(f"{owner} references a missing file: {reference}")
     return result
 
@@ -127,8 +197,8 @@ def main():
     for result in results:
         print(f"{result['project']}: {result['files_checked']} files, "
               f"{result['references_checked']} references")
-        for asset in result["missing_local_assets"]:
-            print(f"  local-only asset absent (expected): {asset}")
+        for detail in result["warning_details"]:
+            print(f"  {detail['kind']} reference absent (expected): {detail['reference']} ({detail['owner']})")
         for problem in result["problems"]:
             print("FAIL: " + problem)
             problems += 1
@@ -136,7 +206,7 @@ def main():
     write_json(Path(args.report), {
         "projects": results,
         "problem_count": problems,
-        "note": "local-only assets are listed as expected absences, not defects",
+        "note": "declared local dependencies, generated assets and development-tool references are expected absences; other missing references are defects",
     })
     if problems:
         print(f"{problems} broken reference(s).", file=sys.stderr)

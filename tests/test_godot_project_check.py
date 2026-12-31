@@ -115,6 +115,18 @@ class GodotProjectCheckTest(unittest.TestCase):
         result = self.check(prefixes=("assets/",))
         self.assertTrue(any("art/missing.glb" in problem for problem in result["problems"]))
 
+    def test_generated_asset_reference_is_a_warning(self):
+        self.write("tools/helper.gd", 'const X := preload("res://assets/foo.glb")\n')
+        result = self.check()
+        self.assertEqual(result["problems"], [])
+        self.assertIn("assets/foo.glb", result["missing_local_assets"])
+
+    def test_development_tool_reference_is_a_warning(self):
+        self.write("tools/helper.gd", 'const X := "res://tools/%s.gd"\n')
+        result = self.check()
+        self.assertEqual(result["problems"], [])
+        self.assertIn("tools/%s.gd", result["missing_local_assets"])
+
     def test_repository_projects_pass(self):
         results = [checker.check_project(path) for path in checker.discover_projects()]
         self.assertGreaterEqual(len(results), 2)
