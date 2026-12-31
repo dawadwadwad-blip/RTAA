@@ -800,6 +800,8 @@ func run() -> void:
 	report.vehicle_routes = {}
 	var routes: Dictionary = inputs.routes
 	for name: String in routes.keys():
+		if name.begins_with("repair_"):
+			continue  # these run in the targeted high-speed section below
 		var route: Dictionary = routes[name]
 		print("Driving route ", name, " (out ", route.length_out_m, " m)...")
 		var out_result: Dictionary = await drive_route(name + "_out", route.out, {"cruise": 20.0})

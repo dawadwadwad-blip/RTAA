@@ -2936,8 +2936,8 @@
     ]
   ],
   "source": "assets/rva_gis/pilot/rva_gps_graph.json",
-  "source_generation_hash": "8eea8412a9ce8523dd6c89b27208e725faa22f4d020b11c31df5f404d0d70067",
-  "source_scene_generation": "free_drive_43432375149e9e72",
+  "source_generation_hash": "8c04dfae93fe1e76b54453e17b590d9447ab9631dbf08169311ef85f0c9986ea",
+  "source_scene_generation": "free_drive_f79f3ddfd1a21456",
   "source_scene_manifest_sha256": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
   "spawn_min_player_dist_m": 14.0,
   "spawn_radius_m": 260.0,

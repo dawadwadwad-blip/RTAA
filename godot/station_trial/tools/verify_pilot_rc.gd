@@ -11,9 +11,9 @@ extends SceneTree
 const SCENE_PATH := "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
 const CONFIG_PATH := "res://data/richmond_expanded_traffic.json"
 const GPS_GRAPH_PATH := "res://assets/rva_gis/pilot/rva_gps_graph.json"
-const EXPECTED_GENERATION := "free_drive_43432375149e9e72"
+const EXPECTED_GENERATION := "free_drive_f79f3ddfd1a21456"
 const EXPECTED_MANIFEST := "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d"
-const EXPECTED_SCENE_SHA256 := "5241ff8f3bd0a642e1de8090d61d1c63c513bd165ccfd685ace60e2df79c242f"
+const EXPECTED_SCENE_SHA256 := "e7351e568549e5b2c6d1df1298ac988fb27a9f9578adc8eec8c18cd7aaebe079"
 const INIT_TIMEOUT_FRAMES := 1200 # Bounded 20 s at 60 fps
 const WARMUP_FRAMES := 45
 const OPS_WARMUP_FRAMES := 120

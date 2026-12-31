@@ -132,12 +132,15 @@ func _mix(player: AudioStreamPlayer, target: float, delta: float) -> void:
 		player.stop()
 
 
-func walk(distance: float, delta: float, planted: bool) -> void:
+func walk(distance: float, delta: float, planted: bool, footfall: int = -1) -> void:
 	var pace := distance / delta
 	if muted or not planted or pace < 0.18 or pace > 10.0:
 		stride = 0.0
 		return
-	stride += distance / (0.72 + 0.15 * pace)
+	if footfall >= 0:
+		stride = float(footfall)
+	else:
+		stride += distance / (0.72 + 0.15 * pace)
 	if stride >= 1.0:
 		stride -= 1.0
 		left = not left

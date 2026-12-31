@@ -2,9 +2,10 @@ extends CharacterBody3D
 ## Movement adapted from the Godot 4.7 Kinematic Character demo (MIT).
 ## See assets/mara/Character Notices.txt for the source and asset license.
 
-const MAX_SPEED := 3.5
+const WALK_SPEED := 1.65
+const MAX_SPEED := 3.85
 const RUN_SPEED := 7.0
-const ACCELERATION := 12.0
+const ACCELERATION := 21.0
 const RUN_ACCELERATION := 18.0
 const JUMP_VELOCITY := 6.4
 const ROLL_DURATION := 0.50
@@ -28,9 +29,8 @@ var animation: AnimationPlayer
 var idle_clip: StringName
 var walk_clip: StringName
 var parcel: MeshInstance3D
-var _visual_node: Node3D
-var _visual_base_basis := Basis.IDENTITY
-var _visual_base_pos := Vector3.ZERO
+const MOTION := preload("res://wilson_motion.gd")
+var rig: MOTION
 @onready var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 
 
@@ -55,10 +55,10 @@ func _ready() -> void:
 	else:
 		clipboard = worker.find_child("Clipboard", true, false)
 	add_child(worker)
-	_visual_node = worker
-	_visual_base_basis = worker.transform.basis
-	_visual_base_pos = worker.position
 	animation = worker.find_children("*", "AnimationPlayer", true, false).front()
+	if clipboard:
+		rig = MOTION.new(worker)
+		animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for clip in animation.get_animation_list():
 		if clip.ends_with("Idle") or clip.ends_with("Walk"):
 			animation.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
@@ -84,10 +84,12 @@ func step_out(at: Vector3, facing: float) -> void:
 	rotation.y = facing
 	reset_physics_interpolation()
 	animation.play(idle_clip)
+	animation.advance(0)
 	show()
 
 
 func step_in() -> void:
+	animation.stop()
 	velocity = Vector3.ZERO
 	is_running = false
 	_climbing = false
@@ -97,15 +99,14 @@ func step_in() -> void:
 	_reset_roll_visual()
 	can_climb = false
 	climb_label = ""
-	animation.stop()
 	hide()
 
 
 func _reset_roll_visual() -> void:
 	roll_dip = 0.0
-	if _visual_node != null:
-		_visual_node.transform.basis = _visual_base_basis
-		_visual_node.position = _visual_base_pos
+	if rig:
+		clipboard.visible = not (parcel and parcel.visible)
+		rig.reset()
 
 
 func set_parcel(carrying: bool) -> void:
@@ -126,7 +127,7 @@ func set_parcel(carrying: bool) -> void:
 			parcel.position = Vector3(0, 0.98, 0.40)
 	parcel.visible = carrying
 	if clipboard:
-		clipboard.visible = not carrying
+		clipboard.visible = not carrying and not _rolling
 		idle_clip = &"CarryIdle" if carrying else &"Idle"
 		walk_clip = &"CarryWalk" if carrying else &"Walk"
 
@@ -168,6 +169,8 @@ func walk(delta: float, ahead: Vector3) -> void:
 	var direction := ahead.cross(Vector3.UP) * input.x + ahead * input.y
 	var sprinting := Input.is_physical_key_pressed(KEY_SHIFT) and input.length_squared() > 0.01
 	var target_speed := RUN_SPEED if sprinting else MAX_SPEED
+	if rig and not sprinting and Input.is_physical_key_pressed(KEY_CTRL):
+		target_speed = WALK_SPEED
 	var c_now := Input.is_physical_key_pressed(KEY_C)
 	var want_roll := c_now and not roll_held
 	roll_held = c_now
@@ -203,6 +206,8 @@ func walk(delta: float, ahead: Vector3) -> void:
 
 
 func _step_roll(delta: float) -> void:
+	if rig and _roll_t == 0.0:
+		rig.begin_roll()
 	_roll_t = minf(_roll_t + delta / ROLL_DURATION, 1.0)
 	var u := _roll_t
 	roll_dip = sin(u * PI)
@@ -214,22 +219,20 @@ func _step_roll(delta: float) -> void:
 	else:
 		velocity.y -= gravity * delta
 	move_and_slide()
-	if _visual_node != null:
-		var angle := (u * u * (3.0 - 2.0 * u)) * TAU
-		var pivot := Vector3(0.0, 0.62, 0.0)
-		var rot := Basis(Vector3.RIGHT, angle)
-		_visual_node.transform.basis = rot * _visual_base_basis
-		_visual_node.position = _visual_base_pos + pivot + rot * (-pivot)
-	if animation != null and walk_clip != &"":
-		if animation.current_animation != walk_clip:
-			animation.play(walk_clip, 0.05)
-		animation.speed_scale = 2.0
+	if rig:
+		if animation.current_animation != idle_clip:
+			animation.play(idle_clip, 0.08)
+		animation.advance(delta)
+		clipboard.visible = false
+		rig.roll(u, parcel != null and parcel.visible)
 	if is_on_floor():
 		last_floor = global_position
 	if _roll_t >= 1.0:
 		_rolling = false
 		_roll_cooldown = ROLL_COOLDOWN
 		_reset_roll_visual()
+		if rig:
+			animation.advance(0)
 
 
 func _update_climb_hint(dir: Vector3) -> void:
@@ -333,7 +336,10 @@ func _step_climb(delta: float) -> void:
 	var p1 := _climb_apex.lerp(_climb_end, u)
 	global_position = p0.lerp(p1, u)
 	rotation.y = lerp_angle(rotation.y, _climb_yaw, 1.0 - exp(-18.0 * delta))
-	if animation != null and walk_clip != &"":
+	if rig:
+		animation.advance(delta)
+		rig.update(delta, 0, false, 5.0 - 10.0 * u, not clipboard.visible)
+	elif animation != null and walk_clip != &"":
 		if animation.current_animation != walk_clip:
 			animation.play(walk_clip, 0.08)
 		animation.speed_scale = 1.85
@@ -348,6 +354,8 @@ func _step_climb(delta: float) -> void:
 func walk_direction(delta: float, direction: Vector3, speed: float) -> void:
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var accel := RUN_ACCELERATION if speed > MAX_SPEED else ACCELERATION
+	if is_on_floor() and horizontal.dot(direction) <= 0.0:
+		accel = 24.0
 	horizontal = horizontal.move_toward(direction * speed, accel * delta)
 	var before := global_position
 	velocity.x = horizontal.x
@@ -358,15 +366,22 @@ func walk_direction(delta: float, direction: Vector3, speed: float) -> void:
 		velocity.y -= gravity * delta
 	if velocity.y > 0.0 or not step_up(horizontal * delta):
 		move_and_slide()
-	if direction.length_squared() > 0.01:
-		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), 1.0 - exp(-14.0 * delta))
 	var movement := global_position - before
+	if direction.length_squared() > 0.01:
+		# Follow actual travel while braking into a reversal.
+		var facing := Vector3(movement.x, 0, movement.z)
+		if facing.length_squared() < 0.000001:
+			facing = direction
+		rotation.y = rotate_toward(rotation.y, atan2(facing.x, facing.z), delta * 15.0)
 	var ground_speed := Vector2(movement.x, movement.z).length() / delta
 	var moving := is_on_floor() and ground_speed > 0.18
 	var clip := walk_clip if moving else idle_clip
 	if animation.current_animation != clip:
 		animation.play(clip, 0.12)
 	animation.speed_scale = clampf(ground_speed / 2.5, 0.5, 2.4) if moving else 1.0
+	if rig:
+		animation.advance(delta)
+		rig.update(delta, ground_speed, is_on_floor(), velocity.y, not clipboard.visible)
 	if is_on_floor():
 		last_floor = global_position
 	elif global_position.y < last_floor.y - 2.5:
