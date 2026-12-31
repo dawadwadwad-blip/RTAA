@@ -20,6 +20,7 @@ extends Node3D
 ##   for editor/tool callers that probe `resident_layer()` right away.
 
 signal cell_ready(path: String, layer: Node3D)
+signal cell_removed(path: String, layer: Node3D)
 signal cell_attached(path: String, kind: String, elapsed_us: int)
 signal cell_requested(path: String, kind: String)
 signal cell_detached(path: String, kind: String)
@@ -489,6 +490,7 @@ func _cull(support: Dictionary, max_remove := -1, respect_min_age := false) -> b
 		var path: String = entry.path
 		var layer: Node = _resident[path]
 		var kind: String = entry.kind
+		cell_removed.emit(path, layer as Node3D)
 		remove_child(layer)
 		layer.queue_free()
 		_resident.erase(path)
