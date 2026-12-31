@@ -1,5 +1,5 @@
 {
-  "adapter": "Intel(R) Arc(TM) 140V GPU (16GB)",
+  "adapter": "",
   "base_commit": "91e0fa2",
   "checks": [
     {
@@ -18,7 +18,7 @@
       "passed": true
     },
     {
-      "detail": "ready=true locked=false signal=true wait_frames=4 timeout_frames=1200 timed_out=false",
+      "detail": "ready=true locked=false signal=true wait_frames=1 timeout_frames=1200 timed_out=false",
       "name": "deferred_initialization_ready",
       "passed": true
     },
@@ -78,9 +78,9 @@
       "passed": true
     },
     {
-      "detail": "p50=16.68 p95=36.95 p99=43.81 max=194.54 >100=2 >250=0",
+      "detail": "p50=6.88 p95=35.57 p99=111.80 max=856.77 >100=93 >250=21",
       "name": "route_trace_frame_times",
-      "passed": true
+      "passed": false
     },
     {
       "detail": "walk_ok=true reenter_ok=true",
@@ -93,7 +93,7 @@
       "passed": true
     },
     {
-      "detail": "shockoe_bottom:346ms(y=16.3), church_hill:229ms(y=24.8)",
+      "detail": "shockoe_bottom:9354ms(y=16.3), church_hill:1809ms(y=24.8)",
       "name": "teleport_cell_load_road_heights",
       "passed": true
     },
@@ -103,7 +103,7 @@
       "passed": true
     }
   ],
-  "deferred_init_frames": 4,
+  "deferred_init_frames": 1,
   "deferred_init_signal": true,
   "drive_distance_m": 1877.6,
   "drive_frames": 8498,
@@ -119,10 +119,10 @@
     "total_m": 1877.6,
     "via": "shockoe_bottom"
   },
-  "failed": 0,
-  "frames_over_100ms": 2,
-  "frames_over_250ms": 0,
-  "generated_at": "2026-12-30T13:47:50",
+  "failed": 1,
+  "frames_over_100ms": 93,
+  "frames_over_250ms": 21,
+  "generated_at": "2026-12-30T19:38:10",
   "gps_generation_hash": "8eea8412a9ce8523dd6c89b27208e725faa22f4d020b11c31df5f404d0d70067",
   "ground_support_pct": 100.0,
   "map_area_km2": 60.0,
@@ -132,18 +132,18 @@
     8286.0,
     7246.0
   ],
-  "max_ms": 194.54,
-  "mem_delta_mb": 10.4,
-  "mem_end_mb": 796.6,
-  "mem_peak_mb": 850.0,
-  "mem_start_mb": 839.6,
+  "max_ms": 856.77,
+  "mem_delta_mb": 12.3,
+  "mem_end_mb": 1060.9,
+  "mem_peak_mb": 1214.3,
+  "mem_start_mb": 1202.0,
   "neighborhood_tiles": 970,
   "network_edges": 19324,
   "network_nodes": 17631,
-  "p50_ms": 16.68,
-  "p95_ms": 36.95,
-  "p99_ms": 43.81,
-  "passed": 20,
+  "p50_ms": 6.88,
+  "p95_ms": 35.57,
+  "p99_ms": 111.8,
+  "passed": 19,
   "pedestrians_operational": {
     "crossers": 4,
     "moved": 4,
