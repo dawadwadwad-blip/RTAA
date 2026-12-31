@@ -147,8 +147,10 @@ func _run_visual_jobs(limit_ms := -1.0) -> void:
 	var started := Time.get_ticks_usec()
 	while not _visual_jobs.is_empty():
 		var item: Dictionary = _visual_jobs.pop_front()
+		# compare freed objects to null in GDScript, so check is_instance_valid
+		# unconditionally: a freed owner can no longer be compared against null.
 		var owner: Variant = item["owner"]
-		if owner != null and (not is_instance_valid(owner) or not (owner as Node).is_inside_tree()):
+		if not is_instance_valid(owner) or not (owner as Node).is_inside_tree():
 			continue
 		(item["job"] as Callable).call()
 		if float(Time.get_ticks_usec() - started) / 1000.0 >= limit:
