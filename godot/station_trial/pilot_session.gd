@@ -5,6 +5,11 @@ const PROFILES := preload("res://pilot_profiles.gd")
 const CAMPAIGN := preload("res://pilot_campaign.gd")
 const WORLD := preload("res://assets/rva_gis/pilot/richmond_free_drive.tscn")
 const HUD_STYLE := preload("res://hud_style.gd")
+const PAUSE_CONTROLLER := preload("res://pause_controller.gd")
+const INPUT_SETTINGS := preload("res://input_settings.gd")
+const INPUT_MENU := preload("res://input_settings_menu.gd")
+const GFX_SETTINGS := preload("res://graphics_settings.gd")
+const GFX_MENU := preload("res://graphics_settings_menu.gd")
 const STAGE_LABELS := {"unstarted": "Opening available", "meet": "Meet Wilma",
 	"battery": "Inspect the battery", "inspected": "Collect jumper cables",
 	"cables": "Jump-start SUAV", "started": "Choose the first porch",
@@ -25,11 +30,34 @@ var active_path := ""
 var focus_assigned := false
 var resume_driver: Node
 var resume_frame := 0
+var pause_controller: PAUSE_CONTROLLER
+var graphics_settings: GFX_SETTINGS
+var graphics_menu: GFX_MENU
+var input_settings: RefCounted
+var input_menu: INPUT_MENU
 
 
 func _ready() -> void:
 	DisplayServer.window_set_title("RVA | The Pilot")
 	get_tree().auto_accept_quit = false
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	var is_laptop := OS.get_cmdline_user_args().has("--laptop")
+	graphics_settings = GFX_SETTINGS.new()
+	graphics_settings.load_from_disk(is_laptop)
+	graphics_menu = GFX_MENU.new()
+	graphics_menu.name = "GraphicsSettingsMenu"
+	add_child(graphics_menu)
+	graphics_menu.setup(graphics_settings, null, is_laptop)
+	pause_controller = PAUSE_CONTROLLER.new()
+	pause_controller.name = "PauseController"
+	add_child(pause_controller)
+	pause_controller.register_pause_hook(_release_gameplay_inputs)
+	pause_controller.register_resume_hook(_release_gameplay_inputs)
+	input_settings = INPUT_SETTINGS.get_instance()
+	input_menu = INPUT_MENU.new()
+	input_menu.name = "InputSettingsMenu"
+	add_child(input_menu)
+	input_menu.setup(input_settings, null)
 	build_menu()
 	main_menu()
 
@@ -66,7 +94,7 @@ func build_menu() -> void:
 	choices = VBoxContainer.new()
 	choices.add_theme_constant_override("separation", 8)
 	rows.add_child(choices)
-	help = HUD_STYLE.label("1–4  Choose    ↑ / ↓  Focus    Enter  Select    Esc  Back", HUD_STYLE.sign(), 14, HUD_STYLE.CREAM_MUTED)
+	help = HUD_STYLE.label("1–6  Choose    ↑ / ↓  Focus    Enter  Select    Esc  Back", HUD_STYLE.sign(), 14, HUD_STYLE.CREAM_MUTED)
 	rows.add_child(help)
 
 
@@ -105,12 +133,21 @@ func main_menu() -> void:
 	option("Continue", load_profile.bind(latest), not latest.is_empty())
 	option("New Game", new_game)
 	option("Saved games", browse.bind(0))
+	option("Graphics", open_graphics)
+	option("Controls", open_input)
 	option("Quit", save_and_quit)
 
 
 func pause_menu() -> void:
 	if world == null or loading:
 		return
+	if graphics_menu != null and graphics_menu.is_open():
+		graphics_menu.close(false)
+	if input_menu != null and input_menu.is_open():
+		input_menu.close(false)
+	_release_gameplay_inputs()
+	if pause_controller != null:
+		pause_controller.pause("menu", "pause")
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	mode = "pause"
 	var driver: Node = world.get_node("FreeDrive")
@@ -120,7 +157,22 @@ func pause_menu() -> void:
 	option("Resume", resume)
 	option("Saved games", browse.bind(0))
 	option("New Game", new_game)
+	option("Graphics", open_graphics)
+	option("Controls", open_input)
 	option("Save and quit", save_and_quit)
+
+
+func open_graphics() -> void:
+	var target_driver: Node = world.get_node("FreeDrive") if is_instance_valid(world) else null
+	var active_gfx: GFX_SETTINGS = target_driver.graphics_settings if (target_driver != null and target_driver.get("graphics_settings") != null) else graphics_settings
+	graphics_menu.setup(active_gfx, target_driver, OS.get_cmdline_user_args().has("--laptop"))
+	graphics_menu.open()
+
+
+func open_input() -> void:
+	var target_driver: Node = world.get_node("FreeDrive") if is_instance_valid(world) else null
+	input_menu.setup(input_settings, target_driver)
+	input_menu.open()
 
 
 func browse(index: int) -> void:
@@ -210,9 +262,9 @@ func resume() -> void:
 	driver.session_locked = true
 	resume_driver = driver
 	resume_frame = Engine.get_physics_frames() + 2
-	for action in ["gas", "brake", "left", "right", "permit_keep", "permit_close", "retry"]:
-		if InputMap.has_action(action):
-			Input.action_release(action)
+	_release_gameplay_inputs()
+	if pause_controller != null:
+		pause_controller.resume()
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 	get_viewport().gui_release_focus()
 	canvas.hide()
@@ -247,10 +299,31 @@ func save_and_quit() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_and_quit()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if mode == "playing" and is_instance_valid(world):
+			pause_menu()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		# Keep the game paused after focus returns; the player resumes explicitly.
+		pass
+
+
+func _release_gameplay_inputs() -> void:
+	for action in ["gas", "brake", "left", "right", "jump", "run", "permit_keep", "permit_close", "retry", "recover", "vehicle_interact", "kayak", "journal", "map_toggle", "gps_toggle", "facade_toggle", "menu"]:
+		if InputMap.has_action(action):
+			Input.action_release(action)
+
+
+func _on_joy_connection_changed(_device: int, connected: bool) -> void:
+	if not connected and mode == "playing" and is_instance_valid(world):
+		pause_menu()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or loading:
+		return
+	if graphics_menu != null and graphics_menu.is_open():
+		return
+	if input_menu != null and input_menu.is_open():
 		return
 	if event.physical_keycode == KEY_F10 or (event.physical_keycode == KEY_ESCAPE and not canvas.visible):
 		if canvas.visible and world != null:
@@ -265,7 +338,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			browse(page - 1)
 		elif mode == "profiles" and event.physical_keycode == KEY_RIGHT:
 			browse(page + 1)
-		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_4:
+		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_5:
 			var index: int = event.physical_keycode - KEY_1
 			if index < buttons.size() and not buttons[index].disabled:
 				buttons[index].pressed.emit()
