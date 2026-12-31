@@ -15,6 +15,7 @@ signal interior_unloaded()
 signal doorway_proximity_changed(near_door: bool)
 
 const BUILDER := preload("res://interiors/wickham_house/wickham_house_builder.gd")
+const VIS_CTRL_SCRIPT := preload("res://interiors/common/interior_visibility_controller.gd")
 const SCENE_PATH := "res://interiors/wickham_house/wickham_house.tscn"
 
 # Streaming radii with hysteresis to avoid thrashing near the boundary
@@ -29,8 +30,10 @@ const OCCUPANCY_BOUNDS := AABB(Vector3(-11.2, -0.5, -2.8), Vector3(22.4, 12.0, 2
 @export var auto_stream := true
 @export var load_radius_m := LOAD_RADIUS_M
 @export var unload_radius_m := UNLOAD_RADIUS_M
+@export var enable_visibility_culling := true
 
 var _interior: Node3D
+var _vis_ctrl: Node
 var _is_loaded := false
 var _collision_ready := false
 var _near_door := false
@@ -122,6 +125,7 @@ func load_interior() -> Node3D:
 	inst.set("spawn_player", false)
 	add_child(inst)
 	_build_city_sidewalk_apron(inst)
+	_attach_visibility_controller(inst)
 
 	_interior = inst
 	_is_loaded = true
@@ -130,6 +134,60 @@ func load_interior() -> Node3D:
 	set_day_night_factor(_night_factor)
 	interior_loaded.emit(inst)
 	return inst
+
+
+func _attach_visibility_controller(inst: Node3D) -> void:
+	var vc := VIS_CTRL_SCRIPT.new()
+	vc.name = "InteriorVisibilityController"
+	vc.enabled = enable_visibility_culling
+	inst.add_child(vc)
+	vc.setup(inst, _build_wickham_zones())
+	_vis_ctrl = vc
+
+
+func _build_wickham_zones() -> Array[Dictionary]:
+	var zones: Array[Dictionary] = []
+	# First-floor piano nobile zones (y = 1.25 .. 5.70)
+	zones.append(VIS_CTRL_SCRIPT.make_zone("entry_stair_hall", AABB(Vector3(-3.55, 1.25, 0.25), Vector3(7.10, 4.45, 6.55)), [
+		VIS_CTRL_SCRIPT.make_portal("north_front_door", Vector3(0.0, 2.75, 0.0), Vector3(0, 0, -1), Vector2(1.0, 1.35), ["mid_city"]),
+	]))
+	zones.append(VIS_CTRL_SCRIPT.make_zone("oval_saloon", AABB(Vector3(-3.55, 1.25, 6.80), Vector3(7.10, 4.45, 11.80)), [
+		VIS_CTRL_SCRIPT.make_portal("south_bow_window_c", Vector3(0.0, 3.20, 18.60), Vector3(0, 0, 1), Vector2(1.1, 1.3), ["mid_city"]),
+	]))
+	zones.append(VIS_CTRL_SCRIPT.make_zone("east_drawing_room", AABB(Vector3(3.55, 1.25, 0.25), Vector3(6.60, 4.45, 14.50)), [
+		VIS_CTRL_SCRIPT.make_portal("east_north_window", Vector3(6.80, 3.20, 0.0), Vector3(0, 0, -1), Vector2(0.85, 1.2), ["mid_city"]),
+		VIS_CTRL_SCRIPT.make_portal("east_south_window", Vector3(6.80, 3.20, 15.0), Vector3(0, 0, 1), Vector2(0.85, 1.2), ["mid_city"]),
+	]))
+	zones.append(VIS_CTRL_SCRIPT.make_zone("west_dining_room", AABB(Vector3(-10.15, 1.25, 0.25), Vector3(6.60, 4.45, 14.50)), [
+		VIS_CTRL_SCRIPT.make_portal("west_north_window", Vector3(-6.80, 3.20, 0.0), Vector3(0, 0, -1), Vector2(0.85, 1.2), ["mid_city"]),
+		VIS_CTRL_SCRIPT.make_portal("west_street_window", Vector3(-10.44, 3.20, 7.5), Vector3(-1, 0, 0), Vector2(0.85, 1.2), ["mid_city"]),
+	]))
+	# Second-floor zones (y = 5.70 .. 9.60)
+	zones.append(VIS_CTRL_SCRIPT.make_zone("upper_gallery", AABB(Vector3(-3.55, 5.70, 0.25), Vector3(7.10, 3.90, 6.55)), [
+		VIS_CTRL_SCRIPT.make_portal("upper_north_tripartite", Vector3(0.0, 7.50, 0.0), Vector3(0, 0, -1), Vector2(1.4, 1.25), ["mid_city"]),
+	]))
+	zones.append(VIS_CTRL_SCRIPT.make_zone("upper_oval_room", AABB(Vector3(-3.55, 5.70, 6.80), Vector3(7.10, 3.90, 11.80)), [
+		VIS_CTRL_SCRIPT.make_portal("upper_south_bow", Vector3(0.0, 7.50, 18.60), Vector3(0, 0, 1), Vector2(1.1, 1.2), ["mid_city"]),
+	]))
+	zones.append(VIS_CTRL_SCRIPT.make_zone("upper_east_chamber", AABB(Vector3(3.55, 5.70, 0.25), Vector3(6.60, 3.90, 14.50)), [
+		VIS_CTRL_SCRIPT.make_portal("upper_east_north_win", Vector3(6.80, 7.50, 0.0), Vector3(0, 0, -1), Vector2(0.85, 1.2), ["mid_city"]),
+	]))
+	zones.append(VIS_CTRL_SCRIPT.make_zone("upper_west_chamber", AABB(Vector3(-10.15, 5.70, 0.25), Vector3(6.60, 3.90, 14.50)), [
+		VIS_CTRL_SCRIPT.make_portal("upper_west_north_win", Vector3(-6.80, 7.50, 0.0), Vector3(0, 0, -1), Vector2(0.85, 1.2), ["mid_city"]),
+	]))
+	return zones
+
+
+func set_visibility_culling_enabled(v: bool) -> void:
+	enable_visibility_culling = v
+	if is_instance_valid(_vis_ctrl):
+		_vis_ctrl.set("enabled", v)
+
+
+func get_visibility_stats() -> Dictionary:
+	if is_instance_valid(_vis_ctrl) and _vis_ctrl.has_method("get_stats"):
+		return _vis_ctrl.call("get_stats")
+	return {"enabled": enable_visibility_culling, "active_zone": "", "culled_groups": []}
 
 
 func _build_city_sidewalk_apron(parent: Node3D) -> void:
@@ -195,6 +253,9 @@ func _add_apron_box(parent: Node3D, node_name: String, size: Vector3, pos: Vecto
 func unload_interior() -> void:
 	if not _is_loaded:
 		return
+	if is_instance_valid(_vis_ctrl) and _vis_ctrl.has_method("restore_all_outdoor"):
+		_vis_ctrl.call("restore_all_outdoor")
+	_vis_ctrl = null
 	if is_instance_valid(_interior):
 		_interior.queue_free()
 	_interior = null
