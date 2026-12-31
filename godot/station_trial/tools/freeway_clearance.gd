@@ -261,7 +261,7 @@ static func _patch_layer(layer: Node3D) -> void:
 
 ## Lower streamed terrain vertices and collision under the freeway corridor.
 static func _patch_terrain(layer: Node3D) -> void:
-	if layer == null or layer.has_meta("freeway_clearance_terrain_done"):
+	if layer == null or layer.has_meta("freeway_clearance_terrain_done") or layer.get_meta("freeway_cut_applied", false):
 		return
 	layer.set_meta("freeway_clearance_terrain_done", true)
 	var ground := layer.get_node_or_null("Ground") as MeshInstance3D
@@ -292,6 +292,7 @@ static func _patch_terrain(layer: Node3D) -> void:
 		return
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var upper := arrays.duplicate()
+	upper[Mesh.ARRAY_VERTEX] = vertices.duplicate()
 	var raised := {}
 	var moved := {}
 	var xf := ground.global_transform

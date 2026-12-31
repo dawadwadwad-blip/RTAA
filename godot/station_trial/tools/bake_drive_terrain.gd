@@ -9,7 +9,7 @@ const LIBBY := preload("res://tools/libby_hill.gd")
 const TILES := ["terrain_252_0", "terrain_252_126", "terrain_126_0", "terrain_756_630"]
 const SOURCES := ["res://tools/metro_network.gd", "res://tools/i95_shockoe_viaduct.gd",
 	"res://tools/capitol_lawn.gd", "res://tools/libby_hill.gd",
-	"res://../../data/metro_drive.json"]
+	"res://data/metro_drive.json"]
 
 func _initialize() -> void:
 	bake.call_deferred()
@@ -32,7 +32,7 @@ func bake() -> void:
 		road._index_road(way)
 	# Keep the freeway cut off every ground-level street corridor in the circle build.
 	var freeway_ways := [572934557,1539455043,1539455044,601107603,601103323,601107599,175298408,45088311]
-	var input_path := "res://../../outputs/street-completion/circle/validation-inputs.json"
+	var input_path := "res://assets/rva_gis/pilot/street_completion_inputs.json"
 	var config_path := "res://../../data/richmond_free_drive_circle.json"
 	if FileAccess.file_exists(input_path) and FileAccess.file_exists(config_path):
 		var inputs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(input_path))
