@@ -13,6 +13,7 @@ signal interior_unloaded()
 signal doorway_proximity_changed(near_door: bool)
 
 const BUILDER := preload("res://interiors/monumental_church/monumental_church_builder.gd")
+const VIS_CTRL := preload("res://interiors/common/interior_visibility_controller.gd")
 const SCENE_PATH := "res://interiors/monumental_church/monumental_church.tscn"
 
 # Streaming radii with hysteresis to avoid thrashing near the boundary
@@ -27,8 +28,10 @@ const OCCUPANCY_BOUNDS := AABB(Vector3(-17.8, -0.5, -1.2), Vector3(35.6, 22.0, 4
 @export var auto_stream := true
 @export var load_radius_m := LOAD_RADIUS_M
 @export var unload_radius_m := UNLOAD_RADIUS_M
+@export var interior_visibility_enabled := true
 
 var _interior: Node3D
+var _vis_ctrl: Node
 var _is_loaded := false
 var _collision_ready := false
 var _near_door := false
@@ -123,6 +126,7 @@ func load_interior() -> Node3D:
 	_collision_ready = _count_collision_bodies(inst) > 0
 	_capture_base_lights(inst)
 	set_day_night_factor(_night_factor)
+	_setup_visibility_controller(inst)
 	interior_loaded.emit(inst)
 	return inst
 
@@ -130,6 +134,10 @@ func load_interior() -> Node3D:
 func unload_interior() -> void:
 	if not _is_loaded:
 		return
+	if is_instance_valid(_vis_ctrl):
+		_vis_ctrl.call("restore_all_outdoor")
+		_vis_ctrl.queue_free()
+	_vis_ctrl = null
 	if is_instance_valid(_interior):
 		_interior.queue_free()
 	_interior = null
@@ -137,6 +145,62 @@ func unload_interior() -> void:
 	_collision_ready = false
 	_base_light_energies.clear()
 	interior_unloaded.emit()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_vis_ctrl):
+		_vis_ctrl.call("restore_all_outdoor")
+
+
+func _setup_visibility_controller(inst: Node3D) -> void:
+	if is_instance_valid(_vis_ctrl):
+		_vis_ctrl.call("restore_all_outdoor")
+		_vis_ctrl.queue_free()
+	_vis_ctrl = VIS_CTRL.new()
+	_vis_ctrl.name = "MonumentalVisibilityController"
+	_vis_ctrl.set("enabled", interior_visibility_enabled)
+	var zones: Array[Dictionary] = [
+		VIS_CTRL.make_zone(
+			"sanctuary_main",
+			AABB(Vector3(-10.0, 0.2, 10.63), Vector3(20.0, 14.5, 21.34)),
+			[
+				VIS_CTRL.make_portal("sw_front_door", Vector3(0.0, 1.8, 10.67), Vector3(0.0, 0.0, -1.0), Vector2(1.4, 1.6), ["mid_city"]),
+				VIS_CTRL.make_portal("nw_side_door", Vector3(10.67, 1.8, 21.30), Vector3(1.0, 0.0, 0.0), Vector2(1.3, 1.5), ["mid_city"]),
+				VIS_CTRL.make_portal("se_side_door", Vector3(-10.67, 1.8, 21.30), Vector3(-1.0, 0.0, 0.0), Vector2(1.3, 1.5), ["mid_city"]),
+				VIS_CTRL.make_portal("window_se_front", Vector3(-7.3, 3.0, 13.9), Vector3(-0.707, 0.0, -0.707), Vector2(1.6, 2.0), ["mid_city"]),
+				VIS_CTRL.make_portal("window_nw_front", Vector3(7.3, 3.0, 13.9), Vector3(0.707, 0.0, -0.707), Vector2(1.6, 2.0), ["mid_city"]),
+			],
+			false
+		),
+		VIS_CTRL.make_zone(
+			"nw_foyer",
+			AABB(Vector3(10.67, 0.2, 16.6), Vector3(4.5, 10.2, 9.4)),
+			[
+				VIS_CTRL.make_portal("nw_exterior_door", Vector3(15.10, 1.8, 21.30), Vector3(1.0, 0.0, 0.0), Vector2(1.3, 1.5), ["mid_city"]),
+			],
+			false
+		),
+		VIS_CTRL.make_zone(
+			"se_foyer",
+			AABB(Vector3(-15.10, 0.2, 16.6), Vector3(4.5, 10.2, 9.4)),
+			[
+				VIS_CTRL.make_portal("se_exterior_door", Vector3(-15.10, 1.8, 21.30), Vector3(-1.0, 0.0, 0.0), Vector2(1.3, 1.5), ["mid_city"]),
+			],
+			false
+		),
+	]
+	add_child(_vis_ctrl)
+	_vis_ctrl.call("setup", inst, zones)
+
+
+func get_visibility_controller() -> Node:
+	return _vis_ctrl
+
+
+func set_interior_visibility_enabled(on: bool) -> void:
+	interior_visibility_enabled = on
+	if is_instance_valid(_vis_ctrl):
+		_vis_ctrl.set("enabled", on)
 
 
 func is_loaded() -> bool:
