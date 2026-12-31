@@ -116,42 +116,64 @@ func bake_triangles(faces: Dictionary, flat_shading: bool) -> void:
 		own(node)
 
 
-func bake_boxes(finish: String, transforms: Array) -> void:
-	# Store the actual vertex arrays so the same bake works without a renderer.
-	var unit := BoxMesh.new()
-	unit.size = Vector3.ONE
-	var cube := unit.get_mesh_arrays()
-	var positions: PackedVector3Array = cube[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = cube[Mesh.ARRAY_NORMAL]
-	var indices: PackedInt32Array = cube[Mesh.ARRAY_INDEX]
+class BoxBake:
+	var finish := ""
+	var positions: PackedVector3Array
+	var normals: PackedVector3Array
+	var indices: PackedInt32Array
+	var textured := false
 	var verts := PackedVector3Array()
 	var directions := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var tangents := PackedFloat32Array()
-	var textured := masonry_uv(finish)
+
+
+func _begin_box_bake(finish: String) -> BoxBake:
+	# Store the actual vertex arrays so the same bake works without a renderer.
+	var state := BoxBake.new()
+	state.finish = finish
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
+	var cube := unit.get_mesh_arrays()
+	state.positions = cube[Mesh.ARRAY_VERTEX]
+	state.normals = cube[Mesh.ARRAY_NORMAL]
+	state.indices = cube[Mesh.ARRAY_INDEX]
+	state.textured = masonry_uv(finish)
+	return state
+
+
+func _append_box_bake(state: BoxBake, transforms: Array) -> void:
+	var finish := state.finish
+	var positions := state.positions
+	var normals := state.normals
+	var indices := state.indices
 	for transform: Transform3D in transforms:
 		var normal_basis := transform.basis.inverse().transposed()
 		for index: int in indices:
 			var p: Vector3 = transform * positions[index]
 			var n: Vector3 = (normal_basis * normals[index]).normalized()
-			verts.append(p)
-			directions.append(n)
-			if textured:
+			state.verts.append(p)
+			state.directions.append(n)
+			if state.textured:
 				# Project in metres along each wall so courses stay level on diagonal streets.
 				var u := Vector3.UP.cross(n).normalized() if absf(n.y) < 0.95 else Vector3.RIGHT
 				var v := u.cross(n).normalized()
-				uv.append(Vector2(p.dot(u) / 1.35, p.dot(v) / 1.15))
-				tangents.append_array(PackedFloat32Array([u.x, u.y, u.z, -1.0]))
+				state.uv.append(Vector2(p.dot(u) / 1.35, p.dot(v) / 1.15))
+				state.tangents.append_array(PackedFloat32Array([u.x, u.y, u.z, -1.0]))
 			elif finish == "display_glass":
-				uv.append(Vector2(positions[index].x + 0.5, 0.5 - positions[index].y))
+				state.uv.append(Vector2(positions[index].x + 0.5, 0.5 - positions[index].y))
+
+
+func _commit_box_bake(state: BoxBake) -> void:
+	var finish := state.finish
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = directions
-	if not uv.is_empty():
-		arrays[Mesh.ARRAY_TEX_UV] = uv
-	if textured:
-		arrays[Mesh.ARRAY_TANGENT] = tangents
+	arrays[Mesh.ARRAY_VERTEX] = state.verts
+	arrays[Mesh.ARRAY_NORMAL] = state.directions
+	if not state.uv.is_empty():
+		arrays[Mesh.ARRAY_TEX_UV] = state.uv
+	if state.textured:
+		arrays[Mesh.ARRAY_TANGENT] = state.tangents
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	if finish == "display_glass":
@@ -163,6 +185,12 @@ func bake_boxes(finish: String, transforms: Array) -> void:
 	node.mesh = mesh
 	node.visibility_range_end = 170.0
 	own(node)
+
+
+func bake_boxes(finish: String, transforms: Array) -> void:
+	var state := _begin_box_bake(finish)
+	_append_box_bake(state, transforms)
+	_commit_box_bake(state)
 
 
 func storefront(length: float, base: float, bottom: float, top: float, style: String,
@@ -2189,7 +2217,15 @@ func masonry_uv(finish: String) -> bool:
 		"oxide", "stucco", "industrial_masonry", "broad_bay_brick"] or finish.begins_with("paint:") or finish.begins_with("brick:")
 
 
+static var _painted_brick_cache := {}
+
+
 func painted_brick_albedo(source: Texture2D, strength: float) -> Texture2D:
+	# The painted albedo only depends on the immutable source texture and the
+	# strength; share it across builder instances and materials.
+	var key := [source.get_instance_id(), strength]
+	if _painted_brick_cache.has(key):
+		return _painted_brick_cache[key]
 	var tile := source.get_image()
 	if tile.is_empty() or (tile.is_compressed() and tile.decompress() != OK):
 		return null
@@ -2202,7 +2238,49 @@ func painted_brick_albedo(source: Texture2D, strength: float) -> Texture2D:
 			var tone := 0.96 - (1.0 - lightness) * strength
 			tile.set_pixel(col, row, Color(tone, tone, tone))
 	tile.generate_mipmaps()
-	return ImageTexture.create_from_image(tile)
+	var texture := ImageTexture.create_from_image(tile)
+	_painted_brick_cache[key] = texture
+	return texture
+
+
+## Bake any collected geometry immediately, or hand each finish group to the
+## streamer's staged visual queue. Geometry buffers are snapshotted and cleared
+## synchronously so the builder can keep collecting the next lot.
+func _queue_finish_bakes(stage: Node, owner: Node3D) -> void:
+	if stage != null:
+		# Bound Callables do not keep a RefCounted builder alive; the output node
+		# carries it until its queued visual jobs have run.
+		owner.set_meta("_staged_builder", self)
+	var box_sets := {}
+	for key: String in boxes:
+		box_sets[key] = (boxes[key] as Array).duplicate()
+	var tri_sets := {}
+	for key: String in triangles:
+		tri_sets[key] = (triangles[key] as Array).duplicate()
+	var flat_sets := {}
+	for key: String in flat_triangles:
+		flat_sets[key] = (flat_triangles[key] as Array).duplicate()
+	boxes.clear()
+	triangles.clear()
+	flat_triangles.clear()
+	for key: String in box_sets:
+		var transforms: Array = box_sets[key]
+		if stage == null:
+			bake_boxes(key, transforms)
+		else:
+			stage.queue_visual(owner, bake_boxes.bind(key, transforms))
+	for key: String in tri_sets:
+		var faces: Dictionary = {key: tri_sets[key]}
+		if stage == null:
+			bake_triangles(faces, false)
+		else:
+			stage.queue_visual(owner, bake_triangles.bind(faces, false))
+	for key: String in flat_sets:
+		var faces: Dictionary = {key: flat_sets[key]}
+		if stage == null:
+			bake_triangles(faces, true)
+		else:
+			stage.queue_visual(owner, bake_triangles.bind(faces, true))
 
 
 func material(finish: String) -> StandardMaterial3D:

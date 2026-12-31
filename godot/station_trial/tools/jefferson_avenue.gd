@@ -48,16 +48,16 @@ static func attach(stream: Node) -> void:
 		avenue.name = "JeffersonAvenue"
 		layer.add_child(avenue)
 		avenue.global_transform = Transform3D.IDENTITY
-		_fit_shops(layer)
+		_fit_shops(layer,stream,avenue)
 		_trees(avenue)
 		for span in [[0,9],[9,18],[18,27],[27,31]]:
-			avenue.add_child(new().build_block(span[0],span[1]),true)
+			avenue.add_child(new().build_block(span[0],span[1],stream),true)
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
 		apply.call(path,stream.resident_layer(path))
 
 # Keep every footprint. Only lower the oversized proxy roofs inside these lots.
-static func _fit_shops(layer: Node3D) -> void:
+static func _fit_shops(layer: Node3D, stage: Node = null, owner: Node = null) -> void:
 	var roofs := []
 	for i in [0,9,11,20,26]:
 		var lot: Array = SITES[i]
@@ -69,6 +69,24 @@ static func _fit_shops(layer: Node3D) -> void:
 	var mesh_node := layer.get_node_or_null("rva_church_hill_ep000_np000/rva_church_hill_ep000_np000") as MeshInstance3D
 	if mesh_node==null:
 		push_warning("Jefferson Avenue building mesh not found")
+		return
+	# Collision is fitted on attach; the matching visual roof cut is staged.
+	for node in mesh_node.find_children("*","CollisionShape3D",true,false):
+		if node.shape is ConcavePolygonShape3D:
+			var old_shape := node.shape as ConcavePolygonShape3D
+			var shape := ConcavePolygonShape3D.new()
+			shape.backface_collision = old_shape.backface_collision
+			var points := old_shape.get_faces()
+			_lower(points,node.global_transform,roofs)
+			shape.set_faces(points)
+			node.shape = shape
+	if stage == null or owner == null:
+		_lower_shops_mesh(mesh_node,roofs)
+	else:
+		stage.queue_visual(owner, _lower_shops_mesh.bind(mesh_node,roofs))
+
+static func _lower_shops_mesh(mesh_node: MeshInstance3D, roofs: Array) -> void:
+	if not is_instance_valid(mesh_node):
 		return
 	var copy := ArrayMesh.new()
 	var source_copy := mesh_node.mesh
@@ -90,13 +108,6 @@ static func _fit_shops(layer: Node3D) -> void:
 				target["lods"] = table
 		copy.set("_surfaces", gen)
 	mesh_node.mesh = copy
-	for node in mesh_node.find_children("*","CollisionShape3D",true,false):
-		if node.shape is ConcavePolygonShape3D:
-			var shape := node.shape.duplicate() as ConcavePolygonShape3D
-			var points := shape.get_faces()
-			_lower(points,node.global_transform,roofs)
-			shape.set_faces(points)
-			node.shape = shape
 
 static func _lower(points: PackedVector3Array,xf: Transform3D,roofs: Array) -> void:
 	var inv := xf.affine_inverse()
@@ -111,13 +122,13 @@ static func _lower(points: PackedVector3Array,xf: Transform3D,roofs: Array) -> v
 				points[i] = inv*p
 				break
 
-func build_block(first: int,last: int) -> Node3D:
+func build_block(first: int,last: int,stage: Node = null) -> Node3D:
 	root = Node3D.new()
 	root.name = "Block%d" % first
 	if first==0:
-		_build_porches()
+		_build_porches(stage)
 	if first==9:
-		_build_court()
+		_build_court(stage)
 	for i in range(first,last):
 		if i in [4,5,6,7,9,11]: continue
 		var lot: Array = SITES[i]
@@ -142,13 +153,17 @@ func build_block(first: int,last: int) -> Node3D:
 				_home(i,w,h,finish)
 			else:
 				_side(i,w,h,finish,normal)
-	for key: String in boxes: bake_boxes(key,boxes[key])
-	bake_triangles(triangles,false)
-	bake_triangles(flat_triangles,true)
+	_queue_finish_bakes(stage, root)
 	if first==27:
-		for child in root.get_children():
-			if child is MeshInstance3D: child.visibility_range_end = 350
+		if stage == null:
+			_set_visual_range(root)
+		else:
+			stage.queue_visual(root, _set_visual_range.bind(root))
 	return root
+
+func _set_visual_range(node: Node3D) -> void:
+	for child in node.get_children():
+		if child is MeshInstance3D: child.visibility_range_end = 350
 
 func _shell(loop: PackedVector2Array,grade: float,h: float) -> void:
 	frame = Transform3D.IDENTITY
@@ -367,31 +382,107 @@ const LINEN := "paint:#e2d9c6"
 
 # Build the court first, while the geometry buffers are empty. One solid
 # vertex-colour mesh keeps cloth and stucco free of the street kit brick map.
-func _build_court() -> void:
+func _build_court(stage: Node = null) -> void:
 	for i in [9,11]:
 		var lot: Array = SITES[i]
 		var loop := PackedVector2Array(lot[5])
 		for j in loop.size():
 			var width := _wall(loop[j],loop[(j+1)%loop.size()],lot[1],lot[2],CLAY_WALL)
 			if j==lot[4]: _park_view(i,width,lot[2])
-	_bake_landmark("ParkViewCourt")
+	_bake_landmark("ParkViewCourt", stage)
 
-func _bake_landmark(label: String) -> void:
+func _bake_landmark(label: String, stage: Node = null) -> void:
+	var box_copy := {}
+	for finish: String in boxes:
+		box_copy[finish] = (boxes[finish] as Array).duplicate()
+	var tri_copy := {}
+	for finish: String in triangles:
+		tri_copy[finish] = (triangles[finish] as Array).duplicate()
+	var flat_copy := {}
+	for finish: String in flat_triangles:
+		flat_copy[finish] = (flat_triangles[finish] as Array).duplicate()
+	boxes.clear()
+	triangles.clear()
+	flat_triangles.clear()
+	if stage == null:
+		_bake_landmark_arrays(label, box_copy, tri_copy, flat_copy)
+		return
+	root.set_meta("_staged_builder", self)
+	# Large porch/court batches are split across FIFO jobs in the same vertex
+	# order, so no single frame pays the whole SurfaceTool build.
+	var state := {"label": label, "cube": BoxMesh.new().get_mesh_arrays(), "tool": null}
+	stage.queue_visual(root, _bake_landmark_begin.bind(state))
+	for finish: String in box_copy:
+		var poses: Array = box_copy[finish]
+		var start := 0
+		while start < poses.size():
+			var slice: Array = poses.slice(start, mini(start + 96, poses.size()))
+			stage.queue_visual(root, _bake_landmark_boxes.bind(state, finish, slice))
+			start += 96
+	for group: Dictionary in [tri_copy, flat_copy]:
+		for finish: String in group:
+			var points: Array = group[finish]
+			var start := 0
+			while start < points.size():
+				var slice: Array = points.slice(start, mini(start + 1800, points.size()))
+				stage.queue_visual(root, _bake_landmark_points.bind(state, finish, slice))
+				start += 1800
+	stage.queue_visual(root, _bake_landmark_end.bind(state))
+
+
+func _bake_landmark_begin(state: Dictionary) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	state["tool"] = tool
+
+
+func _bake_landmark_boxes(state: Dictionary, finish: String, poses: Array) -> void:
+	var tool: SurfaceTool = state["tool"]
+	var cube: Array = state["cube"]
+	tool.set_color(material(finish).albedo_color)
+	for pose: Transform3D in poses:
+		for k in cube[Mesh.ARRAY_INDEX]:
+			tool.add_vertex(pose * cube[Mesh.ARRAY_VERTEX][k])
+
+
+func _bake_landmark_points(state: Dictionary, finish: String, points: Array) -> void:
+	var tool: SurfaceTool = state["tool"]
+	tool.set_color(material(finish).albedo_color)
+	for point: Vector3 in points:
+		tool.add_vertex(point)
+
+
+func _bake_landmark_end(state: Dictionary) -> void:
+	var tool: SurfaceTool = state["tool"]
+	state["tool"] = null
+	tool.generate_normals()
+	tool.index()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = 0.86
+	tool.set_material(mat)
+	var node := MeshInstance3D.new()
+	node.name = state["label"]
+	node.mesh = tool.commit()
+	node.visibility_range_end = 245
+	own(node)
+
+func _bake_landmark_arrays(label: String, box_copy: Dictionary, tri_copy: Dictionary, flat_copy: Dictionary) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_smooth_group(-1)
 	var cube := BoxMesh.new().get_mesh_arrays()
-	for finish in boxes:
+	for finish in box_copy:
 		tool.set_color(material(finish).albedo_color)
-		for pose: Transform3D in boxes[finish]:
+		for pose: Transform3D in box_copy[finish]:
 			for k in cube[Mesh.ARRAY_INDEX]:
 				tool.add_vertex(pose * cube[Mesh.ARRAY_VERTEX][k])
-	for group in [triangles,flat_triangles]:
+	for group in [tri_copy, flat_copy]:
 		for finish in group:
 			tool.set_color(material(finish).albedo_color)
 			for point in group[finish]: tool.add_vertex(point)
-		group.clear()
-	boxes.clear()
 	tool.generate_normals()
 	tool.index()
 	var mat := StandardMaterial3D.new()
@@ -650,7 +741,7 @@ const SHADE := "paint:#807567"
 const OXBLOOD := "paint:#73362d"
 const SEAM := "paint:#41383a"
 
-func _build_porches() -> void:
+func _build_porches(stage: Node = null) -> void:
 	for i in [4,5,6,7]:
 		var lot: Array = SITES[i]
 		var loop := PackedVector2Array(lot[5])
@@ -672,7 +763,7 @@ func _build_porches() -> void:
 	for j in 12:
 		var p := Vector3(153.84+j*0.498,37.63,-349.1+sin(4.0*j)*0.19)
 		_row_shrub(p,0.53+0.11*sin(3.6*j))
-	_bake_landmark("JeffersonPorches")
+	_bake_landmark("JeffersonPorches", stage)
 
 func _clapboard(w: float,h: float,finish: String) -> void:
 	band(w,0.05,BASEMENT,0.94,0.16)

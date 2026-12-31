@@ -6,19 +6,12 @@ const STEEL := "373337"
 const BRICK := "884937"
 const TRIM := "bda792"
 
-static func build(park) -> void:
-	_stack(park)
-	_water_tower(park)
-	# Visible returns of the existing 2600 E Cary cooked shell.
-	for edge in [[91.36,483.72,105.84,466.13],[103.77,464.44,132.22,429.89],
-			[132.22,429.89,80.09,387.34],[79.0,388.68,66.45,378.43]]:
-		_front(park,Vector2(edge[0],edge[1]),Vector2(edge[2],edge[3]),41.45,5)
-	# The narrow Main Street block is missing in this cell. Keep the original corner cut.
+static func build(park, stage: Node = null) -> void:
+	# Collision stays synchronous with the cell attach; the skyline geometry is staged.
+	park._block(Transform3D(Basis.IDENTITY,Vector3(STACK.x,25,STACK.y)),Vector3(4.3,14,4.3))
 	var rim := PackedVector2Array([Vector2(156.5,411.3),Vector2(146.7,424.4),Vector2(191.4,460.7),
 		Vector2(202.0,447.8),Vector2(182.6,431.7),Vector2(182,430),Vector2(180.6,428.3),
 		Vector2(178.2,426.8),Vector2(175.9,427)])
-	for i in rim.size():
-		_front(park,rim[i],rim[(i+1)%rim.size()],38.7,4)
 	var hull := ConvexPolygonShape3D.new()
 	var points := PackedVector3Array()
 	for v in rim:
@@ -30,12 +23,34 @@ static func build(park) -> void:
 	hit.shape = hull
 	body.add_child(hit)
 	park.add_child(body)
+	# Roof panels are small; keep them with the collision hull so the rim is
+	# closed from the first rendered frame.
 	var indices := Geometry2D.triangulate_polygon(rim)
 	for i in range(0,indices.size(),3):
 		var a := rim[indices[i]]
 		var b := rim[indices[i+1]]
 		var c := rim[indices[i+2]]
 		park._panel(Vector3(a.x,38.7,a.y),Vector3(b.x,38.7,b.y),Vector3(c.x,38.7,c.y))
+	var edges := [[91.36,483.72,105.84,466.13],[103.77,464.44,132.22,429.89],
+		[132.22,429.89,80.09,387.34],[79.0,388.68,66.45,378.43]]
+	if stage == null:
+		_stack(park)
+		_water_tower(park)
+		for edge in edges:
+			_front(park,Vector2(edge[0],edge[1]),Vector2(edge[2],edge[3]),41.45,5)
+		for i in rim.size():
+			_front(park,rim[i],rim[(i+1)%rim.size()],38.7,4)
+		return
+	stage.queue_visual(park, _stack.bind(park))
+	stage.queue_visual(park, _water_tower.bind(park))
+	# Visible returns of the existing 2600 E Cary cooked shell.
+	for edge in edges:
+		var a := Vector2(edge[0],edge[1])
+		var b := Vector2(edge[2],edge[3])
+		stage.queue_visual(park, _front.bind(park,a,b,41.45,5))
+	# The narrow Main Street block is missing in this cell. Keep the original corner cut.
+	for i in rim.size():
+		stage.queue_visual(park, _front.bind(park,rim[i],rim[(i+1)%rim.size()],38.7,4))
 
 static func _front(park,a: Vector2,b: Vector2,top: float,rows: int) -> void:
 	var along := Vector3(b.x-a.x,0,b.y-a.y).normalized()
@@ -77,7 +92,6 @@ static func _stack(park) -> void:
 		var y := 32.0+i*4.85
 		var r := 3.17-0.0223*(y-18)
 		_round(park,STACK,y,y+0.12,r,r,STEEL)
-	park._block(Transform3D(Basis.IDENTITY,Vector3(STACK.x,25,STACK.y)),Vector3(4.3,14,4.3))
 	var label := Label3D.new()
 	label.text = "L\nU\nC\nK\nY\n\nS\nT\nR\nI\nK\nE"
 	label.outline_size = 0

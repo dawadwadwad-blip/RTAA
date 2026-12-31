@@ -158,6 +158,14 @@ func run() -> void:
 		# Stream required GIS and facade chunks synchronously for repeatability.
 		if layers != null and layers.has_method("load_now"):
 			layers.load_now(pos)
+		# Staged visual jobs (candidate builds heavy cells' detail after the
+		# collision-first attach) must drain before the settled comparison
+		# frame is sampled; otherwise the PNG shows a half-built block.
+		var visual_drain_frames := 0
+		if layers != null and layers.has_method("pending_visual_jobs"):
+			while int(layers.pending_visual_jobs()) > 0 and visual_drain_frames < 1800:
+				await RenderingServer.frame_post_draw
+				visual_drain_frames += 1
 		if driver != null and "facades" in driver and driver.facades != null and driver.facades.has_method("set_focus"):
 			driver.facades.set_focus(pos)
 
@@ -209,6 +217,7 @@ func run() -> void:
 			"sun_color": [float(sun_color_arr[0]), float(sun_color_arr[1]), float(sun_color_arr[2])],
 			"sample_frames": sample_frames,
 			"warmup_frames": warmup_frames,
+			"visual_drain_frames": visual_drain_frames,
 			"avg_ms": snappedf(_mean(frame_times_ms), 0.01),
 			"p50_ms": snappedf(_percentile(sorted_ms, 0.50), 0.01),
 			"p95_ms": snappedf(_percentile(sorted_ms, 0.95), 0.01),

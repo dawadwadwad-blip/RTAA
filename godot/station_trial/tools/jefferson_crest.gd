@@ -32,18 +32,18 @@ static func install(stream: Node) -> void:
 	var apply := func(path: String, layer: Node3D):
 		var cell := path.get_file().trim_prefix("buildings_rva_church_hill_").trim_suffix(".scn")
 		if cell in LOTS and not layer.has_node("JeffersonCrest"):
-			var group := new().build_cell(cell)
+			var group := new().build_cell(cell, stream)
 			layer.add_child(group)
 			group.global_transform = Transform3D.IDENTITY
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
 		apply.call(path,stream.resident_layer(path))
 
-func build_cell(cell: String) -> Node3D:
+func build_cell(cell: String, stage: Node = null) -> Node3D:
 	root = Node3D.new()
 	root.name = "JeffersonCrest"
 	if cell == "ep000_np001":
-		root.add_child(preload("res://tools/princess_anne_corner.gd").new().build_corner())
+		root.add_child(preload("res://tools/princess_anne_corner.gd").new().build_corner(stage))
 	for lot in LOTS[cell]:
 		var h: float = lot[6]-lot[5]
 		var a := Vector2(lot[1],lot[2])
@@ -52,10 +52,7 @@ func build_cell(cell: String) -> Node3D:
 		var w := _wall(b if west else a,a if west else b,lot[5],h,lot[7])
 		_house(lot[0],w,h,lot[7])
 		_returns(lot[0],lot[5],h,lot[7])
-	for key: String in boxes:
-		bake_boxes(key,boxes[key])
-	bake_triangles(triangles,false)
-	bake_triangles(flat_triangles,true)
+	_queue_finish_bakes(stage, root)
 	return root
 
 func _house(n: int,w: float,h: float,wall: String) -> void:

@@ -25,24 +25,21 @@ static func install(stream: Node) -> void:
 		if path.get_file() in PRIOR:
 			layer.visible = false
 		elif path.get_file() == CELL and not layer.has_node("BroadTerrace"):
-			var row := new().build_row()
+			var row := new().build_row(stream)
 			layer.add_child(row)
 			row.global_transform = Transform3D.IDENTITY
-			row.add_child(preload("res://tools/grace_crossing.gd").new().build())
-			row.add_child(preload("res://tools/franklin_approach.gd").new().build())
+			row.add_child(preload("res://tools/grace_crossing.gd").new().build(stream))
+			row.add_child(preload("res://tools/franklin_approach.gd").new().build(stream))
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
 		apply.call(path, stream.resident_layer(path))
 
-func build_row() -> Node3D:
+func build_row(stage: Node = null) -> Node3D:
 	root = Node3D.new()
 	root.name = "BroadTerrace"
 	for house in HOUSES:
 		_front(house)
-	for key: String in boxes:
-		bake_boxes(key,boxes[key])
-	bake_triangles(triangles,false)
-	bake_triangles(flat_triangles,true)
+	_queue_finish_bakes(stage, root)
 	return root
 
 func _front(house: Array) -> void:

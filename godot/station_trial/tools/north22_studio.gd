@@ -69,6 +69,10 @@ func overlaps(bounds: AABB, margin := 0.0) -> bool:
 
 func hide_source_shell(layer: Node3D) -> void:
 	for node: MeshInstance3D in layer.find_children("*", "MeshInstance3D", true, false):
+		# Only cut the streamed source shell. Props and rebuilds added by
+		# builders (trees, entries, park meshes) are not scene-owned by the layer.
+		if node.owner != layer:
+			continue
 		var original := node.mesh as ArrayMesh
 		if original == null or not overlaps(node.global_transform * node.get_aabb()):
 			continue

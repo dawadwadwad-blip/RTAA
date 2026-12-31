@@ -163,6 +163,30 @@ func run() -> void:
 	_check(int(streamer.metrics().cull_counts_by_kind.get("terrain", 0)) == 1,
 		"metrics count the terrain cull")
 
+	# Staged visual jobs outlive a fast teleport/viewpoint jump only as stale
+	# queue entries: the owner layer was detached and freed. They must be
+	# dropped without invoking the bound callable (regression: freed objects
+	# compare equal to null, so a `owner != null` guard skipped validation
+	# and called into freed nodes).
+	var stale_job_ran := [false]
+	var stale_owner := Node3D.new()
+	streamer._visual_jobs.append({"owner": stale_owner, "job": func() -> void: stale_job_ran[0] = true})
+	stale_owner.free()
+	var detached_job_ran := [false]
+	var detached_owner := Node3D.new()
+	streamer._visual_jobs.append({"owner": detached_owner, "job": func() -> void: detached_job_ran[0] = true})
+	var live_job_ran := [false]
+	var live_owner := Node3D.new()
+	streamer.add_child(live_owner)
+	streamer._visual_jobs.append({"owner": live_owner, "job": func() -> void: live_job_ran[0] = true})
+	streamer._run_visual_jobs(10.0)
+	_check(not stale_job_ran[0], "stale visual job with freed owner is skipped")
+	_check(not detached_job_ran[0], "stale visual job with off-tree owner is skipped")
+	_check(live_job_ran[0], "live visual job still runs")
+	_check(streamer.pending_visual_jobs() == 0, "stale visual jobs drain from the queue")
+	live_owner.free()
+	detached_owner.free()
+
 	streamer.free()
 	_finished = true
 	if failures.is_empty():
