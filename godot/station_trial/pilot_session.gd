@@ -5,6 +5,8 @@ const PROFILES := preload("res://pilot_profiles.gd")
 const CAMPAIGN := preload("res://pilot_campaign.gd")
 const WORLD := preload("res://assets/rva_gis/pilot/richmond_free_drive.tscn")
 const HUD_STYLE := preload("res://hud_style.gd")
+const GFX_SETTINGS := preload("res://graphics_settings.gd")
+const GFX_MENU := preload("res://graphics_settings_menu.gd")
 const STAGE_LABELS := {"unstarted": "Opening available", "meet": "Meet Wilma",
 	"battery": "Inspect the battery", "inspected": "Collect jumper cables",
 	"cables": "Jump-start SUAV", "started": "Choose the first porch",
@@ -25,11 +27,20 @@ var active_path := ""
 var focus_assigned := false
 var resume_driver: Node
 var resume_frame := 0
+var graphics_settings: GFX_SETTINGS
+var graphics_menu: GFX_MENU
 
 
 func _ready() -> void:
 	DisplayServer.window_set_title("RVA | The Pilot")
 	get_tree().auto_accept_quit = false
+	var is_laptop := OS.get_cmdline_user_args().has("--laptop")
+	graphics_settings = GFX_SETTINGS.new()
+	graphics_settings.load_from_disk(is_laptop)
+	graphics_menu = GFX_MENU.new()
+	graphics_menu.name = "GraphicsSettingsMenu"
+	add_child(graphics_menu)
+	graphics_menu.setup(graphics_settings, null, is_laptop)
 	build_menu()
 	main_menu()
 
@@ -66,7 +77,7 @@ func build_menu() -> void:
 	choices = VBoxContainer.new()
 	choices.add_theme_constant_override("separation", 8)
 	rows.add_child(choices)
-	help = HUD_STYLE.label("1–4  Choose    ↑ / ↓  Focus    Enter  Select    Esc  Back", HUD_STYLE.sign(), 14, HUD_STYLE.CREAM_MUTED)
+	help = HUD_STYLE.label("1–5  Choose    ↑ / ↓  Focus    Enter  Select    Esc  Back", HUD_STYLE.sign(), 14, HUD_STYLE.CREAM_MUTED)
 	rows.add_child(help)
 
 
@@ -105,6 +116,7 @@ func main_menu() -> void:
 	option("Continue", load_profile.bind(latest), not latest.is_empty())
 	option("New Game", new_game)
 	option("Saved games", browse.bind(0))
+	option("Graphics", open_graphics)
 	option("Quit", save_and_quit)
 
 
@@ -120,7 +132,15 @@ func pause_menu() -> void:
 	option("Resume", resume)
 	option("Saved games", browse.bind(0))
 	option("New Game", new_game)
+	option("Graphics", open_graphics)
 	option("Save and quit", save_and_quit)
+
+
+func open_graphics() -> void:
+	var target_driver: Node = world.get_node("FreeDrive") if is_instance_valid(world) else null
+	var active_gfx: GFX_SETTINGS = target_driver.graphics_settings if (target_driver != null and target_driver.get("graphics_settings") != null) else graphics_settings
+	graphics_menu.setup(active_gfx, target_driver, OS.get_cmdline_user_args().has("--laptop"))
+	graphics_menu.open()
 
 
 func browse(index: int) -> void:
@@ -252,6 +272,8 @@ func _notification(what: int) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or loading:
 		return
+	if graphics_menu != null and graphics_menu.is_open():
+		return
 	if event.physical_keycode == KEY_F10 or (event.physical_keycode == KEY_ESCAPE and not canvas.visible):
 		if canvas.visible and world != null:
 			resume()
@@ -265,7 +287,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			browse(page - 1)
 		elif mode == "profiles" and event.physical_keycode == KEY_RIGHT:
 			browse(page + 1)
-		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_4:
+		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_5:
 			var index: int = event.physical_keycode - KEY_1
 			if index < buttons.size() and not buttons[index].disabled:
 				buttons[index].pressed.emit()
