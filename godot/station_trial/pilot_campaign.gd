@@ -40,6 +40,10 @@ func reload() -> void:
 	data = fresh()
 	error = ""
 	writable = true
+	if not _ensure_loadable():
+		writable = false
+		error = "The local save could not be read. Progress is protected."
+		return
 	var config := ConfigFile.new()
 	var result := config.load(save_path)
 	if result == ERR_FILE_NOT_FOUND:
@@ -50,30 +54,12 @@ func reload() -> void:
 		return
 	if config.has_section_key("pilot", "state"):
 		var stored: Variant = config.get_value("pilot", "state")
-		var previous_version: Variant = stored.get("version") if stored is Dictionary else null
-		if stored is Dictionary and not stored.has("day_one_pledge"):
-			# Existing version 4 records predate the Day One Pledge. Leave their
-			# progress untouched and default the additive field to false.
-			stored = stored.duplicate(true)
-			stored["day_one_pledge"] = false
-		if stored is Dictionary and stored.get("version") in [1, 2]:
-			stored = stored.duplicate(true)
-			if stored.version == 1:
-				stored.opening = fresh().opening
-			if stored.get("opening") is Dictionary:
-				stored.session = fresh().session
-				if stored.opening.get("stage", "unstarted") != "unstarted":
-					stored.session.checkpoint = "church_hill"
-			stored.version = VERSION
-		if stored is Dictionary and previous_version in [1, 2, 3]:
-			stored = stored.duplicate(true)
-			stored.tour = TOUR.fresh()
-			stored.version = VERSION
-		if not valid(stored):
+		var state: Variant = _decode_stored(stored)
+		if state == null:
 			writable = false
 			error = "This save needs a compatible campaign version."
 			return
-		data = stored.duplicate(true)
+		data = state
 	else:
 		# Legacy outcomes deterministically receive one Trust effect, including on reload.
 		var outcome: String = config.get_value("franklin_loading_bay", "outcome", "")
@@ -81,6 +67,156 @@ func reload() -> void:
 			data.outcome = outcome
 			data.trust["Shockoe Bottom"] += 4 if outcome == "keep" else 2
 			data.events["franklin_bay"] = true
+
+
+## Last known good backup path of the main save.
+func backup_path() -> String:
+	return save_path + ".bak"
+
+
+## Temporary file used for atomic writes. The temporary file lives
+## next to the main save so the final rename stays on one volume.
+func temporary_path() -> String:
+	return save_path + ".tmp"
+
+
+## Returns true when the config file at path holds a campaign record
+## the reload path accepts: a parseable file with a decodable state.
+func _save_usable(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var config := ConfigFile.new()
+	if config.load(path) != OK:
+		return false
+	if config.has_section_key("pilot", "state"):
+		var stored: Variant = config.get_value("pilot", "state")
+		return _decode_stored(stored) != null
+	# Legacy save before the pilot state section: accepted only with the
+	# curb outcome record the reload path reads. Empty and unrelated files
+	# are not usable records.
+	return config.has_section("franklin_loading_bay")
+
+
+## Returns true when the main save can be used.
+func _main_save_usable() -> bool:
+	return _save_usable(save_path)
+
+
+## Returns true when the last known good backup can be used.
+func _backup_save_usable() -> bool:
+	return _save_usable(backup_path())
+
+
+## Makes sure the main save holds a usable record.
+## A missing, truncated or corrupt main save is replaced with the
+## last known good backup when the backup exists. Returns false only
+## when the main save exists but cannot be read and no backup exists.
+func _ensure_loadable() -> bool:
+	if _main_save_usable():
+		return true
+	if not _backup_save_usable():
+		return not FileAccess.file_exists(save_path)
+	_restore_backup()
+	return _main_save_usable()
+
+
+## Thin wrappers around the file operations. Tests override these to
+## inject failures at a single step.
+func _copy(from: String, to: String) -> Error:
+	return DirAccess.copy_absolute(from, to)
+
+
+func _rename(from: String, to: String) -> Error:
+	return DirAccess.rename_absolute(from, to)
+
+
+## Copies the last known good backup over the main save path.
+func _restore_backup() -> void:
+	if not FileAccess.file_exists(backup_path()):
+		return
+	var temp := temporary_path()
+	if _copy(backup_path(), temp) != OK:
+		return
+	if _rename(temp, save_path) != OK:
+		_remove_file(temp)
+
+
+## Normalizes a stored campaign state. Returns null when the record
+## cannot be decoded.
+func _decode_stored(stored: Variant) -> Variant:
+	if not stored is Dictionary:
+		return null
+	var previous_version: Variant = stored.get("version")
+	if not stored.has("day_one_pledge"):
+		# Existing version 4 records predate the Day One Pledge. Leave their
+		# progress untouched and default the additive field to false.
+		stored = stored.duplicate(true)
+		stored["day_one_pledge"] = false
+	if stored.get("version") in [1, 2]:
+		stored = stored.duplicate(true)
+		if stored.version == 1:
+			stored.opening = fresh().opening
+		if stored.get("opening") is Dictionary:
+			stored.session = fresh().session
+			if stored.opening.get("stage", "unstarted") != "unstarted":
+				stored.session.checkpoint = "church_hill"
+	stored.version = VERSION
+	if previous_version in [1, 2, 3]:
+		stored = stored.duplicate(true)
+		stored.tour = TOUR.fresh()
+		stored.version = VERSION
+	if not valid(stored):
+		return null
+	return stored.duplicate(true)
+
+
+## Removes a file. Returns true when the file was removed.
+func _remove_file(path: String) -> bool:
+	return DirAccess.remove_absolute(path) == OK
+
+
+## Checks that a written temporary save is complete and decodable.
+func _save_written_usable(path: String) -> bool:
+	var config := ConfigFile.new()
+	if config.load(path) != OK:
+		return false
+	if not config.has_section_key("pilot", "state"):
+		return false
+	var stored: Variant = config.get_value("pilot", "state")
+	return _decode_stored(stored) != null
+
+
+## Installs a fully written temporary save as the main save.
+## The old main save is kept aside until the new one is in place, so a
+## failed swap never removes the last readable record.
+func _install_save(temporary: String) -> bool:
+	if _rename(temporary, save_path) == OK:
+		return true
+	if not FileAccess.file_exists(save_path):
+		return false
+	# Some platforms refuse to replace an existing file.
+	var aside := save_path + ".old"
+	_remove_file(aside)
+	if _rename(save_path, aside) != OK:
+		return false
+	if _rename(temporary, save_path) == OK:
+		_remove_file(aside)
+		return true
+	# Put the old main save back when the swap failed.
+	_rename(aside, save_path)
+	return false
+
+
+## Copies the main save to the backup so the backup always holds the
+## last known good record.
+func _refresh_backup() -> void:
+	if not FileAccess.file_exists(save_path):
+		return
+	var temp := backup_path() + ".tmp"
+	if _copy(save_path, temp) != OK:
+		return
+	if _rename(temp, backup_path()) != OK:
+		_remove_file(temp)
 
 
 func valid(value: Variant) -> bool:
@@ -129,6 +265,10 @@ func persist(candidate: Dictionary) -> bool:
 		error = "The requested record is invalid."
 		save_failed.emit(error)
 		return false
+	if not _ensure_loadable():
+		error = "Could not read the local record. Try again."
+		save_failed.emit(error)
+		return false
 	var config := ConfigFile.new()
 	var loaded := config.load(save_path)
 	if loaded not in [OK, ERR_FILE_NOT_FOUND]:
@@ -140,12 +280,27 @@ func persist(candidate: Dictionary) -> bool:
 	config.set_value("pilot", "state", candidate)
 	if not candidate.outcome.is_empty():
 		config.set_value("franklin_loading_bay", "outcome", candidate.outcome)
-	var temporary := save_path + ".tmp"
-	if config.save(temporary) != OK or DirAccess.rename_absolute(temporary, save_path) != OK:
+	var temporary := temporary_path()
+	if config.save(temporary) != OK:
+		_remove_file(temporary)
+		error = "Could not save the local record. Try again."
+		save_failed.emit(error)
+		return false
+	if not _save_written_usable(temporary):
+		_remove_file(temporary)
+		error = "The local save was interrupted. No progress was recorded."
+		save_failed.emit(error)
+		return false
+	if not _install_save(temporary):
+		_remove_file(temporary)
+		# Put the last known good record back if the swap failed.
+		if _backup_save_usable():
+			_restore_backup()
 		error = "Could not save the local record. Try again."
 		save_failed.emit(error)
 		return false
 	data = candidate
+	_refresh_backup()
 	error = ""
 	saved.emit()
 	return true

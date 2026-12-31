@@ -194,6 +194,13 @@ func remove_file(path: String) -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
+## Removes the profile and every sidecar the save-integrity layer can create,
+## so a recorded backup never leaks into the next fixture run.
+func remove_campaign_files(path: String) -> void:
+	for suffix in ["", ".tmp", ".bak", ".bak.tmp", ".old"]:
+		remove_file(path + suffix)
+
+
 func events_of(recovery: RECOVERY, event_kind: String) -> Array:
 	return recovery.events.filter(func(entry: Dictionary) -> bool: return entry.event == event_kind)
 
@@ -623,7 +630,7 @@ func test_history_capacity() -> void:
 
 func test_mission_state_preservation() -> void:
 	var path := "user://pilot_recovery_campaign_fixture.cfg"
-	remove_file(path)
+	remove_campaign_files(path)
 	var campaign: Node = CAMPAIGN.new(path)
 	root.add_child(campaign)
 	var actions := ["opening_begin", "opening_meet", "opening_inspect", "opening_cables",
@@ -678,7 +685,7 @@ func test_mission_state_preservation() -> void:
 	reloaded.queue_free()
 	campaign.queue_free()
 	await process_frame
-	remove_file(path)
+	remove_campaign_files(path)
 
 
 func test_log_file() -> void:
