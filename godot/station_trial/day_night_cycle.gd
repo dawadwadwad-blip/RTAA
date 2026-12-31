@@ -24,6 +24,8 @@ const LAMP_OMNI_RANGE_M := 26.0
 const LAMP_OMNI_ATTENUATION := 1.15
 const LAMP_OMNI_ENERGY := 3.6
 const LAMP_GLOW_MAX_ENERGY := 4.2
+const LAMP_HYSTERESIS_M := 22.0
+const LAMP_FADE_SEC := 0.45
 
 const BASELINE_SUN_ROT := Vector3(-44.0, 24.0, 0.0)
 const BASELINE_SUN_COLOR := Color("faf5ef")
@@ -226,6 +228,9 @@ var _cell_lamps: Dictionary = {}
 var _tracked_mats: Dictionary = {}
 var _lamp_pool: Array[OmniLight3D] = []
 var _pool_owner_keys: Array[String] = []
+var _pool_lamp_keys: Array[String] = []
+var _pool_weights: Array[float] = []
+var _pool_targets: Array[float] = []
 var _last_pool_pos := Vector3.INF
 var _pool_timer := 0.0
 var _last_darkness := -1.0
@@ -369,6 +374,9 @@ func _create_lamp_pool() -> void:
 		add_child(light)
 		_lamp_pool.append(light)
 		_pool_owner_keys.append("")
+		_pool_lamp_keys.append("")
+		_pool_weights.append(0.0)
+		_pool_targets.append(0.0)
 
 
 func _process(delta: float) -> void:
@@ -381,7 +389,8 @@ func _process(delta: float) -> void:
 	_pool_timer -= delta
 	if _pool_timer <= 0.0:
 		_pool_timer = LAMP_POOL_UPDATE_SEC
-		_update_lamp_pool(false)
+		_update_lamp_pool(false, false)
+	_tick_lamp_fades(delta)
 
 
 func set_enabled(value: bool) -> void:
@@ -497,7 +506,7 @@ func _apply_darkness_effects(darkness: float, restore_baseline: bool) -> void:
 			else:
 				mat.emission_enabled = true
 				mat.emission_energy_multiplier = lerpf(rec.base_energy, maxf(rec.base_energy, LAMP_GLOW_MAX_ENERGY), darkness)
-	_update_lamp_pool(true)
+	_update_lamp_pool(true, restore_baseline)
 
 
 func _register_static_fixtures(root: Node) -> void:
@@ -611,6 +620,15 @@ func _on_cell_exiting(cell_key: String) -> void:
 	unregister_cell(cell_key)
 
 
+func _clear_pool_slot(i: int) -> void:
+	_pool_owner_keys[i] = ""
+	_pool_lamp_keys[i] = ""
+	_pool_weights[i] = 0.0
+	_pool_targets[i] = 0.0
+	_lamp_pool[i].visible = false
+	_lamp_pool[i].light_energy = 0.0
+
+
 func unregister_cell(cell_key: String) -> int:
 	if not _cell_lamps.has(cell_key):
 		return 0
@@ -618,9 +636,7 @@ func unregister_cell(cell_key: String) -> int:
 	_cell_lamps.erase(cell_key)
 	for i in range(_lamp_pool.size()):
 		if _pool_owner_keys[i] == cell_key:
-			_pool_owner_keys[i] = ""
-			_lamp_pool[i].visible = false
-			_lamp_pool[i].light_energy = 0.0
+			_clear_pool_slot(i)
 	_last_pool_pos = Vector3.INF
 	return removed
 
@@ -644,9 +660,7 @@ func cleanup_stale_cells() -> int:
 		_cell_lamps.erase(key)
 		for i in range(_lamp_pool.size()):
 			if _pool_owner_keys[i] == key:
-				_pool_owner_keys[i] = ""
-				_lamp_pool[i].visible = false
-				_lamp_pool[i].light_energy = 0.0
+				_clear_pool_slot(i)
 	var dead_mats: Array = []
 	for mat_id in _tracked_mats.keys():
 		var mat: Variant = _tracked_mats[mat_id].get("mat")
@@ -657,15 +671,38 @@ func cleanup_stale_cells() -> int:
 	return removed_entries
 
 
-func _update_lamp_pool(force: bool) -> void:
+func _tick_lamp_fades(delta: float) -> void:
+	if _lamp_pool.is_empty():
+		return
+	var darkness := darkness_factor(time_of_day) if enabled else 0.0
+	var step := 1.0 if LAMP_FADE_SEC <= 0.001 else (maxf(delta, 0.0) / LAMP_FADE_SEC)
+	for i in range(_lamp_pool.size()):
+		var w := move_toward(_pool_weights[i], _pool_targets[i], step)
+		_pool_weights[i] = w
+		var light := _lamp_pool[i]
+		if w <= 0.005 or darkness <= 0.05:
+			light.visible = false
+			light.light_energy = 0.0
+			if _pool_targets[i] <= 0.0:
+				_pool_owner_keys[i] = ""
+				_pool_lamp_keys[i] = ""
+		else:
+			light.light_energy = LAMP_OMNI_ENERGY * darkness * w
+			light.visible = true
+
+
+func _update_lamp_pool(force: bool, instant_fade := false) -> void:
 	if _lamp_pool.is_empty():
 		return
 	var darkness := darkness_factor(time_of_day) if enabled else 0.0
 	if darkness <= 0.05 or _cell_lamps.is_empty():
 		for i in range(_lamp_pool.size()):
-			_lamp_pool[i].visible = false
-			_lamp_pool[i].light_energy = 0.0
-			_pool_owner_keys[i] = ""
+			if instant_fade:
+				_clear_pool_slot(i)
+			else:
+				_pool_targets[i] = 0.0
+		if not instant_fade:
+			_tick_lamp_fades(0.0)
 		return
 	var focus := Vector3.ZERO
 	var vp := get_viewport()
@@ -677,10 +714,19 @@ func _update_lamp_pool(force: bool) -> void:
 		return
 	_last_pool_pos = focus
 	cleanup_stale_cells()
+
+	# Build map of currently bound, active-target lamps for hysteresis bonus.
+	var currently_held: Dictionary = {}
+	for i in range(_pool_lamp_keys.size()):
+		if not _pool_lamp_keys[i].is_empty() and _pool_targets[i] > 0.5:
+			currently_held[_pool_lamp_keys[i]] = i
+
 	var max_dist_sq := LAMP_POOL_RADIUS_M * LAMP_POOL_RADIUS_M
 	var candidates: Array[Dictionary] = []
 	for key in _cell_lamps.keys():
-		for rec: Dictionary in _cell_lamps[key]:
+		var arr: Array = _cell_lamps[key]
+		for idx in range(arr.size()):
+			var rec: Dictionary = arr[idx]
 			var p: Vector3 = rec.pos
 			if bool(rec.get("dynamic", true)):
 				var n := rec.get("node") as Node3D
@@ -688,21 +734,69 @@ func _update_lamp_pool(force: bool) -> void:
 					p = n.global_position
 			var dsq := focus.distance_squared_to(p)
 			if dsq <= max_dist_sq:
-				candidates.append({"pos": p, "dist_sq": dsq, "cell": key})
-	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.dist_sq < b.dist_sq)
-	var assign_count := mini(_lamp_pool.size(), candidates.size())
+				var lamp_key := "%s|%d" % [key, idx]
+				var dist := sqrt(dsq)
+				var prio := dist - (LAMP_HYSTERESIS_M if currently_held.has(lamp_key) else 0.0)
+				candidates.append({"key": lamp_key, "pos": p, "dist": dist, "prio": prio, "cell": key})
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.prio < b.prio)
+
+	var desired_limit := mini(_lamp_pool.size(), candidates.size())
+	var desired_by_key: Dictionary = {}
+	var desired_list: Array[Dictionary] = []
+	for k in range(desired_limit):
+		var c: Dictionary = candidates[k]
+		desired_by_key[c.key] = c
+		desired_list.append(c)
+
+	# Keep existing matching slots stable; fade out evicted slots before reusing them.
 	for i in range(_lamp_pool.size()):
-		var light := _lamp_pool[i]
-		if i < assign_count:
-			var c: Dictionary = candidates[i]
-			light.global_position = c.pos
-			light.light_energy = LAMP_OMNI_ENERGY * darkness
-			light.visible = true
+		var held_key := _pool_lamp_keys[i]
+		if held_key.is_empty():
+			continue
+		if desired_by_key.has(held_key):
+			var c: Dictionary = desired_by_key[held_key]
+			_lamp_pool[i].global_position = c.pos
 			_pool_owner_keys[i] = c.cell
+			_pool_targets[i] = 1.0
+			if instant_fade:
+				_pool_weights[i] = 1.0
 		else:
-			light.visible = false
-			light.light_energy = 0.0
-			_pool_owner_keys[i] = ""
+			if instant_fade:
+				_clear_pool_slot(i)
+			else:
+				_pool_targets[i] = 0.0
+
+	# Assign newly desired lamps only into free slots (no mid-bright teleporting).
+	var already_bound: Dictionary = {}
+	for i in range(_pool_lamp_keys.size()):
+		if not _pool_lamp_keys[i].is_empty():
+			already_bound[_pool_lamp_keys[i]] = true
+	for c in desired_list:
+		if already_bound.has(c.key):
+			continue
+		var free_slot := -1
+		for i in range(_lamp_pool.size()):
+			if _pool_lamp_keys[i].is_empty() or (_pool_targets[i] <= 0.0 and _pool_weights[i] <= 0.01):
+				free_slot = i
+				break
+		if free_slot == -1:
+			break
+		_pool_lamp_keys[free_slot] = c.key
+		_pool_owner_keys[free_slot] = c.cell
+		_lamp_pool[free_slot].global_position = c.pos
+		_pool_targets[free_slot] = 1.0
+		_pool_weights[free_slot] = 1.0 if instant_fade else 0.0
+		already_bound[c.key] = true
+
+	_tick_lamp_fades(LAMP_FADE_SEC if instant_fade else 0.0)
+
+
+func pool_lamp_keys() -> Array[String]:
+	var out: Array[String] = []
+	for k in _pool_lamp_keys:
+		if not k.is_empty():
+			out.append(k)
+	return out
 
 
 func tracked_cell_count() -> int:

@@ -215,11 +215,18 @@ func _test_streamed_light_cleanup() -> void:
 		cycle.register_cell("mock://cell_%d.scn" % c, cell)
 		cells.append(cell)
 
-	cycle._update_lamp_pool(true)
+	cycle._update_lamp_pool(true, true)
 	_check(cycle.tracked_cell_count() == 2, "Tracks 2 streamed cells")
 	_check(cycle.tracked_lamp_count() == 16, "Tracks 16 lamp fixtures (10 mesh + 6 multimesh)")
 	_check(cycle.active_pool_light_count() <= CYCLE.MAX_ACTIVE_LAMP_LIGHTS, "Active pool lights capped at budget")
 	_check(cycle.active_pool_light_count() == CYCLE.MAX_ACTIVE_LAMP_LIGHTS, "Pool activates up to budget at night")
+
+	# Verify hysteresis keeps bound slots stable under small motion and smooth fades transition cleanly.
+	var initial_keys: Array[String] = cycle.pool_lamp_keys()
+	_check(initial_keys.size() == CYCLE.MAX_ACTIVE_LAMP_LIGHTS, "12 unique slot keys bound")
+	cycle._update_lamp_pool(true, false)
+	var after_keys: Array[String] = cycle.pool_lamp_keys()
+	_check(after_keys == initial_keys, "Slot identities remain stable without boundary flicker")
 
 	# Free both cells and verify complete cleanup via tree_exiting signal.
 	for cell in cells:
