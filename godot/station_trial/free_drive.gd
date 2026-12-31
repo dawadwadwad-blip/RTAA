@@ -271,6 +271,8 @@ func _ready() -> void:
 		show_save_message(campaign.error)
 	await prewarm_compatibility_shaders()
 	session_locked = false
+	if OS.is_debug_build():
+		add_child(preload("res://dev_teleport.gd").new())
 	session_ready.emit()
 
 
@@ -331,6 +333,8 @@ func prewarm_compatibility_shaders() -> void:
 		[BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.CULL_DISABLED, false, false, true, 0.0, BaseMaterial3D.SHADING_MODE_PER_PIXEL],
 		[BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.CULL_DISABLED, true, false, true, 0.0, BaseMaterial3D.SHADING_MODE_PER_PIXEL],
 		[BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.CULL_DISABLED, true, true, true, 0.0, BaseMaterial3D.SHADING_MODE_PER_PIXEL],
+		[BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.CULL_DISABLED, true, false, true, 0.0, BaseMaterial3D.SHADING_MODE_PER_PIXEL],
+		[BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.CULL_BACK, true, false, false, 0.0, BaseMaterial3D.SHADING_MODE_PER_PIXEL],
 		[BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS, BaseMaterial3D.CULL_DISABLED, false, false, false, 0.1, BaseMaterial3D.SHADING_MODE_PER_PIXEL],
 		[BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR, BaseMaterial3D.CULL_DISABLED, false, false, true, 0.0, BaseMaterial3D.SHADING_MODE_PER_PIXEL],
 		[BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.CULL_BACK, false, false, false, 0.0, BaseMaterial3D.SHADING_MODE_UNSHADED],
@@ -358,13 +362,20 @@ func prewarm_compatibility_shaders() -> void:
 	materials_to_warm.append(lawn)
 	# Compile the same shared terrain shaders that streamed blocks use.
 	# Only the tiny warmup triangle is submitted, never a full terrain tile.
+	# The list also covers ShaderMaterials applied to streamed cells at
+	# runtime (cinematic foliage, station masonry/apron, clear-line fill);
+	# texture uniforms get the dummy texture so sampling compiles too.
 	for shader in [FRANKLIN_BANK, preload("res://tools/capitol_lawn.gdshader"),
 			preload("res://art_style/upper_walk.gdshader"),
-			preload("res://art_style/jefferson_yards.gdshader")]:
+			preload("res://art_style/jefferson_yards.gdshader"),
+			preload("res://art_style/clear_line_fill.gdshader"),
+			preload("res://art_style/street_foliage.gdshader"),
+			preload("res://tools/station_masonry.gdshader"),
+			preload("res://tools/station_apron.gdshader")]:
 		var terrain := ShaderMaterial.new()
 		terrain.shader = shader
 		for param in shader.get_shader_uniform_list():
-			if param.name in ["aerial", "paths", "grain"]:
+			if param.name in ["aerial", "paths", "grain"] or "Texture2D" in String(param.hint_string):
 				terrain.set_shader_parameter(param.name, dummy_tex)
 		materials_to_warm.append(terrain)
 	materials_to_warm.append(preload("res://assets/shockoe_materials/display_glass.tres"))
