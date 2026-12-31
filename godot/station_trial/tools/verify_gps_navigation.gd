@@ -153,6 +153,27 @@ func _run_fixture_tests() -> void:
 	_assert(bool(from_sink.get("ok", false)), "Regression: start near one-way sink snaps to nearby outgoing road")
 
 
+# Check the selected path against the cooked flags independently of router adjacency.
+func _check_car_directions(route: Dictionary, edges: Array, label: String) -> int:
+	var nodes: PackedInt32Array = route.get("nodes", PackedInt32Array())
+	var path: PackedInt32Array = route.get("edges", PackedInt32Array())
+	var one_way := 0
+	var valid := not path.is_empty() and nodes.size() == path.size() + 1
+	for i in path.size():
+		if not valid or path[i] < 0 or path[i] >= edges.size():
+			valid = false
+			break
+		var e: Array = edges[path[i]]
+		var flags := int(e[3]) & 3
+		var forward := nodes[i] == int(e[0]) and nodes[i+1] == int(e[1])
+		var reverse := nodes[i] == int(e[1]) and nodes[i+1] == int(e[0])
+		valid = (forward and (flags & 1) != 0) or (reverse and (flags & 2) != 0)
+		if flags == 1 or flags == 2:
+			one_way += 1
+	_assert(valid, "Car directions: " + label)
+	return one_way
+
+
 func _run_actual_map_tests() -> void:
 	var mem_before := OS.get_static_memory_usage()
 	var t_load0 := Time.get_ticks_usec()
@@ -179,6 +200,8 @@ func _run_actual_map_tests() -> void:
 		["shockoe_station", "jefferson_park", "Shockoe Bottom -> Jefferson Park"],
 		["shockoe_station", "libby_hill", "Shockoe Bottom -> Libby Hill"],
 	]
+	var cooked: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GPS_ROUTER.GRAPH_PATH))
+	var one_way := 0
 	for pair: Array in pairs:
 		var res := r.compute_route(dests[pair[0]], dests[pair[1]], {"mode": "car", "destination_name": pair[2]})
 		var ok := bool(res.get("ok", false))
@@ -186,6 +209,8 @@ func _run_actual_map_tests() -> void:
 		var turns: Array = res.get("turns", [])
 		print("  Route [%s]: ok=%s dist=%.1fm turns=%d" % [pair[2], str(ok), dist_m, turns.size()])
 		_assert(ok and dist_m > 50.0 and not turns.is_empty(), "Actual Map: " + pair[2])
+
+		one_way += _check_car_directions(res, cooked.edges, pair[2])
 
 	# Avoid freeways test between Shockoe and Downtown
 	var dt_no_fw := r.compute_route(dests["shockoe_station"], dests["downtown_broad"], {"mode": "car", "avoid_freeways": true})
@@ -206,6 +231,10 @@ func _run_actual_map_tests() -> void:
 	_assert(bool(detour_dt.get("ok", false)), "Actual Map: reroutes Shockoe -> Downtown around closed " + closed_street)
 	_assert(not (mid_edge in detour_dt.get("edges", PackedInt32Array())),
 		"Actual Map: rerouted path excludes closed edge")
+	one_way += _check_car_directions(detour_dt, cooked.edges, "closure detour")
+	one_way += _check_car_directions(dt_no_fw, cooked.edges, "avoid freeways")
+	print("  Directed one-way traversals checked: ", one_way)
+	_assert(one_way > 0, "Actual Map: routes exercised one-way streets")
 	r.reopen_all()
 
 	# Live scene integration test (off-thread WorkerThreadPool + HUD + PilotMap)

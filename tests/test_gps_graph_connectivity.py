@@ -625,8 +625,8 @@ class RealMapAuditInvariantTests(unittest.TestCase):
         self.assertTrue(graph["scene_manifest_matches_scene_file"])
         self.assertTrue(graph["scene_generation_matches_scene_file"])
         self.assertEqual(graph["source_mode"], "expanded_scene")
-        self.assertEqual(graph["scene_generation_from_file"], "free_drive_43432375149e9e72")
-        self.assertEqual(self.report["inputs"]["scene_generation_from_file"], "free_drive_43432375149e9e72")
+        self.assertEqual(graph["scene_generation_from_file"], "free_drive_f79f3ddfd1a21456")
+        self.assertEqual(self.report["inputs"]["scene_generation_from_file"], "free_drive_f79f3ddfd1a21456")
         self.assertEqual(self.report["inputs"]["raw_roads_sha256"],
                          "ee8b55bebcf4a4f388decbfe17317a5e60435f5c16f61cc2fa90d9bc6095b658")
         self.assertEqual(self.report["inputs"]["raw_roads_status"], "available")
@@ -730,6 +730,13 @@ class RealMapAuditInvariantTests(unittest.TestCase):
         self.assertEqual(stored["checks"], self.report["checks"])
         self.assertEqual(stored["components"], self.report["components"])
         self.assertEqual(stored["graph"]["generation_hash"], self.report["graph"]["generation_hash"])
+        pins = json.loads((ROOT / "integration.json").read_text(encoding="utf-8"))
+        self.assertEqual(self.report["graph"]["scene_generation_from_file"], pins["generation"])
+        self.assertEqual(self.report["graph"]["generation_hash"][:16], pins["graph_hash"])
+        for key, name in (("graph_sha256", "rva_gps_graph.json"),
+                          ("scene_file_sha256", "richmond_free_drive.tscn")):
+            self.assertEqual(stored["inputs"][key], self.report["inputs"][key])
+            self.assertEqual(stored["inputs"][key], pins["sha256"]["assets/rva_gis/pilot/" + name])
 
 
 if __name__ == "__main__":

@@ -8509,9 +8509,9 @@
   "graph": {
     "destination_count": 12,
     "edge_count": 19324,
-    "generation_hash": "8eea8412a9ce8523dd6c89b27208e725faa22f4d020b11c31df5f404d0d70067",
+    "generation_hash": "3362718a6ab7ffe8000f0cd1b991cdc43b9f36c755b45964c0f279f3678e72f7",
     "node_count": 17630,
-    "scene_generation_from_file": "free_drive_43432375149e9e72",
+    "scene_generation_from_file": "free_drive_f79f3ddfd1a21456",
     "scene_generation_matches_scene_file": true,
     "scene_manifest_matches_scene_file": true,
     "scene_manifest_sha256": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
@@ -8520,13 +8520,13 @@
     "street_count": 675
   },
   "inputs": {
-    "graph_sha256": "705d3fc2b9eb3687992fbe7ad3499afa9440c4e186a611cb3c7ddbab18ddab7e",
+    "graph_sha256": "5dc6e8ae6fa8b1d28bfe2aee883c08bf1579cdfdd6cbbd6c3429d11552b99394",
     "metro_drive_sha256": "e1a5cdb024b410fb8c051dd55133efb18ccfa3b1d7d6f2e3b277338d68fb2b65",
     "metro_drive_status": "skipped: expanded scene network is authoritative",
     "raw_roads_sha256": "ee8b55bebcf4a4f388decbfe17317a5e60435f5c16f61cc2fa90d9bc6095b658",
     "raw_roads_status": "available",
-    "scene_file_sha256": "5241ff8f3bd0a642e1de8090d61d1c63c513bd165ccfd685ace60e2df79c242f",
-    "scene_generation_from_file": "free_drive_43432375149e9e72",
+    "scene_file_sha256": "9b887e09bb38dcc368ba8f887c97059ca118a32fd98c559e7ab21470ba3e6810",
+    "scene_generation_from_file": "free_drive_f79f3ddfd1a21456",
     "scene_manifest_sha256_from_file": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d"
   },
   "router_semantics": {
