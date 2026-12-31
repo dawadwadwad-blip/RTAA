@@ -8,15 +8,14 @@ The playable project is Godot 4.7.2 in [godot/station_trial](godot/station_trial
 
 ## Integration inventory (2026-12-31)
 
-See [docs/Integration_Inventory_20261231.md](docs/Integration_Inventory_20261231.md) for the full branch-by-branch audit, remote sync status, dependencies, remaining blockers, superseded/experimental branches, and prioritized integration queue for Astra.
+See [docs/Integration_Inventory_20261231.md](docs/Integration_Inventory_20261231.md) for the updated branch-by-branch audit, already-published SHAs (`0a78116`, `8a3eb86`, `09f742d`, `4f324c7`), pending publication queue, and Astra integration priorities.
 
 ## Development status
 
 - Active playable scope: Church Hill, Shockoe Bottom, and Downtown Free Drive in Godot 4.7.2.
-- Latest integration candidate: `integration/day-one-alpha` (`ddaf3d6`), combining `rc/the-pilot-20261230` (`32902a3`), GPS routing hardening, player/vehicle recovery, graphics settings, input bindings, world interaction, unified pause session lifecycle, and `feat/environmental-ambience` (`d8c97eb`).
-- Active landmark/interior lines: `perf/interior-visibility` (`ed5b57b`, includes `integration/wickham-house-pilot` and `feat/wickham-house-interior`) and `feat/monumental-church` (`9529dc9`).
-- Build & tooling: `codex/build-integrity-preflight` (`dedc598`, synced), `codex/street-network-completion` (`8a3eb86`), and `perf/expanded-streaming-integration` (`0a78116`).
-- Remaining work: publish pending local branches from Windows PowerShell (outside sandbox), complete in-game visual/audio acceptance, reconcile `codex/street-network-completion` + `feat/monumental-church` + `perf/interior-visibility` into the integration candidate, and resolve `main` rename when approved.
+- Latest integration candidate: `integration/day-one-alpha` (`ddaf3d6`), which already integrates `rc/the-pilot-20261230` (`32902a3`), `feat/unified-pause-session-lifecycle` (`ecfc783`), `feat/gps-routing-hardening` (`ec42ec1`), `feat/graphics-settings` (`7ed52eb`), `feat/input-bindings` (`fb3f13f`), `feat/world-interaction` (`fbce276`), `feat/player-vehicle-recovery` (`7905a30`), `feat/audio-settings` (`65a04d3`), and `feat/environmental-ambience` (`d8c97eb`).
+- Staging & landmarks: `integration/deferred-landmark-staging` (`9690aee`), `integration/monumental-church-pilot` (`fad8860`), `perf/interior-visibility` (`ed5b57b`), and `integration/wickham-house-pilot` (`3f2d70e`).
+- Already published on `origin`: `perf/expanded-streaming-integration` (`0a78116`), `codex/street-network-completion` / `tools/freeway-crossing-diagnostics` (`8a3eb86`), `feat/save-integrity` (`09f742d`), `fix/development-tool-references` (`4f324c7`), and `codex/build-integrity-preflight` (`dedc598`).
 
 ## Historical GIS setup
 
