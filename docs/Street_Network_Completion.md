@@ -26,7 +26,7 @@ verification record and separate map-elevation findings.
 | Styled facades | 119 (16 photo reviewed, 100 partial reference, 1 authored) |
 | Scene generation | `free_drive_43432375149e9e72` (manifest `825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d`): 3,233 files, 3,321 layers (2,106 street cells, 970 terrain tiles, 24 modeled terrain, 119 facade layers and the preserved authored layers) |
 | Scene extent `gis_extent_xz` | Rect2(-5921.806, -5336.609, 8286, 7246) |
-| Runtime geometry validation | Incomplete on final generation: geometry-only run exited 1 during terrain coverage; partial street results 701,790 stations, 0 missing road, 19 reference-over-support, 0 road-without-terrain, 372 buried, 45 floating, 19 steps; 2,547 junctions, 0 missing; terrain and seam phases not measured. See `docs/RC_The_Pilot_20261230.md` |
+| Runtime geometry validation | Complete, not passing on final generation (`passed: false`, exit 1, 0 errors): 8 bounded slices merged; 701,790 rays on 19,324 edges, 0 missing road collision, 19 reference-over-support, 0 road-without-terrain, 372 buried, 214 floating, 19 steps, max grade 0.851, 2,938 bridge-deck probes; 2,547 junctions, 0 missing; 81,209 terrain samples, 0 missing (y -1.1 to 76.84 m); 282 seam samples, 0 missing, 0 over limit (max delta 0.497 m, max deviation 0.059 m). Acceptance 6 of 8 flags true; `road_terrain_mismatch_zero` and `road_elevation_steps_zero` false. See `docs/RC_The_Pilot_20261230.md` |
 | Earlier geometry run (`free_drive_e6f14b29fe6c17cc`, historical) | 701,790 rays: 0 missing road, 0 buried, 6 floating, 116 steps, 2,905 bridge probes; 2,547 junctions, 0 missing; 81,209 terrain samples, 0 missing; 282 seam samples, 1 over limit. Superseded by the corrected generation |
 | Runtime vehicle, high-speed and on-foot runs (earlier generation, historical) | All 3 routes completed both directions, high-speed run and on-foot walk completed, 0 falls. Superseded: not rerun on the final generation |
 
@@ -237,14 +237,14 @@ RVA_COMPLETION_REPORT=outputs/street-completion/circle/runtime-validation.json \
 `RVA_COMPLETION_ONLY=geometry`, `walk` or `drive` runs only that part.
 `Play-StreetCompletion.cmd --validate` runs the same full command.
 
-Final-generation geometry-only run (`RVA_COMPLETION_ONLY=geometry`, generation
-`free_drive_43432375149e9e72`): the process exited with code 1 during
-terrain-coverage after about 34.5 minutes and wrote no JSON report. The log has no
-script error or crash message; the long background run likely reached its command
-time limit. Partial results from `outputs/street-completion/circle/geometry-validation.log`:
+Final-generation geometry validation ran to completion in bounded phases (8 slices
+merged with `tools/merge_street_completion_phases.py --expect 8`, exit 0, `passed: false`,
+`exit_code: 1`, `errors: []`). Final merged results from `outputs/street-completion/circle/runtime-validation.json`:
 701,790 street stations, 0 missing road, 19 reference-over-support, 0
-road-without-terrain, 372 buried, 45 floating, 19 steps; 2,547 junctions, 0
-missing. Terrain and seam phases did not finish.
+road-without-terrain, 372 buried, 214 floating, 19 steps; 2,547 junctions, 0 missing;
+81,209 terrain samples, 0 missing; 282 seam samples, 0 over limit.
+Resolution report (`outputs/street-completion/circle/resolution-report.json` and `.md`):
+before 347 defects, after 35, resolved 312.
 
 The RC legacy verifiers were also run on this generation. Façades, Church Hill
 population, vehicle interaction, movement/audio, Belle Isle and North 21st
@@ -298,9 +298,8 @@ statistics from the headless validator are not gameplay timings.
   scripts in `tools/`, `tests/` and `godot/station_trial/tools/`.
 - Local, gitignored build outputs from the circle pass: sharded `streets.json`
   (69 parts) under `outputs/neighborhoods_circle/`, and static audit inputs and
-  results under `outputs/street-completion/circle/` (including `audit.json` and
-  the partial `geometry-validation.log`). The runtime validation, round-trip
-  report and resolution report were not produced on the final generation.
+  results under `outputs/street-completion/circle/` (including `audit.json`,
+  `runtime-validation.json`, `resolution-report.json` and `resolution-report.md`).
 - Optional diagnostic helpers (not used by the launcher or RC verifier):
   `godot/station_trial/tools/capture_street_completion.gd` (optional screenshot or
   video capture; no videos were made), `measure_street_completion.gd`,
