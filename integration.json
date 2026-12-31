@@ -1,0 +1,40 @@
+{
+  "branch": "integration/day-one-alpha",
+  "baseline": "f5a7d0f",
+  "merged": {
+    "RC followup": "32902a3",
+    "GPS": "ec42ec1",
+    "traffic": "0c7a48e",
+    "streaming": "5cf8e3c",
+    "recovery": "7905a30",
+    "graphics": "7ed52eb",
+    "world interactions": "fbce276",
+    "input": "fb3f13f",
+    "pause": "c247265"
+  },
+  "selected": {
+    "street cook": "RTAA-StreetCompletion at 4eddc3e, not a branch merge",
+    "Wilson": "RTAA-EastMain motion, on_foot, movement_audio and verifier snapshot",
+    "facades": "rebaked on Arc GL then photo reconstruction, 419 buildings, 132 chunks, 8 cells, 43 extension files"
+  },
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "renderer": "gl_compatibility",
+  "project": "godot/station_trial",
+  "entry": "res://pilot_start.tscn",
+  "launcher": "Play-The-Pilot-Alpha.cmd",
+  "windows": "../Pilot-Alpha-Windows/The-Pilot-Alpha.exe",
+  "generation": "free_drive_f79f3ddfd1a21456",
+  "source_scene_sha256": "e7351e568549e5b2c6d1df1298ac988fb27a9f9578adc8eec8c18cd7aaebe079",
+  "source_manifest_sha256": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
+  "graph_hash": "8c04dfae93fe1e76",
+  "generation_files": 3233,
+  "edges": 19324,
+  "sha256": {
+    "assets/rva_gis/pilot/richmond_free_drive.tscn": "9b887e09bb38dcc368ba8f887c97059ca118a32fd98c559e7ab21470ba3e6810",
+    "assets/rva_gis/pilot/rva_gps_graph.json": "93a04ac369859cff5bc21941b42a9d162944ab56b7e1f18fcaa40cee766e3c32",
+    "data/richmond_expanded_traffic.json": "5c5b015c84a07aad85b8e40216ac45dd92f9bb9596af1042773647753ccd4f17",
+    "assets/ch_photo/manifest.json": "92b805afbe8cf9f24fea10c15c8d06980cb6ff30c50d5d7c76b0bdd301dcfa2c",
+    "assets/rva_gis/hill_cache/manifest.json": "83eaf381f3008e54a6d6baf82d1f64524cd72001b3cbf23a77683bd145402422",
+    "assets/rva_gis/terrain_cache/manifest.json": "445678585bb07df5030188e204875d07402f7a49681ee20682fd5a139ccdd1cb"
+  }
+}
