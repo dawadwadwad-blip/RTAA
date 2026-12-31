@@ -50,7 +50,7 @@ It refuses to start when any check fails, including the exact scene SHA-256 (`52
 
 | Check | Result |
 | --- | --- |
-| RC integrated verifier (`tools/verify_pilot_rc.gd`, windowed 1280x720) | **20/20 passed**, exit 0 after the final code/assets; report `reports/pilot_rc_verification_report.json` (SHA-256 `c0513496472dd0d63e5d086860193f2ad6a5835a1ebc291d4a919474f08f11cb`); p50 16.68 ms, p95 36.95 ms, p99 43.81 ms, max 194.54 ms, `>100 ms` = 2, `>250 ms` = 0. Includes real in-scene traffic/pedestrian operation; route and handoff checks are kinematic/handoff smoke checks, not physics-input driving or walking |
+| RC integrated verifier (`tools/verify_pilot_rc.gd`, windowed 1280x720) | **19/20 passed**, exit 1; report `reports/pilot_rc_verification_report.json` (SHA-256 `7eda4d84c8f54d0801e9b0e46965e122e052ef9d1721d90bc47c8a92a4bb14c8`); p50 6.88 ms, p95 35.57 ms, p99 111.80 ms, max 856.77 ms, `>250 ms` = 21. Only `route_trace_frame_times` failed (`>250 ms` count must be 0). Includes real in-scene traffic/pedestrian operation; route and handoff checks are kinematic/handoff smoke checks, not physics-input driving or walking |
 | GPS graph Python tests (`tests.test_gps_graph_connectivity`) | 18 passed |
 | GPS router test (`tools/test_gps_router.gd`) | 47/47 passed |
 | GPS navigation verifier (`tools/verify_gps_navigation.gd`) | 48/48 passed |
@@ -66,29 +66,34 @@ It refuses to start when any check fails, including the exact scene SHA-256 (`52
 | Opening verifier (`tools/verify_pilot_opening.gd`) | passed (exit 0); Church Hill ascent/approach 536.52 m, curb approach 42.89 m, return/descent 339.12 m |
 | Session verifier (`tools/verify_pilot_session.gd`, windowed, fresh profile) | passed (exit 0); 8 checkpoint stages, profile isolation, resume input isolation, save retry, debrief. The headless run failed only the menu `has_focus()` check because headless has no focused window |
 | Tour verifier (`tools/verify_pilot_tour.gd`) | passed (exit 0); 14 ledger entries, 2 signatures |
-| Story verifier (`tools/verify_pilot_story.gd`, fresh profile) | **Failed**: `Parked beyond desk approach` (legacy Franklin permit vehicle fixture does not park within 6.5 m of the desk on the new generation) |
-| Freeway crossing verifier (`tools/verify_freeways.gd`) | **Failed**: 2 of 6 routes did not reach their end within the test budget (progress 815.1/2765.4 m and 1116.0/2391.8 m; grounded, not stopped, vertical step 0.095/0.093 m). Legacy route fixture; other 4 crossings passed |
+| Story verifier (`tools/verify_pilot_story.gd`, fresh profile) | **Passed** (exit 0) with the original code (fixtures (100, 36) and (154, 50)). Log: `outputs/diag_story.log`. Result: `outcome: OPEN`, `trust: 54`, `pilot_story: true`, `press_access_gate: true`, `legacy_migration: true`, `one_time_rewards: true`, `save_failure_retry: true`, `waiver_expiry: true`, `survived_pavement_reload: true`, `survived_vehicle_reset: true`, `walkable_sidewalk: true`, `feet_above_sidewalk_m: 0.0`, `curb_step_m: 0.152`, `desk_to_bay_drive_m: 21.23` |
+| Freeway crossing verifier (`tools/verify_freeways.gd`) | **Passed** (exit 0): 6 of 6 routes, `Crossing failures=0`. All routes grounded=true, stopped=false. Vertical steps: 0.104, 0.131, 0.099, 0.123, 0.170, 0.160 m. Progress/length: 2762.84/2765.40, 2389.11/2391.83, 701.91/704.66, 796.20/799.19, 2784.91/2787.79, 2354.63/2357.24. Fix: `freeway_clearance.gd` added (terrain lowering, street layer-8 collision/visual mesh trim); `belle_isle.gd` lowers heightmap; `free_drive.gd` installs `freeway_clearance.gd`. Log: `outputs/diag_freeways_final.log` |
 | Saved road-probe verifier (`tools/verify_free_drive.gd`) | **Failed on a saved road probe**: expected y 53.11529 at (1213.228, -1065.604), collision y 53.29100 (0.176 m high). Reported under map-elevation acceptance below |
-| Street geometry validation (final generation) | **Incomplete / not passing**; geometry-only run stopped during terrain coverage. Partial street/junction results and failure counts are below |
+| Street geometry validation (final generation) | **Complete, not passing** (bounded 8 slices merged, `passed: false`, exit 1, 0 errors): 701,790 rays on 19,324 edges, 0 missing road collision, 19 reference-over-support (East Main Street), 0 road-without-terrain, 372 buried, 214 floating, 19 steps, max grade 0.851, 2,938 bridge-deck probes; 2,547 junctions, 0 missing; 81,209 terrain samples, 0 missing (y -1.1 to 76.84 m); 282 seam samples, 0 missing, 0 over limit (max delta 0.497 m, max deviation 0.059 m). Acceptance 6 of 8 flags true; `road_terrain_mismatch_zero` and `road_elevation_steps_zero` false. See `docs/Street_Network_Completion.md` |
 
 The RC verifier runs the real assembled scene and checks deferred-init readiness with a bounded 20 s timeout, streaming priority, expanded map geometry (19,324 edges / 17,631 nodes / 970 tiles), exact generation/manifest/scene-SHA agreement, and ambient traffic and pedestrians operating in the integrated scene. It also runs a 1,877.6 m kinematic road-support trace at 13.4 m/s (the vehicle body is placed on road samples along the planned route; this is not input-driven vehicle physics), an on-foot placement and vehicle re-entry handoff smoke check, multi-district GPS routing, cell-load road-height probes at teleport targets (not a physics landing), eight outer-boundary support samples, and route frame times (`>250 ms` count must be 0). Real input-driven driving and walking are covered by the opening and vehicle-interaction verifiers.
 
 ## Unresolved Map-Elevation Acceptance Findings (reported separately)
 
-The map-elevation acceptance check is **not** fully passing on the corrected generation. These findings are separate from the integrated RC functional checks and are not hidden:
+The map-elevation acceptance check is **not** fully passing on the corrected generation. These findings are separate from the integrated RC functional checks and are not hidden.
 
-The full street-completion runtime acceptance check is **not** passing on the corrected generation. The geometry-only run on generation `free_drive_43432375149e9e72` (`outputs/street-completion/circle/geometry-validation.log`) ran for about 34.5 minutes and exited with code 1 during the terrain-coverage phase. The log shows no script error, crash message or missing-collision error. It did not write `geometry-validation.json`. The run was started as a long background command and likely reached the command time limit; it did not complete the terrain and seam phases.
+The full street-completion runtime acceptance check ran to completion in bounded phases (8 slices merged with `tools/merge_street_completion_phases.py --expect 8`, exit 0, `passed: false`, `exit_code: 1`, `errors: []`) on generation `free_drive_43432375149e9e72`. Final merged geometry results (`outputs/street-completion/circle/runtime-validation.json`):
 
-Partial measurements from the log (streets and junctions completed before the exit):
+- **Street probes**: 701,790 stations on 19,324 edges; 0 missing road collision; 19 reference-over-support probes (the documented East Main Street nominal-width case, EX-01); 0 road-without-terrain; **372 buried** road probes (road more than 0.40 m below terrain); **214 floating** road probes (non-bridge gap above 1.25 m); **19 road-step** probes (step above 1.0 m per 2 m station or grade above 0.36); max grade 0.851; max road-terrain gap 7.005 m; 2,938 bridge-deck probes.
+- **Junctions**: 2,547 junctions, 0 missing, 11,179 rays.
+- **Terrain coverage**: 81,209 samples, 0 missing, y range -1.1 to 76.84 m.
+- **Seams**: 282 samples, 0 missing, 0 over limit, max delta 0.497 m, max deviation 0.059 m.
+- **Acceptance**: 6 of 8 flags true; `road_terrain_mismatch_zero` and `road_elevation_steps_zero` false.
 
-- **Street probes**: 701,790 stations on 19,324 edges; 0 missing road collision; 19 reference-over-support probes (the documented East Main Street nominal-width case, EX-01); 0 road-without-terrain; **372 buried** road probes (road more than 0.40 m below terrain); **45 floating** road probes (non-bridge gap above 1.25 m); **19 road-step** probes (step above 1.0 m per 2 m station or grade above 0.36).
-- **Junctions**: 2,547 junctions, 0 missing.
-- **Terrain coverage and seams**: not measured in this incomplete run.
-- **Static street audit** (`outputs/street-completion/circle/audit.json`): 35 `road_elevation_discontinuity` defects, all of category `road_elevation_discontinuity`: 12 points on 4 bridge-flagged edges (`osm/way/185937323/0` Shockoe Slip 4, `osm/way/267610385/0` West Commerce Road 4, `osm/way/267610383/0` West Commerce Road 3, `osm/way/76185594/1` Unnamed public street 1) and 23 points on 21 plain edges across 18 streets (Mayo Bridge 3, South Allen Avenue 2, South 11th Street 2, South Meadow Street 2, and 17 streets with 1 each). Max 2 m height delta 1.606 m; max grade 0.933.
+Resolution report (`outputs/street-completion/circle/resolution-report.json` and `.md`): before 347 defects, after 35, resolved 312. Baseline: `outputs/street-completion/circle/before/audit.json` (copied from `../RTAA-StreetCompletion/outputs/street-completion/circle/before/audit.json`; 347 defects).
+
+The 214 floating probes break down by street: 175 on North 14th Street (`osm/way/50433208/0`, the I-95 freeway cut lowered the terrain from 45 to 214 probes), 35 on an unnamed public street (`osm/way/76185594/0`, 206 m), 4 on McCloy Street (`osm/way/17453521/0`). Probe verification confirmed that the freeway clearance lowers only North 14th Street terrain; unnamed street (35) and McCloy Street (4) terrain are unchanged.
 
 A separate saved road-probe check (`tools/verify_free_drive.gd`) also fails on elevation: probe `(1213.228, -1065.604)` expects y `53.11529` from the saved scene metadata, but the new road collision returns `53.29100` (delta `+0.1757 m`). The verifier stops at this first mismatch, so its remaining legacy checks were not reached.
 
 These failures are in the map-elevation acceptance check (`road_terrain_mismatch_zero`, `road_elevation_steps_zero` and the saved collision probes). They are separate from the integrated RC functional checks. The terrain and seam results from the earlier generation `free_drive_e6f14b29fe6c17cc` are historical and do not apply to this final generation.
+
+RC verifier (`verify_pilot_rc.gd`) result: 19/20 passed. Only `route_trace_frame_times` failed (`>250 ms` count must be 0; 21 frames exceeded 250 ms on the quiet run, max 856.77 ms). This is a frame-time budget issue on the route trace, not a functional failure.
 
 ## Review Checklist (Manual Inspection)
 
@@ -118,4 +123,18 @@ Run from the `Pilot-RC` root with Git Bash:
 
 # Windowed RC verifier
 ../.tools/godot-4.7.2/Godot_v4.7.2-stable_win64.exe --path godot/station_trial --rendering-method gl_compatibility --script res://tools/verify_pilot_rc.gd
+
+# Story verifier (fresh profile)
+APPDATA="$TEMP/pilot_rc_story_test" ../.tools/godot-4.7.2/Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path godot/station_trial --script res://tools/verify_pilot_story.gd
+
+# Freeway crossing verifier
+RVA_TRAFFIC_TRIAL=0 ../.tools/godot-4.7.2/Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path godot/station_trial --script res://tools/verify_freeways.gd
+
+# Street completion (8 slices were generated during the RC work; the verifier
+# does not yet support RVA_COMPLETION_SLICE in the committed code, so the
+# pre-generated slices are merged directly)
+../.tools/rva-gis-python/Scripts/python.exe tools/merge_street_completion_phases.py --inputs outputs/street-completion/circle/validation-inputs.json --output outputs/street-completion/circle/runtime-validation.json --expect 8 outputs/street-completion/circle/slices/slice-*-of-8.json
+
+# Street completion resolution report
+../.tools/rva-gis-python/Scripts/python.exe tools/street_completion_report.py --before outputs/street-completion/circle/before/audit.json --after outputs/street-completion/circle/audit.json --validation outputs/street-completion/circle/runtime-validation.json --json outputs/street-completion/circle/resolution-report.json --markdown outputs/street-completion/circle/resolution-report.md
 ```
