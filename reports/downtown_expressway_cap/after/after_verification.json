@@ -1,0 +1,102 @@
+{
+  "cap_stats": {
+    "caps": [
+      {
+        "length_m": 83.0,
+        "light_strips": 40,
+        "min_clearance_m": 5.15,
+        "name": "KanawhaPlazaCap",
+        "omni_lights": 6,
+        "ribs": 8
+      },
+      {
+        "length_m": 137.1,
+        "light_strips": 56,
+        "min_clearance_m": 5.15,
+        "name": "NinthToTenthCap",
+        "omni_lights": 8,
+        "ribs": 22
+      }
+    ],
+    "caps_built": 2,
+    "min_clearance_m": 5.15,
+    "total_length_m": 220.1,
+    "total_omni_lights": 14
+  },
+  "child_count_after_rebuild": 2,
+  "eastbound_drive": {
+    "cap_overhead_hits": 24,
+    "center_wall_blocks": 0,
+    "direction": "Eastbound (VA-195 EB)",
+    "max_y_step_m": 0.55,
+    "min_overhead_clear_m": 5.9,
+    "on_floor_ratio": 1.0,
+    "pass": true,
+    "road_hits": 47,
+    "samples": 47,
+    "worst_clearance_pt": [
+      -1461.1,
+      22.3,
+      -500.5
+    ]
+  },
+  "idempotent": true,
+  "overall_pass": true,
+  "overpass_6dd87d1_preserved": {
+    "missing": [],
+    "pass": true,
+    "present": [
+      "osm_way_374729954_1",
+      "osm_way_38231001_1",
+      "osm_way_6038562_4",
+      "osm_way_266493115_2"
+    ]
+  },
+  "pilot_stats": {
+    "abutment_walls": 38,
+    "abutments_blocked_by_metro": 8,
+    "build_calls": 1,
+    "deck_segments": 29,
+    "edges_built": 4,
+    "min_freeway_clearance_m": 5.343,
+    "parapet_segments": 42
+  },
+  "surface_9th_10th": {
+    "coverage_ratio": 1.0,
+    "pass": true,
+    "solid_hits": 15,
+    "surface": "9th-10th St Cap Surface (above EB 185937427)",
+    "total_probes": 15,
+    "y_range": [
+      25.89,
+      28.37
+    ]
+  },
+  "surface_kanawha": {
+    "coverage_ratio": 1.0,
+    "pass": true,
+    "solid_hits": 9,
+    "surface": "Kanawha Plaza Surface (above EB 37961317)",
+    "total_probes": 9,
+    "y_range": [
+      27.84,
+      28.14
+    ]
+  },
+  "westbound_drive": {
+    "cap_overhead_hits": 24,
+    "center_wall_blocks": 0,
+    "direction": "Westbound (VA-195 WB)",
+    "max_y_step_m": 0.54,
+    "min_overhead_clear_m": 5.91,
+    "on_floor_ratio": 1.0,
+    "pass": true,
+    "road_hits": 48,
+    "samples": 48,
+    "worst_clearance_pt": [
+      -1437.0,
+      21.5,
+      -499.4
+    ]
+  }
+}

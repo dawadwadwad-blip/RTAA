@@ -248,6 +248,8 @@ func assemble() -> void:
 			"I95ShockoeViaduct": "i95_shockoe_viaduct",
 			"BroadStUS250Bridge": "broad_st_us250_bridge",
 			"TargetAreaRoads": "target_area_roads",
+			"OverpassStructurePilot": "overpass_structure_pilot",
+			"DowntownExpresswayCap": "downtown_expressway_cap",
 		}
 		for label: String in corridors:
 			if world.has_node(label):

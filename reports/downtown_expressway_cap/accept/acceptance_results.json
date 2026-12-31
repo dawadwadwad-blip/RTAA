@@ -1,0 +1,130 @@
+{
+  "cap_stats": {
+    "caps": [
+      {
+        "length_m": 83.0,
+        "light_strips": 40,
+        "min_clearance_m": 5.15,
+        "name": "KanawhaPlazaCap",
+        "omni_lights": 6,
+        "ribs": 8
+      },
+      {
+        "length_m": 137.1,
+        "light_strips": 56,
+        "min_clearance_m": 5.15,
+        "name": "NinthToTenthCap",
+        "omni_lights": 8,
+        "ribs": 22
+      }
+    ],
+    "caps_built": 2,
+    "min_clearance_m": 5.15,
+    "total_length_m": 220.1,
+    "total_omni_lights": 14
+  },
+  "eb_physics_drive": {
+    "airborne_ticks": 5,
+    "avg_frame_ms": 20.6,
+    "avg_speed_mph": 59.3,
+    "bump_events_over_0_22m": [],
+    "cap_overhead_hits": 463,
+    "direction": "Eastbound (VA-195 EB)",
+    "max_abs_vy_mps": 2.33,
+    "max_airborne_run": 5,
+    "max_dy_per_tick_m": 0.122,
+    "max_dy_pos": [
+      -1390.4,
+      20.94,
+      -444.4
+    ],
+    "max_frame_ms": 492.3,
+    "max_lateral_err_m": 4.88,
+    "min_overhead_clear_m": 5.87,
+    "on_floor_ratio": 0.993,
+    "pass": true,
+    "peak_speed_mph": 60.0,
+    "reached_end": true,
+    "saved_video_frames": 182,
+    "ticks": 731,
+    "wall_slide_hits": 0
+  },
+  "lighting_day": {
+    "avg_center_luma": 0.526,
+    "day_night_pool_lights": 0,
+    "draw_calls": 654,
+    "objects_in_frame": 1031,
+    "phase": "day",
+    "preset": "afternoon",
+    "shots": [
+      {
+        "mean_luma": 0.606,
+        "shot": "west_portal_eb_day"
+      },
+      {
+        "mean_luma": 0.349,
+        "shot": "inside_kanawha_eb_day"
+      },
+      {
+        "mean_luma": 0.622,
+        "shot": "east_portal_wb_day"
+      }
+    ]
+  },
+  "lighting_night": {
+    "avg_center_luma": 0.152,
+    "day_night_pool_lights": 1,
+    "draw_calls": 721,
+    "objects_in_frame": 1098,
+    "phase": "night",
+    "preset": "night",
+    "shots": [
+      {
+        "mean_luma": 0.165,
+        "shot": "west_portal_eb_night"
+      },
+      {
+        "mean_luma": 0.115,
+        "shot": "inside_kanawha_eb_night"
+      },
+      {
+        "mean_luma": 0.175,
+        "shot": "east_portal_wb_night"
+      }
+    ]
+  },
+  "overall_pass": true,
+  "overpass_6dd87d1_preserved": true,
+  "wall_collision_test": {
+    "contained_in_bore": true,
+    "max_lateral_displacement_m": 2.59,
+    "pass": true,
+    "wall_hits": 1
+  },
+  "wb_physics_drive": {
+    "airborne_ticks": 0,
+    "avg_frame_ms": 19.1,
+    "avg_speed_mph": 59.1,
+    "bump_events_over_0_22m": [],
+    "cap_overhead_hits": 454,
+    "direction": "Westbound (VA-195 WB)",
+    "max_abs_vy_mps": 0.0,
+    "max_airborne_run": 0,
+    "max_dy_per_tick_m": 0.114,
+    "max_dy_pos": [
+      -1389.6,
+      20.74,
+      -461.9
+    ],
+    "max_frame_ms": 105.9,
+    "max_lateral_err_m": 4.88,
+    "min_overhead_clear_m": 5.87,
+    "on_floor_ratio": 1.0,
+    "pass": true,
+    "peak_speed_mph": 60.0,
+    "reached_end": true,
+    "saved_video_frames": 186,
+    "ticks": 745,
+    "wall_slide_hits": 0
+  }
+}
