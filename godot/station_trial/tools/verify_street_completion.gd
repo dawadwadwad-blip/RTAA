@@ -281,9 +281,15 @@ func check_streets() -> Dictionary:
 						"xz": [snappedf(q.x, 0.01), snappedf(q.y, 0.01)], "road_y": snappedf(road_y, 0.001)})
 				continue
 			var gap := road_y - float(terrain.position.y)
-			if bool(edge.get("bridge", false)) and gap > 1.25:
-				# Documented exception: a cooked bridge sits on its deck above the river
-				# bed or rail cut. The truck drives the deck, not the terrain below.
+			# Verified real-world freeway overpasses whose OSM ways omit bridge=yes
+			# (e.g. Downtown Expressway VA-195 is tagged tunnel=yes, layer=-1 below).
+			# Exception applies ONLY when the expected deck/abutment structure is
+			# actually present and covers this probe; missing structures stay flagged.
+			const OVERPASS_PILOT := preload("res://tools/overpass_structure_pilot.gd")
+			var verified_overpass := OVERPASS_PILOT.has_structure_for_probe(world, edge.id, q)
+			if (bool(edge.get("bridge", false)) or verified_overpass) and gap > 1.25:
+				# Documented exception: a cooked bridge or verified real-world overpass
+				# sits on its deck above the river bed, rail cut, or depressed expressway.
 				stats.bridge_deck_probes += 1
 				if stats.bridge_deck_examples.size() < 20:
 					stats.bridge_deck_examples.append({"street": edge.name, "edge": edge.id,

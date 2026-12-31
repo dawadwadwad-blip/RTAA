@@ -1,0 +1,2653 @@
+{
+  "grid_summary": {
+    "metro_count": 292,
+    "road_over_metro_bbox": [
+      1e99999,
+      1e99999,
+      -1e99999,
+      -1e99999
+    ],
+    "road_over_metro_count": 0
+  },
+  "metro_samples": [
+    {
+      "gap": null,
+      "my": 26.63,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1780.0,
+      "z": -780.0
+    },
+    {
+      "gap": null,
+      "my": 26.72,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1780.0,
+      "z": -772.0
+    },
+    {
+      "gap": null,
+      "my": 26.69,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1780.0,
+      "z": -756.0
+    },
+    {
+      "gap": null,
+      "my": 26.63,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1780.0,
+      "z": -748.0
+    },
+    {
+      "gap": null,
+      "my": 25.01,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1780.0,
+      "z": -732.0
+    },
+    {
+      "gap": null,
+      "my": 18.54,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1780.0,
+      "z": -484.0
+    },
+    {
+      "gap": null,
+      "my": 18.37,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1780.0,
+      "z": -476.0
+    },
+    {
+      "gap": null,
+      "my": 26.58,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1772.0,
+      "z": -764.0
+    },
+    {
+      "gap": null,
+      "my": 26.54,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1772.0,
+      "z": -748.0
+    },
+    {
+      "gap": null,
+      "my": 24.98,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1772.0,
+      "z": -724.0
+    },
+    {
+      "gap": null,
+      "my": 18.81,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1772.0,
+      "z": -492.0
+    },
+    {
+      "gap": null,
+      "my": 18.65,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1772.0,
+      "z": -484.0
+    },
+    {
+      "gap": null,
+      "my": 25.95,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1764.0,
+      "z": -772.0
+    },
+    {
+      "gap": null,
+      "my": 26.48,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1764.0,
+      "z": -764.0
+    },
+    {
+      "gap": null,
+      "my": 26.38,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1764.0,
+      "z": -756.0
+    },
+    {
+      "gap": null,
+      "my": 26.33,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1764.0,
+      "z": -740.0
+    },
+    {
+      "gap": null,
+      "my": 24.95,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1764.0,
+      "z": -716.0
+    },
+    {
+      "gap": null,
+      "my": 19.11,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1764.0,
+      "z": -500.0
+    },
+    {
+      "gap": null,
+      "my": 26.25,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1756.0,
+      "z": -756.0
+    },
+    {
+      "gap": null,
+      "my": 26.14,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1756.0,
+      "z": -748.0
+    },
+    {
+      "gap": null,
+      "my": 26.19,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1756.0,
+      "z": -740.0
+    },
+    {
+      "gap": null,
+      "my": 26.08,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1756.0,
+      "z": -732.0
+    },
+    {
+      "gap": null,
+      "my": 24.92,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1756.0,
+      "z": -708.0
+    },
+    {
+      "gap": null,
+      "my": 19.41,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1756.0,
+      "z": -508.0
+    },
+    {
+      "gap": null,
+      "my": 25.27,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1748.0,
+      "z": -764.0
+    },
+    {
+      "gap": null,
+      "my": 26.0,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1748.0,
+      "z": -748.0
+    },
+    {
+      "gap": null,
+      "my": 25.94,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1748.0,
+      "z": -732.0
+    },
+    {
+      "gap": null,
+      "my": 25.82,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1748.0,
+      "z": -724.0
+    },
+    {
+      "gap": null,
+      "my": 25.04,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1748.0,
+      "z": -700.0
+    },
+    {
+      "gap": null,
+      "my": 19.87,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1748.0,
+      "z": -524.0
+    },
+    {
+      "gap": null,
+      "my": 19.71,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1748.0,
+      "z": -516.0
+    },
+    {
+      "gap": null,
+      "my": 24.86,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1740.0,
+      "z": -756.0
+    },
+    {
+      "gap": null,
+      "my": 25.73,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1740.0,
+      "z": -740.0
+    },
+    {
+      "gap": null,
+      "my": 25.67,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1740.0,
+      "z": -724.0
+    },
+    {
+      "gap": null,
+      "my": 25.29,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1740.0,
+      "z": -692.0
+    },
+    {
+      "gap": null,
+      "my": 20.17,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1740.0,
+      "z": -532.0
+    },
+    {
+      "gap": null,
+      "my": 20.0,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1740.0,
+      "z": -524.0
+    },
+    {
+      "gap": null,
+      "my": 24.86,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1732.0,
+      "z": -756.0
+    },
+    {
+      "gap": null,
+      "my": 25.45,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1732.0,
+      "z": -732.0
+    },
+    {
+      "gap": null,
+      "my": 25.38,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1732.0,
+      "z": -716.0
+    },
+    {
+      "gap": null,
+      "my": 25.5,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1732.0,
+      "z": -684.0
+    },
+    {
+      "gap": null,
+      "my": 20.52,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1732.0,
+      "z": -540.0
+    },
+    {
+      "gap": null,
+      "my": 24.88,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1724.0,
+      "z": -748.0
+    },
+    {
+      "gap": null,
+      "my": 25.29,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1724.0,
+      "z": -732.0
+    },
+    {
+      "gap": null,
+      "my": 25.16,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1724.0,
+      "z": -724.0
+    },
+    {
+      "gap": null,
+      "my": 25.08,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1724.0,
+      "z": -708.0
+    },
+    {
+      "gap": null,
+      "my": 25.55,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1724.0,
+      "z": -676.0
+    },
+    {
+      "gap": null,
+      "my": 20.98,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1724.0,
+      "z": -548.0
+    },
+    {
+      "gap": null,
+      "my": 24.89,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1716.0,
+      "z": -748.0
+    },
+    {
+      "gap": null,
+      "my": 25.0,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1716.0,
+      "z": -724.0
+    },
+    {
+      "gap": null,
+      "my": 24.86,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1716.0,
+      "z": -716.0
+    },
+    {
+      "gap": null,
+      "my": 24.91,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1716.0,
+      "z": -708.0
+    },
+    {
+      "gap": null,
+      "my": 24.75,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1716.0,
+      "z": -700.0
+    },
+    {
+      "gap": null,
+      "my": 25.51,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1716.0,
+      "z": -668.0
+    },
+    {
+      "gap": null,
+      "my": 21.71,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1716.0,
+      "z": -564.0
+    },
+    {
+      "gap": null,
+      "my": 21.46,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1716.0,
+      "z": -556.0
+    },
+    {
+      "gap": null,
+      "my": 24.69,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1708.0,
+      "z": -716.0
+    },
+    {
+      "gap": null,
+      "my": 24.51,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1708.0,
+      "z": -700.0
+    },
+    {
+      "gap": null,
+      "my": 24.25,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1708.0,
+      "z": -692.0
+    },
+    {
+      "gap": null,
+      "my": 25.45,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1708.0,
+      "z": -660.0
+    },
+    {
+      "gap": null,
+      "my": 21.95,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1708.0,
+      "z": -564.0
+    },
+    {
+      "gap": null,
+      "my": 25.07,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1700.0,
+      "z": -740.0
+    },
+    {
+      "gap": null,
+      "my": 24.37,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1700.0,
+      "z": -708.0
+    },
+    {
+      "gap": null,
+      "my": 23.9,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1700.0,
+      "z": -692.0
+    },
+    {
+      "gap": null,
+      "my": 25.39,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1700.0,
+      "z": -652.0
+    },
+    {
+      "gap": null,
+      "my": 22.71,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1700.0,
+      "z": -564.0
+    },
+    {
+      "gap": null,
+      "my": 25.2,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1692.0,
+      "z": -740.0
+    },
+    {
+      "gap": null,
+      "my": 24.01,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1692.0,
+      "z": -700.0
+    },
+    {
+      "gap": null,
+      "my": 23.28,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1692.0,
+      "z": -684.0
+    },
+    {
+      "gap": null,
+      "my": 22.67,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1692.0,
+      "z": -340.0
+    },
+    {
+      "gap": null,
+      "my": 25.39,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1684.0,
+      "z": -732.0
+    },
+    {
+      "gap": null,
+      "my": 23.72,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1684.0,
+      "z": -700.0
+    },
+    {
+      "gap": null,
+      "my": 23.46,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1684.0,
+      "z": -692.0
+    },
+    {
+      "gap": null,
+      "my": 22.65,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1684.0,
+      "z": -676.0
+    },
+    {
+      "gap": null,
+      "my": 25.35,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1684.0,
+      "z": -644.0
+    },
+    {
+      "gap": null,
+      "my": 24.02,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1684.0,
+      "z": -348.0
+    },
+    {
+      "gap": null,
+      "my": 23.28,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1684.0,
+      "z": -340.0
+    },
+    {
+      "gap": null,
+      "my": 25.49,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1676.0,
+      "z": -732.0
+    },
+    {
+      "gap": null,
+      "my": 23.12,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1676.0,
+      "z": -692.0
+    },
+    {
+      "gap": null,
+      "my": 22.84,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1676.0,
+      "z": -684.0
+    },
+    {
+      "gap": null,
+      "my": 22.29,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1676.0,
+      "z": -676.0
+    },
+    {
+      "gap": null,
+      "my": 22.02,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1676.0,
+      "z": -668.0
+    },
+    {
+      "gap": null,
+      "my": 25.4,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1676.0,
+      "z": -636.0
+    },
+    {
+      "gap": null,
+      "my": 25.75,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1676.0,
+      "z": -628.0
+    },
+    {
+      "gap": null,
+      "my": 26.12,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1676.0,
+      "z": -364.0
+    },
+    {
+      "gap": null,
+      "my": 25.37,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1676.0,
+      "z": -356.0
+    },
+    {
+      "gap": null,
+      "my": 24.62,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1676.0,
+      "z": -348.0
+    },
+    {
+      "gap": null,
+      "my": 25.58,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1668.0,
+      "z": -732.0
+    },
+    {
+      "gap": null,
+      "my": 22.5,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1668.0,
+      "z": -684.0
+    },
+    {
+      "gap": null,
+      "my": 21.66,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1668.0,
+      "z": -668.0
+    },
+    {
+      "gap": null,
+      "my": 26.11,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1668.0,
+      "z": -620.0
+    },
+    {
+      "gap": null,
+      "my": 27.46,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1668.0,
+      "z": -372.0
+    },
+    {
+      "gap": null,
+      "my": 26.72,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1668.0,
+      "z": -364.0
+    },
+    {
+      "gap": null,
+      "my": 25.97,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1668.0,
+      "z": -356.0
+    },
+    {
+      "gap": null,
+      "my": 21.88,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1660.0,
+      "z": -676.0
+    },
+    {
+      "gap": null,
+      "my": 21.03,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1660.0,
+      "z": -660.0
+    },
+    {
+      "gap": null,
+      "my": 26.6,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1660.0,
+      "z": -644.0
+    },
+    {
+      "gap": null,
+      "my": 28.81,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1660.0,
+      "z": -380.0
+    },
+    {
+      "gap": null,
+      "my": 28.07,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1660.0,
+      "z": -372.0
+    },
+    {
+      "gap": null,
+      "my": 27.32,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1660.0,
+      "z": -364.0
+    },
+    {
+      "gap": null,
+      "my": 25.17,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1660.0,
+      "z": -348.0
+    },
+    {
+      "gap": null,
+      "my": 24.45,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1660.0,
+      "z": -340.0
+    },
+    {
+      "gap": null,
+      "my": 25.68,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1652.0,
+      "z": -724.0
+    },
+    {
+      "gap": null,
+      "my": 21.26,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1652.0,
+      "z": -668.0
+    },
+    {
+      "gap": null,
+      "my": 20.4,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1652.0,
+      "z": -652.0
+    },
+    {
+      "gap": null,
+      "my": 29.42,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1652.0,
+      "z": -380.0
+    },
+    {
+      "gap": null,
+      "my": 26.54,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1652.0,
+      "z": -356.0
+    },
+    {
+      "gap": null,
+      "my": 25.82,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1652.0,
+      "z": -348.0
+    },
+    {
+      "gap": null,
+      "my": 25.68,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1644.0,
+      "z": -724.0
+    },
+    {
+      "gap": null,
+      "my": 20.91,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1644.0,
+      "z": -668.0
+    },
+    {
+      "gap": null,
+      "my": 20.63,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1644.0,
+      "z": -660.0
+    },
+    {
+      "gap": null,
+      "my": 26.54,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1644.0,
+      "z": -652.0
+    },
+    {
+      "gap": null,
+      "my": 20.52,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1644.0,
+      "z": -644.0
+    },
+    {
+      "gap": null,
+      "my": 27.89,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1644.0,
+      "z": -364.0
+    },
+    {
+      "gap": null,
+      "my": 27.16,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1644.0,
+      "z": -356.0
+    },
+    {
+      "gap": null,
+      "my": 25.67,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1636.0,
+      "z": -716.0
+    },
+    {
+      "gap": null,
+      "my": 20.37,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1636.0,
+      "z": -660.0
+    },
+    {
+      "gap": null,
+      "my": 20.51,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1636.0,
+      "z": -652.0
+    },
+    {
+      "gap": null,
+      "my": 20.87,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1636.0,
+      "z": -644.0
+    },
+    {
+      "gap": null,
+      "my": 21.14,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1636.0,
+      "z": -636.0
+    },
+    {
+      "gap": null,
+      "my": 28.5,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1636.0,
+      "z": -364.0
+    },
+    {
+      "gap": null,
+      "my": 25.74,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1628.0,
+      "z": -716.0
+    },
+    {
+      "gap": null,
+      "my": 20.84,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1628.0,
+      "z": -652.0
+    },
+    {
+      "gap": null,
+      "my": 21.42,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1628.0,
+      "z": -636.0
+    },
+    {
+      "gap": null,
+      "my": 25.77,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1620.0,
+      "z": -716.0
+    },
+    {
+      "gap": null,
+      "my": 26.89,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1620.0,
+      "z": -700.0
+    },
+    {
+      "gap": null,
+      "my": 27.84,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1620.0,
+      "z": -692.0
+    },
+    {
+      "gap": null,
+      "my": 28.02,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1620.0,
+      "z": -684.0
+    },
+    {
+      "gap": null,
+      "my": 21.27,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1620.0,
+      "z": -644.0
+    },
+    {
+      "gap": null,
+      "my": 21.73,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1620.0,
+      "z": -628.0
+    },
+    {
+      "gap": null,
+      "my": 25.78,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1612.0,
+      "z": -716.0
+    },
+    {
+      "gap": null,
+      "my": 21.5,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1612.0,
+      "z": -636.0
+    },
+    {
+      "gap": null,
+      "my": 21.88,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1612.0,
+      "z": -620.0
+    },
+    {
+      "gap": null,
+      "my": 21.6,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1604.0,
+      "z": -636.0
+    },
+    {
+      "gap": null,
+      "my": 21.68,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1604.0,
+      "z": -628.0
+    },
+    {
+      "gap": null,
+      "my": 21.95,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1604.0,
+      "z": -620.0
+    },
+    {
+      "gap": null,
+      "my": 21.99,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1604.0,
+      "z": -612.0
+    },
+    {
+      "gap": null,
+      "my": 21.76,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1596.0,
+      "z": -628.0
+    },
+    {
+      "gap": null,
+      "my": 21.82,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1596.0,
+      "z": -620.0
+    },
+    {
+      "gap": null,
+      "my": 22.03,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1596.0,
+      "z": -612.0
+    },
+    {
+      "gap": null,
+      "my": 22.07,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1596.0,
+      "z": -604.0
+    },
+    {
+      "gap": null,
+      "my": 21.89,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1588.0,
+      "z": -620.0
+    },
+    {
+      "gap": null,
+      "my": 22.1,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1588.0,
+      "z": -604.0
+    },
+    {
+      "gap": null,
+      "my": 22.0,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1580.0,
+      "z": -612.0
+    },
+    {
+      "gap": null,
+      "my": 22.15,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1580.0,
+      "z": -596.0
+    },
+    {
+      "gap": null,
+      "my": 22.08,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1572.0,
+      "z": -604.0
+    },
+    {
+      "gap": null,
+      "my": 22.18,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1572.0,
+      "z": -588.0
+    },
+    {
+      "gap": null,
+      "my": 22.12,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1564.0,
+      "z": -604.0
+    },
+    {
+      "gap": null,
+      "my": 22.14,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1564.0,
+      "z": -596.0
+    },
+    {
+      "gap": null,
+      "my": 22.19,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1564.0,
+      "z": -580.0
+    },
+    {
+      "gap": null,
+      "my": 22.15,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1556.0,
+      "z": -596.0
+    },
+    {
+      "gap": null,
+      "my": 22.15,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1556.0,
+      "z": -588.0
+    },
+    {
+      "gap": null,
+      "my": 22.18,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1556.0,
+      "z": -580.0
+    },
+    {
+      "gap": null,
+      "my": 22.17,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1556.0,
+      "z": -572.0
+    },
+    {
+      "gap": null,
+      "my": 22.13,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1548.0,
+      "z": -588.0
+    },
+    {
+      "gap": null,
+      "my": 22.15,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1548.0,
+      "z": -572.0
+    },
+    {
+      "gap": null,
+      "my": 22.11,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1548.0,
+      "z": -564.0
+    },
+    {
+      "gap": null,
+      "my": 22.0,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1540.0,
+      "z": -580.0
+    },
+    {
+      "gap": null,
+      "my": 21.96,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1540.0,
+      "z": -564.0
+    },
+    {
+      "gap": null,
+      "my": 21.75,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1532.0,
+      "z": -572.0
+    },
+    {
+      "gap": null,
+      "my": 21.39,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1532.0,
+      "z": -556.0
+    },
+    {
+      "gap": null,
+      "my": 21.54,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1524.0,
+      "z": -572.0
+    },
+    {
+      "gap": null,
+      "my": 21.35,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1524.0,
+      "z": -564.0
+    },
+    {
+      "gap": null,
+      "my": 20.8,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1524.0,
+      "z": -548.0
+    },
+    {
+      "gap": null,
+      "my": 21.01,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1516.0,
+      "z": -564.0
+    },
+    {
+      "gap": null,
+      "my": 20.83,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1516.0,
+      "z": -556.0
+    },
+    {
+      "gap": null,
+      "my": 20.89,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1516.0,
+      "z": -548.0
+    },
+    {
+      "gap": null,
+      "my": 21.04,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1516.0,
+      "z": -540.0
+    },
+    {
+      "gap": null,
+      "my": 20.85,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1508.0,
+      "z": -556.0
+    },
+    {
+      "gap": null,
+      "my": 20.8,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1508.0,
+      "z": -540.0
+    },
+    {
+      "gap": null,
+      "my": 20.78,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1500.0,
+      "z": -548.0
+    },
+    {
+      "gap": null,
+      "my": 21.11,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1500.0,
+      "z": -532.0
+    },
+    {
+      "gap": null,
+      "my": 21.2,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1492.0,
+      "z": -540.0
+    },
+    {
+      "gap": null,
+      "my": 21.73,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1492.0,
+      "z": -524.0
+    },
+    {
+      "gap": null,
+      "my": 21.38,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1484.0,
+      "z": -540.0
+    },
+    {
+      "gap": null,
+      "my": 21.51,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1484.0,
+      "z": -532.0
+    },
+    {
+      "gap": null,
+      "my": 22.05,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1484.0,
+      "z": -524.0
+    },
+    {
+      "gap": null,
+      "my": 22.26,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1484.0,
+      "z": -516.0
+    },
+    {
+      "gap": null,
+      "my": 21.62,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1476.0,
+      "z": -532.0
+    },
+    {
+      "gap": null,
+      "my": 22.36,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1476.0,
+      "z": -516.0
+    },
+    {
+      "gap": null,
+      "my": 22.4,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1476.0,
+      "z": -508.0
+    },
+    {
+      "gap": null,
+      "my": 21.73,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1468.0,
+      "z": -524.0
+    },
+    {
+      "gap": null,
+      "my": 22.41,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1468.0,
+      "z": -508.0
+    },
+    {
+      "gap": null,
+      "my": 21.77,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1460.0,
+      "z": -516.0
+    },
+    {
+      "gap": null,
+      "my": 22.27,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1460.0,
+      "z": -500.0
+    },
+    {
+      "gap": null,
+      "my": 21.75,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1452.0,
+      "z": -516.0
+    },
+    {
+      "gap": null,
+      "my": 21.73,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1452.0,
+      "z": -508.0
+    },
+    {
+      "gap": null,
+      "my": 21.65,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1452.0,
+      "z": -492.0
+    },
+    {
+      "gap": null,
+      "my": 21.67,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1444.0,
+      "z": -508.0
+    },
+    {
+      "gap": null,
+      "my": 21.6,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1444.0,
+      "z": -500.0
+    },
+    {
+      "gap": null,
+      "my": 21.31,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1444.0,
+      "z": -492.0
+    },
+    {
+      "gap": null,
+      "my": 21.03,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1444.0,
+      "z": -484.0
+    },
+    {
+      "gap": null,
+      "my": 21.48,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1436.0,
+      "z": -500.0
+    },
+    {
+      "gap": null,
+      "my": 20.68,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1436.0,
+      "z": -484.0
+    },
+    {
+      "gap": null,
+      "my": 20.41,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1436.0,
+      "z": -476.0
+    },
+    {
+      "gap": null,
+      "my": 24.24,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1436.0,
+      "z": -436.0
+    },
+    {
+      "gap": null,
+      "my": 21.03,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1428.0,
+      "z": -492.0
+    },
+    {
+      "gap": null,
+      "my": 20.06,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1428.0,
+      "z": -476.0
+    },
+    {
+      "gap": null,
+      "my": 24.24,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1428.0,
+      "z": -436.0
+    },
+    {
+      "gap": null,
+      "my": 20.41,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1420.0,
+      "z": -484.0
+    },
+    {
+      "gap": null,
+      "my": 19.44,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1420.0,
+      "z": -468.0
+    },
+    {
+      "gap": null,
+      "my": 24.04,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1420.0,
+      "z": -436.0
+    },
+    {
+      "gap": null,
+      "my": 20.06,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1412.0,
+      "z": -484.0
+    },
+    {
+      "gap": null,
+      "my": 19.79,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1412.0,
+      "z": -476.0
+    },
+    {
+      "gap": null,
+      "my": 19.41,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1412.0,
+      "z": -460.0
+    },
+    {
+      "gap": null,
+      "my": 19.63,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1404.0,
+      "z": -476.0
+    },
+    {
+      "gap": null,
+      "my": 19.75,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1404.0,
+      "z": -460.0
+    },
+    {
+      "gap": null,
+      "my": 20.03,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1404.0,
+      "z": -452.0
+    },
+    {
+      "gap": null,
+      "my": 23.65,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1404.0,
+      "z": -428.0
+    },
+    {
+      "gap": null,
+      "my": 20.21,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1396.0,
+      "z": -468.0
+    },
+    {
+      "gap": null,
+      "my": 20.37,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1396.0,
+      "z": -452.0
+    },
+    {
+      "gap": null,
+      "my": 20.64,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1396.0,
+      "z": -444.0
+    },
+    {
+      "gap": null,
+      "my": 23.45,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1396.0,
+      "z": -420.0
+    },
+    {
+      "gap": null,
+      "my": 20.89,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1388.0,
+      "z": -460.0
+    },
+    {
+      "gap": null,
+      "my": 20.99,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1388.0,
+      "z": -444.0
+    },
+    {
+      "gap": null,
+      "my": 23.31,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1388.0,
+      "z": -420.0
+    },
+    {
+      "gap": null,
+      "my": 21.13,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1380.0,
+      "z": -452.0
+    },
+    {
+      "gap": null,
+      "my": 21.42,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1380.0,
+      "z": -436.0
+    },
+    {
+      "gap": null,
+      "my": 23.1,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1380.0,
+      "z": -412.0
+    },
+    {
+      "gap": null,
+      "my": 21.2,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1372.0,
+      "z": -452.0
+    },
+    {
+      "gap": null,
+      "my": 21.26,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1372.0,
+      "z": -444.0
+    },
+    {
+      "gap": null,
+      "my": 21.66,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1372.0,
+      "z": -428.0
+    },
+    {
+      "gap": null,
+      "my": 21.35,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1364.0,
+      "z": -444.0
+    },
+    {
+      "gap": null,
+      "my": 21.44,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1364.0,
+      "z": -436.0
+    },
+    {
+      "gap": null,
+      "my": 21.8,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1364.0,
+      "z": -428.0
+    },
+    {
+      "gap": null,
+      "my": 21.91,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1364.0,
+      "z": -420.0
+    },
+    {
+      "gap": null,
+      "my": 22.76,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1364.0,
+      "z": -404.0
+    },
+    {
+      "gap": null,
+      "my": 21.56,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1356.0,
+      "z": -436.0
+    },
+    {
+      "gap": null,
+      "my": 22.06,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1356.0,
+      "z": -420.0
+    },
+    {
+      "gap": null,
+      "my": 22.66,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1356.0,
+      "z": -396.0
+    },
+    {
+      "gap": null,
+      "my": 21.25,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1348.0,
+      "z": -436.0
+    },
+    {
+      "gap": null,
+      "my": 21.79,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1348.0,
+      "z": -428.0
+    },
+    {
+      "gap": null,
+      "my": 22.32,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1348.0,
+      "z": -412.0
+    },
+    {
+      "gap": null,
+      "my": 22.73,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1348.0,
+      "z": -396.0
+    },
+    {
+      "gap": null,
+      "my": 21.22,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1340.0,
+      "z": -428.0
+    },
+    {
+      "gap": null,
+      "my": 22.02,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1340.0,
+      "z": -420.0
+    },
+    {
+      "gap": null,
+      "my": 22.47,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1340.0,
+      "z": -412.0
+    },
+    {
+      "gap": null,
+      "my": 22.56,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1340.0,
+      "z": -404.0
+    },
+    {
+      "gap": null,
+      "my": 22.88,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1340.0,
+      "z": -388.0
+    },
+    {
+      "gap": null,
+      "my": 25.95,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1332.0,
+      "z": -508.0
+    },
+    {
+      "gap": null,
+      "my": 21.16,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1332.0,
+      "z": -428.0
+    },
+    {
+      "gap": null,
+      "my": 22.15,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1332.0,
+      "z": -420.0
+    },
+    {
+      "gap": null,
+      "my": 22.24,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1332.0,
+      "z": -412.0
+    },
+    {
+      "gap": null,
+      "my": 22.69,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1332.0,
+      "z": -404.0
+    },
+    {
+      "gap": null,
+      "my": 22.98,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1332.0,
+      "z": -388.0
+    },
+    {
+      "gap": null,
+      "my": 25.72,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1324.0,
+      "z": -500.0
+    },
+    {
+      "gap": null,
+      "my": 22.37,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1324.0,
+      "z": -412.0
+    },
+    {
+      "gap": null,
+      "my": 22.89,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1324.0,
+      "z": -396.0
+    },
+    {
+      "gap": null,
+      "my": 23.13,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1324.0,
+      "z": -380.0
+    },
+    {
+      "gap": null,
+      "my": 25.48,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1316.0,
+      "z": -492.0
+    },
+    {
+      "gap": null,
+      "my": 20.85,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1316.0,
+      "z": -420.0
+    },
+    {
+      "gap": null,
+      "my": 22.59,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1316.0,
+      "z": -404.0
+    },
+    {
+      "gap": null,
+      "my": 23.05,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1316.0,
+      "z": -388.0
+    },
+    {
+      "gap": null,
+      "my": 23.23,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1316.0,
+      "z": -380.0
+    },
+    {
+      "gap": null,
+      "my": 25.26,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1308.0,
+      "z": -484.0
+    },
+    {
+      "gap": null,
+      "my": 20.64,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1308.0,
+      "z": -420.0
+    },
+    {
+      "gap": null,
+      "my": 22.73,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1308.0,
+      "z": -404.0
+    },
+    {
+      "gap": null,
+      "my": 23.13,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1308.0,
+      "z": -388.0
+    },
+    {
+      "gap": null,
+      "my": 23.38,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1308.0,
+      "z": -372.0
+    },
+    {
+      "gap": null,
+      "my": 25.05,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1300.0,
+      "z": -476.0
+    },
+    {
+      "gap": null,
+      "my": 22.94,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1300.0,
+      "z": -396.0
+    },
+    {
+      "gap": null,
+      "my": 23.24,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1300.0,
+      "z": -380.0
+    },
+    {
+      "gap": null,
+      "my": 23.48,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1300.0,
+      "z": -372.0
+    },
+    {
+      "gap": null,
+      "my": 24.89,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1292.0,
+      "z": -468.0
+    },
+    {
+      "gap": null,
+      "my": 19.99,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1292.0,
+      "z": -412.0
+    },
+    {
+      "gap": null,
+      "my": 23.08,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1292.0,
+      "z": -396.0
+    },
+    {
+      "gap": null,
+      "my": 23.15,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1292.0,
+      "z": -388.0
+    },
+    {
+      "gap": null,
+      "my": 23.3,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1292.0,
+      "z": -380.0
+    },
+    {
+      "gap": null,
+      "my": 23.52,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1292.0,
+      "z": -364.0
+    },
+    {
+      "gap": null,
+      "my": 24.8,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1284.0,
+      "z": -460.0
+    },
+    {
+      "gap": null,
+      "my": 19.63,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1284.0,
+      "z": -412.0
+    },
+    {
+      "gap": null,
+      "my": 23.28,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1284.0,
+      "z": -388.0
+    },
+    {
+      "gap": null,
+      "my": 23.35,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1284.0,
+      "z": -372.0
+    },
+    {
+      "gap": null,
+      "my": 23.47,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1284.0,
+      "z": -364.0
+    },
+    {
+      "gap": null,
+      "my": 24.94,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1276.0,
+      "z": -444.0
+    },
+    {
+      "gap": null,
+      "my": 19.26,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1276.0,
+      "z": -412.0
+    },
+    {
+      "gap": null,
+      "my": 23.4,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1276.0,
+      "z": -388.0
+    },
+    {
+      "gap": null,
+      "my": 23.46,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1276.0,
+      "z": -380.0
+    },
+    {
+      "gap": null,
+      "my": 23.35,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1276.0,
+      "z": -372.0
+    },
+    {
+      "gap": null,
+      "my": 23.35,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1276.0,
+      "z": -364.0
+    },
+    {
+      "gap": null,
+      "my": 25.07,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1268.0,
+      "z": -436.0
+    },
+    {
+      "gap": null,
+      "my": 25.14,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1268.0,
+      "z": -428.0
+    },
+    {
+      "gap": null,
+      "my": 18.8,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1268.0,
+      "z": -404.0
+    },
+    {
+      "gap": null,
+      "my": 23.56,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1268.0,
+      "z": -380.0
+    },
+    {
+      "gap": null,
+      "my": 23.33,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1268.0,
+      "z": -364.0
+    },
+    {
+      "gap": null,
+      "my": 23.37,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1268.0,
+      "z": -356.0
+    },
+    {
+      "gap": null,
+      "my": 25.18,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1260.0,
+      "z": -420.0
+    },
+    {
+      "gap": null,
+      "my": 18.54,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1260.0,
+      "z": -404.0
+    },
+    {
+      "gap": null,
+      "my": 23.64,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1260.0,
+      "z": -380.0
+    },
+    {
+      "gap": null,
+      "my": 23.68,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1260.0,
+      "z": -372.0
+    },
+    {
+      "gap": null,
+      "my": 23.31,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1260.0,
+      "z": -364.0
+    },
+    {
+      "gap": null,
+      "my": 23.3,
+      "rsrc": "",
+      "ry": null,
+      "ty": null,
+      "x": -1260.0,
+      "z": -356.0
+    }
+  ],
+  "pilot_stats": {
+    "abutment_walls": 6,
+    "abutments_blocked_by_metro": 4,
+    "build_calls": 1,
+    "deck_segments": 10,
+    "edges_built": 2,
+    "min_freeway_clearance_m": 5.343,
+    "parapet_segments": 6
+  },
+  "road_over_metro": [],
+  "route_ways_in_box": []
+}
