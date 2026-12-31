@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://monumental_church_v1"]
+
+[ext_resource type="Script" path="res://interiors/monumental_church/monumental_church.gd" id="1_mc"]
+
+[node name="MonumentalChurch" type="Node3D"]
+script = ExtResource("1_mc")
