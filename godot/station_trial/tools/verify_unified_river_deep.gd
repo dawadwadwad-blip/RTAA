@@ -209,16 +209,25 @@ func run() -> void:
 		var orig_exp := env.tonemap_exposure
 		var orig_amb := env.ambient_light_energy
 		var orig_sun := sun.light_energy
+		# light_scale now follows DayNightCycle. Drive the real cycle when it is
+		# present; keep the direct shader fallback for maps without it.
+		var day_night: Node = d.day_night
 		for tv in tod_views:
 			cam.global_position = tv.pos
 			cam.look_at(tv.target, Vector3.UP)
 			d.survey_stream.set_focus(tv.pos)
 			for preset in [
-				{"label": "day", "ls": 1.0, "exp": orig_exp, "amb": orig_amb, "sun": orig_sun},
-				{"label": "dusk", "ls": 0.55, "exp": 0.42, "amb": 0.32, "sun": 0.38},
-				{"label": "night", "ls": 0.22, "exp": 0.28, "amb": 0.14, "sun": 0.08},
+				{"label": "day", "hour": 13.5, "ls": 1.0, "exp": orig_exp, "amb": orig_amb, "sun": orig_sun},
+				{"label": "dusk", "hour": 18.75, "ls": 0.55, "exp": 0.42, "amb": 0.32, "sun": 0.38},
+				{"label": "night", "hour": 22.5, "ls": 0.22, "exp": 0.28, "amb": 0.14, "sun": 0.08},
 			]:
-				_set_water_light_scale(root, preset.ls)
+				if day_night != null:
+					if preset.label == "day":
+						day_night.reset_to_baseline()
+					else:
+						day_night.set_time(preset.hour, true)
+				else:
+					_set_water_light_scale(root, preset.ls)
 				env.tonemap_exposure = preset.exp
 				env.ambient_light_energy = preset.amb
 				sun.light_energy = preset.sun
@@ -226,6 +235,8 @@ func run() -> void:
 				var tod_img := viewport.get_texture().get_image()
 				tod_img.save_png(out_dir + "tod_%s_%s.png" % [tv.name, preset.label])
 				print("TOD_CAPTURED %s %s mean_lum=%.3f" % [tv.name, preset.label, _mean_lum(tod_img)])
+		if day_night != null:
+			day_night.reset_to_baseline()
 		_set_water_light_scale(root, 1.0)
 		env.tonemap_exposure = orig_exp
 		env.ambient_light_energy = orig_amb

@@ -160,6 +160,7 @@ func blade(a,c,w,color):
 func _process(_delta: float) -> void:
 	if water_mat != null and r != null:
 		preload("res://james_water_shader.gd").sync_clock(water_mat, r.elapsed)
+		preload("res://james_water_shader.gd").sync_day_night(water_mat, self)
 
 var water_mat: ShaderMaterial
 

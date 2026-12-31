@@ -19,7 +19,7 @@
 - **Flyover video:** `outputs\river-unify\james_river_flyover_36s.mp4` (360 frames @ 10 fps = 36 s, H.264 `yuv420p`)
 
 ## Known Follow-Ups (Intentional Scope Boundaries)
-1. **`light_scale` not yet wired to `DayNightCycle`:** `godot/station_trial/james_water_shader.gd` exposes `uniform float light_scale = 1.0` (verified at `1.0` day / `0.55` dusk / `0.22` night), and preserves the default daytime turquoise Belle Isle appearance untouched. Connecting `light_scale` to the integrated `DayNightCycle` remains follow-up integration work.
+1. **`light_scale` not yet wired to `DayNightCycle`:** `godot/station_trial/james_water_shader.gd` exposes `uniform float light_scale = 1.0` (verified at `1.0` day / `0.55` dusk / `0.22` night), and preserves the default daytime turquoise Belle Isle appearance untouched. Connecting `light_scale` to the integrated `DayNightCycle` was follow-up integration work. It is now wired in `integration/day-one-combined-river` (`docs/Day_One_Combined_River.md`).
 2. **Eastern water reach is visually continuous but not yet kayak-accessible:** The new cubic Bezier east-bend extension (`x = -250` to Rocketts Landing `z = 990`) closes the visual gap with zero seam or flicker, while existing kayaking and water-interaction boundaries (`shore_info` clamping to `x ∈ [-3030, -540]`, `DOCKS`, and turn-around prompt at `x <= -3029` / `x >= -541`) remain intentionally unchanged.
 
 ## Untouched Branches / Assets

@@ -23,6 +23,7 @@ var helm := 0.0
 func _process(delta: float) -> void:
 	if not afloat:elapsed += delta
 	water_mat.set_shader_parameter("clock",elapsed)
+	preload("res://james_water_shader.gd").sync_day_night(water_mat, self)
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or (DisplayServer.get_name()=="headless" and not render_for_test):return
 	var pos := camera.global_position

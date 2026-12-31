@@ -315,3 +315,36 @@ static func create_material(options := {}) -> ShaderMaterial:
 static func sync_clock(mat: ShaderMaterial, elapsed: float) -> void:
 	if mat != null:
 		mat.set_shader_parameter("clock", elapsed)
+
+## DayNightCycle light_scale bridge. Disabled or missing DayNightCycle keeps
+## the default daytime value (1.0), so the compiled daytime look is unchanged.
+const DAY_NIGHT := preload("res://day_night_cycle.gd")
+const DAY_LIGHT_SCALE := 1.0
+const NIGHT_LIGHT_SCALE := 0.22
+
+static func light_scale_for_darkness(darkness: float) -> float:
+	return lerpf(DAY_LIGHT_SCALE, NIGHT_LIGHT_SCALE, clampf(darkness, 0.0, 1.0))
+
+static func _day_night_for(host: Node) -> Node:
+	if host == null:
+		return null
+	if host.has_meta("_james_day_night"):
+		var cached: Variant = host.get_meta("_james_day_night")
+		if cached != null and is_instance_valid(cached) and (cached as Node).is_inside_tree():
+			return cached as Node
+	if not host.is_inside_tree():
+		return null
+	var found := host.get_tree().root.find_child("DayNightCycle", true, false)
+	if found != null:
+		host.set_meta("_james_day_night", found)
+	return found
+
+static func day_night_darkness(host: Node) -> float:
+	var day_night := _day_night_for(host)
+	if day_night == null or not bool(day_night.get("enabled")):
+		return 0.0
+	return DAY_NIGHT.darkness_factor(float(day_night.get("time_of_day")))
+
+static func sync_day_night(mat: ShaderMaterial, host: Node) -> void:
+	if mat != null:
+		mat.set_shader_parameter("light_scale", light_scale_for_darkness(day_night_darkness(host)))

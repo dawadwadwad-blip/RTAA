@@ -22,6 +22,7 @@ func _process(delta: float) -> void:
 	time += delta
 	if water_mat != null:
 		preload("res://james_water_shader.gd").sync_clock(water_mat, time)
+		preload("res://james_water_shader.gd").sync_day_night(water_mat, self)
 	# A continuous racetrack with semicircular turning basins at both ends.
 	var s := fmod(330.0 + time*5.2, 1340.0+TAU*40)
 	var turn := PI*40
