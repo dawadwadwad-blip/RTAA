@@ -119,20 +119,11 @@ func shade_street(street: Node3D) -> void:
 					instance.set_surface_override_material(index, adjusted)
 
 
+const INPUT_SETTINGS := preload("res://input_settings.gd")
+
 func register_keyboard() -> void:
-	var bindings := {
-		"gas": [KEY_W, KEY_UP], "brake": [KEY_S, KEY_DOWN],
-		"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT],
-		"stripe": [KEY_E], "retry": [KEY_R], "quality": [KEY_F2], "station_view": [KEY_C],
-	}
-	for action in bindings:
-		if InputMap.has_action(action):
-			continue
-		InputMap.add_action(action)
-		for key in bindings[action]:
-			var binding := InputEventKey.new()
-			binding.physical_keycode = key
-			InputMap.action_add_event(action, binding)
+	# Centralized, persistent bindings (defaults preserve prior controls).
+	INPUT_SETTINGS.apply_defaults()
 
 
 func reset_shift() -> void:
@@ -456,7 +447,7 @@ func build_hud(attribution: String) -> void:
 	speedometer.offset_left = -230
 	speedometer.offset_right = -24
 	speedometer.offset_top = 24
-	controls = make_label("WASD or arrows  Drive    E  Arm    R  Restart    C  Station views    F2  Graphics", 16, Color("f5f0e5"))
+	controls = make_label("%s/%s  Drive    %s  Arm    %s  Restart    %s  Station views    %s  Graphics" % [INPUT_SETTINGS.label_for(&"gas"), INPUT_SETTINGS.label_for(&"left"), INPUT_SETTINGS.label_for(&"stripe"), INPUT_SETTINGS.label_for(&"retry"), INPUT_SETTINGS.label_for(&"station_view"), INPUT_SETTINGS.label_for(&"quality")], 16, Color("f5f0e5"))
 	hud.add_child(controls)
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)

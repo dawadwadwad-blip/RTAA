@@ -127,9 +127,9 @@ var _last_permit_text := ""
 const COMMAND_WHEEL := preload("res://command_wheel.gd")
 const GPS_NAV := preload("res://gps_navigator.gd")
 const HUD_STYLE := preload("res://hud_style.gd")
+const WORLD_INTERACTION := preload("res://world_interaction/pilot_world_adapter.gd")
 const GFX_SETTINGS := preload("res://graphics_settings.gd")
 const GFX_MENU := preload("res://graphics_settings_menu.gd")
-const WORLD_INTERACTION := preload("res://world_interaction/pilot_world_adapter.gd")
 const HUD_MARGIN := 26.0
 const HUD_TOP := 21.0
 const HUD_DETAILS_WIDTH := 344.0
@@ -164,6 +164,7 @@ func _ready() -> void:
 	add_child(movement_audio)
 	DisplayServer.window_set_title("RVA | The Pilot")
 	survey_stream = get_parent().get_node("GISLayers")
+	preload("res://tools/freeway_clearance.gd").install(survey_stream)
 	franklin_bank = get_parent().get_meta("east_franklin_bank", {})
 	if cinematic:
 		survey_stream.cell_ready.connect(preload("res://art_style/cinematic.gd").dress_street)
@@ -192,8 +193,8 @@ func _ready() -> void:
 		church_hill.name = "ChurchHill"
 		add_child(church_hill)
 		church_hill.install(self)
-	register_keyboard()
-	var interactions := {&"kayak": KEY_K, &"vehicle_interact": KEY_E, &"permit_keep": KEY_1, &"permit_close": KEY_2, &"recover": KEY_T}
+	INPUT_SETTINGS.apply_defaults()
+	var interactions := {&"kayak": KEY_K, &"recover": KEY_T}
 	for action: StringName in interactions:
 		if InputMap.has_action(action):
 			continue
@@ -638,7 +639,7 @@ func _physics_process(delta: float) -> void:
 		speed = 0
 		body.velocity = Vector3.ZERO
 		gladys.update_motion(0,0,false,false)
-		boundary_message = "SUAV needs a jump-start · E to step out"
+		boundary_message = "SUAV needs a jump-start · %s to step out" % INPUT_SETTINGS.label_for(&"vehicle_interact")
 		update_hud()
 		return
 	var gas := Input.get_action_strength("gas")
@@ -1832,9 +1833,16 @@ func update_hud() -> void:
 	if telemetry_label != null:
 		var gfx_txt := graphics_settings.describe_summary() if graphics_settings != null else ("Shadows %s" % ("on" if sun != null and sun.shadow_enabled else "off"))
 		telemetry_label.text = "%d FPS · %s%s" % [Engine.get_frames_per_second(), gfx_txt, " · Laptop mode" if laptop_mode else ""]
-	controls.text = ("WASD / arrows  Walk    Shift  Run    Space  Jump    Right drag  Look    E  Enter truck    R  Reset    T  Recover    K  Kayak" if on_foot
-		else "WASD / arrows  Drive    Space  Drift    S  Brake / reverse    E  Exit    R  Reset    T  Recover    F2  Shadows    F7  Graphics    Tab  Commands    G  Hill Roll    B  Coffee Run")
-	controls.text += "\nJ  Journal    M  Map    N  GPS    F4  Sound    F6  Facades    F10  Menu"
+	var gas_lbl := INPUT_SETTINGS.label_for(&"gas")
+	var left_lbl := INPUT_SETTINGS.label_for(&"left")
+	var interact_lbl := INPUT_SETTINGS.label_for(&"vehicle_interact")
+	var reset_lbl := INPUT_SETTINGS.label_for(&"retry")
+	var jump_lbl := INPUT_SETTINGS.label_for(&"jump")
+	var run_lbl := INPUT_SETTINGS.label_for(&"run")
+	controls.text = ("%s/%s  Walk    %s  Run    %s  Jump    Right drag  Look    %s  Enter truck    %s  Reset    T  Recover    K  Kayak" % [gas_lbl, left_lbl, run_lbl, jump_lbl, interact_lbl, reset_lbl] if on_foot
+		else "%s/%s  Drive    S  Brake / reverse    %s  Exit    %s  Reset    T  Recover    F2  Graphics" % [gas_lbl, left_lbl, interact_lbl, reset_lbl])
+	controls.text += "\n%s  Journal    %s  Map    %s  GPS    F4  Sound    %s  Facades    %s  Menu" % [INPUT_SETTINGS.label_for(&"journal"), INPUT_SETTINGS.label_for(&"map_toggle"), INPUT_SETTINGS.label_for(&"gps_toggle"), INPUT_SETTINGS.label_for(&"facade_toggle"), INPUT_SETTINGS.label_for(&"menu")]
+
 	_fit_speedometer()
 	_refresh_objective_visibility()
 	_sync_command_wheel()

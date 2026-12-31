@@ -20,6 +20,12 @@ const BUTTON_NAMES := {
 
 
 static func ensure_existing_bindings() -> void:
+	# Centralized input settings owns saved/custom bindings. Once it has applied
+	# bindings (including intentionally cleared ones), do not restore defaults.
+	var settings_script: Script = load("res://input_settings.gd") as Script
+	if settings_script != null and settings_script.has_method("bindings_applied") \
+			and bool(settings_script.bindings_applied()):
+		return
 	for action: StringName in EXISTING_BINDINGS:
 		var spec: Dictionary = EXISTING_BINDINGS[action]
 		if not InputMap.has_action(action):
