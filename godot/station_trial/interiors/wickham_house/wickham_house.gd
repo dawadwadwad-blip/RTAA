@@ -295,6 +295,8 @@ func _current_room_name(p: Vector3) -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not standalone_mode:
+		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_LEFT:
@@ -331,12 +333,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func set_showcase_view(pos: Vector3, look: Vector3) -> void:
+	if camera == null:
+		return
 	_free_cam_active = true
 	camera.look_at_from_position(pos, look, Vector3.UP)
 
 
 func _physics_process(delta: float) -> void:
-	if walker == null:
+	if not standalone_mode or walker == null:
 		return
 	if Input.is_physical_key_pressed(KEY_Q):
 		_free_cam_active = false
