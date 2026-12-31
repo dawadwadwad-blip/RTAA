@@ -23,6 +23,7 @@ uniform float foam_scale = 1.0;
 uniform float is_quarry = 0.0;
 uniform float is_tidal = 0.0;
 uniform float skip_quarry_cutout = 0.0;
+uniform float light_scale = 1.0;
 uniform vec2 default_current = vec2(1.0, 0.0);
 
 varying vec3 p;
@@ -30,6 +31,7 @@ varying float v_fast;
 varying vec2 current;
 varying vec2 swell_gradient;
 varying float v_bank;
+varying float v_east_t;
 
 float hash21(vec2 q) {
 	q = fract(q * vec2(123.34, 456.21));
@@ -60,25 +62,25 @@ float fbm(vec2 q) {
 	return v;
 }
 
-float wave_h(float x, float z, float t, float fast) {
+float wave_h(float x, float z, float t, float fast, float w_scale) {
 	float s1 = sin(x * 0.28 + z * 0.14 - t * 2.18);
 	float s2 = cos(x * 0.52 - z * 0.31 - t * 3.03);
 	float s3 = sin(x * 1.15 + z * 0.88 - t * 4.57);
-	return (s1 * 0.14 + s2 * 0.08 + s3 * 0.04) * (0.28 + fast * 1.35) * wave_scale;
+	return (s1 * 0.14 + s2 * 0.08 + s3 * 0.04) * (0.28 + fast * 1.35) * w_scale;
 }
 
 // Dual-phase flow-advected river surface height (prevents repetitive sliding stripes).
-float flow_height(vec2 xz, float t, float fast, float detail) {
-	float p0 = fract(t * 0.14 * max(flow_scale, 0.12));
-	float p1 = fract(t * 0.14 * max(flow_scale, 0.12) + 0.5);
+float flow_height(vec2 xz, float t, float fast, float detail, float f_scale) {
+	float p0 = fract(t * 0.14 * max(f_scale, 0.12));
+	float p1 = fract(t * 0.14 * max(f_scale, 0.12) + 0.5);
 	float w = abs(p0 - 0.5) * 2.0;
 	vec2 flow_dir = -current / 1.05;
 	vec2 q0 = (xz + flow_dir * (p0 * 7.5)) * vec2(0.18, 0.30);
 	vec2 q1 = (xz + flow_dir * (p1 * 7.5) + vec2(37.2, 19.8)) * vec2(0.18, 0.30);
 	float broad = mix(fbm(q0), fbm(q1), w);
 	// Fine wind-driven capillary ripples.
-	vec2 c0 = xz * 0.82 + vec2(-t * (0.55 + fast * 0.65) * max(flow_scale, 0.2), t * 0.22 * max(flow_scale, 0.2));
-	vec2 c1 = xz * 1.35 + vec2(-t * (0.38 + fast * 0.50) * max(flow_scale, 0.2), -t * 0.31 * max(flow_scale, 0.2));
+	vec2 c0 = xz * 0.82 + vec2(-t * (0.55 + fast * 0.65) * max(f_scale, 0.2), t * 0.22 * max(f_scale, 0.2));
+	vec2 c1 = xz * 1.35 + vec2(-t * (0.38 + fast * 0.50) * max(f_scale, 0.2), -t * 0.31 * max(f_scale, 0.2));
 	float fine = (vnoise(c0) * 0.6 + vnoise(c1) * 0.4) * detail;
 	return (broad * 0.72 + fine * 0.28) * (0.35 + fast * 0.65);
 }
@@ -87,13 +89,17 @@ void vertex() {
 	vec3 world_v = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float fast_river = smoothstep(1080.0, 1220.0, -world_v.x) * (1.0 - 0.88 * smoothstep(1840.0, 2130.0, -world_v.x) * (1.0 - smoothstep(2590.0, 2810.0, -world_v.x)));
 	float fast = fast_river * (1.0 - is_quarry) * (1.0 - is_tidal);
-	float wave = wave_h(world_v.x, world_v.z, clock, fast);
+	// Smoothly converge east-bend parameters to Rocketts tidal channel at z=990 so there is zero step/seam.
+	float east_t = (1.0 - is_quarry) * (1.0 - is_tidal) * smoothstep(660.0, 990.0, world_v.z) * smoothstep(-260.0, 220.0, world_v.x);
+	float w_scale = mix(wave_scale, 0.25, east_t);
+	float wave = wave_h(world_v.x, world_v.z, clock, fast, w_scale);
 	// Use the same gravity waves for hull pitch, water geometry, and highlights.
-	swell_gradient = (vec2(wave_h(world_v.x + 0.1, world_v.z, clock, fast),
-		wave_h(world_v.x, world_v.z + 0.1, clock, fast)) - wave) * 10.0;
+	swell_gradient = (vec2(wave_h(world_v.x + 0.1, world_v.z, clock, fast, w_scale),
+		wave_h(world_v.x, world_v.z + 0.1, clock, fast, w_scale)) - wave) * 10.0;
 	VERTEX.y += wave;
 	p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_fast = fast;
+	v_east_t = east_t;
 	current = (length(UV2) > 0.001) ? UV2 : default_current;
 	v_bank = (is_quarry > 0.5) ? (0.5 - UV.x * 0.5) : ((is_tidal > 0.5) ? UV.x : UV.y);
 }
@@ -132,11 +138,13 @@ void fragment() {
 	float detail = 1.0 - smoothstep(30.0, 175.0, d);
 
 	// Surface normal from organic dual-phase fBM + capillary ripples.
+	float f_scale = mix(flow_scale, 0.42, v_east_t);
+	float fm_scale = mix(foam_scale, 0.18, v_east_t);
 	float eps = mix(0.28, 0.75, smoothstep(25.0, 160.0, d));
-	float h0 = flow_height(p.xz, clock, fast, detail);
-	float hx = flow_height(p.xz + vec2(eps, 0.0), clock, fast, detail);
-	float hz = flow_height(p.xz + vec2(0.0, eps), clock, fast, detail);
-	float bump = (0.95 + fast * 0.85) * (0.55 + detail * 0.65) * mix(0.55, 1.0, wave_scale);
+	float h0 = flow_height(p.xz, clock, fast, detail, f_scale);
+	float hx = flow_height(p.xz + vec2(eps, 0.0), clock, fast, detail, f_scale);
+	float hz = flow_height(p.xz + vec2(0.0, eps), clock, fast, detail, f_scale);
+	float bump = (0.95 + fast * 0.85) * (0.55 + detail * 0.65) * mix(0.55, 1.0, mix(wave_scale, 0.25, v_east_t));
 	vec2 slope = (vec2(hx, hz) - h0) * bump / eps + swell_gradient;
 	vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
 
@@ -202,11 +210,11 @@ void fragment() {
 	col += vec3(1.0, 0.93, 0.72) * (glint + flash * 2.35);
 
 	// Organic noise-broken lacy whitewater foam (rapids, shoreline surf, and kayak V-wake).
-	float phase = fract(clock * 0.38 * max(flow_scale, 0.15));
+	float phase = fract(clock * 0.38 * max(f_scale, 0.15));
 	vec2 drift = current * (0.42 / 0.38);
 	float foam_noise = mix(fbm(p.xz * 0.42 - drift * phase), fbm(p.xz * 0.42 - drift * fract(phase + 0.5) + 13.7), abs(phase * 2.0 - 1.0));
-	float rapid_foam = fast * smoothstep(0.2, 1.75, length(current)) * smoothstep(0.56, 0.82, foam_noise * 0.78 + h0 * 0.45) * foam_scale;
-	float shore_foam = (1.0 - smoothstep(0.008, 0.09, bank_edge)) * smoothstep(0.48, 0.78, foam_noise + 0.12 * sin(clock * 1.1 + x * 0.3)) * foam_scale;
+	float rapid_foam = fast * smoothstep(0.2, 1.75, length(current)) * smoothstep(0.56, 0.82, foam_noise * 0.78 + h0 * 0.45) * fm_scale;
+	float shore_foam = (1.0 - smoothstep(0.008, 0.09, bank_edge)) * smoothstep(0.48, 0.78, foam_noise + 0.12 * sin(clock * 1.1 + x * 0.3)) * fm_scale;
 
 	vec2 rel = p.xz - boat_pos.xz;
 	vec2 dir = normalize(boat_dir + vec2(0.0001, 0.0));
@@ -234,7 +242,7 @@ void fragment() {
 	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, mix(CLIP_SPACE_FAR, 1.0, depth));
 	vec4 hit = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
 	float path = clamp(length(hit.xyz / max(hit.w, 0.00001)) - length(VERTEX), 0.0, 24.0);
-	float shallows = (1.0 - smoothstep(0.05, 0.35, path * max(0.1, ndv))) * foam_scale;
+	float shallows = (1.0 - smoothstep(0.05, 0.35, path * max(0.1, ndv))) * fm_scale;
 	foam = max(foam, shallows * smoothstep(0.41, 0.72, foam_noise) * (0.28 + 0.5 * fast));
 	vec2 shift = (mat3(VIEW_MATRIX) * (n - vec3(0.0, 1.0, 0.0))).xy * 0.016 * visibility * smoothstep(0.0, 1.5, path);
 	vec2 refracted_uv = clamp(SCREEN_UV + shift, vec2(0.001), vec2(0.999));
@@ -246,7 +254,8 @@ void fragment() {
 	vec3 transmitted = mix(water_col, below, transmission) + 0.074 * caust * caust_mask * transmission;
 	float reflection = clamp(0.08 + 0.76 * fresnel + 0.21 * reflected + 0.32 * far_water, 0.0, 0.93);
 	vec3 clear = mix(transmitted, col, reflection) + vec3(1.0, 0.94, 0.76) * (glint * 0.48 + flash);
-	ALBEDO = mix(mix(col, clear, visibility), foam_col, foam) * mix(0.68, 1.04, shade);
+	vec3 day_tint = mix(vec3(0.55, 0.68, 0.92), vec3(1.0), clamp(light_scale, 0.0, 1.0));
+	ALBEDO = mix(mix(col, clear, visibility), foam_col, foam) * mix(0.68, 1.04, shade) * clamp(light_scale, 0.08, 1.25) * day_tint;
 	ALPHA = mix(0.88, 0.99, clamp(fresnel + foam, 0.0, 1.0)) * smoothstep(0.0, 0.095, path);
 }
 """
