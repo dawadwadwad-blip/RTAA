@@ -1,12 +1,18 @@
 extends Node3D
-## Pilot structural repair for the three confirmed real-world overpass crossings
+## Verified overpass structural repair for the three confirmed real-world crossings
 ## whose OSM ways lacked bridge=yes tags and rendered as thin single-sided ribbons:
 ##   - South 9th Street (osm/way/374729954/1, osm/way/38231001/1) over Downtown Expressway (VA-195)
 ##   - South 10th Street (osm/way/6038562/4) over Downtown Expressway (VA-195)
 ##   - South Sheppard Street (osm/way/266493115/2) south approach to I-195 bridge osm/way/38173942
 ##
-## Preserves road grades, terrain heights, GPS coordinates, and full freeway clearance
-## below. Never places piers or abutments inside the METRO_MASK (expressway) envelope.
+## Wired into assemble_free_drive.gd so future rebuilds reproduce the geometry
+## deterministically without duplicates. Preserves road grades, terrain heights,
+## GPS coordinates, and full freeway clearance below. Never places piers or
+## abutments inside the METRO_MASK (expressway) envelope.
+
+const NODE_NAME := "OverpassStructurePilot"
+const DECK_MESH_NAME := "DeckSoffitAndAbutments"
+const PARAPET_MESH_NAME := "BridgeParapets"
 
 const ROAD_MASK := 2
 const TERRAIN_MASK := 1
@@ -55,16 +61,84 @@ const CROSSING_EDGES := [
 	},
 ]
 
+const VERIFIED_OVERPASS_EDGES := {
+	"osm/way/374729954/1": "South 9th St (US-60) overpass over Downtown Expressway (VA-195)",
+	"osm/way/38231001/1": "South 9th St (US-60) overpass over Downtown Expressway (VA-195)",
+	"osm/way/6038562/4": "South 10th St overpass over Downtown Expressway (VA-195)",
+	"osm/way/266493115/2": "South Sheppard St south approach to I-195 bridge (osm/way/38173942)",
+}
+
 var _mat_concrete: StandardMaterial3D
 var _mat_concrete_dark: StandardMaterial3D
-var stats := {
-	"edges_built": 0,
-	"deck_segments": 0,
-	"parapet_segments": 0,
-	"abutment_walls": 0,
-	"min_freeway_clearance_m": 999.0,
-	"abutments_blocked_by_metro": 0,
-}
+var _auto_built := false
+var auto_build_on_ready := true
+var stats := {}
+
+
+static func edge_node_name(edge_id: String) -> String:
+	return edge_id.replace("/", "_")
+
+
+static func has_structure_for_probe(world: Node, edge_id: String, xz: Vector2, tolerance_m: float = 1.5) -> bool:
+	if world == null or not VERIFIED_OVERPASS_EDGES.has(edge_id):
+		return false
+	var pilot := world.get_node_or_null(NODE_NAME)
+	if pilot == null:
+		return false
+	var holder := pilot.get_node_or_null(edge_node_name(edge_id))
+	if holder == null:
+		return false
+	var deck := holder.get_node_or_null(DECK_MESH_NAME) as MeshInstance3D
+	if deck == null or deck.mesh == null or deck.mesh.get_surface_count() == 0:
+		return false
+	var aabb := deck.global_transform * deck.get_aabb()
+	if aabb.size.x <= 0.01 or aabb.size.z <= 0.01:
+		return false
+	var rect := Rect2(aabb.position.x, aabb.position.z, aabb.size.x, aabb.size.z).grow(tolerance_m)
+	return rect.has_point(xz)
+
+
+func _ready() -> void:
+	if auto_build_on_ready and not _auto_built:
+		_auto_build_deferred.call_deferred()
+
+
+func _auto_build_deferred() -> void:
+	if _auto_built:
+		return
+	var parent_world := get_parent() as Node3D
+	if parent_world == null or not is_inside_tree():
+		return
+	# Wait briefly so GISLayers and I95ShockoeViaduct physics shapes exist.
+	for _i in 6:
+		await get_tree().physics_frame
+	if _auto_built or not is_inside_tree():
+		return
+	var stream := parent_world.get_node_or_null("GISLayers")
+	var prev_focus: Vector3 = stream.preview_focus if stream != null and "preview_focus" in stream else Vector3.ZERO
+	_auto_built = true
+	build_all(parent_world, stream)
+	if stream != null and prev_focus != Vector3.ZERO:
+		stream.load_now(prev_focus)
+
+
+func _reset_stats() -> void:
+	stats = {
+		"edges_built": 0,
+		"deck_segments": 0,
+		"parapet_segments": 0,
+		"abutment_walls": 0,
+		"min_freeway_clearance_m": 999.0,
+		"abutments_blocked_by_metro": 0,
+		"build_calls": int(stats.get("build_calls", 0)) + 1,
+	}
+
+
+func _clear_children_immediately() -> void:
+	var existing := get_children()
+	for child in existing:
+		remove_child(child)
+		child.free()
 
 
 func _init_materials() -> void:
@@ -131,7 +205,7 @@ func _add_box_segment(st: SurfaceTool, p0_l: Vector3, p0_r: Vector3, p1_l: Vecto
 
 
 func _add_parapet_segment(st: SurfaceTool, p0: Vector3, p1: Vector3, right: Vector3, side: float) -> void:
-	var inner_off := right * (side * (PARAPET_THICKNESS * 0.0))
+	var inner_off := Vector3.ZERO
 	var outer_off := right * (side * PARAPET_THICKNESS)
 	var a0 := p0 + inner_off
 	var b0 := p0 + outer_off
@@ -162,10 +236,11 @@ func _add_abutment_wall(st: SurfaceTool, p0: Vector3, p1: Vector3, soffit_y0: fl
 
 
 func build_all(world: Node3D, stream: Node) -> Dictionary:
+	_auto_built = true
+	_reset_stats()
 	_init_materials()
+	_clear_children_immediately()
 	var space := world.get_world_3d().direct_space_state
-	for child in get_children():
-		child.queue_free()
 
 	for edge: Dictionary in CROSSING_EDGES:
 		var a: Vector2 = edge.a
@@ -225,6 +300,7 @@ func build_all(world: Node3D, stream: Node) -> Dictionary:
 		var st_parapet := SurfaceTool.new()
 		st_parapet.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var edge_deck := 0
+		var edge_parapets := 0
 
 		for i in stations.size() - 1:
 			var s0: Dictionary = stations[i]
@@ -244,6 +320,7 @@ func build_all(world: Node3D, stream: Node) -> Dictionary:
 			if max_gap >= MIN_GAP_FOR_PARAPET:
 				_add_parapet_segment(st_parapet, p0_l + Vector3.UP * TOP_OFFSET_BELOW_ROAD, p1_l + Vector3.UP * TOP_OFFSET_BELOW_ROAD, right3, -1.0)
 				_add_parapet_segment(st_parapet, p0_r + Vector3.UP * TOP_OFFSET_BELOW_ROAD, p1_r + Vector3.UP * TOP_OFFSET_BELOW_ROAD, right3, 1.0)
+				edge_parapets += 2
 				stats.parapet_segments += 2
 
 			# Grounded abutment/wingwall skirts strictly outside the freeway envelope
@@ -267,26 +344,26 @@ func build_all(world: Node3D, stream: Node) -> Dictionary:
 
 		if edge_deck > 0:
 			var holder := Node3D.new()
-			holder.name = edge.id.replace("/", "_")
+			holder.name = edge_node_name(edge.id)
 			add_child(holder)
 
 			st_deck.generate_normals()
 			var mi_deck := MeshInstance3D.new()
-			mi_deck.name = "DeckSoffitAndAbutments"
+			mi_deck.name = DECK_MESH_NAME
 			mi_deck.mesh = st_deck.commit()
 			mi_deck.material_override = _mat_concrete_dark
 			holder.add_child(mi_deck)
 
-			if stats.parapet_segments > 0:
+			if edge_parapets > 0:
 				st_parapet.generate_normals()
 				var mi_par := MeshInstance3D.new()
-				mi_par.name = "BridgeParapets"
+				mi_par.name = PARAPET_MESH_NAME
 				mi_par.mesh = st_parapet.commit()
 				mi_par.material_override = _mat_concrete
 				holder.add_child(mi_par)
 
 			stats.edges_built += 1
-			print("OVERPASS_BUILT ", edge.id, " (", edge.name, ") deck_segs=", edge_deck)
+			print("OVERPASS_BUILT ", edge.id, " (", edge.name, ") deck_segs=", edge_deck, " parapets=", edge_parapets)
 
 	if stats.min_freeway_clearance_m > 900.0:
 		stats.min_freeway_clearance_m = -1.0

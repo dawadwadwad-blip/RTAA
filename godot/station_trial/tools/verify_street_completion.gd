@@ -283,13 +283,11 @@ func check_streets() -> Dictionary:
 			var gap := road_y - float(terrain.position.y)
 			# Verified real-world freeway overpasses whose OSM ways omit bridge=yes
 			# (e.g. Downtown Expressway VA-195 is tagged tunnel=yes, layer=-1 below).
-			const VERIFIED_OVERPASS_EDGES := {
-				"osm/way/374729954/1": "South 9th St (US-60) overpass over Downtown Expressway (VA-195)",
-				"osm/way/38231001/1": "South 9th St (US-60) overpass over Downtown Expressway (VA-195)",
-				"osm/way/6038562/4": "South 10th St overpass over Downtown Expressway (VA-195)",
-				"osm/way/266493115/2": "South Sheppard St south approach to I-195 bridge (osm/way/38173942)",
-			}
-			if (bool(edge.get("bridge", false)) or VERIFIED_OVERPASS_EDGES.has(edge.id)) and gap > 1.25:
+			# Exception applies ONLY when the expected deck/abutment structure is
+			# actually present and covers this probe; missing structures stay flagged.
+			const OVERPASS_PILOT := preload("res://tools/overpass_structure_pilot.gd")
+			var verified_overpass := OVERPASS_PILOT.has_structure_for_probe(world, edge.id, q)
+			if (bool(edge.get("bridge", false)) or verified_overpass) and gap > 1.25:
 				# Documented exception: a cooked bridge or verified real-world overpass
 				# sits on its deck above the river bed, rail cut, or depressed expressway.
 				stats.bridge_deck_probes += 1
