@@ -65,6 +65,18 @@ func request(path:String,_layer:Node):
 	if stream._source(path)!=record.resolved:
 		push_warning("GIS cache changed. Retaining original buildings. Rebuild "+path);return
 	var sources:Array=[record.cut]+record.chunks
+	# The headless renderer cannot create mesh RIDs safely on worker threads.
+	if DisplayServer.get_name()=="headless":
+		var pack:=[]
+		for src in sources:pack.append(load(src))
+		if pack.has(null):
+			push_error("Missing photo cell "+path)
+			return
+		var group:=Node3D.new()
+		group.name="PhotoReconstruction"
+		var now:=Time.get_ticks_usec()
+		pending[path]={"sources":sources,"start":now,"loaded":now,"stages":[],"pack":pack,"group":group}
+		return
 	for src in sources:
 		if ResourceLoader.load_threaded_request(src,"PackedScene")!=OK:
 			push_error("Keeping original cell. Failed to queue "+src);return

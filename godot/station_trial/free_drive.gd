@@ -1836,11 +1836,12 @@ func update_hud() -> void:
 	var gas_lbl := INPUT_SETTINGS.label_for(&"gas")
 	var left_lbl := INPUT_SETTINGS.label_for(&"left")
 	var interact_lbl := INPUT_SETTINGS.label_for(&"vehicle_interact")
+	var recover_lbl := INPUT_SETTINGS.label_for(&"recover")
 	var reset_lbl := INPUT_SETTINGS.label_for(&"retry")
 	var jump_lbl := INPUT_SETTINGS.label_for(&"jump")
 	var run_lbl := INPUT_SETTINGS.label_for(&"run")
-	controls.text = ("%s/%s  Walk    %s  Run    %s  Jump    Right drag  Look    %s  Enter truck    %s  Reset    T  Recover    K  Kayak" % [gas_lbl, left_lbl, run_lbl, jump_lbl, interact_lbl, reset_lbl] if on_foot
-		else "%s/%s  Drive    S  Brake / reverse    %s  Exit    %s  Reset    T  Recover    F2  Graphics" % [gas_lbl, left_lbl, interact_lbl, reset_lbl])
+	controls.text = ("%s/%s  Walk    %s  Run    %s  Jump    Right drag  Look    %s  Enter truck    %s  Reset    %s  Recover    K  Kayak" % [gas_lbl, left_lbl, run_lbl, jump_lbl, interact_lbl, reset_lbl, recover_lbl] if on_foot
+		else "%s/%s  Drive    S  Brake / reverse    %s  Exit    %s  Reset    %s  Recover    F2  Shadows    F7  Graphics" % [gas_lbl, left_lbl, interact_lbl, reset_lbl, recover_lbl])
 	controls.text += "\n%s  Journal    %s  Map    %s  GPS    F4  Sound    %s  Facades    %s  Menu" % [INPUT_SETTINGS.label_for(&"journal"), INPUT_SETTINGS.label_for(&"map_toggle"), INPUT_SETTINGS.label_for(&"gps_toggle"), INPUT_SETTINGS.label_for(&"facade_toggle"), INPUT_SETTINGS.label_for(&"menu")]
 
 	_fit_speedometer()

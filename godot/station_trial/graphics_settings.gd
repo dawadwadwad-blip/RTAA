@@ -331,6 +331,8 @@ func load_from_disk(laptop_mode: bool = false) -> Dictionary:
 			"traffic_density": cfg.get_value(SECTION, "traffic_density", base.traffic_density),
 		}
 		load_from_dict(saved)
+	elif OS.get_environment("RVA_ALPHA_DEFAULT") == "balanced" and not laptop_mode:
+		apply_preset(PRESET_BALANCED)
 	else:
 		load_from_dict(base)
 	return to_dict()

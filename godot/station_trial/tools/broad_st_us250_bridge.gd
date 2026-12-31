@@ -6,7 +6,7 @@ extends Node3D
 ## bus-lane diamonds, mast-arm traffic signals with green street-name blades, pedestrian
 ## Walk/Don't-Walk heads, painted directional lane arrows, stop bars, bollards, and street trees.
 
-const ROUTE := "../../data/broad_st_us250_route.json"
+const ROUTE := "res://data/broad_st_us250_route.json"
 const WALK_LAYER := 1
 const SUBDIV_LEN := 4.5
 const PIER_SPACING := 20.0
@@ -82,7 +82,7 @@ var _stat_furniture := 0
 
 
 func _ready() -> void:
-	var path := ProjectSettings.globalize_path("res://").path_join(ROUTE).simplify_path()
+	var path := ROUTE
 	if not FileAccess.file_exists(path):
 		push_error("BroadStUS250Bridge: missing route file: %s" % path)
 		return

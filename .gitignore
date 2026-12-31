@@ -75,3 +75,6 @@ Microsoft/
 /reports/architecture-review/
 /reports/*.csv
 /data/*.bin
+
+/logs/
+

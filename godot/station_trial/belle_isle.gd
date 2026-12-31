@@ -18,11 +18,15 @@ func build(river):
 	r=river
 	name="BelleIsle"
 	random.seed=835
-	heights=FileAccess.get_file_as_bytes(ProjectSettings.globalize_path("res://../../data/belle_heights.bin").simplify_path()).to_float32_array()
+	heights=FileAccess.get_file_as_bytes("res://data/belle_heights.bin").to_float32_array()
 	if heights.size()!=WIDTH*DEPTH:
 		push_error("Missing Belle Isle 3DEP strip")
 		return
-	path_mask=Image.load_from_file(ProjectSettings.globalize_path("res://../../data/belle_paths.png").simplify_path())
+	for j in DEPTH:
+		for i in WIDTH:
+			var k=j*WIDTH+i
+			heights[k]=preload("res://tools/freeway_clearance.gd").terrain_height(-3250.+i*5.,-610.+j*5.,heights[k])
+	path_mask=Image.load_from_file("res://data/belle_paths.png")
 	if path_mask==null or path_mask.is_empty():
 		push_error("Missing Belle Isle trail raster")
 		return

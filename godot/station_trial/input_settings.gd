@@ -45,6 +45,7 @@ const ACTION_LABELS := {
 	&"permit_keep": "Keep delivery bay",
 	&"permit_close": "Close delivery bay",
 	&"stripe": "Arm striper",
+	&"recover": "Recover safely",
 	&"retry": "Reset spawn",
 	&"quality": "Graphics quality",
 	&"station_view": "Station views",
@@ -70,7 +71,7 @@ const ACTION_CATEGORIES := {
 	&"camera": [&"camera_left", &"camera_right", &"camera_up", &"camera_down", &"camera_zoom_in", &"camera_zoom_out"],
 	&"interaction": [&"interact", &"vehicle_interact", &"permit_keep", &"permit_close", &"stripe"],
 	&"gps": [&"map_toggle", &"gps_toggle"],
-	&"developer": [&"retry", &"quality", &"station_view", &"journal", &"talk", &"facade_toggle", &"menu", &"pause", &"dev_console"],
+	&"developer": [&"recover", &"retry", &"quality", &"station_view", &"journal", &"talk", &"facade_toggle", &"menu", &"pause", &"dev_console"],
 }
 
 var config_path: String = DEFAULT_CONFIG_PATH
@@ -185,6 +186,7 @@ static func _default_bindings() -> Dictionary:
 		_ev_joy_button(JOY_BUTTON_BACK, DEVICE_CONTROLLER)]
 
 	# Developer tools
+	out[&"recover"] = [_ev_key(KEY_T, DEVICE_KEYBOARD)]
 	out[&"retry"] = [
 		_ev_key(KEY_R, DEVICE_KEYBOARD),
 		_ev_joy_button(JOY_BUTTON_Y, DEVICE_CONTROLLER)]
@@ -496,6 +498,8 @@ func load_from_dict(values: Dictionary) -> void:
 	for action: StringName in _actions:
 		if not bindings.has(action):
 			bindings[action] = defaults.get(action, []).duplicate(true)
+			if action == &"recover" and find_conflict(bindings[action][0],action) != &"":
+				bindings[action] = []
 	apply_to_input_map()
 
 

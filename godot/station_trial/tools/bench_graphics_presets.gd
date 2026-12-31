@@ -16,9 +16,11 @@ const GFX := preload("res://graphics_settings.gd")
 
 const WARMUP_FRAMES := 30
 const VIEW_POSITIONS := [
-	{"id": "shockoe_main", "label": "Shockoe Bottom · East Main", "pos": Vector3(-166.0, 24.5, -150.0), "yaw_deg": -28.0},
+	{"id":"franklin","label":"Franklin permit desk","pos":Vector3(-295.5,15.2,-141.5),"yaw_deg":-35.0},
+	{"id":"belle","label":"Belle Isle","pos":Vector3(-2180,29,33),"yaw_deg":65.0},
+	{"id": "shockoe_main", "label": "Shockoe Bottom · East Main", "pos": Vector3(-615.9, 24.5, -230.6), "yaw_deg": -28.0},
 	{"id": "church_hill_grace", "label": "Church Hill · N 21st & Grace", "pos": Vector3(-35.0, 42.0, -210.0), "yaw_deg": 45.0},
-	{"id": "downtown_broad", "label": "Downtown · East Broad", "pos": Vector3(-320.0, 36.0, -240.0), "yaw_deg": -72.0},
+	{"id": "downtown_broad", "label": "Downtown · East Broad", "pos": Vector3(-1054.0, 48.0, -1058.0), "yaw_deg": -72.0},
 ]
 
 
@@ -182,9 +184,12 @@ func _run() -> void:
 	var viewpoints_out := []
 	for vp: Dictionary in VIEW_POSITIONS:
 		var pos: Vector3 = vp.pos
+		if stream != null:
+			stream.load_now(pos)
+			await physics_frame
 		if body != null:
 			var gh: float = driver.road_height(pos)
-			if is_finite(gh):
+			if is_finite(gh) and vp.id != "belle":
 				pos.y = gh + 0.05
 			body.global_position = pos
 			body.rotation.y = deg_to_rad(float(vp.yaw_deg))

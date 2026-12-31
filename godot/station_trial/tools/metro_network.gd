@@ -67,7 +67,7 @@ static func _grade_broad(id: int, pts: Array) -> void:
 static func load_network() -> void:
 	if not ways.is_empty():
 		return
-	var path := ProjectSettings.globalize_path("res://../../data/metro_drive.json").simplify_path()
+	var path := "res://data/metro_drive.json"
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not data is Dictionary or not data.has("ways"):
 		push_error("Missing metro drive cook: " + path)

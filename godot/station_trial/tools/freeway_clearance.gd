@@ -160,13 +160,46 @@ static func _bounds_hits_corridor(b: Rect2) -> bool:
 				return true
 	return false
 
+# Index only surface streets under a deck. Protect one terrain grid diagonal
+# outside each curb so interpolated triangles still support the entire lane.
+static var _streets := {}
+static func _index_streets(stream: Node) -> void:
+	_streets.clear()
+	var root := stream.get_parent()
+	var graph: Dictionary = root.get_node("FreeDrive").network
+	var separated: Dictionary = root.get_meta("grade_separated", {})
+	var nodes := {}
+	for n in graph.nodes:
+		nodes[n.id] = Vector2(n.xz[0],n.xz[1])
+	for edge in graph.edges:
+		if separated.get("osm/way/"+str(edge.way)) == "bridge": continue
+		var a: Vector2 = nodes[edge.a]
+		var b: Vector2 = nodes[edge.b]
+		var r := float(edge.width_m)*0.5 + 3.0
+		for x in range(floori((minf(a.x,b.x)-r)/BUCKET),floori((maxf(a.x,b.x)+r)/BUCKET)+1):
+			for z in range(floori((minf(a.y,b.y)-r)/BUCKET),floori((maxf(a.y,b.y)+r)/BUCKET)+1):
+				var key := Vector2i(x,z)
+				if not _buckets.has(key): continue
+				if not _streets.has(key): _streets[key]=[]
+				_streets[key].append([a,b,r*r])
+
+static func _protected(p: Vector3) -> bool:
+	var q := Vector2(p.x,p.z)
+	for e in _streets.get(Vector2i(floori(p.x/BUCKET),floori(p.z/BUCKET)),[]):
+		if q.distance_squared_to(Geometry2D.get_closest_point_to_segment(q,e[0],e[1])) <= e[2]:
+			return true
+	return false
+
 static func install(stream: Node) -> void:
 	_ensure()
 	if stream.has_meta("freeway_clearance_installed"):
 		return
 	stream.set_meta("freeway_clearance_installed", true)
+	_index_streets(stream)
 	for entry: Dictionary in stream.cells:
 		var kind := str(entry.get("kind", ""))
+		# The circle terrain is already fitted with ground-street protection.
+		# Cutting it again removes support under unrelated surface streets.
 		if kind != "street" and kind != "terrain":
 			continue
 		if not _bounds_hits_corridor(entry.bounds):
@@ -258,6 +291,9 @@ static func _patch_terrain(layer: Node3D) -> void:
 	if arrays.size() <= Mesh.ARRAY_VERTEX or arrays[Mesh.ARRAY_VERTEX] == null:
 		return
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var upper := arrays.duplicate()
+	var raised := {}
+	var moved := {}
 	var xf := ground.global_transform
 	var inverse := xf.affine_inverse()
 	var changed := 0
@@ -267,6 +303,9 @@ static func _patch_terrain(layer: Node3D) -> void:
 			continue
 		var cut := terrain_height(p.x, p.z, p.y)
 		if cut < p.y - 0.001:
+			moved[i] = true
+			if p.y - cut >= 3.5 and _protected(p):
+				raised[i] = true
 			p.y = cut
 			vertices[i] = inverse * p
 			changed += 1
@@ -277,6 +316,32 @@ static func _patch_terrain(layer: Node3D) -> void:
 	updated.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	if mesh.surface_get_material(0) != null:
 		updated.surface_set_material(0, mesh.surface_get_material(0))
+	# A single height field would connect the top of South 9th/10th to
+	# the depressed freeway with a near-vertical wall. Keep the original
+	# upper roadbed as a separate surface with the same material and UVs.
+	if not raised.is_empty():
+		var indices: PackedInt32Array = upper[Mesh.ARRAY_INDEX] if upper[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		if indices.is_empty():
+			indices.resize(vertices.size())
+			for i in vertices.size(): indices[i] = i
+		var deck := PackedInt32Array()
+		for i in range(0, indices.size(), 3):
+			var a := indices[i]
+			var b := indices[i+1]
+			var c := indices[i+2]
+			if not (raised.has(a) or raised.has(b) or raised.has(c)): continue
+			var clear := true
+			for j in [a,b,c]:
+				if moved.has(j) and upper[Mesh.ARRAY_VERTEX][j].y - vertices[j].y < 3.5:
+					clear = false
+			if clear:
+				deck.append(a)
+				deck.append(b)
+				deck.append(c)
+		if not deck.is_empty():
+			upper[Mesh.ARRAY_INDEX] = deck
+			updated.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, upper)
+			updated.surface_set_material(1,mesh.surface_get_material(0))
 	ground.mesh = updated
 	if collision != null:
 		var replacement := ConcavePolygonShape3D.new()

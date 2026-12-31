@@ -5,7 +5,7 @@ const NETWORK := preload("res://tools/metro_network.gd")
 var _road_cells := {}
 var _protect_cells := {}
 
-const ROUTE := "../../data/i95_corridor_extended_route.json"
+const ROUTE := "res://data/i95_corridor_extended_route.json"
 
 const WALK_LAYER := 1
 const SUBDIV_LEN := 4.0
@@ -57,7 +57,7 @@ var _stat_drains := 0
 
 
 func _ready() -> void:
-	var path := ProjectSettings.globalize_path("res://").path_join(ROUTE).simplify_path()
+	var path := ROUTE
 	if not FileAccess.file_exists(path):
 		push_error("I95ShockoeViaduct: missing route file: %s" % path)
 		return

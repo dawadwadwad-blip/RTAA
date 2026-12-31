@@ -206,7 +206,7 @@ func run() -> void:
 		"Streamer exposes a chunk removal notification")
 	if scene.streamer.has_signal("cell_removed"):
 		scene.streamer.cell_removed.connect(_on_cell_removed)
-	if scene.streamer.has_signal("cell_detached"):
+	elif scene.streamer.has_signal("cell_detached"):
 		scene.streamer.cell_detached.connect(_on_cell_detached)
 	if registry.get_interactable(&"chunk_gate") != null:
 		chunk_registered.append(registry.get_interactable(&"chunk_gate").get_instance_id())

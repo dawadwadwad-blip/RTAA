@@ -53,7 +53,8 @@ func verify() -> void:
 	driver.body.rotation.y = driver.yaw
 	driver.update_drive_camera(1.0)
 	await ticks(8)
-	await drive_and_stop(100, 36)
+	await drive_and_stop(98, 80)
+	print("DESK ", driver.body.global_position, " target ",permit.desk.global_position," speed ",driver.speed," displacement ", NORTH.dot(driver.body.global_position-at))
 	if not require(driver.body.global_position.distance_to(permit.desk.global_position) < 6.5, "Parked beyond desk approach"):
 		return
 	await tap(choice)
@@ -104,7 +105,7 @@ func verify() -> void:
 	await tap(INTERACT)
 	if not require(not driver.on_foot and permit.phase == permit.Phase.READY, "Re-entry did not supply the work order"):
 		return
-	await drive_and_stop(154, 50)
+	await drive_and_stop(110, 90)
 	var truck_travel: float = driver.body.global_position.distance_to(parked)
 	if not require(truck_travel >= 14.0, "Truck did not move from the desk to the loading bay"):
 		return
@@ -163,7 +164,10 @@ func drive_and_stop(gas_ticks: int, brake_ticks: int) -> void:
 	await ticks(gas_ticks)
 	Input.action_release("gas")
 	Input.action_press("brake")
-	await ticks(brake_ticks)
+	for tick in range(brake_ticks):
+		if absf(driver.speed) <= 0.12:
+			break
+		await ticks(1)
 	Input.action_release("brake")
 	await ticks(56)
 

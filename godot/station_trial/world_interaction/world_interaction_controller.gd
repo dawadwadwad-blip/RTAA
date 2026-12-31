@@ -297,7 +297,7 @@ func step(delta: float) -> void:
 				continue
 			if not focus.is_action_available(action_id):
 				continue
-			if not Input.is_action_pressed(input_action):
+			if not Input.is_action_pressed(input_action) and not Input.is_action_just_pressed(input_action):
 				continue
 			if bool(_held_actions.get(input_action, false)):
 				continue

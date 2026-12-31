@@ -33,7 +33,7 @@ func _run() -> void:
 	s.config_path = TEST_CFG_PATH
 	s.load_from_disk()
 	s.set_events(INTERACT, [
-		INPUT_SETTINGS._ev_key(KEY_T, INPUT_SETTINGS.DEVICE_KEYBOARD),
+		INPUT_SETTINGS._ev_key(KEY_X, INPUT_SETTINGS.DEVICE_KEYBOARD),
 		INPUT_SETTINGS._ev_joy_button(JOY_BUTTON_B, INPUT_SETTINGS.DEVICE_CONTROLLER),
 	])
 	s.set_controller_deadzone(0.35)
@@ -45,17 +45,17 @@ func _run() -> void:
 	reloaded.load_from_disk()
 	reloaded.apply_to_input_map()
 	_check(reloaded.has_saved_config, "integration config loaded")
-	_check(InputMap.event_is_action(_key_event(KEY_T), INTERACT), "rebound keyboard T maps to interact")
+	_check(InputMap.event_is_action(_key_event(KEY_X), INTERACT), "rebound keyboard X maps to interact")
 	_check(InputMap.event_is_action(_pad_event(JOY_BUTTON_B), INTERACT), "rebound controller B maps to interact")
 	_check(not InputMap.event_is_action(_key_event(KEY_E), INTERACT), "old keyboard E no longer maps")
 	_check(not InputMap.event_is_action(_pad_event(JOY_BUTTON_A), INTERACT), "old controller A no longer maps")
-	_check(BINDINGS.prompt_label(INTERACT, &"keyboard") == "T", "keyboard prompt matches rebound key")
+	_check(BINDINGS.prompt_label(INTERACT, &"keyboard") == "X", "keyboard prompt matches rebound key")
 	_check(BINDINGS.prompt_label(INTERACT, &"controller") == "B", "controller prompt matches rebound button")
 	_check(is_equal_approx(InputMap.action_get_deadzone(INTERACT), 0.35), "controller deadzone applied to InputMap")
 
 	# Adapter initialization must not overwrite saved custom bindings.
 	BINDINGS.ensure_existing_bindings()
-	_check(InputMap.event_is_action(_key_event(KEY_T), INTERACT), "ensure_existing_bindings keeps T")
+	_check(InputMap.event_is_action(_key_event(KEY_X), INTERACT), "ensure_existing_bindings keeps X")
 	_check(not InputMap.event_is_action(_key_event(KEY_E), INTERACT), "ensure_existing_bindings does not restore E")
 
 	# Reset to defaults restores original bindings.
