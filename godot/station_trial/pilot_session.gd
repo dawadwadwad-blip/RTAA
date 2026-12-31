@@ -5,6 +5,8 @@ const PROFILES := preload("res://pilot_profiles.gd")
 const CAMPAIGN := preload("res://pilot_campaign.gd")
 const WORLD := preload("res://assets/rva_gis/pilot/richmond_free_drive.tscn")
 const HUD_STYLE := preload("res://hud_style.gd")
+const AUDIO_SETTINGS := preload("res://audio_settings.gd")
+const AUDIO_MENU := preload("res://audio_settings_menu.gd")
 const STAGE_LABELS := {"unstarted": "Opening available", "meet": "Meet Wilma",
 	"battery": "Inspect the battery", "inspected": "Collect jumper cables",
 	"cables": "Jump-start SUAV", "started": "Choose the first porch",
@@ -25,11 +27,19 @@ var active_path := ""
 var focus_assigned := false
 var resume_driver: Node
 var resume_frame := 0
+var audio_settings: AUDIO_SETTINGS
+var audio_menu: CanvasLayer
 
 
 func _ready() -> void:
 	DisplayServer.window_set_title("RVA | The Pilot")
 	get_tree().auto_accept_quit = false
+	audio_settings = AUDIO_SETTINGS.new()
+	audio_settings.load_from_disk()
+	audio_menu = AUDIO_MENU.new()
+	audio_menu.name = "AudioSettingsMenu"
+	add_child(audio_menu)
+	audio_menu.setup(audio_settings)
 	build_menu()
 	main_menu()
 
@@ -50,8 +60,8 @@ func build_menu() -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel.offset_left = -410
 	panel.offset_right = 410
-	panel.offset_top = -215
-	panel.offset_bottom = 215
+	panel.offset_top = -230
+	panel.offset_bottom = 230
 	panel.add_theme_stylebox_override("panel",
 		HUD_STYLE.accent_box(HUD_STYLE.PANEL_SOLID, HUD_STYLE.AMBER, 0, 0, 4, 0, 28, 28, 24, 24))
 	var rows := VBoxContainer.new()
@@ -66,7 +76,7 @@ func build_menu() -> void:
 	choices = VBoxContainer.new()
 	choices.add_theme_constant_override("separation", 8)
 	rows.add_child(choices)
-	help = HUD_STYLE.label("1–4  Choose    ↑ / ↓  Focus    Enter  Select    Esc  Back", HUD_STYLE.sign(), 14, HUD_STYLE.CREAM_MUTED)
+	help = HUD_STYLE.label("1–5  Choose    ↑ / ↓  Focus    Enter  Select    Esc  Back", HUD_STYLE.sign(), 14, HUD_STYLE.CREAM_MUTED)
 	rows.add_child(help)
 
 
@@ -105,22 +115,36 @@ func main_menu() -> void:
 	option("Continue", load_profile.bind(latest), not latest.is_empty())
 	option("New Game", new_game)
 	option("Saved games", browse.bind(0))
+	option("Audio", open_audio)
 	option("Quit", save_and_quit)
 
 
 func pause_menu() -> void:
 	if world == null or loading:
 		return
+	var driver: Node = world.get_node("FreeDrive")
+	if driver.movement_audio != null:
+		driver.movement_audio.pause_audio()
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	mode = "pause"
-	var driver: Node = world.get_node("FreeDrive")
 	var campaign: Node = driver.campaign
 	var district := "Church Hill" if driver.opening != null and driver.opening.in_district() else "Shockoe Bottom"
 	display("The Pilot · Paused", campaign.data.session.label + "\n" + campaign.summary(district))
 	option("Resume", resume)
 	option("Saved games", browse.bind(0))
 	option("New Game", new_game)
+	option("Audio", open_audio)
 	option("Save and quit", save_and_quit)
+
+
+func open_audio() -> void:
+	var target_settings: AUDIO_SETTINGS = audio_settings
+	if is_instance_valid(world):
+		var driver: Node = world.get_node("FreeDrive")
+		if driver.get("audio_settings") != null:
+			target_settings = driver.audio_settings
+	audio_menu.setup(target_settings)
+	audio_menu.open()
 
 
 func browse(index: int) -> void:
@@ -180,6 +204,9 @@ func load_profile(path: String) -> bool:
 			loading = false
 			show_error(previous.error, load_profile.bind(path))
 			return false
+		var old_driver: Node = world.get_node("FreeDrive")
+		if old_driver.movement_audio != null:
+			old_driver.movement_audio.stop_all()
 		world.queue_free()
 		await get_tree().process_frame
 	world = WORLD.instantiate()
@@ -187,6 +214,7 @@ func load_profile(path: String) -> bool:
 	driver.campaign_path = path
 	driver.session_mode = true
 	driver.session_locked = true
+	driver.audio_settings = audio_settings
 	add_child(world)
 	await driver.session_ready
 	loading = false
@@ -252,6 +280,8 @@ func _notification(what: int) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or loading:
 		return
+	if audio_menu != null and audio_menu.is_open():
+		return
 	if event.physical_keycode == KEY_F10 or (event.physical_keycode == KEY_ESCAPE and not canvas.visible):
 		if canvas.visible and world != null:
 			resume()
@@ -265,7 +295,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			browse(page - 1)
 		elif mode == "profiles" and event.physical_keycode == KEY_RIGHT:
 			browse(page + 1)
-		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_4:
+		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_5:
 			var index: int = event.physical_keycode - KEY_1
 			if index < buttons.size() and not buttons[index].disabled:
 				buttons[index].pressed.emit()
