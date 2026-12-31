@@ -174,8 +174,8 @@ func _ready() -> void:
 		church_hill.name = "ChurchHill"
 		add_child(church_hill)
 		church_hill.install(self)
-	register_keyboard()
-	var interactions := {&"kayak": KEY_K, &"vehicle_interact": KEY_E, &"permit_keep": KEY_1, &"permit_close": KEY_2}
+	INPUT_SETTINGS.apply_defaults()
+	var interactions := {&"kayak": KEY_K}
 	for action: StringName in interactions:
 		if InputMap.has_action(action):
 			continue
@@ -545,7 +545,7 @@ func _physics_process(delta: float) -> void:
 		speed = 0
 		body.velocity = Vector3.ZERO
 		gladys.update_motion(0,0,false,false)
-		boundary_message = "SUAV needs a jump-start · E to step out"
+		boundary_message = "SUAV needs a jump-start · %s to step out" % INPUT_SETTINGS.label_for(&"vehicle_interact")
 		update_hud()
 		return
 	var gas := Input.get_action_strength("gas")
@@ -1515,9 +1515,15 @@ func update_hud() -> void:
 	if telemetry_label != null:
 		telemetry_label.text = "%d FPS · Shadows %s%s" % [Engine.get_frames_per_second(),
 			"on" if sun != null and sun.shadow_enabled else "off", " · Laptop mode" if laptop_mode else ""]
-	controls.text = ("WASD / arrows  Walk    Shift  Run    Space  Jump    Right drag  Look    E  Enter truck    R  Reset    K  Kayak" if on_foot
-		else "WASD / arrows  Drive    Space  Drift    S  Brake / reverse    E  Exit    R  Reset    F2  Graphics    Tab  Commands    G  Hill Roll    B  Coffee Run")
-	controls.text += "\nJ  Journal    M  Map    N  GPS    F4  Sound    F6  Facades    F10  Menu"
+	var gas_lbl := INPUT_SETTINGS.label_for(&"gas")
+	var left_lbl := INPUT_SETTINGS.label_for(&"left")
+	var interact_lbl := INPUT_SETTINGS.label_for(&"vehicle_interact")
+	var reset_lbl := INPUT_SETTINGS.label_for(&"retry")
+	var jump_lbl := INPUT_SETTINGS.label_for(&"jump")
+	var run_lbl := INPUT_SETTINGS.label_for(&"run")
+	controls.text = ("%s/%s  Walk    %s  Run    %s  Jump    Right drag  Look    %s  Enter truck    %s  Reset    K  Kayak" % [gas_lbl, left_lbl, run_lbl, jump_lbl, interact_lbl, reset_lbl] if on_foot
+		else "%s/%s  Drive    S  Brake / reverse    %s  Exit    %s  Reset    F2  Graphics" % [gas_lbl, left_lbl, interact_lbl, reset_lbl])
+	controls.text += "\n%s  Journal    %s  Map    %s  GPS    F4  Sound    %s  Facades    %s  Menu" % [INPUT_SETTINGS.label_for(&"journal"), INPUT_SETTINGS.label_for(&"map_toggle"), INPUT_SETTINGS.label_for(&"gps_toggle"), INPUT_SETTINGS.label_for(&"facade_toggle"), INPUT_SETTINGS.label_for(&"menu")]
 	_fit_speedometer()
 	_refresh_objective_visibility()
 	_sync_command_wheel()
