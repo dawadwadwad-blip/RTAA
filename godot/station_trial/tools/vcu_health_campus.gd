@@ -119,6 +119,12 @@ func _build_campus() -> void:
 			add_child(monumental)
 			built_count += 1
 			continue
+		if survey_id == 224601769:
+			var wickham := preload("res://interiors/wickham_house/wickham_house_streamer.gd").new()
+			wickham.name = "WickhamHouseStreamer_224601769"
+			add_child(wickham)
+			built_count += 1
+			continue
 		if survey_id in [751167421,751167422]:
 			broad.shelter(b)
 			built_count += 1
