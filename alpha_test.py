@@ -26,12 +26,12 @@ def run(spec, folder, packaged=False):
         key, value = setting.split('=',1)
         env[key] = value
     args = ['--headless','--fixed-fps','60']
-    if name in ('bench_graphics_presets','alpha_soak'):
+    if name in ('bench_graphics_presets','alpha_soak','verify_alpha_stream'):
         env.update(RVA_GFX_PRESET='balanced',RVA_GFX_VIEW_FRAMES='180',RVA_GFX_ROUTE_FRAMES='1500')
         args = ['--disable-vsync','--rendering-method','gl_compatibility','--resolution','1280x720']
         if name == 'alpha_soak':
             args += ['--max-fps','60']
-    if name in ('bench_graphics_presets','alpha_soak','verify_pilot_rc','verify_alpha'):
+    if name in ('bench_graphics_presets','alpha_soak','verify_pilot_rc','verify_alpha','verify_alpha_stream'):
         env.update(RVA_TRAFFIC_TRIAL='1', RVA_TRAFFIC_CONFIG='res://data/richmond_expanded_traffic.json')
     log = work/('reload.log' if 'RELOAD' in spec else 'run.log')
     cmd = [BUILD/'The-Pilot-Alpha.exe'] if packaged else [ENGINE,'--path',PROJECT]
@@ -40,6 +40,8 @@ def run(spec, folder, packaged=False):
         proc = subprocess.run(cmd,cwd=BUILD if packaged else ROOT,stdout=f,stderr=subprocess.STDOUT,env=env)
     output = log.read_text(errors='replace') if log.exists() else ''
     ok = proc.returncode == 0 and 'SCRIPT ERROR:' not in output and bool(output)
+    if name == 'verify_alpha_stream':
+        ok &= 'STREAM_RESULT true' in output and 'ERROR:' not in output
     if name in ('verify_alpha','alpha_soak'):
         ok &= ('PASS:' if name == 'verify_alpha' else 'SOAK_RESULT') in output and 'ERROR:' not in output
     print(spec, 'PASS' if ok else 'FAIL', log, flush=True)

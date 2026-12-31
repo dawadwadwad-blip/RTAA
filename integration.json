@@ -15,14 +15,14 @@
   "selected": {
     "street cook": "RTAA-StreetCompletion at 4eddc3e, not a branch merge",
     "Wilson": "RTAA-EastMain motion, on_foot, movement_audio and verifier snapshot",
-    "facades": "rebaked on Arc GL then photo reconstruction, 419 buildings, 132 chunks, 8 cells, 43 extension files"
+    "facades": "rebaked on Arc GL then photo reconstruction, 419 buildings, 132 chunks, 8 cells, 43 extension files",
+    "staged streaming": "0a78116 delta from 5c576df, port 90ed86d"
   },
   "engine": "4.7.2.stable.official.ed1daf0bf",
   "renderer": "gl_compatibility",
   "project": "godot/station_trial",
   "entry": "res://pilot_start.tscn",
   "launcher": "Play-The-Pilot-Alpha.cmd",
-  "windows": "../Pilot-Alpha-Windows/The-Pilot-Alpha.exe",
   "generation": "free_drive_f79f3ddfd1a21456",
   "source_scene_sha256": "e7351e568549e5b2c6d1df1298ac988fb27a9f9578adc8eec8c18cd7aaebe079",
   "source_manifest_sha256": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
@@ -33,8 +33,10 @@
     "assets/rva_gis/pilot/richmond_free_drive.tscn": "9b887e09bb38dcc368ba8f887c97059ca118a32fd98c559e7ab21470ba3e6810",
     "assets/rva_gis/pilot/rva_gps_graph.json": "93a04ac369859cff5bc21941b42a9d162944ab56b7e1f18fcaa40cee766e3c32",
     "data/richmond_expanded_traffic.json": "5c5b015c84a07aad85b8e40216ac45dd92f9bb9596af1042773647753ccd4f17",
-    "assets/ch_photo/manifest.json": "92b805afbe8cf9f24fea10c15c8d06980cb6ff30c50d5d7c76b0bdd301dcfa2c",
-    "assets/rva_gis/hill_cache/manifest.json": "83eaf381f3008e54a6d6baf82d1f64524cd72001b3cbf23a77683bd145402422",
-    "assets/rva_gis/terrain_cache/manifest.json": "445678585bb07df5030188e204875d07402f7a49681ee20682fd5a139ccdd1cb"
-  }
+    "assets/ch_photo/manifest.json": "98e48ac5ad7ee3bd6dd09856f3a6869ec134af701b61e409f7f4d7da945b78e7",
+    "assets/rva_gis/hill_cache/manifest.json": "de7dfa87463b86c27eb78bd46b5293dfadfb48cf44b28409fa2529035daaa3a8",
+    "assets/rva_gis/terrain_cache/manifest.json": "7bd6df04c566e45fb92a922360f7d71c39297645c605aa223818d75e1eb6f436"
+  },
+  "archived_windows_before_streaming": "../Pilot-Alpha-Windows/The-Pilot-Alpha.exe",
+  "windows": "../.tools/godot-4.7.2/Godot_v4.7.2-stable_win64.exe"
 }

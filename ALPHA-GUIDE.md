@@ -1,6 +1,6 @@
 # Day One Alpha integration guide
 
-The active candidate lives in Day-One-Alpha on integration/day-one-alpha. Start Play-The-Pilot-Alpha.cmd from this checkout. The command starts the sibling Pilot-Alpha-Windows package. Opening godot/station_trial/project.godot and pressing F5 runs the source copy. Always start res://pilot_start.tscn for campaign testing. Opening richmond_free_drive.tscn directly bypasses profile selection.
+The active candidate lives in Day-One-Alpha on integration/day-one-alpha. Start Play-The-Pilot-Alpha.cmd from this checkout. The launcher uses the local Godot runtime and this source tree. The sibling Pilot-Alpha-Windows package predates staged streaming. See ROAD-STREAMING-HANDOFF.md. Opening godot/station_trial/project.godot and pressing F5 runs the source copy. Always start res://pilot_start.tscn for campaign testing. Opening richmond_free_drive.tscn directly bypasses profile selection.
 
 Keep the canonical campaign and existing save namespace. Wilson White drives the SUAV for the Utopia Pilot Program. Read docs/RVA_PILOT_STORY.md before touching story content. Geography is frozen. Use a separate branch for further work. Leave the release candidate and active artist worktrees alone.
 
