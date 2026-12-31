@@ -11,8 +11,10 @@ const FRONTS := [
 ]
 const TILE := "paint:#8c4432"
 const INK := "dark_store_glass"
+var stage_stream: Node
 
-func build() -> Node3D:
+func build(stage: Node = null) -> Node3D:
+	stage_stream = stage
 	root = Node3D.new()
 	root.name = "FranklinApproach"
 	for lot in FRONTS:
@@ -30,13 +32,7 @@ func build() -> Node3D:
 	return root
 
 func _flush_lot() -> void:
-	for key: String in boxes:
-		bake_boxes(key,boxes[key])
-	bake_triangles(triangles,false)
-	bake_triangles(flat_triangles,true)
-	boxes.clear()
-	triangles.clear()
-	flat_triangles.clear()
+	_queue_finish_bakes(stage_stream, root)
 
 func _door(x: float,y: float,height: float) -> void:
 	box(WHITE,Vector3(x,y+height/2,0.1),Vector3(1.21,height,0.14))

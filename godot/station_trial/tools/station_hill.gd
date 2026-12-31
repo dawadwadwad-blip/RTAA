@@ -18,28 +18,36 @@ static func install(stream: Node) -> void:
 	var apply := func(path: String,layer: Node3D):
 		var file := path.get_file()
 		if file == "buildings_rva_church_hill_ep000_nm001.scn":
-			_trees(layer,VERGE,false)
+			_trees(layer,VERGE,false,stream)
 		elif file == "buildings_rva_shockoe_bottom_em001_np000.scn":
-			preload("res://tools/north21_entry.gd").attach(path,layer)
-			_trees(layer,BANK,true)
+			stream.queue_visual(layer, func() -> void: preload("res://tools/north21_entry.gd").attach(path,layer))
+			_trees(layer,BANK,true,stream)
 		elif file in ["free_drive_-1_1.scn","free_drive_-2_1.scn","free_drive_2_-2.scn","free_drive_2_-3.scn"]:
 			_walks(layer)
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
 		apply.call(path,stream.resident_layer(path))
 
-static func _trees(layer: Node3D,points: Array,bank: bool) -> void:
+static func _trees(layer: Node3D,points: Array,bank: bool,stage: Node = null) -> void:
 	if layer.has_node("StationHillCanopy"):
 		return
 	var grove := preload("res://tools/libby_hill.gd").new()
 	grove.name = "StationHillCanopy"
 	layer.add_child(grove)
 	grove.global_transform = Transform3D.IDENTITY
+	var tree := preload("res://assets/church_hill_autumn_kit/tree_street_mature_ochre.tscn")
 	for i in points.size():
 		var size := (1.54 if bank else 1.03)+.11*(i%4)
-		grove._prop(preload("res://assets/church_hill_autumn_kit/tree_street_mature_ochre.tscn"),
-			points[i]-Vector3.UP*(.42 if bank else .12),i*2.37,size)
-	grove._finish()
+		var pos: Vector3 = points[i]-Vector3.UP*(.42 if bank else .12)
+		if stage == null:
+			grove._prop(tree,pos,i*2.37,size)
+		else:
+			grove._prop_block(tree,pos,i*2.37,size)
+			stage.queue_visual(grove, grove._prop_visual.bind(tree,pos,i*2.37,size))
+	if stage == null:
+		grove._finish()
+	else:
+		grove._queue_finish(stage)
 # Keep the existing walk geometry and UVs, including slopes and driveway cuts.
 static func _walks(layer: Node3D) -> void:
 	for part: MeshInstance3D in layer.find_children("*","MeshInstance3D",true,false):

@@ -40,11 +40,14 @@ static func install(stream: Node) -> void:
 		house.add_child(detail)
 		detail._franklin(layer)
 		detail._surfaces(layer)
-		detail._entrance()
-		detail._roof()
-		detail._plaza()
-		detail._garden()
-		detail._bake()
+		stream.queue_visual(detail, detail._entrance.bind())
+		stream.queue_visual(detail, detail._roof_finials.bind())
+		stream.queue_visual(detail, detail._roof_ridge.bind())
+		for face: int in 4:
+			stream.queue_visual(detail, detail._roof_face.bind(face))
+		stream.queue_visual(detail, detail._plaza.bind())
+		stream.queue_visual(detail, detail._garden.bind())
+		stream.queue_visual(detail, detail._bake.bind())
 		detail._paving.call_deferred(stream)
 		detail._soffit.call_deferred(stream.get_parent())
 	stream.cell_ready.connect(apply)
@@ -168,7 +171,7 @@ func _entrance() -> void:
 			_box(Vector3(x,y,0.19),Vector3(0.54,0.117,0.43),BUFF)
 		_box(Vector3(x,7.37,0.23),Vector3(0.65,0.11,0.45),CLAY)
 
-func _roof() -> void:
+func _roof_finials() -> void:
 	for x: float in [7.27,14.90,22.55,2.1815,27.72]:
 		var high := x > 5 and x < 25
 		var base := Vector3(x,16.94,-0.90) if high else Vector3(x,7.3,0.52 if x<5 else 0.36)
@@ -183,32 +186,35 @@ func _roof() -> void:
 			last = pt
 		_ball(base,0.15,BUFF)
 		_ball(base+Vector3.UP*(span.y+0.10),0.105,BUFF)
+
+func _roof_ridge() -> void:
 	for i in 14:
 		var x := 6.885+i*1.67
 		_box(Vector3(x,12.24,0.28),Vector3(0.32,0.4,0.34),CLAY)
 		_box(Vector3(x,12.45,0.33),Vector3(0.43,0.13,0.48),BUFF)
 		_ball(Vector3(x,12.23,0.46),0.107,BUFF)
-	for face in 4:
-		frame = Transform3D(Basis(Vector3.UP,face*PI*0.5),Vector3(2.411,0,-3.261))
-		var center := Vector3(0,4.23+(23.04-4.23)*1.105,3.27)
-		var last := center+Vector3.UP*1.49
-		for i in range(1,49):
-			var t := TAU*i/48
-			var pt := center+Vector3(sin(t),cos(t),0)*1.49
-			_rod(last,pt,0.045,SHADOW)
-			if i%4 == 0:
-				_ball(pt+Vector3.BACK*0.035,0.066,BRASS)
+
+func _roof_face(face: int) -> void:
+	frame = Transform3D(Basis(Vector3.UP,face*PI*0.5),Vector3(2.411,0,-3.261))
+	var center := Vector3(0,4.23+(23.04-4.23)*1.105,3.27)
+	var last := center+Vector3.UP*1.49
+	for i in range(1,49):
+		var t := TAU*i/48
+		var pt := center+Vector3(sin(t),cos(t),0)*1.49
+		_rod(last,pt,0.045,SHADOW)
+		if i%4 == 0:
+			_ball(pt+Vector3.BACK*0.035,0.066,BRASS)
+		last = pt
+	for i in range(-4,5):
+		_box(Vector3(i*0.66,27.84,3.08),Vector3(0.22,0.37,0.47),BUFF)
+	for angle: float in [-0.52,0,0.52]:
+		for i in 11:
+			var t := i*PI/20
+			var pt := Vector3(sin(angle),0,cos(angle))*3.06*cos(t)
+			pt.y = 4.23+(26.25+3.62*sin(t)-4.23)*1.105
+			if i>0:
+				_rod(last,pt,0.05,SHADOW)
 			last = pt
-		for i in range(-4,5):
-			_box(Vector3(i*0.66,27.84,3.08),Vector3(0.22,0.37,0.47),BUFF)
-		for angle: float in [-0.52,0,0.52]:
-			for i in 11:
-				var t := i*PI/20
-				var pt := Vector3(sin(angle),0,cos(angle))*3.06*cos(t)
-				pt.y = 4.23+(26.25+3.62*sin(t)-4.23)*1.105
-				if i>0:
-					_rod(last,pt,0.05,SHADOW)
-				last = pt
 	frame = Transform3D.IDENTITY
 
 func _plaza() -> void:
