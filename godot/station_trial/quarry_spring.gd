@@ -157,42 +157,24 @@ func blade(a,c,w,color):
 		leaves.set_color(color.darkened(.19 if v==a else 0.))
 		leaves.add_vertex(v)
 
+func _process(_delta: float) -> void:
+	if water_mat != null and r != null:
+		preload("res://james_water_shader.gd").sync_clock(water_mat, r.elapsed)
+
+var water_mat: ShaderMaterial
+
 func pool():
 	var st=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var mat=ShaderMaterial.new()
-	mat.shader=Shader.new()
-	mat.shader.code="""shader_type spatial;
-render_mode cull_disabled,unshaded,depth_draw_never;
-uniform sampler2D scene_color : hint_screen_texture, repeat_disable, filter_linear;
-varying vec2 p;
-"""+ROCK_NOISE+"""
-void vertex(){p=VERTEX.xz;VERTEX.y+=sin(p.x*.8+TIME)*.013;}
-void fragment(){
-	float t=TIME*.31;
-	float r=UV.x+.23*(grain(p*.17)-.5);
-	vec2 q=p*.91+.37*vec2(sin(p.y*1.64+t),cos(p.x*2.-t));
-	float lens=pow(1.-abs(grain(q+t)-grain(q.yx*1.17-t)),14.);
-	float fleck=grain(q*vec2(1.,3.)+t);
-	float rim=smoothstep(.66,1.,r);
-	vec3 deep=mix(vec3(.012,.167,.20),vec3(.022,.67,.62),smoothstep(.12,.69,r));
-	vec3 water=mix(deep,vec3(.62,.92,.64),rim);
-	water+=vec3(.4,.62,.45)*lens*(.09+.39*rim);
-	vec3 eye=normalize(CAMERA_POSITION_WORLD-vec3(p.x,15.08,p.y));
-	vec2 slope=vec2(fleck,grain(q.yx*vec2(2.3,1.)-t))-.5;
-	vec3 n=normalize(vec3(slope.x*.42,1.,slope.y*.5));
-	float sky=pow(1.-clamp(dot(n,eye),0.,1.),3.);
-	float canopy=smoothstep(.49,.68,grain(q*.19+fleck*.6)+fleck*.18);
-	vec3 ray=reflect(-eye,n);
-	float sun=max(0.,dot(ray,normalize(vec3(.73,.54,.42))));
-	float sparkle=pow(sun,460.)*2.4+pow(sun,26.)*.24;
-	vec3 reflection=mix(vec3(.42,.68,.77),vec3(.14,.305,.18),canopy);
-	vec3 refracted=texture(scene_color,SCREEN_UV+slope*.009*(1.-sky)).rgb;
-	vec3 clear=mix(refracted,water,.16+.1*rim);
-	ALBEDO=mix(clear,reflection,.055+.77*sky)+vec3(1.,.93,.69)*sparkle;
-	ALPHA=.82;
-}"""
-	st.set_material(mat)
+	water_mat = preload("res://james_water_shader.gd").create_material({
+		"is_quarry": true,
+		"flow_scale": 0.18,
+		"wave_scale": 0.06,
+		"foam_scale": 0.0,
+		"skip_quarry_cutout": true,
+		"default_current": Vector2(0.18, 0.08),
+	})
+	st.set_material(water_mat)
 	for i in Profile.RIM.size():
 		var a=point(i)
 		var c=point((i+1)%Profile.RIM.size())

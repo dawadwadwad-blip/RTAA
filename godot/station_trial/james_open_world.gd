@@ -166,6 +166,48 @@ func channel() -> void:
 				idx.append(at-STRIDE)
 				idx.append(at-1)
 				idx.append(at)
+	# Extend the river seamlessly around the east bend into the downtown / Rocketts channel
+	# (from x=-250, z=513..887, y=0.85m to x=247..413, z=990, y=0.64m).
+	const BRIDGE_COLS = 80
+	var n_p0 := Vector2(-250.0, bank(NORTH, -250.0) - 7.0 + maxf(0.0, -250.0 + 400.0) * 0.72)
+	var n_p1 := Vector2(40.0, 565.0)
+	var n_p2 := Vector2(413.0, 720.0)
+	var n_p3 := Vector2(413.0, 990.0)
+	var s_p0 := Vector2(-250.0, bank(SOUTH, -250.0) + 7.0 + maxf(0.0, -250.0 + 400.0) * 0.72)
+	var s_p1 := Vector2(-40.0, 915.0)
+	var s_p2 := Vector2(247.0, 935.0)
+	var s_p3 := Vector2(247.0, 990.0)
+	for b_step in range(1, BRIDGE_COLS + 1):
+		var t := float(b_step) / float(BRIDGE_COLS)
+		var omt := 1.0 - t
+		var left_pt: Vector2 = omt*omt*omt*n_p0 + 3.0*omt*omt*t*n_p1 + 3.0*omt*t*t*n_p2 + t*t*t*n_p3
+		var right_pt: Vector2 = omt*omt*omt*s_p0 + 3.0*omt*omt*t*s_p1 + 3.0*omt*t*t*s_p2 + t*t*t*s_p3
+		var mid_pt := (left_pt + right_pt) * 0.5
+		var t2 := minf(1.0, t + 0.01)
+		var omt2 := 1.0 - t2
+		var left_pt2: Vector2 = omt2*omt2*omt2*n_p0 + 3.0*omt2*omt2*t2*n_p1 + 3.0*omt2*t2*t2*n_p2 + t2*t2*t2*n_p3
+		var right_pt2: Vector2 = omt2*omt2*omt2*s_p0 + 3.0*omt2*omt2*t2*s_p1 + 3.0*omt2*t2*t2*s_p2 + t2*t2*t2*s_p3
+		var tan_vec := ((left_pt2 + right_pt2) * 0.5 - mid_pt).normalized()
+		if tan_vec.length_squared() < 0.001:
+			tan_vec = Vector2(0.0, 1.0)
+		var y_bend := lerpf(0.85, 0.64, smoothstep(0.0, 1.0, t))
+		var rate_bend := lerpf(0.85, 0.52, t)
+		for row in STRIDE:
+			var f := minf(1.0, float(row) / STEPS)
+			var pt := left_pt.lerp(right_pt, f)
+			var at := vertices.size()
+			vertices.append(Vector3(pt.x, y_bend, pt.y))
+			var edge_f := minf(f, 1.0 - f) * 2.0
+			var prof := 0.35 + 0.65 * sqrt(clampf(edge_f, 0.0, 1.0))
+			currents.append(tan_vec * (rate_bend * prof))
+			uv.append(Vector2((pt.x + pt.y) * 0.005, f if row <= STEPS else 2.0))
+			if row:
+				idx.append(at-STRIDE-1)
+				idx.append(at-1)
+				idx.append(at-STRIDE)
+				idx.append(at-STRIDE)
+				idx.append(at-1)
+				idx.append(at)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=vertices
@@ -189,227 +231,9 @@ func channel() -> void:
 	bed.mesh=mesh
 	bed.extra_cull_margin=4.
 	add_child(bed)
-	water_mat = ShaderMaterial.new()
-	water_mat.shader = Shader.new()
-	water_mat.shader.code = """
-shader_type spatial;
-render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
-uniform float clock;
-uniform sampler2D river_scene : hint_screen_texture, repeat_disable, filter_linear;
-uniform vec3 boat_pos = vec3(-1000.0, 0.0, 15.0);
-uniform vec2 boat_dir = vec2(0.0, 1.0);
-uniform float boat_speed = 0.0;
-varying vec3 p;
-varying float v_fast;
-varying vec2 current;
-varying vec2 swell_gradient;
-uniform sampler2D river_depth : hint_depth_texture, repeat_disable, filter_nearest;
-varying float v_bank;
-
-float hash21(vec2 q) {
-	q = fract(q * vec2(123.34, 456.21));
-	q += dot(q, q + 45.32);
-	return fract(q.x * q.y);
-}
-
-float vnoise(vec2 q) {
-	vec2 i = floor(q);
-	vec2 f = fract(q);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	float a = hash21(i);
-	float b = hash21(i + vec2(1.0, 0.0));
-	float c = hash21(i + vec2(0.0, 1.0));
-	float d = hash21(i + vec2(1.0, 1.0));
-	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-
-float fbm(vec2 q) {
-	float v = 0.0;
-	float amp = 0.5;
-	mat2 rot = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
-	for (int i = 0; i < 4; i++) {
-		v += amp * vnoise(q);
-		q = rot * q * 2.03 + vec2(17.1, 31.7);
-		amp *= 0.5;
-	}
-	return v;
-}
-
-float wave_h(float x, float z, float t, float fast) {
-	float s1 = sin(x * 0.28 + z * 0.14 - t * (2.18));
-	float s2 = cos(x * 0.52 - z * 0.31 - t * (3.03));
-	float s3 = sin(x * 1.15 + z * 0.88 - t * (4.57));
-	return (s1 * 0.14 + s2 * 0.08 + s3 * 0.04) * (0.28 + fast * 1.35);
-}
-
-// Dual-phase flow-advected river surface height (prevents repetitive sliding stripes).
-float flow_height(vec2 xz, float t, float fast, float detail) {
-
-	float p0 = fract(t * 0.14);
-	float p1 = fract(t * 0.14 + 0.5);
-	float w = abs(p0 - 0.5) * 2.0;
-	vec2 flow_dir = -current / 1.05;
-	vec2 q0 = (xz + flow_dir * (p0 * 7.5)) * vec2(0.18, 0.30);
-	vec2 q1 = (xz + flow_dir * (p1 * 7.5) + vec2(37.2, 19.8)) * vec2(0.18, 0.30);
-	float broad = mix(fbm(q0), fbm(q1), w);
-	// Fine wind-driven capillary ripples.
-	vec2 c0 = xz * 0.82 + vec2(-t * (0.55 + fast * 0.65), t * 0.22);
-	vec2 c1 = xz * 1.35 + vec2(-t * (0.38 + fast * 0.50), -t * 0.31);
-	float fine = (vnoise(c0) * 0.6 + vnoise(c1) * 0.4) * detail;
-	return (broad * 0.72 + fine * 0.28) * (0.35 + fast * 0.65);
-}
-
-void vertex(){
-	float fast = smoothstep(1080., 1220., -VERTEX.x)*(1.-.88*smoothstep(1840.,2130.,-VERTEX.x)*(1.-smoothstep(2590.,2810.,-VERTEX.x)));
-	float wave = wave_h(VERTEX.x, VERTEX.z, clock, fast);
-	// Use the same gravity waves for hull pitch, water geometry and highlights.
-	swell_gradient=(vec2(wave_h(VERTEX.x+.1,VERTEX.z,clock,fast),
-		wave_h(VERTEX.x,VERTEX.z+.1,clock,fast))-wave)*10.;
-	VERTEX.y += wave;
-	p = VERTEX;
-	v_fast = fast;
-	current = UV2;
-	v_bank = UV.y;
-}
-
-// Only the closest pair needs surface detail at kayak height.
-uniform vec4 swimmer_a = vec4(0.0);
-uniform vec4 swimmer_b = vec4(0.0);
-float whisker_wave(vec2 point, vec4 animal){
-	vec2 offset = point - animal.xy;
-	float strength = length(animal.zw);
-	if (strength < 0.01 || dot(offset,offset) > 5.0) return 0.0;
-	vec2 axis = animal.zw / strength;
-	float back = 0.32 - dot(offset,axis);
-	float lateral = dot(offset,vec2(-axis.y,axis.x));
-	float radius = length(vec2(lateral, min(back,0.0))) - 0.19 - max(back,0.0)*0.39;
-	float crest = 1.0 - smoothstep(0.0,0.055,abs(radius));
-	float rings = pow(0.5+0.5*cos(radius*34.0-clock*4.8),5.0);
-	return strength*(crest*1.09+rings*.52*smoothstep(0.0,.09,radius)*(1.0-smoothstep(.12,.65,radius)))*(1.0-smoothstep(.2,1.85,back));
-}
-void fragment(){
-	float x = p.x, z = p.z;
-	// The enclosed quarry has a separate water table and clear submerged bowl.
-	if (x < -3020. && x > -3160. && z > 209. && z < 345.) discard;
-	float fast = v_fast;
-	float d = distance(p, CAMERA_POSITION_WORLD);
-	float bank_edge = min(fract(v_bank), 1.0 - fract(v_bank)) * 2.0;
-	float shallow = 1.0 - smoothstep(0.0, 0.26, bank_edge);
-	float deep_t = smoothstep(0.02, 0.62, bank_edge);
-	float detail = 1.0 - smoothstep(30.0, 175.0, d);
-
-	// Surface normal from organic dual-phase fBM + capillary ripples.
-	float eps = mix(0.28, 0.75, smoothstep(25.0, 160.0, d));
-	float h0 = flow_height(p.xz, clock, fast, detail);
-	float hx = flow_height(p.xz + vec2(eps, 0.0), clock, fast, detail);
-	float hz = flow_height(p.xz + vec2(0.0, eps), clock, fast, detail);
-	float bump = (0.95 + fast * 0.85) * (0.55 + detail * 0.65);
-	vec2 slope=(vec2(hx,hz)-h0)*bump/eps+swell_gradient;
-	vec3 n=normalize(vec3(-slope.x,1.,-slope.y));
-
-	// Physical water Fresnel (F0 = 0.02 for freshwater).
-	vec3 v_dir = normalize(CAMERA_POSITION_WORLD - p);
-	float ndv = clamp(dot(n, v_dir), 0.0, 1.0);
-	float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
-
-	// Natural sunlight specular reflection (tight diamond glints + soft warm sheen).
-	vec3 sun_dir = normalize(vec3(0.46, 0.72, 0.52));
-	vec3 half_v = normalize(sun_dir + v_dir);
-	float ndh = max(dot(n, half_v), 0.0);
-	float shade = smoothstep(6., 10., abs(x + 1048. + 0.315 * z));
-	float lee = abs(x+2488.+(z+171.)*.333-.00049*pow(max(0.,-z-200.),2.));
-	shade *= smoothstep(14.,19.,lee);
-	float spec_tight = pow(ndh, 300.0) * 1.65;
-	float spec_broad = pow(ndh, 34.0) * 0.22;
-	float glint = (spec_tight * 0.55 + spec_broad * 0.65) * (1.0 - smoothstep(60.0, 260.0, d)) * mix(0.18, 1.0, shade);
-
-	// Clear freshwater palette: translucent aquamarine shallows -> crisp teal -> deep sapphire-blue.
-	vec3 shoal_col = vec3(0.18, 0.56, 0.52);
-	vec3 mid_col = vec3(0.045, 0.37, 0.385);
-	vec3 deep_col = vec3(0.042, 0.25, 0.305);
-	float boil = fbm(p.xz * 0.09 + vec2(-clock * 0.09, clock * 0.02));
-	vec3 water_col = mix(shoal_col, mid_col, smoothstep(0.0, 0.42, deep_t));
-	water_col = mix(water_col, deep_col, smoothstep(0.35, 1.0, deep_t));
-	water_col *= 0.90 + 0.20 * boil;
-
-	// Crisp organic sunlit caustics visible through the clear shallow & mid-shallow water.
-	float caust_a = vnoise(p.xz * 0.62 + n.xz * 0.95 + vec2(-clock * 0.26, clock * 0.11));
-	float caust_b = vnoise(p.xz * 0.88 - n.xz * 0.75 + vec2(-clock * 0.19, -clock * 0.14));
-	float caust = pow(clamp(1.0 - abs(caust_a - caust_b) * 2.1, 0.0, 1.0), 3.2);
-	float caust_mask = (0.35 + 0.65 * shallow) * (1.0 - smoothstep(18.0, 88.0, d)) * shade;
-	water_col += vec3(0.26, 0.34, 0.27) * caust * 0.32 * caust_mask;
-
-	// Clear sky + subtle wooded bank reflection along grazing angles.
-	vec3 refl_dir = reflect(-v_dir, n);
-	float sky_t = clamp(refl_dir.y, 0.0, 1.0);
-	vec3 horizon_col = vec3(0.72, 0.82, 0.88);
-	vec3 zenith_col = vec3(0.28, 0.52, 0.78);
-	vec3 sky_col = mix(horizon_col, zenith_col, pow(sky_t, 0.55));
-	float tree_refl = (1.0-smoothstep(0.02, 0.24, bank_edge)) * (1.0 - smoothstep(0.12, 0.50, sky_t));
-	vec3 env_col = mix(sky_col, vec3(0.10, 0.16, 0.11), tree_refl * 0.42);
-	env_col *= mix(0.48, 1.0, shade);
-
-	// Broad ochre and willow shapes broken into smaller strokes by the current.
-	vec2 projected = p.xz + refl_dir.xz * 3.4 / max(.32,sky_t);
-	float leaves = vnoise(projected*.31 + n.xz*1.8);
-	float strokes = vnoise(p.xz*vec2(1.7,5.6)+n.xz*2.9-vec2(clock*.66,clock*.17));
-	float edge = min(bank_edge, distance(p.xz,vec2(-939.,114.))*.035-.27);
-	float canopy = (1.-smoothstep(.16,.49,edge))*(1.-smoothstep(.35,.95,sky_t));
-	float fleck = .53*leaves+.28*strokes+.19*boil;
-	float reflected = smoothstep(.36,.56,canopy*.54+fleck-.45)*shade*(1.-fast*.72);
-	vec3 willow = mix(vec3(.245,.39,.19),vec3(.89,.815,.51),smoothstep(.43,.77,fleck));
-	vec3 col = mix(water_col, env_col, clamp(fresnel*.65+.13*smoothstep(.46,.53,fleck),0.,.8));
-	col = mix(col,willow,reflected*.73);
-	float sun_dot=max(0.,dot(refl_dir,normalize(vec3(.73,.45,.42))));
-	float flash=pow(sun_dot,540.)*smoothstep(.21,.53,strokes)*shade;
-	col += vec3(1.0, 0.93, 0.72) * (glint+flash*2.35);
-
-	// Organic noise-broken lacy whitewater foam (rapids, shoreline surf, and kayak V-wake).
-	float phase = fract(clock*.38);
-	vec2 drift = current*(.42/.38);
-	float foam_noise = mix(fbm(p.xz*.42-drift*phase),fbm(p.xz*.42-drift*fract(phase+.5)+13.7),abs(phase*2.-1.));
-	float rapid_foam = fast * smoothstep(.2,1.75,length(current)) * smoothstep(0.56, 0.82, foam_noise * 0.78 + h0 * 0.45);
-	float shore_foam = (1.0-smoothstep(0.008, 0.09, bank_edge)) * smoothstep(0.48, 0.78, foam_noise + 0.12 * sin(clock * 1.1 + x * 0.3));
-
-	vec2 rel = p.xz - boat_pos.xz;
-	vec2 dir = normalize(boat_dir + vec2(0.0001, 0.0));
-	vec2 side_v = vec2(-dir.y, dir.x);
-	float along = dot(rel, dir);
-	float across = abs(dot(rel, side_v));
-	float wake = 0.0;
-	if (boat_speed > 0.35 && along < -0.5 && along > -22.0) {
-		float dist_back = -along;
-		float spread = 0.55 + dist_back * 0.34;
-		float arm = 1.-smoothstep(.034,.11+dist_back*.046,abs(across-spread+.11*(strokes-.5)));
-		float stern = exp(-pow(across / (0.58 + dist_back * 0.14), 2.0)) * exp(-dist_back * 0.28);
-		float ripple = .73+.65*smoothstep(.22,.54,strokes);
-		wake = clamp((arm * 0.82 + stern * 0.68) * ripple * exp(-dist_back * 0.085) * smoothstep(0.35, 2.8, boat_speed), 0.0, 1.0);
-	}
-
-	float ripples = whisker_wave(p.xz,swimmer_a)+whisker_wave(p.xz,swimmer_b);
-	float foam = clamp(rapid_foam*.58+shore_foam*.48+wake*1.15+ripples*smoothstep(.13,.39,strokes),0.,1.);
-	vec3 foam_col = mix(vec3(0.68, 0.76, 0.80), vec3(0.94, 0.98, 1.0), shade);
-	float far_water = smoothstep(18.,95.,d);
-	float visibility = (1.-smoothstep(.06,.83,fresnel))*(1.-smoothstep(32.,185.,d));
-	// Reconstruct opaque geometry in view space (reverse Z, including OpenGL).
-	float depth = texture(river_depth,SCREEN_UV).r;
-	vec3 ndc = vec3(SCREEN_UV*2.-1.,mix(CLIP_SPACE_FAR,1.,depth));
-	vec4 hit = INV_PROJECTION_MATRIX*vec4(ndc,1.);
-	float path = clamp(length(hit.xyz/max(hit.w,.00001))-length(VERTEX),0.,24.);
-	float shallows=1.-smoothstep(.05,.35,path*max(.1,ndv));
-	foam=max(foam,shallows*smoothstep(.41,.72,foam_noise)*(.28+.5*fast));
-	vec2 shift = (mat3(VIEW_MATRIX)*(n-vec3(0.,1.,0.))).xy*.016*visibility*smoothstep(0.,1.5,path);
-	vec2 refracted_uv = clamp(SCREEN_UV+shift,vec2(.001),vec2(.999));
-	// Reject silhouettes in front of the water, especially the hull.
-	if(texture(river_depth,refracted_uv).r>FRAGCOORD.z) refracted_uv=SCREEN_UV;
-	vec3 below = texture(river_scene,refracted_uv).rgb;
-	vec3 transmission = exp(-vec3(.192,.067,.047)*path);
-	vec3 transmitted = mix(water_col,below,transmission)+.074*caust*caust_mask*transmission;
-	float reflection = clamp(.08+.76*fresnel+.21*reflected+.32*far_water,0.,.93);
-	vec3 clear = mix(transmitted,col,reflection)+vec3(1.,.94,.76)*(glint*.48+flash);
-	ALBEDO = mix(mix(col,clear,visibility),foam_col,foam)*mix(.68,1.04,shade);
-	ALPHA = mix(.88,.99,clamp(fresnel+foam,0.,1.))*smoothstep(0.,.095,path);
-}"""
+	water_mat = preload("res://james_water_shader.gd").create_material({
+		"boat_pos": Vector3(-1000.0, 0.0, 15.0),
+	})
 	water.material_override = water_mat
 
 func solid(obj: MeshInstance3D) -> void:
