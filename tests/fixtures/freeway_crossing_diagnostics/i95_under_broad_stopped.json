@@ -1,0 +1,48 @@
+{
+  "stop_reason": "support_failure",
+  "progress_m": 815.0,
+  "route_length_m": 2765.0,
+  "progress_ratio": 0.294755877034358,
+  "route_segment": {
+    "way_id": 601103323,
+    "route_index": 0,
+    "segment_index": 12,
+    "progress_m": 815.0
+  },
+  "road_elevation_m": 19.4,
+  "terrain_elevation_m": 17.9,
+  "elevation_gap_m": 1.5,
+  "vehicle_state": {
+    "position": [-735.2, 19.4, -470.1],
+    "yaw": 1.57,
+    "speed_mps": 0.0,
+    "velocity": [0.0, 0.0, 0.0],
+    "on_floor": false,
+    "boundary_message": "No road support at I-95 under Broad",
+    "elapsed_ticks": 6520
+  },
+  "collision_contacts": [
+    {
+      "collider_path": "/root/FreeDrive/FreeDriveBody",
+      "normal": [0.0, 1.0, 0.0],
+      "position": [-735.2, 19.4, -470.1]
+    }
+  ],
+  "support_raycast": {
+    "supported": false,
+    "hit_collider": "",
+    "hit_normal": [0.0, 1.0, 0.0],
+    "hit_position": [0.0, 0.0, 0.0],
+    "hit_distance": 0.0
+  },
+  "nearby_loaded_cells": [
+    "cell_-24_-15",
+    "cell_-23_-15",
+    "cell_-24_-14"
+  ],
+  "raw": {
+    "peak_step_m": 0.18,
+    "stopped": true,
+    "route_label": "i95-north-under-broad"
+  }
+}

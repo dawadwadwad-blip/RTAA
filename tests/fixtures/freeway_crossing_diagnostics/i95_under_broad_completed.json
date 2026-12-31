@@ -1,0 +1,43 @@
+{
+  "stop_reason": "completed",
+  "progress_m": 2765.0,
+  "route_length_m": 2765.0,
+  "progress_ratio": 1.0,
+  "route_segment": {
+    "way_id": 601103323,
+    "route_index": 0,
+    "segment_index": 40,
+    "progress_m": 2765.0
+  },
+  "road_elevation_m": 19.4,
+  "terrain_elevation_m": 19.2,
+  "elevation_gap_m": 0.2,
+  "vehicle_state": {
+    "position": [-700.0, 19.4, -300.0],
+    "yaw": 1.57,
+    "speed_mps": 18.5,
+    "velocity": [0.0, 0.0, 18.5],
+    "on_floor": true,
+    "boundary_message": "",
+    "elapsed_ticks": 18000
+  },
+  "collision_contacts": [],
+  "support_raycast": {
+    "supported": true,
+    "hit_collider": "/root/GISLayers/terrain_-24_-15/TerrainCollision",
+    "hit_normal": [0.0, 1.0, 0.0],
+    "hit_position": [-700.0, 19.2, -300.0],
+    "hit_distance": 0.2
+  },
+  "nearby_loaded_cells": [
+    "cell_-24_-15",
+    "cell_-23_-15",
+    "cell_-24_-14",
+    "cell_-23_-14"
+  ],
+  "raw": {
+    "peak_step_m": 0.12,
+    "stopped": false,
+    "route_label": "i95-north-under-broad"
+  }
+}
