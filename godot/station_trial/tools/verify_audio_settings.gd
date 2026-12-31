@@ -49,12 +49,14 @@ func _send_key(code: Key) -> void:
 	ev.physical_keycode = code
 	ev.pressed = true
 	Input.parse_input_event(ev)
+	await process_frame
 	await ticks(2)
 	var up := InputEventKey.new()
 	up.keycode = code
 	up.physical_keycode = code
 	up.pressed = false
 	Input.parse_input_event(up)
+	await process_frame
 	await ticks(2)
 
 
@@ -187,7 +189,8 @@ func run() -> void:
 	await ticks(1)
 	check(is_equal_approx(s4.vehicle_volume, 0.6), "vehicle slider updates AudioSettings")
 	await _send_key(KEY_M)
-	check(s4.muted and menu.mute_button.text == "Mute: On", "M shortcut toggles mute in audio menu")
+	check(s4.muted and menu.mute_button.text == "Mute: On",
+		"M shortcut toggles mute in audio menu (muted=%s text=%s)" % [s4.muted, menu.mute_button.text])
 	await _send_key(KEY_R)
 	check(not s4.muted and is_equal_approx(s4.vehicle_volume, 1.0) and menu.mute_button.text == "Mute: Off",
 		"R shortcut resets all sliders and mute in audio menu")

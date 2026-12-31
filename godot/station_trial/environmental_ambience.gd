@@ -251,7 +251,17 @@ func _poll_driver_state() -> void:
 		listener_position = _driver_ref.walker.global_position
 	elif _driver_ref.get("body") != null:
 		listener_position = _driver_ref.body.global_position
-	# Auto-hook optional day-night cycle state if present on driver or parent.
+	# Sync directly with DayNightCycle when attached to driver.
+	var dn = _driver_ref.get("day_night")
+	if dn != null and is_instance_valid(dn):
+		var dn_enabled: bool = bool(dn.get("enabled"))
+		var dn_hour = dn.get("time_of_day")
+		if dn_enabled and (dn_hour is float or dn_hour is int) and dn.has_method("darkness_factor"):
+			target_night_factor = clampf(float(dn.darkness_factor(float(dn_hour))), 0.0, 1.0)
+			return
+		target_night_factor = 0.0
+		return
+	# Auto-hook optional night_factor property if present on driver or parent.
 	for candidate in [_driver_ref, _driver_ref.get_parent()]:
 		if candidate == null:
 			continue

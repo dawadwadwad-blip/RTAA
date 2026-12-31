@@ -46,6 +46,7 @@ const TOUR := preload("res://pilot_tour.gd")
 const TRAFFIC := preload("res://ambient_traffic.gd")
 const AMBIENT := preload("res://ambient_pedestrians.gd")
 const FACADES := preload("res://facade_runtime.gd")
+const DAY_NIGHT := preload("res://day_night_cycle.gd")
 const HILL_ARCHITECTURE := {
 	"buildings_rva_church_hill_ep000_nm001": preload("res://assets/church_hill_architecture/rva_church_hill_ep000_nm001.tscn"),
 	"buildings_rva_church_hill_ep000_np000": preload("res://assets/church_hill_architecture/rva_church_hill_ep000_np000.tscn"),
@@ -87,6 +88,7 @@ var input_resume_frame := 0
 var on_foot := false
 var river := preload("res://james_open_world.gd").new()
 var daylight: Environment
+var day_night: Node
 var walk_yaw := 0.0
 var interaction_message := ""
 var interaction_time := 0.0
@@ -302,11 +304,15 @@ func _ready() -> void:
 	if not campaign.error.is_empty():
 		show_save_message(campaign.error)
 	await prewarm_compatibility_shaders()
+	day_night = DAY_NIGHT.new()
+	add_child(day_night)
+	day_night.setup(self, daylight, sun, survey_stream, gladys)
 	deferred_ready = true
 	deferred_ready_changed.emit(true)
 	session_locked = false
 	if OS.is_debug_build():
 		add_child(preload("res://dev_teleport.gd").new())
+		add_child(preload("res://dev_time_control.gd").new())
 	session_ready.emit()
 
 
