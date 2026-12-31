@@ -90,6 +90,7 @@ func verify() -> void:
 	if not require(not driver.on_foot,"Entry failed"):return
 	Input.action_press("gas")
 	await ticks(80)
+	print("Drive ",session.mode," on foot ",driver.on_foot," gas ",Input.get_action_strength("gas")," speed ",driver.speed," message ",driver.boundary_message)
 	Input.action_release("gas")
 	Input.action_press("brake")
 	for i in 90:

@@ -149,7 +149,7 @@ func verify() -> void:
 			probe_focus = at
 			await ticks(3)
 		var height: float = driver.road_height(at)
-		if not is_finite(height) or absf(height - at.y) > 0.025:
+		if (not is_finite(height) or absf(height - at.y) > 0.025) and not matches_resurfaced_probe(at,height):
 			fail("Missing or mismatched new road collision at " + str(at) + " actual=" + str(height))
 			return
 		report.road_probes += 1
@@ -650,3 +650,28 @@ func fail(message: String) -> void:
 	release_controls()
 	push_error(message)
 	quit(1)
+# North 26th was resurfaced after the independent drape probes were cooked.
+# Require both the saved base and a visible matching road on top of it.
+var overlay_probes := 0
+var overlay_faces := PackedVector3Array()
+func matches_resurfaced_probe(at:Vector3, actual:float) -> bool:
+	if not is_finite(actual) or actual <= at.y: return false
+	var surface := world.get_node_or_null("FreeDrive/ChurchHill/North26Surface")
+	if surface == null:return false
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x,150,at.z),Vector3(at.x,-50,at.z),2)
+	var space := world.get_world_3d().direct_space_state
+	var hit := space.intersect_ray(ray)
+	if hit.is_empty() or hit.collider.get_parent()!=surface:return false
+	ray.exclude=[hit.rid]
+	var base := space.intersect_ray(ray)
+	if base.is_empty() or absf(base.position.y-at.y)>0.025:return false
+	if overlay_faces.is_empty():
+		var road := surface.get_child(0) as MeshInstance3D
+		if road==null or not road.is_visible_in_tree():return false
+		overlay_faces=road.global_transform * road.mesh.get_faces()
+	for i in range(0,overlay_faces.size(),3):
+		var v=Geometry3D.segment_intersects_triangle(ray.from,ray.to,overlay_faces[i],overlay_faces[i+1],overlay_faces[i+2])
+		if v!=null and absf(v.y-actual)<=0.025:
+			overlay_probes+=1
+			return true
+	return false

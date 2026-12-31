@@ -25,11 +25,11 @@ func verify():
 			var p=points[i]
 			var at=Vector3(p[0],p[1],p[2])
 			var y=driver.road_height(at)
-			if not is_finite(y) or absf(y-at.y)>0.025:bad.append([i,p,y])
+			if (not is_finite(y) or absf(y-at.y)>0.025) and not matches_resurfaced_probe(at,y):bad.append([i,p,y])
 		done+=1
 		if done%25==0: print("Groups ",done,"/",groups.size()," mismatches ",bad.size())
 	var file=FileAccess.open("res://outputs/probes.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(bad))
 	file.close()
-	print("PROBES ",points.size()," mismatches ",bad.size())
+	print("OVERLAYS ",overlay_probes," PROBES ",points.size()," mismatches ",bad.size())
 	quit(int(not bad.is_empty()))
