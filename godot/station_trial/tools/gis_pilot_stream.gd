@@ -34,6 +34,9 @@ signal cell_detached(path: String, kind: String)
 ## Seconds a gradually-culled cell must stay resident before it can be
 ## removed on the hysteresis path (load_now still culls immediately).
 @export var min_resident_seconds := 1.0
+## Main-thread milliseconds per rendered frame spent on visual-only detail
+## queued by builders after collision has already attached.
+@export var visual_job_budget_ms := 8.0
 
 @export var cells: Array[Dictionary] = []:
 	set(value):
@@ -63,6 +66,7 @@ var _cull_counts: Dictionary = {}
 var _request_counts: Dictionary = {}
 var _pending_max := 0
 var _attach_ms_max := 0.0
+var _visual_jobs: Array[Dictionary] = []
 
 # Preserve original cell IDs in dependencies, editor tools and callbacks.
 # Redirect only the actual file reads for this free-drive world.
@@ -121,10 +125,40 @@ func pending_count() -> int:
 	return _pending.size() + _ready_assets.size()
 
 
+func pending_visual_jobs() -> int:
+	return _visual_jobs.size()
+
+
+## Queue visual-only detail work (no collision) after the cell has attached.
+## Work runs in FIFO order inside `_process` under a small per-frame budget and
+## is dropped if its owner layer left the tree. Headless / process-disabled
+## callers (verification and bake tools) run it synchronously instead.
+func queue_visual(owner: Node, job: Callable) -> void:
+	if not is_processing() or DisplayServer.get_name() == "headless":
+		job.call()
+		return
+	_visual_jobs.append({"owner": owner, "job": job})
+
+
+func _run_visual_jobs(limit_ms := -1.0) -> void:
+	if _visual_jobs.is_empty():
+		return
+	var limit := visual_job_budget_ms if limit_ms < 0.0 else limit_ms
+	var started := Time.get_ticks_usec()
+	while not _visual_jobs.is_empty():
+		var item: Dictionary = _visual_jobs.pop_front()
+		var owner: Variant = item["owner"]
+		if owner != null and (not is_instance_valid(owner) or not (owner as Node).is_inside_tree()):
+			continue
+		(item["job"] as Callable).call()
+		if float(Time.get_ticks_usec() - started) / 1000.0 >= limit:
+			break
+
+
 ## True while any wanted cell is still pending or queued for a later scan.
 ## Benchmarks and tests poll this instead of guessing settle times.
 func is_streaming() -> bool:
-	if not _pending.is_empty() or not _ready_assets.is_empty():
+	if not _pending.is_empty() or not _ready_assets.is_empty() or not _visual_jobs.is_empty():
 		return true
 	var support := _support_paths()
 	for entry: Dictionary in cells:
@@ -331,11 +365,13 @@ func _process(delta: float) -> void:
 		return
 	if DisplayServer.get_name() == "headless":
 		# The dummy renderer cannot reliably initialize materials from threaded scene loads.
+		_run_visual_jobs()
 		_timer -= delta
 		if _timer <= 0.0:
 			_timer = 0.12
 			load_now(_focus)
 		return
+	_run_visual_jobs()
 	_timer -= delta
 	var scan_due := _timer <= 0.0
 	if not scan_due and _pending.is_empty() and _ready_assets.is_empty():

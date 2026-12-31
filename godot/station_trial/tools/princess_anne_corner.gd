@@ -8,17 +8,14 @@ const EAVE := 9.42
 const FLOOR := 1.18
 const BEAM := 4.94
 
-func build_corner() -> Node3D:
+func build_corner(stage: Node = null) -> Node3D:
 	root = Node3D.new()
 	root.name = "PrincessAnneCorner"
 	_front()
 	_mosby()
 	_roof()
 	_porch()
-	for key: String in boxes:
-		bake_boxes(key,boxes[key])
-	bake_triangles(triangles,false)
-	bake_triangles(flat_triangles,true)
+	_queue_finish_bakes(stage, root)
 	return root
 
 func _reset() -> void:

@@ -10,6 +10,11 @@ const BASE := "884c3c"
 const WOOD := "966d51"
 var batches := {}
 var frame := Transform3D.IDENTITY
+var _with_visual := true
+var _with_collision := true
+static var _materials := {}
+static var _prop_parts := {}
+static var _box_cache := {}
 
 static func install(stream: Node) -> void:
 	var apply := func(path: String, layer: Node3D):
@@ -23,17 +28,32 @@ static func install(stream: Node) -> void:
 			layer.add_child(park)
 			park.global_transform = Transform3D.IDENTITY
 			if _clear_shell(layer):
-				park._office()
-			park._grove()
+				# The porch and office collision blocks must exist on attach; the
+				# decorative boxes and roof panels are visual-only.
+				park._office(false,true)
+				stream.queue_visual(park, park._office.bind(true,false))
+			park._queue_grove(stream)
 			var vista := new()
 			vista.name = "TobaccoRow"
 			park.add_child(vista)
-			preload("res://tools/libby_vista.gd").build(vista)
-			vista._finish()
-			park._finish()
+			preload("res://tools/libby_vista.gd").build(vista, stream)
+			vista._queue_finish(stream)
+			park._queue_finish(stream)
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
 		apply.call(path, stream.resident_layer(path))
+
+static func _local_bounds(xf: Transform3D) -> AABB:
+	var inv := xf.affine_inverse()
+	var bounds := AABB(inv * OFFICE.position, Vector3.ZERO)
+	for i in 8:
+		var corner := OFFICE.position + Vector3(
+			OFFICE.size.x if i & 1 else 0.0,
+			OFFICE.size.y if i & 2 else 0.0,
+			OFFICE.size.z if i & 4 else 0.0)
+		bounds = bounds.expand(inv * corner)
+	return bounds
+
 
 # Work on instance copies only. Abort on a changed cook instead of cutting a different building.
 static func _clear_shell(layer: Node3D) -> bool:
@@ -41,30 +61,60 @@ static func _clear_shell(layer: Node3D) -> bool:
 	if not house:
 		return false
 	var shape := house.get_node("StaticBody3D").get_child(0) as CollisionShape3D
-	var faces := (shape.shape as ConcavePolygonShape3D).get_faces()
+	var old_shape := shape.shape as ConcavePolygonShape3D
+	var shape_xf := shape.global_transform
+	var shape_bounds := _local_bounds(shape_xf)
+	var faces := old_shape.get_faces()
 	var keep := PackedVector3Array()
+	keep.resize(faces.size())
+	var kept := 0
 	for i in range(0, faces.size(), 3):
-		if not _inside(shape.global_transform, faces[i], faces[i+1], faces[i+2]):
-			keep.push_back(faces[i])
-			keep.push_back(faces[i+1])
-			keep.push_back(faces[i+2])
+		var a := faces[i]
+		var b := faces[i+1]
+		var c := faces[i+2]
+		if shape_bounds.has_point(a) and shape_bounds.has_point(b) and shape_bounds.has_point(c) \
+				and _inside(shape_xf, a, b, c):
+			continue
+		keep[kept] = a
+		keep[kept+1] = b
+		keep[kept+2] = c
+		kept += 3
+	keep.resize(kept)
 	if faces.size() - keep.size() != 78 * 3:
 		push_warning("Libby Hill office footprint changed")
 		return false
 	var copy := ArrayMesh.new()
 	var removed := 0
+	var mesh_xf := house.global_transform
+	var mesh_bounds := _local_bounds(mesh_xf)
 	for s in house.mesh.get_surface_count():
 		var arrays := house.mesh.surface_get_arrays(s)
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		# Test each vertex once; indexed shells repeat most vertices across faces.
+		var clipped := PackedByteArray()
+		clipped.resize(verts.size())
+		for v in verts.size():
+			var point := verts[v]
+			if mesh_bounds.has_point(point) and OFFICE.has_point(mesh_xf * point):
+				clipped[v] = 1
 		var out := PackedInt32Array()
+		out.resize(idx.size())
+		var written := 0
+		var surface_removed := 0
 		for i in range(0,idx.size(),3):
-			if _inside(house.global_transform, verts[idx[i]], verts[idx[i+1]], verts[idx[i+2]]):
-				removed += 1
-			else:
-				out.push_back(idx[i])
-				out.push_back(idx[i+1])
-				out.push_back(idx[i+2])
+			var ia := idx[i]
+			var ib := idx[i+1]
+			var ic := idx[i+2]
+			if clipped[ia] != 0 and clipped[ib] != 0 and clipped[ic] != 0:
+				surface_removed += 1
+				continue
+			out[written] = ia
+			out[written+1] = ib
+			out[written+2] = ic
+			written += 3
+		removed += surface_removed
+		out.resize(written)
 		arrays[Mesh.ARRAY_INDEX] = out
 		copy.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 		copy.surface_set_material(s,house.mesh.surface_get_material(s))
@@ -72,7 +122,9 @@ static func _clear_shell(layer: Node3D) -> bool:
 		push_warning("Libby Hill visual count %d" % removed)
 		return false
 	house.mesh = copy
-	var collision := shape.shape.duplicate() as ConcavePolygonShape3D
+	# Rebuild the trimesh once instead of duplicating and then overwriting its faces.
+	var collision := ConcavePolygonShape3D.new()
+	collision.backface_collision = old_shape.backface_collision
 	collision.set_faces(keep)
 	shape.shape = collision
 	return true
@@ -88,42 +140,67 @@ func _batch(color: String) -> SurfaceTool:
 		batches[color] = builder
 	return batches[color]
 
-func _finish() -> void:
-	# Vertex tints keep the repeated kit props and porch in a single draw per pass.
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = 0.81
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var merged := SurfaceTool.new()
-	merged.begin(Mesh.PRIMITIVE_TRIANGLES)
-	merged.set_material(mat)
-	for color: String in batches:
-		# Roof panels are hand-built triangles. Index them before merging with indexed kit meshes.
-		if color == PANEL:
-			batches[color].index()
-		var arrays: Array = batches[color].commit_to_arrays()
-		var tint := PackedColorArray()
-		tint.resize(arrays[Mesh.ARRAY_VERTEX].size())
-		tint.fill(Color(color))
-		arrays[Mesh.ARRAY_COLOR] = tint
-		var section := ArrayMesh.new()
-		section.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-		merged.append_from(section,0,Transform3D.IDENTITY)
-	batches.clear()
+static func _tint_material(color: String) -> StandardMaterial3D:
+	if not _materials.has(color):
+		var mat := StandardMaterial3D.new()
+		# Same result as a white albedo multiplied by an sRGB vertex tint.
+		mat.albedo_color = Color(color)
+		mat.roughness = 0.81
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_materials[color] = mat
+	return _materials[color]
+
+
+## Hand each tinted batch to the streamer as its own visual job, avoiding the
+## large SurfaceTool merge that used to stall the frame.
+func _queue_finish(stream: Node) -> void:
+	# Props and signs are queued before this call and add their colours when
+	# they run, so dispatch the per-colour commits once those jobs are done.
+	stream.queue_visual(self, _dispatch_finish.bind(stream))
+
+
+func _dispatch_finish(stream: Node) -> void:
+	for color: String in batches.keys():
+		stream.queue_visual(self, _finish_color.bind(color))
+
+
+func _finish_color(color: String) -> void:
+	if not batches.has(color):
+		return
+	var tool: SurfaceTool = batches[color]
+	batches.erase(color)
+	# Roof panels are hand-built triangles. Index them before committing.
+	if color == PANEL:
+		tool.index()
+	var mesh: ArrayMesh = tool.commit()
+	if mesh == null or mesh.get_surface_count() == 0:
+		return
+	mesh.surface_set_material(0, _tint_material(color))
 	var node := MeshInstance3D.new()
-	node.mesh = merged.commit()
+	node.name = "Tint_" + color
+	node.mesh = mesh
 	add_child(node)
 
+
+func _finish() -> void:
+	for color: String in batches.keys():
+		_finish_color(color)
+
 func _box(p: Vector3, size: Vector3, color: String, basis := Basis.IDENTITY, solid := false) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
 	var xf := frame * Transform3D(basis,p)
-	_batch(color).append_from(mesh,0,xf)
-	if solid:
+	if _with_visual:
+		var mesh: BoxMesh = _box_cache.get(size)
+		if mesh == null:
+			mesh = BoxMesh.new()
+			mesh.size = size
+			_box_cache[size] = mesh
+		_batch(color).append_from(mesh,0,xf)
+	if solid and _with_collision:
 		_block(xf,size)
 
 func _block(xf: Transform3D,size: Vector3) -> void:
+	if not _with_collision:
+		return
 	var body := StaticBody3D.new()
 	var hit := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -139,6 +216,8 @@ func _bar(a: Vector3,b: Vector3,w: float,color: String) -> void:
 	_box((a+b)*0.5,Vector3(w,w,a.distance_to(b)),color,Basis.looking_at(dir,up))
 
 func _panel(a: Vector3,b: Vector3,c: Vector3) -> void:
+	if not _with_visual:
+		return
 	var tool := _batch(PANEL)
 	var normal := (b-a).cross(c-a).normalized()
 	tool.set_normal(frame.basis*(normal if normal.y>0 else -normal))
@@ -146,7 +225,9 @@ func _panel(a: Vector3,b: Vector3,c: Vector3) -> void:
 		tool.set_uv(Vector2.ZERO)
 		tool.add_vertex(frame*pt)
 
-func _office() -> void:
+func _office(with_visual := true, with_collision := true) -> void:
+	_with_visual = with_visual
+	_with_collision = with_collision
 	frame = Transform3D(Basis(Vector3.UP,0.26),Vector3(304.8,46.93,391))
 	_box(Vector3(0,-2,0),Vector3(7.74,4,8.4),BASE,Basis.IDENTITY,true)
 	_box(Vector3(0,1.76,0),Vector3(7.74,3.52,8.4),CREAM,Basis.IDENTITY,true)
@@ -180,6 +261,8 @@ func _office() -> void:
 			_bar(Vector3(4.3*sign_z,3.63,z),Vector3(4.3*sign_z*maxf(0,absf(z)-0.65)/4,5.21-1.58*maxf(0,absf(z)-0.65)/4,z),0.036,ROOF)
 	_porch()
 	frame = Transform3D.IDENTITY
+	_with_visual = true
+	_with_collision = true
 
 func _porch() -> void:
 	var center := Vector3(0,0,6.21)
@@ -231,81 +314,131 @@ func _porch() -> void:
 		for h: float in [0.42,0.88]:
 			_bar(Vector3(x,h-0.46,-3.8),Vector3(x,h,5.36),0.048,IRON)
 
-func _prop(scene: PackedScene, pos: Vector3, yaw: float, factor: float) -> void:
-	var item := scene.instantiate() as Node3D
+static func _prop_collision_xf(scene: PackedScene, pos: Vector3, yaw: float, factor: float) -> Array:
 	var xf := Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*factor),pos)
-	for part: MeshInstance3D in item.find_children("*","MeshInstance3D",true,false):
-		var local := part.transform
-		var parent := part.get_parent() as Node3D
-		while parent != item:
-			local = parent.transform * local
-			parent = parent.get_parent() as Node3D
-		var mat := part.get_active_material(0)
-		var color := IRON
-		if mat is StandardMaterial3D:
-			color = mat.albedo_color.to_html(false)
-		elif mat is ShaderMaterial:
-			color = "506938" if "ochre" in mat.resource_path else "30482d"
-		_batch(color).append_from(part.mesh,0,xf*local)
 	if scene.resource_path.ends_with("lantern_iron.tscn"):
-		_block(xf.translated(Vector3.UP*1.5),Vector3(0.24,3,0.24))
-	elif scene.resource_path.ends_with("bench_slatted.tscn"):
-		_block(xf.translated(Vector3.UP*0.42),Vector3(1.84,0.84,0.55))
-	else:
-		_block(xf.translated(Vector3.UP*1.7),Vector3(0.36,3.4,0.36))
-	item.free()
+		return [xf.translated(Vector3.UP*1.5), Vector3(0.24,3,0.24)]
+	if scene.resource_path.ends_with("bench_slatted.tscn"):
+		return [xf.translated(Vector3.UP*0.42), Vector3(1.84,0.84,0.55)]
+	return [xf.translated(Vector3.UP*1.7), Vector3(0.36,3.4,0.36)]
 
-func _grove() -> void:
+
+func _prop_block(scene: PackedScene, pos: Vector3, yaw: float, factor: float) -> void:
+	var hit := _prop_collision_xf(scene,pos,yaw,factor)
+	_block(hit[0],hit[1])
+
+
+static func _scene_parts(scene: PackedScene) -> Array:
+	var key := scene.resource_path
+	if not _prop_parts.has(key):
+		var item := scene.instantiate() as Node3D
+		var tools := {}
+		for part: MeshInstance3D in item.find_children("*","MeshInstance3D",true,false):
+			var local := part.transform
+			var parent := part.get_parent() as Node3D
+			while parent != item:
+				local = parent.transform * local
+				parent = parent.get_parent() as Node3D
+			var mat := part.get_active_material(0)
+			var color := IRON
+			if mat is StandardMaterial3D:
+				color = mat.albedo_color.to_html(false)
+			elif mat is ShaderMaterial:
+				color = "506938" if "ochre" in mat.resource_path else "30482d"
+			if not tools.has(color):
+				var builder := SurfaceTool.new()
+				builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+				tools[color] = builder
+			tools[color].append_from(part.mesh,0,local)
+		item.free()
+		# Bake the kit's part hierarchy once per colour; each placed prop then
+		# appends three merged meshes instead of replaying ~200 child parts.
+		var parts := []
+		for color: String in tools:
+			parts.append([tools[color].commit(),color])
+		_prop_parts[key] = parts
+	return _prop_parts[key]
+
+
+func _prop_visual(scene: PackedScene, pos: Vector3, yaw: float, factor: float) -> void:
+	var xf := Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*factor),pos)
+	for part: Array in _scene_parts(scene):
+		_batch(part[1]).append_from(part[0],0,xf)
+
+
+func _prop(scene: PackedScene, pos: Vector3, yaw: float, factor: float) -> void:
+	_prop_visual(scene,pos,yaw,factor)
+	_prop_block(scene,pos,yaw,factor)
+
+
+func _grove_props() -> Array:
 	const TREE := preload("res://assets/church_hill_autumn_kit/tree_street_mature_ochre.tscn")
 	const BENCH := preload("res://assets/church_hill_autumn_kit/bench_slatted.tscn")
 	const LAMP := preload("res://assets/church_hill_autumn_kit/lantern_iron.tscn")
+	return [
+		[TREE,Vector3(302,45.314,378),2,1.35],
+		[TREE,Vector3(295,41.95,386),1,1.6],
+		[TREE,Vector3(305,42.35,405),3,1.24],
+		[TREE,Vector3(301,42.182,407),1,1.48],
+		[TREE,Vector3(296,39.662,416),2,1.32],
+		[TREE,Vector3(316,44.017,416),4,1.46],
+		[TREE,Vector3(315,44.47,439),3,1.3],
+		[TREE,Vector3(305,43.307,450),5,1.55],
+		[TREE,Vector3(298,43.475,469),4,1.43],
+		[TREE,Vector3(291,42.044,480),3,1.7],
+		[TREE,Vector3(331,46.35,401),1,1.48],
+		[TREE,Vector3(339,46.295,412),3,1.41],
+		[TREE,Vector3(340,46.014,428),4,1.2],
+		[TREE,Vector3(337,45.816,444),1,1.3],
+		[TREE,Vector3(327,45.279,458),3,1.43],
+		[TREE,Vector3(322,45.117,476),4,1.35],
+		[TREE,Vector3(343,46.2,471),1,1.57],
+		[TREE,Vector3(288,38.01,420),3,1.32],
+		[TREE,Vector3(278,37.99,450),0,1.27],
+		# Leave both sightlines open above the turn in the cobbled path.
+		[TREE,Vector3(282,36.54,415),0,1.61],
+		[TREE,Vector3(277,35.70,421),3,1.36],
+		[TREE,Vector3(263,33.27,430),2,1.19],
+		[TREE,Vector3(251,30.9,425),4,1.28],
+		[TREE,Vector3(247,30.15,431),5,1.06],
+		[TREE,Vector3(257,32.14,457),2,1.44],
+		[TREE,Vector3(255,32.93,467),4,1.08],
+		[TREE,Vector3(250,30.88,479),1,1.67],
+		[TREE,Vector3(244,28.55,484),3,1.47],
+		[TREE,Vector3(245,29.21,496),2,1.82],
+		[TREE,Vector3(241,31.05,455),3,1.6],
+		[TREE,Vector3(244,31.52,461),5,1.52],
+		[TREE,Vector3(268,34.9,460),4,1.03],
+		[TREE,Vector3(278,39.814,471),2,1.53],
+		[TREE,Vector3(266,34.257,478),2,1.31],
+		[TREE,Vector3(285,40.757,490),3,1.2],
+		[TREE,Vector3(309,44.664,484),3,1.6],
+		[TREE,Vector3(323,46.36,393),5,1.27],
+		[BENCH,Vector3(331,45.513,441),-1.11,1],
+		[BENCH,Vector3(320,45.205,459),-1.02,1],
+		[BENCH,Vector3(336,46.048,418),-1.95,1],
+		[LAMP,Vector3(321,45.157,434),0,1],
+		[LAMP,Vector3(281,37.64,431),0,1],
+		[LAMP,Vector3(298,44.588,477),0,1],
+		[LAMP,Vector3(315,45.637,408),0,1],
+		[LAMP,Vector3(311,46.638,383),0,1],
+	]
 
-	_prop(TREE,Vector3(302,45.314,378),2,1.35)
-	_prop(TREE,Vector3(295,41.95,386),1,1.6)
-	_prop(TREE,Vector3(305,42.35,405),3,1.24)
-	_prop(TREE,Vector3(301,42.182,407),1,1.48)
-	_prop(TREE,Vector3(296,39.662,416),2,1.32)
-	_prop(TREE,Vector3(316,44.017,416),4,1.46)
-	_prop(TREE,Vector3(315,44.47,439),3,1.3)
-	_prop(TREE,Vector3(305,43.307,450),5,1.55)
-	_prop(TREE,Vector3(298,43.475,469),4,1.43)
-	_prop(TREE,Vector3(291,42.044,480),3,1.7)
-	_prop(TREE,Vector3(331,46.35,401),1,1.48)
-	_prop(TREE,Vector3(339,46.295,412),3,1.41)
-	_prop(TREE,Vector3(340,46.014,428),4,1.2)
-	_prop(TREE,Vector3(337,45.816,444),1,1.3)
-	_prop(TREE,Vector3(327,45.279,458),3,1.43)
-	_prop(TREE,Vector3(322,45.117,476),4,1.35)
-	_prop(TREE,Vector3(343,46.2,471),1,1.57)
-	_prop(TREE,Vector3(288,38.01,420),3,1.32)
-	_prop(TREE,Vector3(278,37.99,450),0,1.27)
-	# Leave both sightlines open above the turn in the cobbled path.
-	_prop(TREE,Vector3(282,36.54,415),0,1.61)
-	_prop(TREE,Vector3(277,35.70,421),3,1.36)
-	_prop(TREE,Vector3(263,33.27,430),2,1.19)
-	_prop(TREE,Vector3(251,30.9,425),4,1.28)
-	_prop(TREE,Vector3(247,30.15,431),5,1.06)
-	_prop(TREE,Vector3(257,32.14,457),2,1.44)
-	_prop(TREE,Vector3(255,32.93,467),4,1.08)
-	_prop(TREE,Vector3(250,30.88,479),1,1.67)
-	_prop(TREE,Vector3(244,28.55,484),3,1.47)
-	_prop(TREE,Vector3(245,29.21,496),2,1.82)
-	_prop(TREE,Vector3(241,31.05,455),3,1.6)
-	_prop(TREE,Vector3(244,31.52,461),5,1.52)
-	_prop(TREE,Vector3(268,34.9,460),4,1.03)
-	_prop(TREE,Vector3(278,39.814,471),2,1.53)
-	_prop(TREE,Vector3(266,34.257,478),2,1.31)
-	_prop(TREE,Vector3(285,40.757,490),3,1.2)
-	_prop(TREE,Vector3(309,44.664,484),3,1.6)
-	_prop(TREE,Vector3(323,46.36,393),5,1.27)
-	_prop(BENCH,Vector3(331,45.513,441),-1.11,1)
-	_prop(BENCH,Vector3(320,45.205,459),-1.02,1)
-	_prop(BENCH,Vector3(336,46.048,418),-1.95,1)
-	_prop(LAMP,Vector3(321,45.157,434),0,1)
-	_prop(LAMP,Vector3(281,37.64,431),0,1)
-	_prop(LAMP,Vector3(298,44.588,477),0,1)
-	_prop(LAMP,Vector3(315,45.637,408),0,1)
-	_prop(LAMP,Vector3(311,46.638,383),0,1)
+
+func _queue_grove(stream: Node) -> void:
+	for prop: Array in _grove_props():
+		_prop_block(prop[0],prop[1],prop[2],prop[3])
+		stream.queue_visual(self, _prop_visual.bind(prop[0],prop[1],prop[2],prop[3]))
+	stream.queue_visual(self, _sign.bind())
+
+
+func _grove() -> void:
+	for prop: Array in _grove_props():
+		_prop(prop[0],prop[1],prop[2],prop[3])
+	_sign()
+
+
+func _sign() -> void:
 	frame = Transform3D(Basis(Vector3.UP,0.91),Vector3(312,46.82,376))
 	for x: float in [-0.94,0.94]:
 		_box(Vector3(x,0.74,0),Vector3(0.13,2.22,0.13),IRON)

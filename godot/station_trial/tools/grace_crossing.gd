@@ -15,7 +15,7 @@ const HOUSES := [
 		Vector2(291.286,229.273)]
 ]
 
-func build() -> Node3D:
+func build(stage: Node = null) -> Node3D:
 	root = Node3D.new()
 	root.name = "GraceCrossing"
 	# Grey shingle courses visible in 1129902732341270.
@@ -40,10 +40,7 @@ func build() -> Node3D:
 			if j == 5:
 				_return_wall(number,length,h,finish)
 			last = end
-	for key: String in boxes:
-		bake_boxes(key,boxes[key])
-	bake_triangles(triangles,false)
-	bake_triangles(flat_triangles,true)
+	_queue_finish_bakes(stage, root)
 	return root
 
 func _wall(a: Vector2,b: Vector2,grade: float,h: float,finish: String) -> float:
