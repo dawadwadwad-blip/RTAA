@@ -50,91 +50,15 @@ func piece(parent: Node3D, at: Vector3, size: Vector3, color: String, roundness 
 
 func landscape() -> void:
 	var water := piece(self,Vector3(0,-1,1350),Vector3(1600,2,2200),"357675")
-	preview_water_mat = ShaderMaterial.new()
-	preview_water_mat.shader = Shader.new()
-	preview_water_mat.shader.code = """
-shader_type spatial;
-render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
-uniform vec3 boat_pos = vec3(300.0, 0.0, 1350.0);
-uniform vec2 boat_dir = vec2(0.0, 1.0);
-uniform float boat_speed = 0.0;
-varying vec3 p;
-
-float hash21(vec2 q) {
-	q = fract(q * vec2(123.34, 456.21));
-	q += dot(q, q + 45.32);
-	return fract(q.x * q.y);
-}
-
-float vnoise(vec2 q) {
-	vec2 i = floor(q);
-	vec2 f = fract(q);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
-		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-
-float fbm(vec2 q) {
-	float v = 0.0;
-	float amp = 0.5;
-	mat2 rot = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
-	for (int i = 0; i < 4; i++) {
-		v += amp * vnoise(q);
-		q = rot * q * 2.03 + vec2(17.1, 31.7);
-		amp *= 0.5;
-	}
-	return v;
-}
-
-float flow_height(vec2 xz, float t, float detail) {
-	float p0 = fract(t * 0.14);
-	float p1 = fract(t * 0.14 + 0.5);
-	float w = abs(p0 - 0.5) * 2.0;
-	vec2 q0 = (xz + vec2(0.0, -p0 * 7.5)) * vec2(0.30, 0.18);
-	vec2 q1 = (xz + vec2(19.8, -p1 * 7.5 + 37.2)) * vec2(0.30, 0.18);
-	float broad = mix(fbm(q0), fbm(q1), w);
-	float fine = (vnoise(xz * 0.82 + vec2(t * 0.22, -t * 0.55)) * 0.6 + vnoise(xz * 1.35 + vec2(-t * 0.31, -t * 0.38)) * 0.4) * detail;
-	return (broad * 0.72 + fine * 0.28) * 0.38;
-}
-
-void vertex(){p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
-void fragment(){
-	float d = distance(p, CAMERA_POSITION_WORLD);
-	float detail = 1.0 - smoothstep(30.0, 175.0, d);
-	float eps = mix(0.28, 0.75, smoothstep(25.0, 160.0, d));
-	float h0 = flow_height(p.xz, TIME, detail);
-	float hx = flow_height(p.xz + vec2(eps, 0.0), TIME, detail);
-	float hz = flow_height(p.xz + vec2(0.0, eps), TIME, detail);
-	vec3 n = normalize(vec3((h0 - hx) * (0.9 + detail * 0.7) / eps, 1.0, (h0 - hz) * (0.9 + detail * 0.7) / eps));
-	vec3 v_dir = normalize(CAMERA_POSITION_WORLD - p);
-	float ndv = clamp(dot(n, v_dir), 0.0, 1.0);
-	float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
-	vec3 sun_dir = normalize(vec3(0.46, 0.72, 0.52));
-	float ndh = max(dot(n, normalize(sun_dir + v_dir)), 0.0);
-	float glint = (pow(ndh, 300.0) * 1.6 + pow(ndh, 34.0) * 0.22) * (1.0 - smoothstep(60.0, 260.0, d));
-	vec3 water_col = mix(vec3(0.055, 0.31, 0.38), vec3(0.022, 0.14, 0.24), smoothstep(4.0, 55.0, d));
-	float caust = pow(clamp(1.0 - abs(vnoise(p.xz * 0.62 + n.xz * 0.95 + vec2(TIME * 0.11, -TIME * 0.26)) - vnoise(p.xz * 0.88 - n.xz * 0.75 + vec2(-TIME * 0.14, -TIME * 0.19))) * 2.1, 0.0, 1.0), 3.2);
-	water_col += vec3(0.22, 0.38, 0.38) * caust * 0.42 * (1.0 - smoothstep(16.0, 80.0, d));
-	vec3 refl_dir = reflect(-v_dir, n);
-	vec3 sky_col = mix(vec3(0.72, 0.82, 0.88), vec3(0.28, 0.52, 0.78), pow(clamp(refl_dir.y, 0.0, 1.0), 0.55));
-	vec3 col = mix(water_col, sky_col, clamp(fresnel * 0.82, 0.0, 0.82)) + vec3(1.0, 0.97, 0.89) * glint;
-	float foam_noise = fbm(p.xz * 0.42 + vec2(TIME * 0.08, -TIME * 0.38));
-	vec2 rel = p.xz - boat_pos.xz;
-	vec2 dir = normalize(boat_dir + vec2(0.0001, 0.0));
-	vec2 side_v = vec2(-dir.y, dir.x);
-	float along = dot(rel, dir);
-	float across = abs(dot(rel, side_v));
-	float wake = 0.0;
-	if (boat_speed > 0.35 && along < -0.5 && along > -22.0) {
-		float dist_back = -along;
-		float spread = 0.55 + dist_back * 0.34;
-		float arm = exp(-pow((across - spread) / (0.30 + dist_back * 0.09), 2.0));
-		float stern = exp(-pow(across / (0.58 + dist_back * 0.14), 2.0)) * exp(-dist_back * 0.28);
-		wake = clamp((arm * 0.82 + stern * 0.68) * (0.55 + 0.45 * foam_noise) * exp(-dist_back * 0.085) * smoothstep(0.35, 2.8, boat_speed), 0.0, 1.0);
-	}
-	ALBEDO = mix(col, vec3(0.94, 0.98, 1.0), wake * 0.88);
-	ALPHA = clamp(max(0.68 + fresnel * 0.22, wake * 0.96), 0.62, 0.97);
-}"""
+	preview_water_mat = preload("res://james_water_shader.gd").create_material({
+		"is_tidal": true,
+		"flow_scale": 0.45,
+		"wave_scale": 0.30,
+		"foam_scale": 0.20,
+		"skip_quarry_cutout": true,
+		"default_current": Vector2(0.0, 0.85),
+		"boat_pos": Vector3(300.0, 0.0, 1350.0),
+	})
 	water.material_override = preview_water_mat
 	for side in [-1,1]:
 		var edge: Array = WEST if side<0 else EAST
