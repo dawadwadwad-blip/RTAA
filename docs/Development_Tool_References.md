@@ -17,6 +17,8 @@ This document records the classification of missing-reference warnings reported 
 
 No placeholder assets were created. No gameplay code or cooked city geometry was changed. Genuine broken references would remain as `FAIL` entries; none remain.
 
+A file committed in the current `HEAD` tree is always a required asset. If it is missing on disk, the checker reports a defect, even when its path or extension would otherwise look generated or tool-local. Generated, committed-once cooked assets are still listed with their kind, reference and owner in `warning_details`, so they are reported, not ignored.
+
 ## Remaining legitimate warnings
 
 The remaining warnings are expected absences of generated and locally produced assets. They are not defects and are listed in `reports/godot_project_check.json`.

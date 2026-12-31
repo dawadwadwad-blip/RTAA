@@ -93,12 +93,13 @@ def is_generated_asset(relative):
     return False
 
 
-def in_git_history(repo_relative):
+def committed_in_head(repo_relative):
+    """True when the path is tracked in the current HEAD tree."""
     if not repo_relative:
         return False
     try:
         result = subprocess.run(
-            ["git", "log", "--all", "--oneline", "--", repo_relative],
+            ["git", "ls-tree", "HEAD", "--", repo_relative],
             cwd=ROOT, capture_output=True, text=True, timeout=10,
         )
         return bool(result.stdout.strip())
@@ -106,17 +107,20 @@ def in_git_history(repo_relative):
         return False
 
 
-def classify_missing(relative, repo_relative, owner):
+def classify_missing(relative, repo_relative, owner, local_prefixes=DEFAULT_LOCAL_PREFIXES):
+    # A file committed in the current HEAD tree is a required checked-in asset.
+    # If it is missing on disk that is a defect, even when its path or extension
+    # would otherwise look generated or locally produced.
+    if committed_in_head(repo_relative):
+        return None
     candidates = (relative, repo_relative)
-    for prefix in DEFAULT_LOCAL_PREFIXES:
+    for prefix in local_prefixes:
         if any(candidate.startswith(prefix) for candidate in candidates):
             return "local-dependency"
     if is_generated_asset(relative):
         return "generated-asset"
     if owner.startswith("tools/"):
         return "development-tool"
-    if in_git_history(repo_relative):
-        return "missing-committed-dependency"
     return None
 
 
@@ -158,7 +162,7 @@ def check_project(project_directory, local_prefixes=DEFAULT_LOCAL_PREFIXES):
                 continue
             repo_relative = target.relative_to(ROOT).as_posix() if target.is_relative_to(ROOT) else relative
             owner = path.relative_to(project_directory).as_posix()
-            kind = classify_missing(relative, repo_relative, owner)
+            kind = classify_missing(relative, repo_relative, owner, local_prefixes)
             if kind is not None:
                 if relative not in result["missing_local_assets"]:
                     result["missing_local_assets"].append(relative)

@@ -127,6 +127,49 @@ class GodotProjectCheckTest(unittest.TestCase):
         self.assertEqual(result["problems"], [])
         self.assertIn("tools/%s.gd", result["missing_local_assets"])
 
+    def test_generated_cooked_asset_is_reported_not_silently_ignored(self):
+        self.write("main.gd", 'extends Node3D\nconst CHUNK := preload("res://assets/rva_gis/pilot/cooked_chunks/block_a.tscn")\n')
+        result = self.check()
+        self.assertEqual(result["problems"], [])
+        self.assertIn("assets/rva_gis/pilot/cooked_chunks/block_a.tscn", result["missing_local_assets"])
+        details = [d for d in result["warning_details"]
+                   if d["reference"] == "res://assets/rva_gis/pilot/cooked_chunks/block_a.tscn"]
+        self.assertEqual(len(details), 1)
+        self.assertEqual(details[0]["kind"], "local-dependency")
+        self.assertEqual(details[0]["owner"], "main.gd")
+
+    def test_missing_committed_cooked_asset_is_a_defect(self):
+        import subprocess
+        self.write("main.gd", 'extends Node3D\nconst CHUNK := preload("res://assets/rva_gis/pilot/cooked_chunks/block_a.tscn")\n')
+        chunk = self.write("assets/rva_gis/pilot/cooked_chunks/block_a.tscn", "# cooked chunk\n")
+        for command in (["git", "init", "-q"],
+                        ["git", "config", "user.email", "fixture@example.invalid"],
+                        ["git", "config", "user.name", "Fixture"],
+                        ["git", "add", "."],
+                        ["git", "commit", "-q", "-m", "fixture", "--no-gpg-sign"]):
+            subprocess.run(command, cwd=self.project, check=True, capture_output=True, timeout=120)
+        chunk.unlink()
+        original_root = checker.ROOT
+        checker.ROOT = self.project
+        try:
+            result = checker.check_project(self.project, checker.DEFAULT_LOCAL_PREFIXES)
+        finally:
+            checker.ROOT = original_root
+        self.assertTrue(any("block_a.tscn" in problem for problem in result["problems"]))
+        self.assertEqual(result["missing_local_assets"], [])
+
+    def test_missing_committed_tool_reference_is_a_defect(self):
+        self.write("tools/helper.gd", 'const X := preload("res://tools/run_preflight.py")\n')
+        result = self.check()
+        self.assertTrue(any("tools/run_preflight.py" in problem for problem in result["problems"]))
+        self.assertEqual(result["missing_local_assets"], [])
+
+    def test_custom_local_prefix_is_respected(self):
+        self.write("main.gd", 'extends Node3D\nconst X := "res://custom/thing.json"\n')
+        result = self.check(prefixes=("custom/",))
+        self.assertEqual(result["problems"], [])
+        self.assertIn("custom/thing.json", result["missing_local_assets"])
+
     def test_repository_projects_pass(self):
         results = [checker.check_project(path) for path in checker.discover_projects()]
         self.assertGreaterEqual(len(results), 2)
