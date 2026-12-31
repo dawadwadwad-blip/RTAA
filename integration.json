@@ -10,9 +10,11 @@
     "graphics": "7ed52eb",
     "world interactions": "fbce276",
     "input": "fb3f13f",
-    "pause": "ecfc783"
+    "pause": "ecfc783",
+    "ambience, audio settings and day/night": "d8c97eb"
   },
   "selected": {
+    "day/night persistence": "9f521b8 implementation and regression included in d8c97eb",
     "street cook": "RTAA-StreetCompletion at 4eddc3e, not a branch merge",
     "Wilson": "RTAA-EastMain motion, on_foot, movement_audio and verifier snapshot",
     "facades": "rebaked on Arc GL then photo reconstruction, 419 buildings, 132 chunks, 8 cells, 43 extension files",

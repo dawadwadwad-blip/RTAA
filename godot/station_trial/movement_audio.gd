@@ -1,5 +1,6 @@
 extends Node
 ## Local mono effects. Bake once at scene load and let Godot mix at device rate.
+const AUDIO_SETTINGS := preload("res://audio_settings.gd")
 const RATE := 16000
 enum Cue { MOTOR, ROAD, SKID, STEP, HIT }
 
@@ -8,6 +9,7 @@ var road: AudioStreamPlayer
 var skid: AudioStreamPlayer
 var step: AudioStreamPlayer
 var hit: AudioStreamPlayer
+var settings: AUDIO_SETTINGS
 var muted := false
 var stride := 0.0
 var left := false
@@ -16,18 +18,52 @@ var driving := false
 var rolling := 0.0
 var sliding := 0.0
 var revs := 1.0
+var _voices_ready := false
 
 
 func _ready() -> void:
-	motor = _voice(Cue.MOTOR)
-	road = _voice(Cue.ROAD)
-	skid = _voice(Cue.SKID)
-	step = _voice(Cue.STEP)
-	hit = _voice(Cue.HIT)
+	AUDIO_SETTINGS.ensure_buses()
+	if not _voices_ready:
+		_voices_ready = true
+		motor = _voice(Cue.MOTOR, AUDIO_SETTINGS.BUS_VEHICLE)
+		road = _voice(Cue.ROAD, AUDIO_SETTINGS.BUS_VEHICLE)
+		skid = _voice(Cue.SKID, AUDIO_SETTINGS.BUS_VEHICLE)
+		step = _voice(Cue.STEP, AUDIO_SETTINGS.BUS_SFX)
+		hit = _voice(Cue.HIT, AUDIO_SETTINGS.BUS_SFX)
+	if settings != null:
+		_sync_from_settings()
 
 
-func _voice(cue: Cue) -> AudioStreamPlayer:
+func _exit_tree() -> void:
+	stop_all()
+	if settings != null and settings.changed.is_connected(_sync_from_settings):
+		settings.changed.disconnect(_sync_from_settings)
+
+
+func bind_settings(target_settings: AUDIO_SETTINGS) -> void:
+	if settings != null and settings.changed.is_connected(_sync_from_settings):
+		settings.changed.disconnect(_sync_from_settings)
+	settings = target_settings
+	if settings != null:
+		AUDIO_SETTINGS.ensure_buses()
+		if not settings.changed.is_connected(_sync_from_settings):
+			settings.changed.connect(_sync_from_settings)
+		_sync_from_settings()
+
+
+func _sync_from_settings() -> void:
+	if settings == null:
+		return
+	var next_muted := settings.muted
+	if next_muted != muted:
+		muted = next_muted
+		if muted:
+			stop_all()
+
+
+func _voice(cue: Cue, bus_name: String) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
+	player.bus = bus_name
 	player.stream = _sample(cue)
 	add_child(player)
 	return player
@@ -81,12 +117,29 @@ func _sample(cue: Cue) -> AudioStreamWAV:
 	return sound
 
 
-func toggle() -> void:
-	muted = not muted
-	if muted:
-		for voice: AudioStreamPlayer in [motor, road, skid, step, hit]:
+func stop_all() -> void:
+	driving = false
+	rolling = 0.0
+	sliding = 0.0
+	stride = 0.0
+	for voice: AudioStreamPlayer in [motor, road, skid, step, hit]:
+		if is_instance_valid(voice):
 			voice.stop()
 			voice.volume_linear = 0.0
+
+
+func pause_audio() -> void:
+	stop_all()
+
+
+func toggle() -> void:
+	if settings != null:
+		settings.toggle_mute(true)
+		_sync_from_settings()
+		return
+	muted = not muted
+	if muted:
+		stop_all()
 
 
 # Only active movement ticks refresh these targets. Early returns (map, dialogue,

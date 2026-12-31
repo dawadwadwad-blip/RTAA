@@ -55,6 +55,7 @@ const TRAFFIC_HEIGHT_BAND := 2.6
 const TRAFFIC := preload("res://ambient_traffic.gd")
 const AMBIENT := preload("res://ambient_pedestrians.gd")
 const FACADES := preload("res://facade_runtime.gd")
+const DAY_NIGHT := preload("res://day_night_cycle.gd")
 const HILL_ARCHITECTURE := {
 	"buildings_rva_church_hill_ep000_nm001": preload("res://assets/church_hill_architecture/rva_church_hill_ep000_nm001.tscn"),
 	"buildings_rva_church_hill_ep000_np000": preload("res://assets/church_hill_architecture/rva_church_hill_ep000_np000.tscn"),
@@ -81,6 +82,9 @@ var session_mode := false
 var session_locked := false
 var deferred_ready := false
 var movement_audio := preload("res://movement_audio.gd").new()
+var environmental_ambience := preload("res://environmental_ambience.gd").new()
+const AUDIO_SETTINGS := preload("res://audio_settings.gd")
+var audio_settings: AUDIO_SETTINGS
 var save_notice: Label
 var save_notice_until := 0
 var tour: Node
@@ -95,6 +99,7 @@ var on_foot := false
 var river := preload("res://james_open_world.gd").new()
 var world_interactions: Node
 var daylight: Environment
+var day_night: Node
 var walk_yaw := 0.0
 var interaction_message := ""
 var interaction_time := 0.0
@@ -161,7 +166,16 @@ var games: Games
 func _ready() -> void:
 	session_locked = true
 	deferred_ready = false
+	if audio_settings == null:
+		audio_settings = preload("res://audio_settings.gd").new()
+		audio_settings.load_from_disk()
+	else:
+		audio_settings.apply_to_buses()
 	add_child(movement_audio)
+	movement_audio.bind_settings(audio_settings)
+	add_child(environmental_ambience)
+	environmental_ambience.bind_settings(audio_settings)
+	environmental_ambience.bind_driver(self)
 	DisplayServer.window_set_title("RVA | The Pilot")
 	survey_stream = get_parent().get_node("GISLayers")
 	preload("res://tools/freeway_clearance.gd").install(survey_stream)
@@ -325,11 +339,15 @@ func _ready() -> void:
 	if not campaign.error.is_empty():
 		show_save_message(campaign.error)
 	await prewarm_compatibility_shaders()
+	day_night = DAY_NIGHT.new()
+	add_child(day_night)
+	day_night.setup(self, daylight, sun, survey_stream, gladys)
 	deferred_ready = true
 	deferred_ready_changed.emit(true)
 	session_locked = false
 	if OS.is_debug_build():
 		add_child(preload("res://dev_teleport.gd").new())
+	add_child(preload("res://dev_time_control.gd").new())
 	session_ready.emit()
 
 
@@ -564,7 +582,9 @@ func _physics_process(delta: float) -> void:
 	if recovery_busy or (graphics_menu != null and graphics_menu.is_open()):
 		update_hud()
 		return
-	update_daylight(walker.position if on_foot else body.position)
+	# A fixed time preset applies once. Do not overwrite it on the next physics tick.
+	if day_night == null or not day_night.enabled:
+		update_daylight(walker.position if on_foot else body.position)
 	if not on_foot:
 		var near_river := river.shore_info(body.position)
 		if near_river.get("valid", false):

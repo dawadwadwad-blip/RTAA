@@ -10,6 +10,8 @@ const INPUT_SETTINGS := preload("res://input_settings.gd")
 const INPUT_MENU := preload("res://input_settings_menu.gd")
 const GFX_SETTINGS := preload("res://graphics_settings.gd")
 const GFX_MENU := preload("res://graphics_settings_menu.gd")
+const AUDIO_SETTINGS := preload("res://audio_settings.gd")
+const AUDIO_MENU := preload("res://audio_settings_menu.gd")
 const STAGE_LABELS := {"unstarted": "Opening available", "meet": "Meet Wilma",
 	"battery": "Inspect the battery", "inspected": "Collect jumper cables",
 	"cables": "Jump-start SUAV", "started": "Choose the first porch",
@@ -35,6 +37,8 @@ var graphics_settings: GFX_SETTINGS
 var graphics_menu: GFX_MENU
 var input_settings: RefCounted
 var input_menu: INPUT_MENU
+var audio_settings: AUDIO_SETTINGS
+var audio_menu: CanvasLayer
 
 
 func _ready() -> void:
@@ -58,6 +62,12 @@ func _ready() -> void:
 	input_menu.name = "InputSettingsMenu"
 	add_child(input_menu)
 	input_menu.setup(input_settings, null)
+	audio_settings = AUDIO_SETTINGS.new()
+	audio_settings.load_from_disk()
+	audio_menu = AUDIO_MENU.new()
+	audio_menu.name = "AudioSettingsMenu"
+	add_child(audio_menu)
+	audio_menu.setup(audio_settings)
 	build_menu()
 	main_menu()
 
@@ -78,8 +88,8 @@ func build_menu() -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel.offset_left = -410
 	panel.offset_right = 410
-	panel.offset_top = -215
-	panel.offset_bottom = 215
+	panel.offset_top = -284
+	panel.offset_bottom = 284
 	panel.add_theme_stylebox_override("panel",
 		HUD_STYLE.accent_box(HUD_STYLE.PANEL_SOLID, HUD_STYLE.AMBER, 0, 0, 4, 0, 28, 28, 24, 24))
 	var rows := VBoxContainer.new()
@@ -94,7 +104,7 @@ func build_menu() -> void:
 	choices = VBoxContainer.new()
 	choices.add_theme_constant_override("separation", 8)
 	rows.add_child(choices)
-	help = HUD_STYLE.label("1–6  Choose    ↑ / ↓  Focus    Enter  Select    Esc  Back", HUD_STYLE.sign(), 14, HUD_STYLE.CREAM_MUTED)
+	help = HUD_STYLE.label("1–7  Choose    ↑ / ↓  Focus    Enter  Select    Esc  Back", HUD_STYLE.sign(), 14, HUD_STYLE.CREAM_MUTED)
 	rows.add_child(help)
 
 
@@ -103,6 +113,7 @@ func display(title: String, body: String) -> void:
 		world.process_mode = Node.PROCESS_MODE_DISABLED
 	canvas.show()
 	heading.text = title
+	help.text = "1–%d  Choose    ↑ / ↓  Focus    Enter  Select    Esc  Back" % (8 if mode == "pause" else 7)
 	description.text = body
 	for button in buttons:
 		button.queue_free()
@@ -135,12 +146,15 @@ func main_menu() -> void:
 	option("Saved games", browse.bind(0))
 	option("Graphics", open_graphics)
 	option("Controls", open_input)
+	option("Audio", open_audio)
 	option("Quit", save_and_quit)
 
 
 func pause_menu() -> void:
 	if world == null or loading:
 		return
+	if audio_menu.is_open():
+		audio_menu.close()
 	if graphics_menu != null and graphics_menu.is_open():
 		graphics_menu.close(false)
 	if input_menu != null and input_menu.is_open():
@@ -148,9 +162,13 @@ func pause_menu() -> void:
 	_release_gameplay_inputs()
 	if pause_controller != null:
 		pause_controller.pause("menu", "pause")
+	var driver: Node = world.get_node("FreeDrive")
+	if driver.movement_audio != null:
+		driver.movement_audio.pause_audio()
+	if driver.get("environmental_ambience") != null:
+		driver.environmental_ambience.pause_audio()
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	mode = "pause"
-	var driver: Node = world.get_node("FreeDrive")
 	var campaign: Node = driver.campaign
 	var district := "Church Hill" if driver.opening != null and driver.opening.in_district() else "Shockoe Bottom"
 	display("The Pilot · Paused", campaign.data.session.label + "\n" + campaign.summary(district))
@@ -159,6 +177,8 @@ func pause_menu() -> void:
 	option("New Game", new_game)
 	option("Graphics", open_graphics)
 	option("Controls", open_input)
+	option("Audio", open_audio)
+	option("Lighting", open_lighting)
 	option("Save and quit", save_and_quit)
 
 
@@ -173,6 +193,23 @@ func open_input() -> void:
 	var target_driver: Node = world.get_node("FreeDrive") if is_instance_valid(world) else null
 	input_menu.setup(input_settings, target_driver)
 	input_menu.open()
+
+
+func open_lighting() -> void:
+	if mode == "playing":
+		pause_menu()
+	if mode == "pause":
+		world.get_node("FreeDrive/DevTimeControl").open()
+
+
+func open_audio() -> void:
+	var target_settings: AUDIO_SETTINGS = audio_settings
+	if is_instance_valid(world):
+		var driver: Node = world.get_node("FreeDrive")
+		if driver.get("audio_settings") != null:
+			target_settings = driver.audio_settings
+	audio_menu.setup(target_settings)
+	audio_menu.open()
 
 
 func browse(index: int) -> void:
@@ -232,6 +269,11 @@ func load_profile(path: String) -> bool:
 			loading = false
 			show_error(previous.error, load_profile.bind(path))
 			return false
+		var old_driver: Node = world.get_node("FreeDrive")
+		if old_driver.movement_audio != null:
+			old_driver.movement_audio.stop_all()
+		if old_driver.get("environmental_ambience") != null:
+			old_driver.environmental_ambience.stop_all()
 		world.queue_free()
 		await get_tree().process_frame
 	world = WORLD.instantiate()
@@ -239,8 +281,10 @@ func load_profile(path: String) -> bool:
 	driver.campaign_path = path
 	driver.session_mode = true
 	driver.session_locked = true
+	driver.audio_settings = audio_settings
 	add_child(world)
 	await driver.session_ready
+	driver.get_node("DevTimeControl").requested.connect(open_lighting)
 	loading = false
 	if not driver.initialized:
 		world.process_mode = Node.PROCESS_MODE_DISABLED
@@ -265,6 +309,8 @@ func resume() -> void:
 	_release_gameplay_inputs()
 	if pause_controller != null:
 		pause_controller.resume()
+	if driver.get("environmental_ambience") != null:
+		driver.environmental_ambience.resume_audio()
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 	get_viewport().gui_release_focus()
 	canvas.hide()
@@ -325,7 +371,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if input_menu != null and input_menu.is_open():
 		return
-	if event.physical_keycode == KEY_F10 or (event.physical_keycode == KEY_ESCAPE and not canvas.visible):
+	if audio_menu != null and audio_menu.is_open():
+		return
+	if is_instance_valid(world) and world.get_node("FreeDrive/DevTimeControl").visible:
+		get_viewport().set_input_as_handled()
+		return
+	if event.physical_keycode == KEY_F8 and mode == "pause":
+		open_lighting()
+		get_viewport().set_input_as_handled()
+	elif event.physical_keycode == KEY_F10 or (event.physical_keycode == KEY_ESCAPE and not canvas.visible):
 		if canvas.visible and world != null:
 			resume()
 		else:
@@ -338,7 +392,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			browse(page - 1)
 		elif mode == "profiles" and event.physical_keycode == KEY_RIGHT:
 			browse(page + 1)
-		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_5:
+		elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_8:
 			var index: int = event.physical_keycode - KEY_1
 			if index < buttons.size() and not buttons[index].disabled:
 				buttons[index].pressed.emit()

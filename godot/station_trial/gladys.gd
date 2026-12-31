@@ -21,6 +21,9 @@ var tailgate: Label3D
 var named := false
 var stop_lens := StandardMaterial3D.new()
 var reverse_lens := StandardMaterial3D.new()
+var headlight_lens := StandardMaterial3D.new()
+var headlight_beam: SpotLight3D
+var headlight_intensity := 0.0
 var paint := StandardMaterial3D.new()
 var batch := SurfaceTool.new()
 var cube := BoxMesh.new()
@@ -170,9 +173,11 @@ func _cab() -> void:
 		_box(STEEL,s*.983,1.427,1.4,.105,.199,.012)
 		_box(CREAM,s*.563,.893,1.836,.236,.178,.043,.02)
 		_box("ff831e",s*.732,.894,1.82,.08,.163,.052,.02)
+		_pane(Vector3(s*.563,.893,1.859),Vector3(.21,.152,.012),headlight_lens)
 		_box(INK,s*.398,1.24,.575,.531,.55,.151,.069,-.12)
 		_box(DARK,s*.398,1.565,.532,.305,.192,.128,.055)
 		_box(INK,s*.398,.978,.825,.54,.123,.577,.05)
+	_setup_headlights()
 	var rim := TorusMesh.new()
 	rim.inner_radius = .157
 	rim.outer_radius = .184
@@ -304,3 +309,37 @@ func update_motion(distance: float, steering: float, braking: bool, reversing: b
 	if reversing != reverse_lens.emission_enabled:
 		reverse_lens.albedo_color = Color.WHITE if reversing else Color("958f82")
 		reverse_lens.emission_enabled = reversing
+
+
+func _setup_headlights() -> void:
+	headlight_lens.albedo_color = Color(CREAM)
+	headlight_lens.roughness = 0.25
+	headlight_lens.emission = Color("fff1cf")
+	headlight_lens.emission_enabled = false
+	headlight_lens.emission_energy_multiplier = 0.0
+	if headlight_beam == null:
+		headlight_beam = SpotLight3D.new()
+		headlight_beam.name = "HeadlightBeam"
+		# Nose is local +Z; SpotLight3D shines along local -Z.
+		headlight_beam.position = Vector3(0.0, 0.90, 1.92)
+		headlight_beam.rotation_degrees = Vector3(-8.0, 180.0, 0.0)
+		headlight_beam.light_color = Color("fff0cf")
+		headlight_beam.light_energy = 0.0
+		headlight_beam.spot_range = 48.0
+		headlight_beam.spot_angle = 48.0
+		headlight_beam.spot_attenuation = 1.05
+		headlight_beam.shadow_enabled = false
+		headlight_beam.visible = false
+		add_child(headlight_beam)
+
+
+func set_headlight_intensity(intensity: float) -> void:
+	var clamped := clampf(intensity, 0.0, 1.0)
+	headlight_intensity = clamped
+	var active := clamped > 0.05
+	headlight_lens.emission_enabled = active
+	headlight_lens.emission_energy_multiplier = 3.6 * clamped if active else 0.0
+	headlight_lens.albedo_color = Color("fff9e6") if active else Color(CREAM)
+	if headlight_beam != null:
+		headlight_beam.visible = active
+		headlight_beam.light_energy = 5.0 * clamped if active else 0.0
