@@ -89,6 +89,10 @@ const GAL_DEPTH := 2.55
 const GAL_IN_APOTHEM := ROT_IN_APOTHEM - GAL_DEPTH  # 7.51 m
 const GAL_IN_R := 8.129  # GAL_IN_APOTHEM / cos(PI/8)
 
+# --- Static Resource Cache (Cold vs Warm Attach) ---
+static var _shared_mats: Dictionary = {}
+static var _batch_cache: Dictionary = {}  # key -> {batches: Array, colliders: Array, stats: Dictionary}
+
 # --- Batching State ---
 var _use_batching := true
 var _root: Node3D
@@ -111,6 +115,11 @@ static func world_transform() -> Transform3D:
 	return Transform3D(Basis(bx, by, bz), GIS_ORIGIN_WORLD)
 
 
+static func clear_static_cache() -> void:
+	_batch_cache.clear()
+	_shared_mats.clear()
+
+
 func build_into(parent: Node3D, include_streetscape: bool = true, use_batching: bool = true) -> Dictionary:
 	_use_batching = use_batching
 	_root = parent
@@ -121,7 +130,9 @@ func build_into(parent: Node3D, include_streetscape: bool = true, use_batching: 
 	_collision_shapes = 0
 	_omni_count = 0
 
+	var t_mats0 := Time.get_ticks_usec()
 	_init_materials()
+	var mats_ms := (Time.get_ticks_usec() - t_mats0) / 1000.0
 
 	_arch_root = Node3D.new()
 	_arch_root.name = "MonumentalChurchArchitecture"
@@ -137,6 +148,41 @@ func build_into(parent: Node3D, include_streetscape: bool = true, use_batching: 
 	_lights_root.name = "MonumentalChurchLights"
 	parent.add_child(_lights_root)
 
+	var cache_key := "st_%s" % str(include_streetscape)
+	if _use_batching and _batch_cache.has(cache_key):
+		var t_warm0 := Time.get_ticks_usec()
+		var cached: Dictionary = _batch_cache[cache_key]
+		for b_entry: Dictionary in cached["batches"]:
+			var mi := MeshInstance3D.new()
+			mi.name = String(b_entry["name"])
+			mi.mesh = b_entry["mesh"] as Mesh
+			mi.material_override = b_entry["mat"] as Material
+			mi.cast_shadow = int(b_entry["shadow_mode"]) as GeometryInstance3D.ShadowCastingSetting
+			_arch_root.add_child(mi)
+		for c_entry: Dictionary in cached["colliders"]:
+			var cs := CollisionShape3D.new()
+			cs.shape = c_entry["shape"] as Shape3D
+			cs.transform = c_entry["transform"] as Transform3D
+			_col_body.add_child(cs)
+		_build_lights()
+		var flush_ms := (Time.get_ticks_usec() - t_warm0) / 1000.0
+		var cs_stats: Dictionary = cached["stats"]
+		return {
+			"gis_id": GIS_ID,
+			"batched": true,
+			"mesh_cached": true,
+			"draw_meshes": int(cs_stats["draw_meshes"]),
+			"logical_primitives": int(cs_stats["logical_primitives"]),
+			"triangles": int(cs_stats["triangles"]),
+			"collision_shapes": int(cs_stats["collision_shapes"]),
+			"omni_lights": _omni_count,
+			"shadowed_omnis": 0,
+			"mats_ms": mats_ms,
+			"build_ms": 0.0,
+			"flush_ms": flush_ms,
+		}
+
+	var t_build0 := Time.get_ticks_usec()
 	if include_streetscape:
 		_build_streetscape()
 
@@ -149,23 +195,60 @@ func build_into(parent: Node3D, include_streetscape: bool = true, use_batching: 
 	_build_gallery()
 	_build_pews_and_floor_grills()
 	_build_lights()
+	var build_ms := (Time.get_ticks_usec() - t_build0) / 1000.0
 
+	var t_flush0 := Time.get_ticks_usec()
 	if _use_batching:
 		_flush_batches()
+	var flush_ms := (Time.get_ticks_usec() - t_flush0) / 1000.0
 
-	return {
+	var stats := {
 		"gis_id": GIS_ID,
 		"batched": _use_batching,
+		"mesh_cached": false,
 		"draw_meshes": _batched_draw_count if _use_batching else _unbatched_count,
 		"logical_primitives": _unbatched_count,
 		"triangles": _tri_count,
 		"collision_shapes": _collision_shapes,
 		"omni_lights": _omni_count,
 		"shadowed_omnis": 0,
+		"mats_ms": mats_ms,
+		"build_ms": build_ms,
+		"flush_ms": flush_ms,
 	}
+
+	if _use_batching:
+		var cached_batches: Array = []
+		for ch in _arch_root.get_children():
+			if ch is MeshInstance3D:
+				var mi := ch as MeshInstance3D
+				cached_batches.append({
+					"name": mi.name,
+					"mesh": mi.mesh,
+					"mat": mi.material_override,
+					"shadow_mode": int(mi.cast_shadow),
+				})
+		var cached_colliders: Array = []
+		for ch in _col_body.get_children():
+			if ch is CollisionShape3D:
+				var cs := ch as CollisionShape3D
+				cached_colliders.append({
+					"shape": cs.shape,
+					"transform": cs.transform,
+				})
+		_batch_cache[cache_key] = {
+			"batches": cached_batches,
+			"colliders": cached_colliders,
+			"stats": stats.duplicate(),
+		}
+
+	return stats
 
 
 func _init_materials() -> void:
+	if not _shared_mats.is_empty():
+		_mats = _shared_mats
+		return
 	_mats["stucco_ext"] = _make_mat("stucco_ext", Color("d8ceb9"), 0.86)
 	_mats["stucco_trim"] = _make_mat("stucco_trim", Color("e4ddd0"), 0.80)
 	_mats["aquia_stone"] = _make_mat("aquia_stone", Color("9c9385"), 0.84)
@@ -191,6 +274,7 @@ func _init_materials() -> void:
 	_mats["lawn"] = _make_mat("lawn", Color("5b7347"), 0.95)
 	_mats["sidewalk"] = _make_mat("sidewalk", Color("b2aea4"), 0.90)
 	_mats["asphalt"] = _make_mat("asphalt", Color("3b3d40"), 0.92)
+	_shared_mats = _mats
 
 
 func _make_mat(mat_name: String, col: Color, rough: float, metal: float = 0.0) -> StandardMaterial3D:

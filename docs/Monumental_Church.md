@@ -165,3 +165,41 @@ Generated locally under `godot/station_trial/outputs/monumental_church/` (exclud
 - `renders/06_nw_entrance_block.png`
 - `renders/07_ne_sacristy_tower.png`
 - `habs/va1448data.pdf`, `va1448data.txt`, `va1448data_clean.txt`
+
+---
+
+## 7. Follow-Up Audit: Octagon Resolution, Static Cache & GIS Hook
+
+### HABS VA-1241 Measured Drawing Sheet Status
+- All **21 public-domain measured drawing sheets** (`HABS VA,44-RICH,24-`, sheets 1–21 of 21, ~14,480 × 9,632 TIFFs) are confirmed listed on [Wikimedia Commons: Category:Monumental Church](https://commons.wikimedia.org/wiki/Category:Monumental_Church) as well as Library of Congress (`loc.gov/resource/hhh.va1448.sheet/`).
+- Automated bulk/API download of the raw sheet images (`api.php` / `thumb.wikimedia.org`) was blocked by environment policy in this session, so pixel-level tracing of individual HABS drawing sheets `5, 6, 8–11, 13–14` **remains unverified** here.
+
+### Definitive Resolution of the `~35' on a side` vs. `70'-0"` Discrepancy
+- **Independent historical confirmation:** Historic Richmond Foundation ([historicrichmond.com/monumental-church](https://historicrichmond.com/monumental-church/)) explicitly states: *"Monumental's octagonal auditorium measures seventy feet in diameter."*
+- **Exact geometric comparison** (visualized in `plan_gis_overlay.png` / `.svg`):
+
+| Plan / Source | Flat-to-Flat | Side Length | Octagon Area | Total w/ Wings | Span w/ NW+SE Blocks |
+| --- | --- | --- | --- | --- | --- |
+| **GIS ID `224530979`** (21 pts) | `~21.3 m` | — | — | **`735.6 m²`** | `32.37 m` |
+| **Historic Lot (HABS)** | — | — | — | — | `28.68 m` (`94'-1"`) |
+| **Model (`70'-0"` flat-to-flat)** | **`21.340 m` (`70.01'`)** | `8.839 m` (`29.00'`) | `377.3 m²` | **`661.4 m²`** | `30.20 m` (`99.1'`) |
+| **Rejected (`35'-0"` side)** | `25.755 m` (`84.50'`) | `10.668 m` (`35.00'`) | `549.5 m²` | **`833.7 m²`** | `34.61 m` (`113.6'`) |
+
+- **Conclusion:** The 1989 HABS narrative phrase *"about 35' on a side"* conflates the **35'-0" radius** (`70' diameter / 2 = 35'`) with the side length. The `35'`-side octagon slices straight through the SW portico, NE sacristy tower, and both NW/SE entrance blocks and exceeds both the GIS polygon (`+98.1 m²`) and the historic lot width. **No geometry scaling change is warranted** on the octagon. Minor residual uncertainty noted in the GIS overlay: the aerial GIS polygon shows a slight `+Z` shift/skew on the NW/SE entrance wings relative to our symmetric Robert Mills layout.
+
+### Static Resource Cache & GIS `224530979` Hook
+- **`monumental_church_builder.gd`:** Added static material (`_shared_mats`) and batched mesh/collider (`_batch_cache`) caching matching the Wickham House integration pattern (`clear_static_cache()` exposed for clean benchmarking).
+- **`tools/vcu_health_campus.gd`:** Hooked `survey_id == 224530979` directly to `MonumentalChurchStreamer_224530979`, preserving Egyptian Building (`224530980`) and all adjacent buildings untouched. **`Pilot-RC` was not modified.**
+
+### Cold vs. Warm Attachment & Day/Night Verification (`verify_monumental_cold_warm.gd`)
+- **Result:** **`COLD_WARM SUMMARY: pass=15 fail=0`** (Godot `4.7.2`, headless)
+- **Cold attach (`mesh_cached=false`):** **`156.45 ms`** (`mats=0.19 ms`, `build=68.23 ms`, `flush=6.43 ms`, `29` batched draw meshes w/ `streetscape=false`, `138` collision shapes)
+- **Warm re-entry attach (`mesh_cached=true`):** **`4.71 ms`** (`mats=0.00 ms`, `build=0.00 ms`, `flush=0.95 ms`) — **`33.3×` speedup**
+- **Static memory (`MEMORY_STATIC`):** baseline `24.44 MB` → cold load `27.41 MB` → cold unload `26.93 MB` → warm load `27.41 MB` → warm unload `26.94 MB` (**`+2.50 MB` retained, zero leak**)
+- **Day/night lighting hook:** Portico `0.850 → 1.317` (`1.55×`), Sanctuary `0.850 → 1.173` (`1.38×`), all `6` `OmniLight3D`s remain `shadow_enabled=false`.
+- **Standalone regression (`verify_monumental_church.gd`):** **`VERIFY SUMMARY: pass=26 fail=0`** (`gl_compatibility`, `1280×720`, Intel Arc 140V).
+
+### Remaining Unverified Items
+1. **Pixel-level HABS sheet overlays:** Raw sheets `5, 6, 8–11, 13–14` from Wikimedia Commons / LOC require direct download outside this environment's URL policy to verify exact cornice, stair-run, dome-rib, and sacristy heights against our inferred values.
+2. **Full cooked Richmond city run (`richmond_free_drive.tscn`):** The `3.77 GB` `assets/rva_gis` tree and imported `assets/ren/ren.glb` + `assets/mara/worker.glb` reside in read-only `Pilot-RC` and were not duplicated into this worktree. Live East Broad Street sidewalk step-height, production `on_foot.gd` traversal inside the full city, and live-city A/B frame-time benchmarks remain to be run once mounted into an isolated full-city copy with those cooked assets.
+
