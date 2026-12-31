@@ -158,12 +158,40 @@ func _test_save_load_roundtrip() -> void:
 	_check(_approx(loaded.speed_multiplier, 6.0), "Loaded speed_multiplier matches")
 	_check(_approx(loaded.day_length_seconds, 300.0), "Loaded day_length_seconds matches")
 
+	# Verify cross-launch persistence: setup() auto-loads settings when the file exists.
+	var relaunched := CYCLE.new()
+	relaunched.settings_path = tmp_path
+	root.add_child(relaunched)
+	var env2 := Environment.new()
+	var sun2 := DirectionalLight3D.new()
+	root.add_child(sun2)
+	relaunched.setup(relaunched, env2, sun2, null, null)
+	_check(relaunched.enabled == true, "setup() auto-loads saved enabled state across launch")
+	_check(_approx(relaunched.time_of_day, 18.75), "setup() auto-loads saved time_of_day across launch")
+	_check(_approx(relaunched.speed_multiplier, 6.0), "setup() auto-loads saved speed_multiplier across launch")
+	relaunched.free()
+	sun2.free()
+
 	# Reject malformed state payloads safely.
 	_check(not loaded.load_state({"version": 999}), "Rejects wrong version")
 	_check(not loaded.load_state({"version": CYCLE.VERSION, "time_of_day": "bad"}), "Rejects bad types")
 	_check(not loaded.load_state("not_a_dict"), "Rejects non-dictionary")
 	if FileAccess.file_exists(tmp_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
+
+	# Verify fresh launch with no settings file preserves daytime default.
+	var fresh := CYCLE.new()
+	fresh.settings_path = tmp_path
+	root.add_child(fresh)
+	var env3 := Environment.new()
+	var sun3 := DirectionalLight3D.new()
+	root.add_child(sun3)
+	fresh.setup(fresh, env3, sun3, null, null)
+	_check(not fresh.enabled, "Fresh launch with no settings file keeps daytime default")
+	_check(_approx(fresh.time_of_day, 13.5), "Fresh launch keeps 13:30 baseline hour")
+	fresh.free()
+	sun3.free()
+
 	cycle.free()
 	loaded.free()
 

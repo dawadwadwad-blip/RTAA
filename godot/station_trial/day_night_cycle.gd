@@ -342,8 +342,11 @@ func setup(driver: Node, env: Environment, sun: DirectionalLight3D, stream: Node
 	if _driver != null:
 		var fixture_root := _driver.get_parent() if (_driver.get_parent() != null and _driver.get_parent() != get_tree().root) else _driver
 		_register_static_fixtures(fixture_root)
+	if FileAccess.file_exists(settings_path):
+		load_settings(settings_path)
 	_apply_cli_overrides()
-	apply()
+	if enabled:
+		apply()
 
 
 func _apply_cli_overrides() -> void:
