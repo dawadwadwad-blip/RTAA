@@ -33,8 +33,8 @@ Implemented in `godot/station_trial/tools/downtown_expressway_cap.gd` and wired 
 - **GL Compatibility Lighting Budget:** Emissive ceiling strips every `12 m` (tightened to `6 m` within the `18 m` portal threshold zone for daylight-to-tunnel eye adaptation), paired with **14 total shadowless `OmniLight3D` nodes** (`6` in Kanawha Plaza Cap, `8` in 9th-to-10th St Cap, `omni_range = 24.0`, `shadow_enabled = false`).
 - **Collision Separation:**
   - Cap top surface deck: `StaticBody3D` on `TERRAIN_MASK = 1` (supports solid surface traversal above).
-  - Inner retaining & center dividing walls: `StaticBody3D` on `GUARDRAIL_MASK = 32` (outside lane asphalt; zero center-lane blocking).
-  - No colliders hang below the ceiling soffit (`min_clearance_m = 5.15 m` design floor; `>= 5.90 m` measured to top deck).
+  - Inner retaining & center dividing walls: `StaticBody3D` on `GUARDRAIL_MASK = 32` (NOT tagged `breakable_guardrail`, so concrete walls provide solid containment outside the asphalt lane width).
+  - No colliders hang below the ceiling soffit (`min_clearance_m = 5.15 m` design floor; `>= 5.87 m` measured dynamically during Gladys physics drives).
 
 ## 4. Provisional Structural Details & Uncertainties
 
@@ -44,21 +44,52 @@ Where public GIS/aerial/roadway references do not publish exact as-built dimensi
 - **Portal Treatments:** Drip lintel projection (`0.45 m`), reveal liner length (`3.0 m`), yellow clearance stripe, and green overhead sign panels (no text baked into panel geometry).
 - **Kanawha Plaza Surface Details:** Central reflecting pool basin footprint (`8.0 m × 16.4 m` interior water sheet), walkway widths, planter curb placement, and individual tree locations/heights are stylized low-poly representations of the park footprint between E. Canal, E. Byrd, S. 7th, and S. 9th Streets.
 
-## 5. Verification Results (`verify_downtown_expressway_cap.gd`)
+## 5. Static Structural Verification (`verify_downtown_expressway_cap.gd`)
 
-All checks passed (`overall_pass: true`) against `richmond_free_drive.tscn` on Intel Arc 140V (`GL Compatibility`):
+All structural checks passed (`overall_pass: true`) against `richmond_free_drive.tscn` on Intel Arc 140V (`GL Compatibility`):
 
 | Check | Result | Key Metrics |
 | --- | --- | --- |
-| **Eastbound Drive (VA-195 EB)** | **PASS** | `47/47` floor hits (`1.0`), `24` cap overhead hits, `min_overhead_clear_m = 5.90 m`, `center_wall_blocks = 0`, `max_y_step_m = 0.55 m` |
-| **Westbound Drive (VA-195 WB)** | **PASS** | `48/48` floor hits (`1.0`), `24` cap overhead hits, `min_overhead_clear_m = 5.91 m`, `center_wall_blocks = 0`, `max_y_step_m = 0.54 m` |
+| **Eastbound Sampled Raycast (VA-195 EB)** | **PASS** | `47/47` floor hits (`1.0`), `24` cap overhead hits, `min_overhead_clear_m = 5.90 m`, `center_wall_blocks = 0` |
+| **Westbound Sampled Raycast (VA-195 WB)** | **PASS** | `48/48` floor hits (`1.0`), `24` cap overhead hits, `min_overhead_clear_m = 5.91 m`, `center_wall_blocks = 0` |
 | **Kanawha Plaza Surface** | **PASS** | `9/9` solid `TERRAIN_MASK` hits (`1.0`), `y_range = [27.84, 28.14]` |
 | **9th–10th St Cap Surface** | **PASS** | `15/15` solid `TERRAIN_MASK` hits (`1.0`), `y_range = [25.89, 28.37]` |
 | **Rebuild Idempotency** | **PASS** | `child_count_after_rebuild = 2` (zero duplicates across repeated `build_all()`) |
 | **`6dd87d1` Overpasses Preserved** | **PASS** | All 4 present: S. 9th NB, S. 9th SB, S. 10th, S. Sheppard (`min_freeway_clearance_m = 5.343 m`) |
 
-## 6. Generated Verification Media
+## 6. Final Acceptance Testing (`accept_downtown_expressway_cap.gd`)
 
-- `reports/downtown_expressway_cap/after/` — matched 1280×720 screenshots (`aerial_kanawha.png`, `west_portal_eb.png`, `east_portal_wb.png`, `surface_kanawha_9th.png`, `trench_9th_to_10th.png`, plus `inside_kanawha_eb.png`) and `after_verification.json`.
-- `reports/downtown_expressway_cap/before_after_compare.png` — side-by-side contact sheet pairing all 5 matched before/after views.
-- `reports/downtown_expressway_cap/downtown_expressway_drive_eb.mp4` — uninterrupted 7.16 s H.264 drive-through (88 frames @ 12 fps, 640×360) entering the Kanawha Plaza west portal, crossing the S. 9th St open slot, passing through the 9th–10th St tunnel, and exiting into the open east trench.
+No reproducible gameplay, collision, clearance, or lighting defects were found; no code modifications were required beyond `7f78e99`.
+
+### 6.1 Diagnosis of the Reported `0.54–0.55 m` Elevation Changes
+
+Direct inspection of `metro_drive.json` confirms the `0.54–0.55 m` deltas are **normal longitudinal grade between ~9.70–9.78 m sampled points (`5.5%–5.65%`)**, not vertical steps or mesh discontinuities:
+- `VA-195 EB`: `n = 47`, `max |dy| = 0.551 m` over `ds = 9.75 m` (`5.65%` grade).
+- `VA-195 WB`: `n = 48`, `max |dy| = 0.541 m` over `ds = 9.77 m` (`5.54%` grade).
+- Pre-existing sharp grade reversals (V-sags from `-5.5%` to `+5.5%`) exist in `metro_drive.json` near the west approach (`-1648, 20.15, -649.8` EB / `-1637.4, 20.26, -657.5` WB), inside the 9th–10th St bore (`-1506.7, 20.67, -536.6` EB), and near the east portal (`-1415.4, 19.12, -464.3` EB / `-1406.3, 19.52, -475.3` WB). These were left untouched per task constraints (no unrelated road-grade edits).
+
+### 6.2 Production Gladys Physics Drives & Wall Containment
+
+| Test | Result | Key Metrics |
+| --- | --- | --- |
+| **Eastbound Drive (`VA-195 EB`)** | **PASS** | `reached_end = true`, `731` ticks, `avg_speed = 59.3 mph`, `peak = 60.0 mph`, `on_floor_ratio = 0.993` (`5` brief airborne ticks), `bump_events_over_0_22m = []`, `max_dy_per_tick = 0.122 m`, `wall_slide_hits = 0`, `min_overhead_clear = 5.87 m`, `avg_frame_ms = 20.6 ms` |
+| **Westbound Drive (`VA-195 WB`)** | **PASS** | `reached_end = true`, `745` ticks, `avg_speed = 59.1 mph`, `peak = 60.0 mph`, `on_floor_ratio = 1.000` (`0` airborne ticks), `bump_events_over_0_22m = []`, `max_dy_per_tick = 0.114 m`, `max_abs_vy = 0.0 m/s`, `wall_slide_hits = 0`, `min_overhead_clear = 5.87 m`, `avg_frame_ms = 19.1 ms` |
+| **Wall Containment Test** | **PASS** | Lateral drive toward center dividing wall recorded `wall_hits = 1`, `max_lateral_displacement = 2.59 m`, `contained_in_bore = true` |
+| **`6dd87d1` Overpasses & S. 9th Slot** | **PASS** | All 4 `OverpassStructurePilot` structures preserved intact |
+
+### 6.3 Integrated `DayNightCycle` Lighting & Arc 140V Budget
+
+| Phase | Preset | West Portal EB Luma | Inside Kanawha EB Luma | East Portal WB Luma | Draw Calls | Objects | Pool Lamps |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Day** | `afternoon` (`13.5 h`) | `0.606` | `0.349` | `0.622` | `654` | `1031` | `0` |
+| **Night** | `night` (`22.5 h`) | `0.165` | `0.115` | `0.175` | `721` | `1098` | `1` |
+
+Daytime portal transitions remain readable with believable sheltered contrast (`0.606` / `0.622` outside vs. `0.349` inside), and nighttime interior lighting stays legible (`0.115`) via the 14 shadowless `OmniLight3D` nodes and emissive strips at only `+67` draw calls over day.
+
+## 7. Generated Verification Media (Local Only / `.gitignore`d Binaries)
+
+- `reports/downtown_expressway_cap/gladys_drive_eb.mp4` — uninterrupted eastbound Gladys production-physics drive (`182` frames @ 15 fps, ~12.1 s, 640×360).
+- `reports/downtown_expressway_cap/gladys_drive_wb.mp4` — uninterrupted westbound Gladys production-physics drive (`186` frames @ 15 fps, ~12.4 s, 640×360).
+- `reports/downtown_expressway_cap/day_night_lighting_compare.png` — side-by-side day (`13.5 h`) vs. night (`22.5 h`) portal and interior lighting comparison sheet.
+- `reports/downtown_expressway_cap/before_after_compare.png` — side-by-side contact sheet pairing all 5 matched before/after structural views.
+- `reports/downtown_expressway_cap/accept/acceptance_results.json` — full JSON telemetry from `accept_downtown_expressway_cap.gd`.
