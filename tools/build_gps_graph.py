@@ -4,10 +4,18 @@ Avoids loading the 15+ MB raw GIS geojson at runtime by pre-indexing nodes,
 directed car/foot permissions, freeway flags, and street names into a compact
 integer-indexed graph under godot/station_trial/assets/rva_gis/pilot/rva_gps_graph.json.
 
-The generation_hash fingerprints every input that can change routing:
-scene manifest, metro_drive.json, FreeDrive.network, and the OSM direction /
-access tags of every way that contributes an edge. A stale graph therefore
-fails GPSRouter.verify_generation() even when only OSM permissions changed.
+The scene must carry explicit metadata: source_manifest_sha256 and
+free_drive_generation (written by tools/assemble_free_drive.gd). Both are copied
+into the graph, so GPSRouter.verify_generation() rejects a graph built for a
+different map generation even when the base GIS manifest is unchanged.
+
+The generation_hash fingerprints every input that can change routing: scene
+manifest, scene generation, metro_drive.json, FreeDrive.network, and the OSM
+direction / access tags of every way that contributes an edge. A stale graph
+therefore fails verification even when only OSM permissions changed.
+
+Usage:
+    python tools/build_gps_graph.py [--scene PATH] [--metro PATH] [--raw-roads PATH] [--out PATH]
 """
 
 import argparse
@@ -55,32 +63,36 @@ def _extract_scene_network(scene_path: Path) -> tuple[dict, str]:
     end = txt.find("\n[node ", start)
     if end < 0:
         end = len(txt)
-    network = json.loads(txt[start + len("network = "):end].strip())
-    # Godot serializes JSON-parsed floats with limited digits, which can round
-    # large OSM way ids (``osm/way/297843648/0`` stored as 297843650.0).  The
-    # edge id carries the exact integer, so restore it there before routing.
-    for edge in network.get("edges", []):
-        edge_id = str(edge.get("id", ""))
-        match = re.match(r"osm/way/(\d+)/\d+$", edge_id)
-        if match:
-            edge["way"] = int(match.group(1))
-    return network, manifest_sha
-
-
-def _is_expanded_scene(scene_path: Path) -> bool:
-    """An expanded cooked scene already carries its complete street network."""
-    txt = scene_path.read_text(encoding="utf-8")
-    return "metadata/neighborhood_extension = " in txt
+    return json.loads(txt[start + len("network = "):end].strip()), manifest_sha
 
 
 def _extract_scene_generation(scene_path: Path) -> str:
-    """Return the explicit generation id embedded in the scene metadata."""
+    """Return the explicit map generation id embedded in the scene metadata."""
     txt = scene_path.read_text(encoding="utf-8")
     match = re.search(r'metadata/free_drive_generation = "([^"]+)"', txt)
     if match:
         return match.group(1)
     fallback = re.search(r'(free_drive_[0-9a-f]{16})/', txt)
     return fallback.group(1) if fallback else ""
+
+
+def _is_expanded_scene(scene_path: Path) -> bool:
+    """An expanded cooked scene already carries its complete street network."""
+    return "metadata/neighborhood_extension = " in scene_path.read_text(encoding="utf-8")
+
+
+def _edge_way_id(edge: dict) -> int:
+    """Return the OSM way id of a cooked base-network edge.
+
+    The circle cook can write a different value into the edge's ``way`` field than the
+    way encoded in its ``osm/way/<id>/<index>`` id (306 edges on the circle map). The id
+    way matches the raw OSM node order and the edge one-way flags, so prefer it and use
+    ``way`` only when the id has no OSM way form.
+    """
+    parts = str(edge.get("id", "")).split("/")
+    if len(parts) == 4 and parts[0] == "osm" and parts[1] == "way" and parts[2].isdigit():
+        return int(parts[2])
+    return int(float(edge.get("way", 0)))
 
 
 def _load_raw_ways(path: Path = RAW_ROADS_PATH) -> dict[int, dict]:
@@ -96,9 +108,8 @@ def _load_raw_ways(path: Path = RAW_ROADS_PATH) -> dict[int, dict]:
         props = feat.get("properties", {})
         if "osm_id" not in props:
             continue
-        raw_id = props["osm_id"]
         try:
-            way_id = int(raw_id)
+            way_id = int(props["osm_id"])
         except (TypeError, ValueError):
             # Clipped helper features can carry synthetic ids such as "clip/...";
             # they are not OSM ways and never match a graph way id.
@@ -142,6 +153,14 @@ def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: byt
                              raw_ways: dict[int, dict], scene_generation: str = "",
                              source_mode: str = "base_plus_metro") -> dict:
     """Pure graph construction from already loaded sources (deterministic)."""
+    if (not isinstance(base_net, dict) or not isinstance(base_net.get("nodes"), list)
+            or not isinstance(base_net.get("edges"), list) or not base_net["nodes"] or not base_net["edges"]):
+        raise ValueError("Scene base network is missing nodes or edges.")
+    for edge in base_net["edges"]:
+        # A missing direction flag must never silently become a two-way street.
+        if not isinstance(edge.get("forward"), bool) or not isinstance(edge.get("backward"), bool):
+            raise ValueError("Base network edge " + str(edge.get("id", "?"))
+                             + " has no explicit boolean forward/backward flag; one-way rules cannot be trusted.")
     nodes: list[list[float]] = []
     id_to_idx: dict[str, int] = {}
     pos_to_idx: dict[tuple[int, int], int] = {}
@@ -185,7 +204,7 @@ def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: byt
         v = id_to_idx[str(e["b"])]
         if u == v:
             continue
-        way_id = int(float(e.get("way", 0)))
+        way_id = _edge_way_id(e)
         raw_props = raw_ways.get(way_id)
         flags = 0
         if e.get("forward", True):
@@ -294,16 +313,16 @@ def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: byt
         {"id": "jefferson_park", "name": "Jefferson Park", "neighborhood": "Church Hill", "xz": [-82.71, -471.76]},
         {"id": "libby_hill", "name": "Libby Hill", "neighborhood": "Church Hill", "xz": [294.0, 391.0]},
         {"id": "downtown_broad", "name": "Downtown · East Broad St", "neighborhood": "Downtown", "xz": [-1054.0, -1058.0]},
-        {"id": "broad_i95", "name": "Broad St · I-95 Interchange", "neighborhood": "Downtown", "xz": [-711.12, -783.91]},
+        {"id": "broad_i95", "name": "Broad St · I-95 Interchange", "neighborhood": "Downtown", "xz": [-630.0, -708.0]},
         {"id": "james_river_ramp", "name": "James River · Boat Ramp", "neighborhood": "Riverfront", "xz": [-1000.0, -35.0]},
         {"id": "belle_isle_quarry", "name": "Belle Isle · Quarry Spring (Foot)", "neighborhood": "James River", "xz": [-3117.34, 253.17]},
     ]
 
     return {
         "schema": "rva-gps-graph/1",
-        "source_mode": source_mode,
         "scene_manifest_sha256": manifest_sha,
         "scene_generation": scene_generation,
+        "source_mode": source_mode,
         "generation_hash": generation_hash,
         "streets": streets,
         "nodes": nodes,
@@ -312,9 +331,16 @@ def build_graph_from_sources(base_net: dict, manifest_sha: str, metro_bytes: byt
     }
 
 
-def build_graph(scene_path: Path = SCENE_PATH, raw_roads_path: Path = RAW_ROADS_PATH) -> dict:
+def build_graph(scene_path: Path = SCENE_PATH, raw_roads_path: Path = RAW_ROADS_PATH,
+                metro_path: Path = METRO_PATH) -> dict:
     base_net, manifest_sha = _extract_scene_network(scene_path)
     scene_generation = _extract_scene_generation(scene_path)
+    if not manifest_sha:
+        raise ValueError("Scene has no metadata/source_manifest_sha256; the graph could not be verified: "
+                         + str(scene_path))
+    if not scene_generation:
+        raise ValueError("Scene has no metadata/free_drive_generation; assemble the scene with "
+                         "tools/assemble_free_drive.gd before building the GPS graph: " + str(scene_path))
     raw_ways = _load_raw_ways(raw_roads_path)
     if _is_expanded_scene(scene_path):
         # The expanded circle scene already contains its complete cooked street
@@ -322,25 +348,33 @@ def build_graph(scene_path: Path = SCENE_PATH, raw_roads_path: Path = RAW_ROADS_
         # stale duplicate ways and disconnected near-intersections.
         return build_graph_from_sources(base_net, manifest_sha, b"", {}, raw_ways,
                                         scene_generation=scene_generation, source_mode="expanded_scene")
-    metro_bytes = METRO_PATH.read_bytes()
+    if not metro_path.exists():
+        raise FileNotFoundError("Metro drive data is missing: " + str(metro_path))
+    metro_bytes = metro_path.read_bytes()
     metro = json.loads(metro_bytes.decode("utf-8"))
     return build_graph_from_sources(base_net, manifest_sha, metro_bytes, metro, raw_ways,
-                                    scene_generation=scene_generation)
+                                    scene_generation=scene_generation, source_mode="base_plus_metro")
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--scene", type=Path, default=SCENE_PATH)
+    parser.add_argument("--metro", type=Path, default=METRO_PATH)
     parser.add_argument("--raw-roads", type=Path, default=RAW_ROADS_PATH)
     parser.add_argument("--out", type=Path, default=OUT_PATH)
     args = parser.parse_args()
-    graph = build_graph(args.scene, args.raw_roads)
+    try:
+        graph = build_graph(args.scene, args.raw_roads, args.metro)
+    except (FileNotFoundError, ValueError) as error:
+        print("GPS_GRAPH_BUILD_ERROR " + str(error), file=sys.stderr)
+        return 2
     write_json(args.out, graph)
     print(f"Wrote {args.out}: {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, "
-          f"{len(graph['streets'])} streets, mode={graph.get('source_mode')}, "
+          f"{len(graph['streets'])} streets, mode={graph['source_mode']}, "
           f"generation={graph['scene_generation']}, "
           f"hash={graph['generation_hash'][:16]}, {args.out.stat().st_size} bytes")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

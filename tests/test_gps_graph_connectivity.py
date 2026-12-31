@@ -9,6 +9,7 @@ import json
 import math
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,16 +29,31 @@ def raw_way(way_id, tags, node_ids, points):
             "centerline_local_xz_m": [list(point) for point in points]}
 
 
-def compact_graph(nodes, edges, streets=None, manifest="manifest-a", generation="generation-a", destinations=None):
+def compact_graph(nodes, edges, streets=None, manifest="manifest-a", generation="generation-a", destinations=None,
+                  scene_generation=""):
     return {
         "schema": "rva-gps-graph/1",
         "scene_manifest_sha256": manifest,
+        "scene_generation": scene_generation,
         "generation_hash": generation,
         "streets": streets or ["Main Street"],
         "nodes": nodes,
         "edges": edges,
         "destinations": destinations or [],
     }
+
+
+def write_scene_file(path, base_net, manifest="", generation="", expanded=False):
+    """Write a minimal scene text with the metadata and network block the tools parse."""
+    lines = ["[gd_scene format=3]", "", '[node name="World" type="Node3D"]']
+    if manifest:
+        lines.append(f'metadata/source_manifest_sha256 = "{manifest}"')
+    if generation:
+        lines.append(f'metadata/free_drive_generation = "{generation}"')
+    if expanded:
+        lines.append('metadata/neighborhood_extension = {"manifest_sha256": "extension"}')
+    lines.append("network = " + json.dumps(base_net))
+    Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def fixture_sources():
@@ -68,13 +84,14 @@ def fixture_sources():
     return base_net, metro, raw_ways
 
 
-def build_fixture_graph(manifest="manifest-a", base_net=None, metro=None, raw_ways=None):
+def build_fixture_graph(manifest="manifest-a", base_net=None, metro=None, raw_ways=None, scene_generation=""):
     default_base, default_metro, default_raw = fixture_sources()
     base_net = default_base if base_net is None else base_net
     metro = default_metro if metro is None else metro
     raw_ways = default_raw if raw_ways is None else raw_ways
     metro_bytes = json.dumps(metro, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return builder.build_graph_from_sources(base_net, manifest, metro_bytes, metro, raw_ways)
+    return builder.build_graph_from_sources(base_net, manifest, metro_bytes, metro, raw_ways,
+                                            scene_generation=scene_generation)
 
 
 def edge_flags_for_way(graph, way_id):
@@ -159,6 +176,47 @@ class BuilderFixtureTests(unittest.TestCase):
     def test_missing_raw_roads_file_is_an_error_not_a_two_way_fallback(self):
         with self.assertRaises(FileNotFoundError):
             builder._load_raw_ways(ROOT / "tests" / "fixtures" / "does_not_exist_rva_roads.geojson")
+
+    def test_generation_hash_changes_with_scene_generation(self):
+        old = build_fixture_graph(scene_generation="free_drive_0123456789abcdef")
+        new = build_fixture_graph(scene_generation="free_drive_fedcba9876543210")
+        self.assertEqual(old["scene_generation"], "free_drive_0123456789abcdef")
+        self.assertEqual(new["scene_generation"], "free_drive_fedcba9876543210")
+        self.assertNotEqual(old["generation_hash"], new["generation_hash"])
+        self.assertEqual(old["nodes"], new["nodes"])
+        self.assertEqual(old["edges"], new["edges"])
+
+    def test_base_network_edge_requires_explicit_boolean_direction_flags(self):
+        base_net, metro, raw_ways = fixture_sources()
+        for key in ("forward", "backward"):
+            missing = copy.deepcopy(base_net)
+            del missing["edges"][0][key]
+            with self.assertRaises(ValueError) as caught:
+                build_fixture_graph(base_net=missing, metro=metro, raw_ways=raw_ways)
+            self.assertIn("explicit boolean forward/backward", str(caught.exception))
+            non_bool = copy.deepcopy(base_net)
+            non_bool["edges"][0][key] = "yes"
+            with self.assertRaises(ValueError):
+                build_fixture_graph(base_net=non_bool, metro=metro, raw_ways=raw_ways)
+
+    def test_base_network_edge_way_id_prefers_the_osm_edge_id(self):
+        self.assertEqual(builder._edge_way_id({"id": "osm/way/900/3", "way": 100}), 900)
+        self.assertEqual(builder._edge_way_id({"id": "legacy-edge", "way": 100}), 100)
+        base_net = {
+            "nodes": [{"id": "10", "xz": [0.0, 0.0]}, {"id": "11", "xz": [100.0, 0.0]}],
+            "edges": [{"id": "osm/way/900/0", "a": "10", "b": "11", "way": 100, "forward": True,
+                       "backward": False, "name": "Roseneath Road"}],
+            "spawn_xz": [0.0, 0.0],
+        }
+        raw_ways = {
+            900: raw_way(900, {"highway": "tertiary", "name": "Roseneath Road", "oneway": "yes"}, [10, 11],
+                         [[0.0, 0.0], [100.0, 0.0]]),
+            100: raw_way(100, {"highway": "service"}, [10, 11], [[0.0, 0.0], [100.0, 0.0]]),
+        }
+        graph = builder.build_graph_from_sources(base_net, "manifest-a", b'{"ways": []}', {"ways": []}, raw_ways,
+                                                 scene_generation="free_drive_0123456789abcdef")
+        self.assertEqual(edge_flags_for_way(graph, 900), {CAR_FWD | FOOT_FWD})
+        self.assertEqual(edge_flags_for_way(graph, 100), set())
 
 
 class AuditFixtureTests(unittest.TestCase):
@@ -335,6 +393,217 @@ class AuditFixtureTests(unittest.TestCase):
         self.assertEqual(defect["detail"]["nearest_node"]["distance_m"], 0.0)
         self.assertEqual(defect["detail"]["nearest_node"]["class"], "foot_only")
 
+    def test_base_edge_that_grants_a_forbidden_direction_is_a_defect(self):
+        def audit_base(base_net, raw_ways):
+            graph = builder.build_graph_from_sources(base_net, "manifest-a", b'{"ways": []}', {"ways": []}, raw_ways)
+            return audit.audit_graph(graph, [0.0, 0.0], raw_ways=raw_ways, base_net=base_net,
+                                     metro={"ways": []}, closure_analysis=False)
+
+        nodes = [{"id": "10", "xz": [0.0, 0.0]}, {"id": "11", "xz": [100.0, 0.0]}]
+        raw_ways = {
+            100: raw_way(100, {"highway": "primary_link", "name": "One Way Bridge", "oneway": "yes"}, [10, 11],
+                         [[0.0, 0.0], [100.0, 0.0]]),
+            101: raw_way(101, {"highway": "service", "name": "Two Way Service"}, [10, 11], [[0.0, 0.0], [100.0, 0.0]]),
+        }
+        # A two-way flag on a one-way OSM way grants the forbidden direction: wrong-way routing risk.
+        wrong_way = {"nodes": nodes, "edges": [{"id": "osm/way/100/0", "a": "10", "b": "11", "way": 100,
+                                                "forward": True, "backward": True}], "spawn_xz": [0.0, 0.0]}
+        report = audit_base(wrong_way, raw_ways)
+        directions = report["checks"]["direction_and_access"]
+        self.assertEqual(directions["base_network_permission_mismatches"], 1)
+        self.assertTrue(directions["base_network_permission_mismatch_sample"][0]["grants_forbidden_direction"])
+        defect_codes = {finding["code"] for finding in report["findings"] if finding["severity"] == "defect"}
+        self.assertIn("base_direction_mismatch", defect_codes)
+        # Flags that match the OSM tags pass: forward only on the one-way bridge.
+        correct = copy.deepcopy(wrong_way)
+        correct["edges"][0]["backward"] = False
+        self.assertEqual(audit_base(correct, raw_ways)["checks"]["direction_and_access"]["base_network_permission_mismatches"], 0)
+        # A restriction that is stricter than a two-way OSM way is also a mismatch, but not wrong-way.
+        restricted = {"nodes": nodes, "edges": [{"id": "osm/way/101/0", "a": "10", "b": "11", "way": 101,
+                                                 "forward": True, "backward": False}], "spawn_xz": [0.0, 0.0]}
+        report_restricted = audit_base(restricted, raw_ways)
+        directions = report_restricted["checks"]["direction_and_access"]
+        self.assertEqual(directions["base_network_permission_mismatches"], 1)
+        self.assertFalse(directions["base_network_permission_mismatch_sample"][0]["grants_forbidden_direction"])
+
+    def test_clip_edges_are_checked_against_raw_geometry(self):
+        raw_ways = {500: raw_way(500, {"highway": "residential", "name": "Clip Street", "oneway": "yes"}, [10, 11],
+                                 [[0.0, 0.0], [100.0, 0.0]])}
+        base_net = {
+            "nodes": [{"id": "10", "xz": [0.0, 0.0]}, {"id": "clip/500/1", "xz": [50.0, 0.0]},
+                      {"id": "11", "xz": [100.0, 0.0]}],
+            "edges": [
+                {"id": "osm/way/500/0", "way": 500, "a": "10", "b": "clip/500/1", "forward": True, "backward": False},
+                {"id": "osm/way/500/1", "way": 500, "a": "clip/500/1", "b": "11", "forward": True, "backward": False},
+            ],
+            "spawn_xz": [0.0, 0.0],
+        }
+        graph = builder.build_graph_from_sources(base_net, "manifest-a", b'{"ways": []}', {"ways": []}, raw_ways)
+        report = audit.audit_graph(graph, [0.0, 0.0], raw_ways=raw_ways, base_net=base_net, metro={"ways": []},
+                                   closure_analysis=False)
+        directions = report["checks"]["direction_and_access"]
+        self.assertEqual(directions["base_network_clip_edges_checked"], 2)
+        self.assertEqual(directions["base_network_unverified_edges"], 0)
+        self.assertEqual(directions["base_network_permission_mismatches"], 0)
+        # Point the second clip edge against the one-way raw way: the audit must flag it.
+        base_net["edges"][1]["forward"] = False
+        base_net["edges"][1]["backward"] = True
+        graph = builder.build_graph_from_sources(base_net, "manifest-a", b'{"ways": []}', {"ways": []}, raw_ways)
+        report = audit.audit_graph(graph, [0.0, 0.0], raw_ways=raw_ways, base_net=base_net, metro={"ways": []},
+                                   closure_analysis=False)
+        directions = report["checks"]["direction_and_access"]
+        self.assertEqual(directions["base_network_unverified_edges"], 0)
+        self.assertEqual(directions["base_network_permission_mismatches"], 1)
+        self.assertTrue(directions["base_network_permission_mismatch_sample"][0]["clip_nodes"])
+        self.assertTrue(directions["base_network_permission_mismatch_sample"][0]["grants_forbidden_direction"])
+
+    def test_parallel_edges_from_distinct_ways_are_info_not_a_defect(self):
+        nodes = [[0.0, 0.0], [100.0, 0.0]]
+        parallel = compact_graph(nodes, [[0, 1, 100.0, CAR_AND_FOOT_BOTH, 0, 10], [0, 1, 100.0, CAR_AND_FOOT_BOTH, 0, 11]])
+        report = audit.audit_graph(parallel, [0.0, 0.0], closure_analysis=False)
+        integrity = report["checks"]["integrity"]
+        self.assertEqual(integrity["duplicate_node_pairs"], 0)
+        self.assertEqual(integrity["parallel_distinct_way_pairs"], 1)
+        self.assertEqual(report["summary"]["defect_count"], 0)
+        info = [finding["code"] for finding in report["findings"] if finding["severity"] == "info"]
+        self.assertIn("parallel_distinct_way_edges", info)
+        # Two edges of the same OSM way on the same node pair stay a defect.
+        duplicate = compact_graph(nodes, [[0, 1, 100.0, CAR_AND_FOOT_BOTH, 0, 10],
+                                          [0, 1, 100.0, CAR_AND_FOOT_BOTH, 0, 10]])
+        report = audit.audit_graph(duplicate, [0.0, 0.0], closure_analysis=False)
+        self.assertEqual(report["checks"]["integrity"]["duplicate_node_pairs"], 1)
+        self.assertEqual(report["summary"]["defect_count"], 1)
+        self.assertEqual([f["code"] for f in report["findings"] if f["severity"] == "defect"], ["duplicate_edge"])
+
+
+class SceneGenerationFixtureTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _base_net(self):
+        return {
+            "nodes": [{"id": "10", "xz": [0.0, 0.0]}, {"id": "11", "xz": [100.0, 0.0]}],
+            "edges": [{"id": "osm/way/100/0", "way": 100, "a": "10", "b": "11", "name": "Base Street",
+                       "forward": True, "backward": True}],
+            "spawn_xz": [0.0, 0.0],
+        }
+
+    def _raw_file(self):
+        path = self.tmp / "raw.geojson"
+        path.write_text(json.dumps({"type": "FeatureCollection", "features": [
+            {"properties": raw_way(100, {"highway": "residential", "name": "Base Street"}, [10, 11],
+                                  [[0.0, 0.0], [100.0, 0.0]])}]}), encoding="utf-8")
+        return path
+
+    def _metro_file(self):
+        path = self.tmp / "metro.json"
+        path.write_text(json.dumps({"ways": []}), encoding="utf-8")
+        return path
+
+    def test_extract_scene_generation_reads_metadata_and_path(self):
+        meta = self.tmp / "meta.tscn"
+        meta.write_text('metadata/free_drive_generation = "free_drive_e6f14b29fe6c17cc"\n', encoding="utf-8")
+        self.assertEqual(builder._extract_scene_generation(meta), "free_drive_e6f14b29fe6c17cc")
+        path_only = self.tmp / "path.tscn"
+        path_only.write_text('[ext_resource type="PackedScene" '
+                             'path="res://assets/rva_gis/pilot/free_drive_0123456789abcdef/a.scn"]\n', encoding="utf-8")
+        self.assertEqual(builder._extract_scene_generation(path_only), "free_drive_0123456789abcdef")
+        empty = self.tmp / "empty.tscn"
+        empty.write_text("[gd_scene format=3]\n", encoding="utf-8")
+        self.assertEqual(builder._extract_scene_generation(empty), "")
+        with self.assertRaises(ValueError):
+            builder._extract_scene_network(empty)
+
+    def test_build_graph_requires_scene_generation_and_manifest(self):
+        raw = self._raw_file()
+        metro = self._metro_file()
+        no_generation = self.tmp / "no_generation.tscn"
+        write_scene_file(no_generation, self._base_net(), manifest="manifest-a")
+        with self.assertRaises(ValueError) as caught:
+            builder.build_graph(no_generation, raw, metro)
+        self.assertIn("free_drive_generation", str(caught.exception))
+        no_manifest = self.tmp / "no_manifest.tscn"
+        write_scene_file(no_manifest, self._base_net(), generation="free_drive_0123456789abcdef")
+        with self.assertRaises(ValueError) as caught:
+            builder.build_graph(no_manifest, raw, metro)
+        self.assertIn("source_manifest_sha256", str(caught.exception))
+        good = self.tmp / "good.tscn"
+        write_scene_file(good, self._base_net(), manifest="manifest-a", generation="free_drive_0123456789abcdef")
+        graph = builder.build_graph(good, raw, metro)
+        self.assertEqual(graph["scene_generation"], "free_drive_0123456789abcdef")
+        self.assertEqual(graph["scene_manifest_sha256"], "manifest-a")
+        with self.assertRaises(FileNotFoundError):
+            builder.build_graph(good, raw, self.tmp / "missing_metro.json")
+
+    def test_expanded_scene_skips_legacy_metro_and_marks_source_mode(self):
+        raw = self.tmp / "raw.geojson"
+        raw.write_text(json.dumps({"type": "FeatureCollection", "features": [
+            {"properties": raw_way(100, {"highway": "residential", "name": "Base Street"}, [10, 11],
+                                  [[0.0, 0.0], [100.0, 0.0]])},
+            {"properties": raw_way(200, {"highway": "residential", "name": "Metro Street"}, [11, 12],
+                                  [[100.0, 0.0], [200.0, 0.0]])}]}), encoding="utf-8")
+        metro = self.tmp / "metro.json"
+        metro.write_text(json.dumps({"ways": [
+            {"id": 200, "hw": "residential", "name": "Metro Street", "pts": [[100.0, 0.0, 0.0], [200.0, 0.0, 0.0]]}]}), encoding="utf-8")
+        plain = self.tmp / "plain.tscn"
+        write_scene_file(plain, self._base_net(), manifest="manifest-a", generation="free_drive_0123456789abcdef")
+        expanded = self.tmp / "expanded.tscn"
+        write_scene_file(expanded, self._base_net(), manifest="manifest-a", generation="free_drive_0123456789abcdef",
+                         expanded=True)
+        self.assertFalse(builder._is_expanded_scene(plain))
+        self.assertTrue(builder._is_expanded_scene(expanded))
+        legacy_graph = builder.build_graph(plain, raw, metro)
+        self.assertEqual(legacy_graph["source_mode"], "base_plus_metro")
+        self.assertEqual(len(legacy_graph["nodes"]), 3)
+        self.assertEqual(len(legacy_graph["edges"]), 2)
+        # An expanded scene is authoritative: the legacy metro file is not read or merged.
+        expanded_graph = builder.build_graph(expanded, raw, self.tmp / "missing_metro.json")
+        self.assertEqual(expanded_graph["source_mode"], "expanded_scene")
+        self.assertEqual(len(expanded_graph["nodes"]), 2)
+        self.assertEqual(len(expanded_graph["edges"]), 1)
+        self.assertNotEqual(legacy_graph["generation_hash"], expanded_graph["generation_hash"])
+
+    def test_load_raw_ways_skips_synthetic_way_ids(self):
+        raw = self.tmp / "raw.geojson"
+        raw.write_text(json.dumps({"type": "FeatureCollection", "features": [
+            {"properties": raw_way(100, {"highway": "residential", "name": "Real Street"}, [10, 11],
+                                  [[0.0, 0.0], [100.0, 0.0]])},
+            {"properties": {"osm_id": "clip/6035734/13", "tags": {"highway": "residential"},
+                           "osm_node_ids": [], "centerline_local_xz_m": []}}]}), encoding="utf-8")
+        ways = builder._load_raw_ways(raw)
+        self.assertEqual(sorted(ways), [100])
+
+    def test_build_report_flags_stale_scene_generation(self):
+        raw = self._raw_file()
+        metro = self._metro_file()
+        old_scene = self.tmp / "old.tscn"
+        write_scene_file(old_scene, self._base_net(), manifest="manifest-a", generation="free_drive_0123456789abcdef")
+        graph = builder.build_graph(old_scene, raw, metro)
+        graph_path = self.tmp / "graph.json"
+        graph_path.write_text(json.dumps(graph), encoding="utf-8")
+        new_scene = self.tmp / "new.tscn"
+        write_scene_file(new_scene, self._base_net(), manifest="manifest-a", generation="free_drive_fedcba9876543210")
+        stale = audit.build_report(graph_path, new_scene, raw, metro, closure_analysis=False)
+        self.assertFalse(stale["graph"]["scene_generation_matches_scene_file"])
+        self.assertTrue(stale["graph"]["scene_manifest_matches_scene_file"])
+        self.assertEqual(stale["graph"]["scene_generation_from_file"], "free_drive_fedcba9876543210")
+        self.assertEqual([f["code"] for f in stale["findings"] if f["severity"] == "defect"],
+                         ["stale_graph_generation"])
+        self.assertEqual(stale["summary"]["defect_count"], 1)
+        fresh = audit.build_report(graph_path, old_scene, raw, metro, closure_analysis=False)
+        self.assertTrue(fresh["graph"]["scene_generation_matches_scene_file"])
+        self.assertEqual(fresh["summary"]["defect_count"], 0)
+        other_manifest = self.tmp / "other_manifest.tscn"
+        write_scene_file(other_manifest, self._base_net(), manifest="manifest-b", generation="free_drive_0123456789abcdef")
+        manifest_stale = audit.build_report(graph_path, other_manifest, raw, metro, closure_analysis=False)
+        self.assertFalse(manifest_stale["graph"]["scene_manifest_matches_scene_file"])
+        self.assertEqual([f["code"] for f in manifest_stale["findings"] if f["severity"] == "defect"],
+                         ["stale_graph_generation"])
+
 
 GRAPH_PATH = ROOT / "godot/station_trial/assets/rva_gis/pilot/rva_gps_graph.json"
 SCENE_PATH = ROOT / "godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn"
@@ -351,19 +620,46 @@ class RealMapAuditInvariantTests(unittest.TestCase):
     def setUpClass(cls):
         cls.report = audit.build_report(closure_analysis=False)
 
-    def test_real_map_has_no_connectivity_defects(self):
-        self.assertEqual(self.report["summary"]["defect_count"], 0)
-        self.assertEqual(self.report["checks"]["integrity"]["malformed_edges"], 0)
-        self.assertEqual(self.report["checks"]["integrity"]["duplicate_node_pairs"], 0)
-        self.assertEqual(self.report["checks"]["direction_and_access"]["metro_edge_flag_mismatches"], 0)
-        self.assertEqual(self.report["checks"]["direction_and_access"]["base_network_permission_mismatches"], 0)
-        self.assertEqual(self.report["checks"]["intersection_connectivity"]["unrepresented_shared_osm_nodes"], 0)
-
     def test_real_map_generation_matches_scene_file(self):
         graph = self.report["graph"]
         self.assertTrue(graph["scene_manifest_matches_scene_file"])
         self.assertTrue(graph["scene_generation_matches_scene_file"])
-        self.assertTrue(str(graph["scene_generation_from_file"]).startswith("free_drive_"))
+        self.assertEqual(graph["source_mode"], "expanded_scene")
+        self.assertEqual(graph["scene_generation_from_file"], "free_drive_43432375149e9e72")
+        self.assertEqual(self.report["inputs"]["scene_generation_from_file"], "free_drive_43432375149e9e72")
+        self.assertEqual(self.report["inputs"]["raw_roads_sha256"],
+                         "ee8b55bebcf4a4f388decbfe17317a5e60435f5c16f61cc2fa90d9bc6095b658")
+        self.assertEqual(self.report["inputs"]["raw_roads_status"], "available")
+        self.assertEqual(self.report["inputs"]["metro_drive_status"],
+                         "skipped: expanded scene network is authoritative")
+        self.assertFalse(any(f["code"] == "stale_graph_generation" for f in self.report["findings"]))
+
+    def test_real_map_has_no_connectivity_defects(self):
+        integrity = self.report["checks"]["integrity"]
+        directions = self.report["checks"]["direction_and_access"]
+        self.assertEqual(self.report["summary"]["defect_count"], 0)
+        self.assertEqual([f["code"] for f in self.report["findings"] if f["severity"] == "defect"], [])
+        self.assertEqual(integrity["malformed_edges"], 0)
+        self.assertEqual(integrity["flag_zero_edges"], 0)
+        self.assertEqual(integrity["freeway_with_foot_edges"], 0)
+        self.assertEqual(integrity["duplicate_node_pairs"], 0)
+        self.assertEqual(integrity["parallel_distinct_way_pairs"], 0)
+        self.assertEqual(integrity["edge_count"], 19324)
+        self.assertEqual(directions["metro_edge_flag_mismatches"], 0)
+        self.assertEqual(directions["base_network_permission_mismatches"], 0)
+        self.assertEqual(directions["base_network_unverified_edges"], 0)
+        self.assertEqual(directions["base_network_clip_edges_checked"], 13)
+        intersections = self.report["checks"]["intersection_connectivity"]
+        self.assertEqual(intersections["shared_osm_nodes"], 3298)
+        self.assertEqual(intersections["represented_shared_osm_nodes"], 3262)
+        self.assertEqual(intersections["shared_osm_nodes_outside_built_network"], 36)
+        self.assertEqual(intersections["unrepresented_shared_osm_nodes"], 0)
+        self.assertEqual(self.report["graph"]["node_count"], 17630)
+        self.assertEqual(self.report["graph"]["street_count"], 675)
+        self.assertEqual(self.report["graph"]["destination_count"], 12)
+        # setUpClass runs with closure_analysis=False, so closure_critical_edges is not added here.
+        findings = [(f["severity"], f["code"]) for f in self.report["findings"]]
+        self.assertEqual(findings, [("warning", "one_way_entry_stub"), ("warning", "one_way_exit_trap")])
 
     def test_real_map_disconnected_nodes_are_explained(self):
         summary = self.report["summary"]
@@ -371,31 +667,42 @@ class RealMapAuditInvariantTests(unittest.TestCase):
         self.assertEqual(sum(classes.values()), self.report["graph"]["node_count"])
         self.assertEqual(summary["disconnected_car_nodes"],
                          classes.get("entry_only", 0) + classes.get("exit_only", 0) + classes.get("isolated", 0))
-        foot_only_edges = self.report["checks"]["integrity"]["foot_only_edges"]
-        if foot_only_edges > 0:
-            self.assertGreater(classes.get("foot_only", 0), 0)
-        else:
-            # Expanded cooked street scenes carry grounded car roads only; foot-only
-            # destinations (Belle Isle quarry) remain unreachable by car without paths.
-            self.assertEqual(classes.get("foot_only", 0), 0)
+        # Circle map (expanded scene, base network authoritative): 346 entry + 319 exit + 1 isolated car nodes.
+        # The previous 19,044-node map had 2,194 car + 3 foot-only = 2,197 disconnected nodes.
+        self.assertEqual(classes, {"core": 16964, "entry_only": 346, "exit_only": 319, "isolated": 1})
+        self.assertEqual(summary["disconnected_car_nodes"], 666)
+        self.assertEqual(classes.get("foot_only", 0), 0)
+        self.assertEqual(summary["core_strongly_connected_nodes"], 16964)
+        self.assertEqual(summary["components_by_reason"], {"one_way_entry_stub": 56, "one_way_exit_trap": 51})
+        self.assertEqual(summary["terminal_reasons"], {"osm_dead_end": 34, "selection_boundary": 72})
         self.assertEqual(sum(summary["components_by_reason"].values()), len(self.report["components"]))
+        missing_terminals = []
         for component in self.report["components"]:
             self.assertIn(component["reason"], audit.REASONS)
             self.assertTrue(component["action"])
             self.assertEqual(sum(component["terminal_reasons"].values()), len(component["terminals"]))
             for terminal in component["terminals"]:
                 self.assertIn(terminal["reason"], audit.TERMINAL_REASONS)
-                self.assertNotEqual(terminal["reason"], "missing_way_connection", component["id"])
-            # A component without a terminal is a closed one-way loop behind a single attachment
+                if terminal["reason"] == "missing_way_connection":
+                    missing_terminals.append((component["id"], component["primary_street"], terminal["node"]))
+            # A component without a terminal is a closed one-way loop attached only in its travel direction.
             # (exit_only loop reached from the core, or entry_only loop that only leaves to the core).
             if not component["terminals"]:
                 counts = component["class_counts"]
                 self.assertEqual(len(counts), 1, component["id"])
                 node_class = next(iter(counts))
-                self.assertIn(node_class, ("exit_only", "entry_only"), component["id"])
                 self.assertEqual(counts[node_class], component["node_count"])
                 attachment = component["attachment"]
-                self.assertEqual(attachment["arcs_from_core"] + attachment["arcs_to_core"], 1, component["id"])
+                # A loop without a dead end is attached only through arcs in its travel
+                # direction: an entry loop leaves to the core, an exit loop is entered from it.
+                if node_class == "entry_only":
+                    self.assertEqual(attachment["arcs_from_core"], 0, component["id"])
+                    self.assertGreaterEqual(attachment["arcs_to_core"], 1, component["id"])
+                else:
+                    self.assertEqual(node_class, "exit_only", component["id"])
+                    self.assertEqual(attachment["arcs_to_core"], 0, component["id"])
+                    self.assertGreaterEqual(attachment["arcs_from_core"], 1, component["id"])
+        self.assertEqual(missing_terminals, [])
 
     def test_real_map_destinations_snap_to_core(self):
         snapping = {row["id"]: row for row in self.report["snapping"]}
@@ -405,8 +712,11 @@ class RealMapAuditInvariantTests(unittest.TestCase):
                 continue
             self.assertTrue(row["car_accessible"], dest_id)
             self.assertTrue(row["car_startable"], dest_id)
-            self.assertEqual(row["destination_snap"]["class"], "core", dest_id)
-            self.assertEqual(row["start_snap"]["class"], "core", dest_id)
+            # Every anchor snaps to the main core except Broad St / I-95, which snaps to an
+            # exit-only sink node that still has a usable incoming car arc.
+            allowed = ("exit_only",) if dest_id == "broad_i95" else ("core",)
+            self.assertIn(row["destination_snap"]["class"], allowed, dest_id)
+            self.assertIn(row["start_snap"]["class"], allowed, dest_id)
             self.assertIsNotNone(row["destination_snap"]["distance_m"])
             self.assertLessEqual(row["destination_snap"]["distance_m"], audit.MAX_SNAP_M, dest_id)
 

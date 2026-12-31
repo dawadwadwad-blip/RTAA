@@ -1,8 +1,11 @@
 {
   "checks": {
     "direction_and_access": {
+      "base_network_clip_edges_checked": 13,
       "base_network_permission_mismatch_sample": [],
       "base_network_permission_mismatches": 0,
+      "base_network_unverified_edges": 0,
+      "base_network_unverified_sample": [],
       "metro_edge_flag_mismatch_sample": [],
       "metro_edge_flag_mismatches": 0,
       "osm_available": true
@@ -16,6 +19,7 @@
       "freeway_with_foot_edges": 0,
       "malformed_edges": 0,
       "node_count": 17630,
+      "parallel_distinct_way_pairs": 0,
       "street_count": 675
     },
     "intersection_connectivity": {
@@ -299,251 +303,159 @@
       "to": "shockoe_bottom"
     },
     {
-      "edge_count": 98,
+      "edge_count": 58,
       "from": "shockoe_station",
-      "length_m": 2306.8,
+      "length_m": 1108.6,
       "ok": true,
       "single_edge_closure": {
-        "blocked": 25,
+        "blocked": 15,
         "blocked_edges": [
           {
-            "edge": 10411,
-            "street": "East Marshall Street",
-            "way": 288924693,
+            "edge": 12213,
+            "street": "North 14th Street",
+            "way": 572933870,
             "xz": [
-              -915.9,
-              -1091.2
+              -846.2,
+              -542.0
             ]
           },
           {
-            "edge": 10412,
-            "street": "East Marshall Street",
-            "way": 288924693,
+            "edge": 12214,
+            "street": "North 14th Street",
+            "way": 572933870,
             "xz": [
-              -907.6,
-              -1084.9
+              -838.9,
+              -548.9
             ]
           },
           {
-            "edge": 10413,
-            "street": "East Marshall Street",
-            "way": 288924693,
+            "edge": 12215,
+            "street": "North 14th Street",
+            "way": 572933870,
             "xz": [
-              -904.7,
-              -1082.6
+              -814.6,
+              -572.0
             ]
           },
           {
-            "edge": 10414,
-            "street": "East Marshall Street",
-            "way": 288924693,
+            "edge": 12216,
+            "street": "North 14th Street",
+            "way": 572933870,
             "xz": [
-              -886.3,
-              -1068.5
+              -776.6,
+              -606.5
             ]
           },
           {
-            "edge": 10415,
-            "street": "East Marshall Street",
-            "way": 288924693,
+            "edge": 12217,
+            "street": "North 14th Street",
+            "way": 572933870,
             "xz": [
-              -845.4,
-              -1037.0
+              -773.2,
+              -609.6
             ]
           },
           {
-            "edge": 17135,
-            "street": "East Marshall Street",
-            "way": 1249158187,
+            "edge": 12218,
+            "street": "North 14th Street",
+            "way": 572933870,
             "xz": [
-              -839.4,
-              -1032.5
+              -756.7,
+              -624.7
             ]
           },
           {
-            "edge": 17136,
-            "street": "East Marshall Street",
-            "way": 1249158187,
+            "edge": 12219,
+            "street": "North 14th Street",
+            "way": 572933870,
             "xz": [
-              -831.7,
-              -1026.3
+              -740.6,
+              -640.4
             ]
           },
           {
-            "edge": 17132,
-            "street": "East Marshall Street",
-            "way": 1249158186,
+            "edge": 12220,
+            "street": "North 14th Street",
+            "way": 572933870,
             "xz": [
-              -799.2,
-              -1000.1
+              -725.4,
+              -657.4
             ]
           },
           {
-            "edge": 17133,
-            "street": "East Marshall Street",
-            "way": 1249158186,
+            "edge": 12204,
+            "street": "North 14th Street",
+            "way": 572933864,
             "xz": [
-              -781.2,
-              -985.6
+              -722.5,
+              -660.9
             ]
           },
           {
-            "edge": 17134,
-            "street": "East Marshall Street",
-            "way": 1249158186,
+            "edge": 12205,
+            "street": "North 14th Street",
+            "way": 572933864,
             "xz": [
-              -776.9,
-              -982.1
+              -715.7,
+              -669.1
             ]
           },
           {
-            "edge": 11536,
-            "street": "East Marshall Street",
-            "way": 374649614,
+            "edge": 12206,
+            "street": "North 14th Street",
+            "way": 572933864,
             "xz": [
-              -771.0,
-              -977.3
+              -705.0,
+              -682.7
             ]
           },
           {
-            "edge": 11537,
-            "street": "East Marshall Street",
-            "way": 374649614,
+            "edge": 12207,
+            "street": "North 14th Street",
+            "way": 572933864,
             "xz": [
-              -765.1,
-              -972.8
+              -693.7,
+              -697.5
             ]
           },
           {
-            "edge": 11538,
-            "street": "East Marshall Street",
-            "way": 374649614,
-            "xz": [
-              -761.7,
-              -970.3
-            ]
-          },
-          {
-            "edge": 11539,
-            "street": "East Marshall Street",
-            "way": 374649614,
-            "xz": [
-              -728.1,
-              -943.9
-            ]
-          },
-          {
-            "edge": 11540,
-            "street": "East Marshall Street",
-            "way": 374649614,
-            "xz": [
-              -714.8,
-              -933.5
-            ]
-          },
-          {
-            "edge": 11541,
-            "street": "East Marshall Street",
-            "way": 374649614,
-            "xz": [
-              -695.4,
-              -918.4
-            ]
-          },
-          {
-            "edge": 11542,
-            "street": "East Marshall Street",
-            "way": 374649614,
-            "xz": [
-              -690.4,
-              -914.5
-            ]
-          },
-          {
-            "edge": 11543,
-            "street": "East Marshall Street",
-            "way": 374649614,
+            "edge": 12208,
+            "street": "North 14th Street",
+            "way": 572933864,
             "xz": [
               -684.4,
-              -909.9
+              -711.6
             ]
           },
           {
-            "edge": 18238,
-            "street": "East Marshall Street",
-            "way": 1441881401,
+            "edge": 12209,
+            "street": "North 14th Street",
+            "way": 572933864,
             "xz": [
-              -654.1,
-              -886.2
+              -676.2,
+              -724.2
             ]
           },
           {
-            "edge": 18239,
-            "street": "East Marshall Street",
-            "way": 1441881401,
+            "edge": 12210,
+            "street": "North 14th Street",
+            "way": 572933864,
             "xz": [
-              -643.3,
-              -877.8
-            ]
-          },
-          {
-            "edge": 8141,
-            "street": "College Street",
-            "way": 86411969,
-            "xz": [
-              -637.4,
-              -873.1
-            ]
-          },
-          {
-            "edge": 8142,
-            "street": "College Street",
-            "way": 86411969,
-            "xz": [
-              -642.7,
-              -866.5
-            ]
-          },
-          {
-            "edge": 8143,
-            "street": "College Street",
-            "way": 86411969,
-            "xz": [
-              -669.5,
-              -833.6
-            ]
-          },
-          {
-            "edge": 8144,
-            "street": "College Street",
-            "way": 86411969,
-            "xz": [
-              -698.7,
-              -797.8
-            ]
-          },
-          {
-            "edge": 8145,
-            "street": "College Street",
-            "way": 86411969,
-            "xz": [
-              -703.4,
-              -792.3
+              -673.5,
+              -728.5
             ]
           }
         ],
         "critical_streets": [
-          "College Street",
-          "East Marshall Street"
+          "North 14th Street"
         ],
-        "detour_available": 73,
-        "tested": 98
+        "detour_available": 43,
+        "tested": 58
       },
       "street_closure": {
         "blocked_streets": [
-          "College Street",
           "East Main Street",
-          "East Marshall Street"
+          "North 14th Street"
         ],
         "tested": 4
       },
@@ -1302,7 +1214,7 @@
           -662.5
         ],
         "nearest_landmark": "Broad St \u00b7 I-95 Interchange",
-        "nearest_landmark_distance_m": 124.6
+        "nearest_landmark_distance_m": 118.3
       },
       "node_count": 17,
       "open_ways": [
@@ -1388,7 +1300,7 @@
           -663.6
         ],
         "nearest_landmark": "Broad St \u00b7 I-95 Interchange",
-        "nearest_landmark_distance_m": 121.3
+        "nearest_landmark_distance_m": 106.4
       },
       "node_count": 16,
       "open_ways": [
@@ -8599,7 +8511,6 @@
     "edge_count": 19324,
     "generation_hash": "8eea8412a9ce8523dd6c89b27208e725faa22f4d020b11c31df5f404d0d70067",
     "node_count": 17630,
-    "scene_generation": "free_drive_43432375149e9e72",
     "scene_generation_from_file": "free_drive_43432375149e9e72",
     "scene_generation_matches_scene_file": true,
     "scene_manifest_matches_scene_file": true,
@@ -8609,7 +8520,7 @@
     "street_count": 675
   },
   "inputs": {
-    "graph_sha256": "e5c3a62b8430632ef7e6b47bb4f10eb36c07fb5ae0dba2c941d0cd1175096198",
+    "graph_sha256": "705d3fc2b9eb3687992fbe7ad3499afa9440c4e186a611cb3c7ddbab18ddab7e",
     "metro_drive_sha256": "e1a5cdb024b410fb8c051dd55133efb18ccfa3b1d7d6f2e3b277338d68fb2b65",
     "metro_drive_status": "skipped: expanded scene network is authoritative",
     "raw_roads_sha256": "ee8b55bebcf4a4f388decbfe17317a5e60435f5c16f61cc2fa90d9bc6095b658",
@@ -8864,26 +8775,26 @@
       "car_accessible": true,
       "car_startable": true,
       "destination_snap": {
-        "class": "core",
-        "distance_m": 0.0,
-        "node": 5
+        "class": "exit_only",
+        "distance_m": 48.0,
+        "node": 12965
       },
       "id": "broad_i95",
       "name": "Broad St \u00b7 I-95 Interchange",
       "nearest_node_any_mode": {
-        "class": "core",
-        "distance_m": 0.0,
-        "node": 5
+        "class": "exit_only",
+        "distance_m": 48.0,
+        "node": 12965
       },
       "snap_nodes_differ": false,
       "start_snap": {
-        "class": "core",
-        "distance_m": 0.0,
-        "node": 5
+        "class": "exit_only",
+        "distance_m": 48.0,
+        "node": 12965
       },
       "xz": [
-        -711.12,
-        -783.91
+        -630.0,
+        -708.0
       ]
     },
     {
