@@ -181,7 +181,12 @@ func _start_rebind(action: StringName, binding_lbl: Label, btn: Button) -> void:
 	binding_lbl.text = "..."
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _is_open or _rebinding_action == &"":
+	if not _is_open:
+		return
+	if _rebinding_action == &"":
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+			close(false)
+			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		settings.cancel_rebind()

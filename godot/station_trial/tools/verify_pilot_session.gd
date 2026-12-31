@@ -52,6 +52,25 @@ func verify() -> void:
 	await key(KEY_1)
 	if not require(session.mode == "playing" and not Input.is_action_pressed("gas"), "Resume retained held movement input"):
 		return
+	# Exercise the live map through InputMap without writing player preferences.
+	var bindings: Dictionary = session.input_settings.bindings.duplicate(true)
+	var settings := preload("res://input_settings.gd")
+	session.input_settings.force_rebind(&"map_toggle", settings._ev_key(KEY_U, settings.DEVICE_KEYBOARD), 0)
+	await key(KEY_M)
+	if not require(not driver.tour.map.is_open, "Old map key remained active"):
+		return
+	await key(KEY_U)
+	if not require(driver.tour.map.is_open and driver.tour.map.help.text.contains("U / Esc"), "Field Map ignored rebinding"):
+		return
+	await key(KEY_F10)
+	await key(KEY_1)
+	if not require(session.mode == "playing" and driver.tour.map.is_open, "Pause lost Field Map"):
+		return
+	await key(KEY_ESCAPE)
+	if not require(session.mode == "playing" and not driver.tour.map.is_open, "Map Escape leaked into pause"):
+		return
+	session.input_settings.bindings = bindings
+	session.input_settings.apply_to_input_map()
 	story.show_journal()
 	await key(KEY_F10)
 	if not require(session.mode == "pause", "F10 failed inside a conversation"):

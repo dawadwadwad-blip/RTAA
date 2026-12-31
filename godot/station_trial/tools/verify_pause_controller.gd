@@ -65,16 +65,16 @@ func verify() -> void:
 		return
 
 	# Hooks run on pause and resume.
-	var hook_calls := [0]
+	var hook_calls := []
 	controller.register_pause_hook(func() -> void:
-		hook_calls[0] += 1
+		hook_calls.append("pause")
 	)
 	controller.register_resume_hook(func() -> void:
-		hook_calls[0] += 10
+		hook_calls.append("resume")
 	)
 	controller.pause("focus", "focus_loss")
 	controller.resume()
-	if not require(hook_calls[0] == 11, "pause/resume hooks did not run"):
+	if not require(hook_calls == ["pause", "resume"], "pause/resume hooks did not run in order"):
 		return
 
 	# Save/load hooks are exposed without story logic.

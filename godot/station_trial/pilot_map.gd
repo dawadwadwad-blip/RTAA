@@ -1,5 +1,7 @@
 extends Node
 var legend:Label
+var help: Label
+const INPUT_SETTINGS := preload("res://input_settings.gd")
 ## Offline map drawn from the same cooked nodes and edges used by the truck.
 
 const RULES := preload("res://pilot_tour_rules.gd")
@@ -186,13 +188,14 @@ func _ready() -> void:
 	var attribution := HUD_STYLE.label("Map data © OpenStreetMap contributors · ODbL 1.0", HUD_STYLE.body(), 13, HUD_STYLE.CREAM_MUTED)
 	attribution.position = Vector2(34, 640)
 	screen.add_child(attribution)
-	var help := HUD_STYLE.label("1-5  Pages    Click map  Pin GPS    M / Esc  Close    F10  Menu", HUD_STYLE.sign(), 15, HUD_STYLE.CREAM_SOFT)
+	help = HUD_STYLE.label("", HUD_STYLE.sign(), 15, HUD_STYLE.CREAM_SOFT)
 	help.position = Vector2(34, 674)
 	screen.add_child(help)
 	canvas.hide()
 
 
 func open() -> void:
+	help.text = "1-5  Pages    Click map  Pin GPS    %s / Esc  Close    F10  Menu" % INPUT_SETTINGS.label_for(&"map_toggle")
 	tour.driver.story.close()
 	is_open = true
 	canvas.show()
@@ -333,7 +336,7 @@ func track(district: String) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or event.physical_keycode == KEY_F10:
 		return
-	if event.physical_keycode == KEY_M:
+	if event.is_action_pressed(&"map_toggle"):
 		if is_open:
 			close()
 		else:

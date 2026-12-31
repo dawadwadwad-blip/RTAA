@@ -46,7 +46,16 @@ func verify() -> void:
 	await physics_frame
 	if not require(session.input_menu.is_open(), "input menu did not open"):
 		return
-	session.input_menu.close(false)
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.physical_keycode = KEY_ESCAPE
+	escape.pressed = true
+	Input.parse_input_event(escape)
+	await physics_frame
+	await physics_frame
+	var release := escape.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
 	await physics_frame
 	if not require(not session.input_menu.is_open(), "input menu did not close"):
 		return

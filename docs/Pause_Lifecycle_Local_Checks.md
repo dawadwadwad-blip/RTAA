@@ -1,21 +1,13 @@
-# Unified pause and session-lifecycle: remaining local integration checks
+# The Pilot — pause and session checks
 
-These checks require the Godot editor/export and cooked Church Hill assets that are
-not present in this checkout.
+The integration branch already contained the pause runtime, graphics, bindings and world interaction. The ecfc783 merge keeps the ordered hook regression. Controls now handles Escape when idle, and Field Map reads the configured keyboard binding and updates its hint.
 
-1. Run the Godot headless session fixture:
-   `godot --headless --path godot/station_trial --script res://tools/verify_pilot_session.gd`
-   Confirm pause/resume, held-input release, permit decisions and checkpoint loading.
+From Day-One-Alpha run the following in PowerShell with cooked assets present. The runner isolates profiles. Keep the two session cases in one invocation so that the second process can continue the first profile.
 
-2. Run the new menu and controller fixtures:
-   `godot --headless --path godot/station_trial --script res://tools/verify_pause_menus.gd`
-   `godot --headless --path godot/station_trial --script res://tools/verify_pause_controller.gd`
+```powershell
+& ../.tools/rva-gis-python/Scripts/python.exe alpha_test.py verify_pause_controller verify_pause_menus verify_graphics_settings verify_input_settings verify_input_world_integration verify_world_interaction verify_pilot_session verify_pilot_session:RVA_SESSION_RELOAD=1
+```
 
-3. In-editor playtest:
-   - Pause and resume repeatedly in vehicle and on-foot modes.
-   - Open Field Map, GPS picker, graphics settings and input settings from the pause menu.
-   - Verify no driving or walking while any menu has focus.
-   - Test window focus loss, controller disconnect/reconnect, and cancel/back actions.
-   - Confirm resume does not trigger actions from held keys or buttons.
+December 31, 2026 — local rendered smoke on Arc 140V, Godot 4.7.2 GL Compatibility, generation free_drive_f79f3ddfd1a21456. All 31 checks passed in logs/session-smoke/arc.log. An isolated profile started at the jump-started checkpoint. The harness seated Wilson directly, then exercised remapped exit and re-entry with Y, driving, walking, pause, held-input release, nested menus and Field Map with U. The Low preset and map binding persisted across processes. Focus and disconnect callbacks were simulated. Physical controller behavior remains unverified.
 
-4. Run `python -m unittest tests.test_godot_project_check` in an environment with cooked assets present.
+The separate repository project check passed 8 of 9 tests. Its project scan flagged 37 missing references under unrelated development tools. See logs/pause-project.txt. No validation thresholds or resource exclusions changed.
