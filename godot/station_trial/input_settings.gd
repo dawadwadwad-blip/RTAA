@@ -20,6 +20,8 @@ const CONTROLLER_SENSITIVITY_MAX := 3.00
 
 # Static singleton used by gameplay code so one binding set is shared.
 static var _instance: RefCounted = null
+# Tracks whether input settings has applied bindings to the InputMap.
+static var _bindings_applied: bool = false
 
 static func get_instance() -> RefCounted:
 	if _instance == null:
@@ -452,7 +454,12 @@ func record_input_event(event: InputEvent) -> void:
 		last_input_device = DEVICE_KEYBOARD
 
 
+static func bindings_applied() -> bool:
+	return _bindings_applied
+
+
 func apply_to_input_map() -> void:
+	_bindings_applied = true
 	for action: StringName in _actions:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action, controller_deadzone)
@@ -533,8 +540,9 @@ func _dict_to_event(ev: Dictionary) -> InputEvent:
 	var kind := String(ev.get("kind", ""))
 	if kind == "key":
 		var e := InputEventKey.new()
-		e.keycode = int(ev.get("keycode", 0))
-		e.physical_keycode = int(ev.get("keycode", 0)) if bool(ev.get("physical", true)) else 0
+		# Store layout-independent physical keys to match The Pilot's existing bindings.
+		e.physical_keycode = int(ev.get("keycode", 0))
+		e.keycode = 0
 		return e
 	if kind == "joy_button":
 		var b := InputEventJoypadButton.new()
@@ -565,8 +573,12 @@ func event_display_text(ev: Dictionary) -> String:
 func action_label(action: StringName, device: StringName = &"") -> String:
 	if device == &"":
 		device = last_input_device
+	# Reuse world interaction prompt helpers for shared interaction actions.
+	var interaction_bindings: Script = load("res://world_interaction/interaction_bindings.gd") as Script
+	if interaction_bindings != null and interaction_bindings.has_method("prompt_label") \
+			and action in [&"vehicle_interact", &"permit_keep", &"permit_close", &"interact"]:
+		return String(interaction_bindings.prompt_label(action, device))
 	var events := get_events(action)
-	# Prefer requested device.
 	for ev: Dictionary in events:
 		if String(ev.get("device", "")) == String(device):
 			return event_display_text(ev)
