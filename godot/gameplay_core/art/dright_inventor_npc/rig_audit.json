@@ -4,17 +4,17 @@
 		"Present",
 		"Talk"
 	],
-	"bounds_depth_m": 0.569,
+	"bounds_depth_m": 0.517,
 	"bounds_height_m": 1.78,
 	"bounds_max_y_m": 1.7798,
 	"bounds_min_y_m": 0.0,
-	"bounds_width_m": 0.69,
+	"bounds_width_m": 0.664,
 	"character_id": "dright_inventor_npc",
 	"joints": [],
 	"mesh_count": 14,
 	"pipeline": "wilson_turnaround_projection_glb",
 	"renderer": "gl_compatibility",
 	"rig_convention": "wilson_compatible_v1",
-	"triangle_count": 11376,
-	"vertex_count": 7254
+	"triangle_count": 11112,
+	"vertex_count": 6904
 }

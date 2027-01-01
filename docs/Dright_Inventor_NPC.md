@@ -32,16 +32,21 @@ Preserves exact `wilson_compatible_v1` (`+Z` forward) hierarchical `Node3D` join
 | Metric | Wilson White (`ren.glb`) | v3 (`3e9408e`, GDScript) | v4 (Wilson-pipeline GLB) |
 | --- | --- | --- | --- |
 | Pipeline | Python + NumPy GLB | Procedural GDScript | Python + NumPy GLB |
-| File size | 431,016 B | — (procedural) | 849,468 B |
+| File size | 431,016 B | — (procedural) | 848,656 B |
 | Nodes / Meshes | 15 / 14 | 123 meshes | 15 / 14 |
 | Materials | 11 | — | 11 |
-| Triangles | 12,640 | 12,134 | **11,376 (-10.0% vs. Wilson)** |
-| Vertices | 8,230 | 7,909 | 7,254 |
+| Triangles | 12,640 | 12,134 | **11,112 (-12.1% vs. Wilson)** |
+| Vertices | 8,230 | 7,909 | 6,904 |
 | Height / Ground (`min_y`) | 1.717 m / 0.0029 m | 1.833 m / 0.0000 m | **1.780 m / 0.0000 m** |
 | Renderer | `gl_compatibility` | `gl_compatibility` | `gl_compatibility` |
-| Avg frame time (GL Compat) | — | 16.91 ms | **8.47 ms** |
-| Visible primitives / draw calls | — | 5,668 / 30 | **9,264 / 17** |
+| Avg frame time (GL Compat) | — | 16.91 ms | **16.34 ms** |
+| Visible primitives / draw calls | — | 5,668 / 30 | **8,376 / 13** |
 | Automated verification | — | 37 checks, 0 failures | **37 checks, 0 failures** |
+
+### v4.1 Geometry Sculpting Fixes (from Visual Review)
+- **Removed inflatable body look**: Lowered superellipse `power` on the torso and full-length lab coat skirt from `0.78` → `0.52` with reduced front-to-back depths (`33–42` vs. `48–58`) measured against the `SIDE` view of `turnaround.jpg`, and leaned out thighs/calves/sleeves (`power=0.62`).
+- **Asymmetric 3D sculpted head**: Replaced the symmetric 1:1 round head sphere with `loft_head()` using separate front (`df`) and rear (`db`) depths so the cranium/occiput sweeps fuller in back, temples flatten slightly, the nose bridge/tip projects cleanly forward, and the jaw tapers distinctly to the chin above a solid neck column.
+- **Articulated hands with real digits**: Replaced the thick pointed claw cones with a flattened palm seamlessly joined to the wrist cuff, 4 multi-segment proportional fingers (pinky/ring/middle/index) with gentle natural curl (tighter grip on the left hand around `PrototypeClicker`) and blunt rounded fingertip caps, plus a 2-segment opposable thumb.
 
 ## Verification & Captures
 - **Automated suite**: `37 checks, 0 failures`, zero warnings (`tool_verify_dright_inventor_npc.gd`). `Present` pose verified via physical arm vector (`-basis.y.y = 0.62`, well above horizontal) to avoid Euler gimbal-wrap artifacts.
@@ -52,4 +57,4 @@ Preserves exact `wilson_compatible_v1` (`+Z` forward) hierarchical `Node3D` join
   - `godot/gameplay_core/art/dright_inventor_npc/screenshots/compare/compare_back.png`
 - **Solo captures & animation clip**:
   - `godot/gameplay_core/art/dright_inventor_npc/screenshots/after/` (90 frames saved in `screenshots/_frames/`)
-  - `godot/gameplay_core/art/dright_inventor_npc/screenshots/preview_dialogue_clip.mp4` (`291,597` bytes, 90 frames @ 20 fps, 4.5 s, H.264 `yuv420p`, `1280×800`).
+  - `godot/gameplay_core/art/dright_inventor_npc/screenshots/preview_dialogue_clip.mp4` (`276 KiB`, 90 frames @ 20 fps, 4.5 s, H.264 `yuv420p`, `1280×800`).

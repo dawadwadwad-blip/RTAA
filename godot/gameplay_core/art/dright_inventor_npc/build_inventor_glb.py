@@ -119,7 +119,7 @@ def surface(node, rows, uv, color="Artwork"):
                 triangles.extend([a - 1, i - 1, i, a - 1, i, a])
 
 
-def loft(node, sections, color="Artwork", power=0.80):
+def loft(node, sections, color="Artwork", power=0.80, cols=21):
     """Cross sections from crown to sole. Front (+Z) and rear (-Z) panels have
     independent UVs projected straight from the FRONT and BACK turnaround columns."""
     for face in [1, -1]:
@@ -127,10 +127,9 @@ def loft(node, sections, color="Artwork", power=0.80):
         for y, x, w, depth, z, *mapping in sections:
             fx, bx, ty, tw = mapping or [FX + x, BX - x, y, w]
             row, tex = [], []
-            for t in np.linspace(-np.pi / 2.0, np.pi / 2.0, 21):
+            for t in np.linspace(-np.pi / 2.0, np.pi / 2.0, cols):
                 u = np.sign(t) * (abs(np.sin(t)) ** power)
                 row.append([x + face * w * u, y, z + face * depth * (np.cos(t) ** power)])
-                # Clamp slightly inward from outer silhouette edge to avoid sampling gray background
                 tx = (fx if face == 1 else bx) + max(0.0, tw - 1.5) * u
                 tex.append([tx, ty])
             rows.append(row)
@@ -138,18 +137,114 @@ def loft(node, sections, color="Artwork", power=0.80):
         surface(node, rows, uv, color)
 
 
-def rod(node, a, b, radius, color):
+def loft_head(node, sections, color="Artwork", cols=25):
+    """Asymmetric sculpted head loft: separate front depth (df) and rear depth (db)
+    plus per-row superellipse power so the cranium/occiput, temples, brow, jaw, and
+    chin read as a real 3D skull rather than a flat round pancake."""
+    for face in [1, -1]:
+        rows, uv = [], []
+        for y, x, w, df, db, z, p, *mapping in sections:
+            fx, bx, ty, tw = mapping or [FX + x, BX - x, y, w]
+            depth = df if face == 1 else db
+            row, tex = [], []
+            for t in np.linspace(-np.pi / 2.0, np.pi / 2.0, cols):
+                u = np.sign(t) * (abs(np.sin(t)) ** p)
+                c = np.cos(t) ** p
+                # Subtle cranial taper at temples & slight cheek/jaw sculpting on front face
+                sculpt_z = 0.0
+                if face == 1 and w > 8:
+                    # Slight midline ridge along face plane so front isn't flat
+                    sculpt_z = 2.8 * (np.cos(t) ** 2.2)
+                row.append([x + face * w * u, y, z + face * (depth * c + sculpt_z)])
+                tx = (fx if face == 1 else bx) + max(0.0, tw - 1.5) * u
+                tex.append([tx, ty])
+            rows.append(row)
+            uv.append(tex)
+        surface(node, rows, uv, color)
+
+
+def rod(node, a, b, radius, color, sides=8):
     axis = np.subtract(b, a).astype(float)
     axis /= np.linalg.norm(axis)
     u = np.cross(axis, [0, 1, 0] if abs(axis[1]) < 0.9 else [1, 0, 0])
     u *= radius / np.linalg.norm(u)
     v = np.cross(axis, u)
-    ring = [u * np.cos(t) + v * np.sin(t) for t in np.linspace(0, -2 * np.pi, 9)]
+    ring = [u * np.cos(t) + v * np.sin(t) for t in np.linspace(0, -2 * np.pi, sides + 1)]
     surface(node, [[p + k * d for d in ring] for p, k in [(a, 0), (a, 1), (b, 1), (b, 0)]], None, color)
 
 
+def tube_chain(node, points, radii, color, sides=7):
+    """Smooth multi-segment tube with rounded fingertip cap (used for articulated digits)."""
+    rings = []
+    n = len(points)
+    for idx, (pt, r) in enumerate(zip(points, radii)):
+        p = np.array(pt, dtype=float)
+        if idx == 0:
+            axis = np.array(points[1], dtype=float) - p
+        elif idx == n - 1:
+            axis = p - np.array(points[idx - 1], dtype=float)
+        else:
+            axis = np.array(points[idx + 1], dtype=float) - np.array(points[idx - 1], dtype=float)
+        norm = np.linalg.norm(axis)
+        axis = axis / norm if norm > 1e-6 else np.array([0.0, 1.0, 0.0])
+        ref = np.array([1.0, 0.0, 0.0]) if abs(axis[0]) < 0.85 else np.array([0.0, 0.0, 1.0])
+        u = np.cross(axis, ref)
+        u *= r / max(np.linalg.norm(u), 1e-6)
+        v = np.cross(axis, u)
+        v *= r / max(np.linalg.norm(v), 1e-6)
+        rings.append([p + u * np.cos(t) + v * np.sin(t) for t in np.linspace(0, 2 * np.pi, sides + 1)])
+    # Blunt hemispherical fingertip cap on the final joint
+    last_p = np.array(points[-1], dtype=float)
+    last_dir = last_p - np.array(points[-2], dtype=float)
+    last_dir /= max(np.linalg.norm(last_dir), 1e-6)
+    tip_r = radii[-1]
+    cap_p = last_p + last_dir * (tip_r * 0.72)
+    rings.append([cap_p] * (sides + 1))
+    surface(node, rings, None, color)
+
+
 def block(node, x, y, z, w, h, d, color):
-    loft(node, [(y + dy, x, w * k, d * k, z) for dy, k in [(-h, 0), (-h, 1), (h, 1), (h, 0)]], color=color, power=0.18)
+    loft(node, [(y + dy, x, w * k, d * k, z) for dy, k in [(-h, 0), (-h, 1), (h, 1), (h, 0)]], color=color, power=0.18, cols=9)
+
+
+def build_hand(node, s, holding_prop=False):
+    """Articulated hand: distinct flattened palm + 4 multi-segment rounded digits +
+    opposable 2-segment thumb. Zero claws."""
+    # Palm: seated right into wrist cuff (y=386), slightly wider across knuckles (z) than thick (x)
+    palm_cx = s * 116.0
+    palm_rows = [
+        (385, palm_cx, 6.2, 8.5, 11.0),
+        (392, palm_cx, 6.0, 11.0, 12.0),
+        (400, palm_cx, 5.4, 12.2, 12.5),
+        (406, palm_cx, 4.6, 11.6, 12.5),
+        (407, palm_cx, 0.0, 0.0, 12.5),
+    ]
+    loft(node, palm_rows, color="skin", power=0.45, cols=19)
+
+    # 4 fingers along the knuckle arch: (z_offset, len1, len2, len3, base_r)
+    # Pinky -> Ring -> Middle -> Index (from -Z back to +Z front)
+    finger_specs = [
+        (2.6,  7.5, 5.2, 4.2, 2.05),  # Pinky
+        (8.6,  9.5, 6.8, 5.0, 2.35),  # Ring
+        (15.0, 10.6, 7.6, 5.4, 2.45), # Middle
+        (21.2, 9.8, 6.9, 5.0, 2.35),  # Index
+    ]
+    # Natural relaxed curl (slightly tighter grip on left hand holding PrototypeClicker)
+    curl_x = -s * (5.2 if holding_prop else 2.6)
+    for fz, l1, l2, l3, br in finger_specs:
+        p0 = [palm_cx + s * 0.4, 403.5, fz]
+        p1 = [palm_cx + curl_x * 0.35, 403.5 + l1, fz + (fz - 12.0) * 0.06]
+        p2 = [palm_cx + curl_x * 0.95, 403.5 + l1 + l2 * 0.92, fz + (fz - 12.0) * 0.09]
+        p3 = [palm_cx + curl_x * 1.45, 403.5 + l1 + l2 * 0.92 + l3 * 0.78, fz + (fz - 12.0) * 0.10]
+        tube_chain(node, [p0, p1, p2, p3], [br, br * 0.88, br * 0.78, br * 0.68], "skin", sides=12)
+
+    # Opposable thumb emerging from front/inner base of palm
+    t_in = -s * (6.2 if holding_prop else 4.2)
+    t0 = [palm_cx - s * 1.5, 391.5, 20.5]
+    t1 = [palm_cx + t_in * 0.55, 397.5, 25.0]
+    t2 = [palm_cx + t_in * 1.15, 403.0, 27.2]
+    t3 = [palm_cx + t_in * 1.45, 407.5, 26.8]
+    tube_chain(node, [t0, t1, t2, t3], [2.9, 2.55, 2.25, 1.95], "skin", sides=12)
 
 
 # --- Wilson-compatible joint hierarchy ---
@@ -159,105 +254,107 @@ torso = joint("Shirt", hips, [0, 342, 0])
 head = joint("Head", torso, [0, 174, 0])
 
 # Full below-knee white-on-white flannel lab coat skirt + jeans pelvis
+# Tailored flatter front/back panels (power=0.52) so it hangs like fabric, not a balloon!
 loft(hips, [
-    (340, 0, 74, 48, 0),
-    (368, 0, 78, 52, 0),
-    (405, 0, 82, 54, -2),
-    (445, 0, 85, 56, -2),
-    (488, 0, 88, 58, -2),
-    (526, 0, 86, 56, -2),
-    (544, 0, 74, 48, -2),
+    (340, 0, 68, 35, 0),
+    (368, 0, 72, 37, 0),
+    (405, 0, 76, 38, -2),
+    (445, 0, 79, 40, -2),
+    (488, 0, 82, 42, -2),
+    (526, 0, 81, 41, -2),
+    (544, 0, 70, 36, -2),
     (546, 0, 0, 0, -2),
-], power=0.78)
+], power=0.52, cols=27)
 
-# Upper torso: graphic tee, open white-on-white flannel lab coat, collar, mustard lanyard,
-# pocket protector & fountain pen — all projected cleanly from approved turnaround!
+# Upper torso: lean mid-40s build, flatter chest/back planes, structured shoulders (power=0.52)
 loft(torso, [
-    (168, 0, 22, 22, 0),
-    (184, 0, 36, 30, 0),
-    (196, 0, 56, 34, 0),
-    (214, 0, 72, 42, 0),
-    (242, 0, 68, 46, 0),
-    (276, 0, 68, 48, 0),
-    (312, 0, 70, 48, 0),
-    (342, 0, 74, 48, 0),
-    (358, 0, 64, 40, 0),
+    (168, 0, 19, 20, 0),
+    (184, 0, 33, 25, 0),
+    (196, 0, 56, 28, 0),
+    (214, 0, 71, 33, 0),
+    (242, 0, 66, 36, 0),
+    (276, 0, 65, 36, 0),
+    (312, 0, 66, 35, 0),
+    (342, 0, 68, 35, 0),
+    (358, 0, 58, 30, 0),
     (360, 0, 0, 0, 0),
-], power=0.78)
+], power=0.52, cols=27)
 
-# Head: smooth contoured shape projecting the exact approved mid-40s eccentric face,
-# receding messy salt-and-pepper hair, natural short beard, round tortoiseshell glasses & grin!
-loft(head, [
-    (73, 0, 0, 0, -4, FX, BX, 76, 0),
-    (82, 0, 18, 22, -4),
-    (95, 0, 31, 34, -4),
-    (112, 0, 38, 39, -3),
-    (128, 0, 39, 40, -3),
-    (142, 0, 34, 36, -2),
-    (155, 0, 28, 32, 0),
-    (166, 0, 24, 27, 4),
-    (175, 0, 18, 20, 10),
-    (182, 0, 12, 13, 14),
-    (184, 0, 0, 0, 16),
-], power=0.72)
+# Head: asymmetric sculpted cranium/face (deeper front-to-back than wide, fuller occiput,
+# flatter temples, distinct angled jawline & chin, solid neck column)
+loft_head(head, [
+    (73,  0,  0,  0,  0, -4, 0.72, FX, BX, 76, 0),
+    (82,  0, 18, 22, 26, -4, 0.66),
+    (95,  0, 30, 32, 40, -3, 0.60),
+    (112, 0, 36, 37, 45, -2, 0.56),
+    (128, 0, 37, 40, 45, -1, 0.54),
+    (142, 0, 32, 40, 42,  0, 0.56),
+    (155, 0, 26, 38, 35,  2, 0.58),
+    (165, 0, 20, 34, 24,  5, 0.58),
+    (173, 0, 14, 28, 17,  7, 0.58),
+    (181, 0, 18, 19, 20,  2, 0.68),
+    (188, 0, 18, 19, 20,  1, 0.68),
+    (190, 0,  0,  0,  0,  1, 0.68),
+], cols=35)
 
-# Subtle sculpted nose volume projecting the front nose tip gently forward
+# Sculpted eccentric nose bridge + tip projecting cleanly forward from face plane
 loft(head, [
-    (124, 0, 2, 2, 35),
-    (138, 0, 6, 7, 36),
-    (144, 0, 7, 5, 37),
-    (147, 0, 2, 2, 37),
-])
+    (118, 0, 2.2, 2.5, 37.5),
+    (128, 0, 3.8, 5.5, 39.5),
+    (138, 0, 5.8, 8.2, 41.5),
+    (144, 0, 6.6, 6.4, 42.0),
+    (148, 0, 2.2, 2.2, 40.0),
+], power=0.62, cols=19)
 
 # Ears + thin subtle glasses temple arms wrapping neatly to ears on side/3-4 views
 for s in [-1, 1]:
     loft(head, [
         (124, s * 33, 2, 2, -2),
-        (130, s * 36, 4, 7, -2),
-        (140, s * 35, 4, 6, -2),
-        (148, s * 33, 2, 3, -2),
-    ], color="skin")
-    rod(head, [s * 24, 128, 32], [s * 35, 128, -4], 0.9, "tortoise")
+        (130, s * 35, 3.6, 6.8, -2),
+        (140, s * 34, 3.6, 6.0, -2),
+        (148, s * 32, 2, 3, -2),
+    ], color="skin", power=0.65, cols=13)
+    rod(head, [s * 24, 128, 37], [s * 34, 128, -4], 0.85, "tortoise")
 
-# Limbs (legs + arms + articulated hands holding PrototypeClicker)
+# Limbs (legs + arms + articulated hands with real digits holding PrototypeClicker)
 limbs = []
 for s, suffix in [(-1, "R"), (1, "L")]:
     thigh = joint("Thigh" + suffix, hips, [s * 42, 385, 0])
     calf = joint("Shin" + suffix, thigh, [s * 46, 536, 2])
     foot = joint("Shoe" + suffix, calf, [s * 50, 646, 0])
 
-    # Legs tucked under coat down to knees, then dark jeans + cuffs + worn brown boots!
+    # Leaner thighs/calves (power=0.62) tucked cleanly under the tailored coat skirt
     loft(thigh, [
-        (378, s * 40, 24, 28, 0),
-        (415, s * 42, 28, 32, 0),
-        (470, s * 44, 25, 29, 0),
-        (522, s * 46, 22, 24, 2),
-        (540, s * 46, 18, 20, 2),
+        (378, s * 40, 22, 24, 0),
+        (415, s * 42, 25, 27, 0),
+        (470, s * 44, 22, 24, 0),
+        (522, s * 46, 19, 21, 2),
+        (540, s * 46, 16, 18, 2),
         (542, s * 46, 0, 0, 2),
-    ])
+    ], power=0.62, cols=27)
     loft(calf, [
         (518, s * 46, 0, 0, 0),
-        (536, s * 46, 22, 24, 0),
-        (572, s * 46, 24, 26, -2),
-        (606, s * 47, 22, 23, 0),
-        (634, s * 48, 23, 24, 1),
-        (648, s * 49, 20, 21, 0),
+        (536, s * 46, 19, 21, 0),
+        (572, s * 46, 21, 23, -2),
+        (606, s * 47, 19, 20, 0),
+        (634, s * 48, 20, 21, 1),
+        (648, s * 49, 18, 19, 0),
         (652, s * 49, 0, 0, 0),
-    ])
+    ], power=0.62, cols=27)
     shoe_rows = [
-        (640, s * 49, 17, 19, 0),
-        (656, s * 50, 20, 27, 3),
-        (672, s * 53, 23, 40, 14),
-        (686, s * 56, 25, 45, 19),
-        (698, s * 56, 25, 45, 19),
+        (640, s * 49, 16, 18, 0),
+        (656, s * 50, 19, 26, 3),
+        (672, s * 53, 21, 38, 14),
+        (686, s * 56, 23, 44, 19),
+        (698, s * 56, 23, 44, 19),
         (700, s * 56, 0, 0, 19),
     ]
     loft(foot, [
         (y, x, w, d, z, FX + s * 56, BX - s * 56, min(y, 694), min(w, 18))
         for y, x, w, d, z in shoe_rows
-    ], power=0.65)
+    ], power=0.58, cols=25)
 
-    # Arms matching exact A-pose geometry from approved concept sheet!
+    # Arms matching exact A-pose geometry from approved concept sheet (leaner sleeves)
     arm = joint("Sleeve" + suffix, torso, [s * 66, 214, 0])
     elbow = joint("Forearm" + suffix, arm, [s * 96, 306, 0])
 
@@ -265,51 +362,37 @@ for s, suffix in [(-1, "R"), (1, "L")]:
         loft(node, [
             (y, s * x, w, d, z, FX + s * ref, BX - s * ref, ty, max(4, w - 3))
             for y, x, w, d, z, ref, ty in rows
-        ])
+        ], power=0.62, cols=25)
 
     sleeve(arm, [
         (194, 62, 3, 4, 0, 62, 198),
-        (206, 68, 16, 22, 0, 68, 208),
-        (228, 76, 24, 30, 0, 76, 228),
-        (264, 86, 24, 26, 0, 86, 264),
-        (298, 95, 22, 22, 0, 95, 298),
-        (316, 98, 14, 15, 0, 98, 314),
+        (206, 68, 14, 18, 0, 68, 208),
+        (228, 76, 20, 22, 0, 76, 228),
+        (264, 86, 20, 21, 0, 86, 264),
+        (298, 95, 18, 18, 0, 95, 298),
+        (316, 98, 12, 13, 0, 98, 314),
         (318, 98, 0, 0, 0, 98, 314),
     ])
     sleeve(elbow, [
         (292, 95, 0, 0, 0, 95, 294),
-        (304, 97, 18, 19, 0, 97, 304),
-        (332, 105, 16, 17, 4, 105, 332),
-        (366, 114, 13, 14, 8, 114, 366),
-        (392, 118, 11, 13, 12, 118, 392),
-        (404, 118, 12, 15, 14, 118, 404),
-        (408, 118, 0, 0, 14, 118, 408),
+        (304, 97, 16, 17, 0, 97, 304),
+        (332, 105, 14, 15, 4, 105, 332),
+        (366, 114, 11, 12, 8, 114, 366),
+        (386, 116, 8.5, 9.5, 11, 116, 386),
+        (390, 116, 0, 0, 11, 116, 390),
     ])
-    # Sculpted fingers + thumb in skin tone (consistent with Wilson's construction)
-    for j, length in enumerate([16, 22, 23, 19]):
-        z = 4 + j * 6.5
-        loft(elbow, [
-            (398, s * 118, 4.0, 3.6, z),
-            (406, s * 118, 4.4, 3.8, z),
-            (401 + length, s * 115, 3.6, 3.2, z + 2),
-            (405 + length, s * 112, 1.8, 1.8, z + 3),
-            (406 + length, s * 112, 0.0, 0.0, z + 3),
-        ], color="skin")
-    loft(elbow, [
-        (386, s * 114, 2.5, 3.2, 18),
-        (396, s * 108, 4.8, 5.2, 24),
-        (408, s * 105, 3.8, 3.8, 23),
-        (412, s * 106, 1.2, 1.8, 22),
-    ], color="skin")
+
+    # Articulated hand with distinct palm + 4 multi-segment rounded digits + thumb
+    build_hand(elbow, s, holding_prop=(suffix == "L"))
 
     limbs.append((s, thigh, calf, foot, arm, elbow))
 
-# Handheld solar remote / PrototypeClicker prop attached to left forearm
-clicker = joint("PrototypeClicker", limbs[1][-1], [116, 396, 22])
-block(clicker, 116, 396, 22, 7, 13, 4, "clicker")
-block(clicker, 116, 391, 26, 5.5, 5, 1, "teal")
-block(clicker, 116, 401, 26, 3, 2.5, 1.2, "gold")
-block(clicker, 119, 381, 22, 1.6, 2.5, 1.6, "led")
+# Handheld solar remote / PrototypeClicker prop seated naturally inside left hand grip
+clicker = joint("PrototypeClicker", limbs[1][-1], [110, 404, 18])
+block(clicker, 110, 404, 18, 6.2, 11.5, 3.6, "clicker")
+block(clicker, 110, 399, 21.8, 4.8, 4.4, 0.9, "teal")
+block(clicker, 110, 408, 21.8, 2.6, 2.2, 1.0, "gold")
+block(clicker, 112.5, 391, 18, 1.4, 2.2, 1.4, "led")
 
 # --- Build glTF primitives with smooth averaged vertex normals ---
 for (node, color), (verts, uv, indices) in parts.items():
