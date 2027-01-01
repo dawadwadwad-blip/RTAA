@@ -1,66 +1,63 @@
 class_name DrightInventorBuilder
 extends RefCounted
 
-## Deterministic procedural builder for the redesigned Dright inventor NPC (v2).
+## Deterministic procedural builder for the Dright inventor NPC (v3).
+## Built to match the approved production character reference sheet
+## (Gordon Dright — older eccentric Richmond maker-space hipster):
+##   - Mid-40s ordinary, charming, sleep-deprived face with forehead creases,
+##     crow's feet, under-eye bags, slightly larger nose, and lopsided grin
+##   - Continuous sculpted head mesh with integrated UV-mapped short scruffy
+##     salt-and-pepper beard & mustache (zero floating beard geometry)
+##   - Solid layered messy medium-length brown hair with receding temples &
+##     salt-and-pepper grey flecks (zero floating flat ribbons)
+##   - Round tortoiseshell glasses sitting very faintly askew
+##   - Full-length (below-knee) open WHITE-ON-WHITE FLANNEL PLAID lab coat
+##     (ivory/cream/chalk-white/dove-gray checks), rolled-up mid-forearm sleeves,
+##     rear vent, hip patch pockets, and front chest pocket ("frocket") with a
+##     pocket protector & dark fountain pen with brass clip
+##   - Faded charcoal-slate graphic T-shirt (sunburst & arched river-bridge art)
+##   - Bright mustard-yellow sponsor lanyard & askew ID badge
+##   - Subtle forearm tattoos (right: arched bridge; left: sun & gear motif)
+##   - Articulated 5-finger hands holding PrototypeClicker on left hand
+##   - Dark indigo cuffed jeans with lighter weft turn-ups & worn brown boots
 ##
-## Visual style: polished early-PS3 stylized human — distinctly Richmond grungy
-## hipster / thrift-store maker-space entrepreneur:
-##   - Messy medium-length tousled hair (layered curved strands + nape flow)
-##   - Expressive, slightly sleep-deprived face with sculpted brow, eyelids,
-##     under-eye bags, nose, ears, cheekbones, jawline, scruffy beard & grin
-##   - Thin round tortoise/wire glasses with translucent lenses
-##   - Faded charcoal-sage graphic T-shirt (procedural clean-energy emblem)
-##   - Open muted-burgundy/charcoal/ochre plaid flannel shirt with rolled sleeves
-##   - Mustard-yellow sponsor lanyard & askew ID badge (comic contrast)
-##   - Subtle original forearm tattoos (Richmond bridge/sun & circuit leaf)
-##   - Articulated 5-finger hands holding the PrototypeClicker on left hand
-##   - Cuffed dark indigo denim jeans with lighter weft turned-up cuffs
-##   - Worn laced leather work boots with stacked rubber heel soles
+## Rig convention: exact Wilson-compatible (assets/ren/ren.glb) Node3D hierarchy
+## and local +Z forward orientation.
 ##
-## Rig convention: preserves exact Wilson-compatible (assets/ren/ren.glb)
-## articulated Node3D hierarchy and local +Z forward orientation:
-##
-##   DrightInventorRig (Node3D, floor at y=0, +Z forward)
-##     Pelvis
-##       Shirt
-##         Head
-##         SleeveR -> ForearmR
-##         SleeveL -> ForearmL -> PrototypeClicker
-##       ThighR -> ShinR -> ShoeR
-##       ThighL -> ShinL -> ShoeL
+## Angle convention for shell helpers:
+##   px = sin(rad) * rx,  pz = cos(rad) * rz
+##   0 deg = FRONT (+Z), 90 deg = LEFT (+X), 180 deg = BACK (-Z), 270 deg = RIGHT (-X)
 
 const TOTAL_HEIGHT := 1.78
 const PELVIS_Y := 0.90
 
 const PALETTE := {
-	"skin": Color(0.80, 0.60, 0.47),
-	"skin_warm": Color(0.70, 0.48, 0.37),
-	"lip": Color(0.64, 0.40, 0.36),
-	"teeth": Color(0.95, 0.93, 0.87),
-	"sclera": Color(0.93, 0.91, 0.87),
-	"iris": Color(0.32, 0.42, 0.28),
-	"hair": Color(0.24, 0.16, 0.12),
-	"hair_hi": Color(0.40, 0.28, 0.20),
-	"beard": Color(0.23, 0.16, 0.12),
+	"skin": Color(0.81, 0.63, 0.51),
+	"skin_warm": Color(0.73, 0.53, 0.42),
+	"skin_shadow": Color(0.62, 0.45, 0.37),
+	"sclera": Color(0.92, 0.90, 0.87),
+	"iris": Color(0.36, 0.30, 0.22),
+	"hair": Color(0.30, 0.22, 0.16),
+	"hair_grey": Color(0.56, 0.55, 0.53),
 	"tee_base": Color(0.24, 0.26, 0.25),
-	"tee_rib": Color(0.20, 0.22, 0.21),
-	"flannel_dark": Color(0.28, 0.13, 0.14),
-	"lanyard_mustard": Color(0.88, 0.65, 0.12),
-	"lanyard_edge": Color(0.68, 0.46, 0.08),
-	"denim": Color(0.14, 0.16, 0.22),
-	"denim_cuff": Color(0.42, 0.45, 0.50),
-	"belt": Color(0.24, 0.14, 0.10),
-	"brass": Color(0.72, 0.56, 0.26),
-	"glasses_frame": Color(0.22, 0.16, 0.12),
-	"glasses_metal": Color(0.36, 0.30, 0.22),
-	"boot": Color(0.26, 0.14, 0.10),
-	"boot_scuff": Color(0.38, 0.23, 0.17),
-	"sole": Color(0.14, 0.13, 0.13),
-	"lace": Color(0.46, 0.36, 0.26),
-	"sock": Color(0.22, 0.24, 0.23),
+	"tee_rib": Color(0.19, 0.21, 0.20),
+	"lanyard_mustard": Color(0.88, 0.66, 0.14),
+	"lanyard_edge": Color(0.68, 0.48, 0.08),
+	"denim": Color(0.15, 0.19, 0.26),
+	"denim_cuff": Color(0.42, 0.46, 0.51),
+	"belt": Color(0.28, 0.17, 0.11),
+	"brass": Color(0.76, 0.59, 0.26),
+	"tortoise": Color(0.26, 0.16, 0.10),
+	"glasses_metal": Color(0.38, 0.31, 0.22),
+	"boot": Color(0.30, 0.19, 0.13),
+	"boot_scuff": Color(0.40, 0.27, 0.19),
+	"sole": Color(0.15, 0.13, 0.12),
+	"lace": Color(0.44, 0.32, 0.22),
+	"sock": Color(0.20, 0.22, 0.23),
 	"ink": Color(0.10, 0.09, 0.09),
 	"accent_glow": Color(0.28, 0.90, 0.62),
-	"pen_red": Color(0.74, 0.22, 0.18),
+	"fountain_pen": Color(0.14, 0.13, 0.16),
+	"protector": Color(0.86, 0.87, 0.84),
 	"clicker_body": Color(0.18, 0.19, 0.21),
 	"clicker_solar": Color(0.12, 0.34, 0.42),
 }
@@ -71,7 +68,7 @@ static func build_character() -> Node3D:
 	var root := Node3D.new()
 	root.name = "DrightInventorRig"
 	root.set_meta("character_id", "dright_inventor_npc")
-	root.set_meta("character_version", "v2_richmond_hipster")
+	root.set_meta("character_version", "v3_flannel_whitecoat_sheet")
 	root.set_meta("rig_convention", "wilson_compatible_v1")
 	root.set_meta("forward_axis", "+Z")
 	root.set_meta("target_height_m", TOTAL_HEIGHT)
@@ -89,16 +86,16 @@ static func build_character() -> Node3D:
 	var shin_l := _joint(thigh_l, "ShinL", Vector3(0.012, -0.376, 0.006))
 	var shoe_l := _joint(shin_l, "ShoeL", Vector3(0.006, -0.370, -0.006))
 
-	var sleeve_r := _joint(torso, "SleeveR", Vector3(-0.205, 0.392, -0.004))
+	var sleeve_r := _joint(torso, "SleeveR", Vector3(-0.208, 0.388, -0.004))
 	var forearm_r := _joint(sleeve_r, "ForearmR", Vector3(-0.056, -0.268, 0.012))
 
-	var sleeve_l := _joint(torso, "SleeveL", Vector3(0.205, 0.392, -0.004))
+	var sleeve_l := _joint(torso, "SleeveL", Vector3(0.208, 0.388, -0.004))
 	var forearm_l := _joint(sleeve_l, "ForearmL", Vector3(0.056, -0.268, 0.012))
 
 	var clicker := _joint(forearm_l, "PrototypeClicker", Vector3(0.014, -0.278, 0.068))
 
-	_build_pelvis_and_belt(pelvis, mats)
-	_build_torso_tee_flannel_lanyard(torso, mats)
+	_build_pelvis_belt_and_coat_skirt(pelvis, mats)
+	_build_torso_tee_whitecoat_lanyard(torso, mats)
 	_build_head_face_hair_glasses(head, mats)
 	_build_arms_tattoos_and_hands(sleeve_r, forearm_r, -1.0, "R", mats, false)
 	_build_arms_tattoos_and_hands(sleeve_l, forearm_l, 1.0, "L", mats, true)
@@ -106,7 +103,6 @@ static func build_character() -> Node3D:
 	_build_legs_and_boots(thigh_r, shin_r, shoe_r, -1.0, "R", mats)
 	_build_legs_and_boots(thigh_l, shin_l, shoe_l, 1.0, "L", mats)
 
-	# --- Animations: Idle, Present, Talk ---
 	var anim_player := AnimationPlayer.new()
 	anim_player.name = "AnimationPlayer"
 	root.add_child(anim_player)
@@ -121,272 +117,265 @@ static func build_character() -> Node3D:
 	return root
 
 
-static func _build_pelvis_and_belt(pelvis: Node3D, mats: Dictionary) -> void:
-	# Anatomical dark-denim pelvis/hips
+static func _build_pelvis_belt_and_coat_skirt(pelvis: Node3D, mats: Dictionary) -> void:
+	# Dark indigo denim pelvis/hips (slightly fuller mid-40s build)
 	_add_smooth_loft(pelvis, "PelvisDenim", [
-		[0.098, 0.0, 0.148, 0.100, 0.002],
-		[0.048, 0.0, 0.164, 0.110, 0.000],
-		[-0.012, 0.0, 0.174, 0.118, -0.008],
-		[-0.072, 0.0, 0.166, 0.112, -0.004],
-		[-0.122, 0.0, 0.132, 0.088, 0.000],
-	], 18, mats["denim"], 0.85)
+		[0.098, 0.0, 0.156, 0.106, 0.004],
+		[0.048, 0.0, 0.170, 0.114, 0.002],
+		[-0.012, 0.0, 0.178, 0.120, -0.006],
+		[-0.072, 0.0, 0.170, 0.114, -0.004],
+		[-0.122, 0.0, 0.136, 0.090, 0.000],
+	], 18, mats["denim"], 0.86)
 
-	# Leather belt (smooth contoured ring, not a sharp box)
+	# Worn brown leather belt & brass buckle
 	_add_smooth_loft(pelvis, "LeatherBelt", [
-		[0.082, 0.0, 0.156, 0.106, 0.004],
-		[0.048, 0.0, 0.160, 0.109, 0.004],
-	], 20, mats["belt"], 0.82)
-	_add_rounded_box(pelvis, "BeltBuckle", Vector3(0.0, 0.065, 0.114), Vector3(0.048, 0.038, 0.012), mats["brass"], 0.004)
-	_add_rounded_box(pelvis, "BeltLoopL", Vector3(0.092, 0.065, 0.086), Vector3(0.014, 0.042, 0.012), mats["denim"], 0.003).rotation_degrees = Vector3(0, 32, 0)
-	_add_rounded_box(pelvis, "BeltLoopR", Vector3(-0.092, 0.065, 0.086), Vector3(0.014, 0.042, 0.012), mats["denim"], 0.003).rotation_degrees = Vector3(0, -32, 0)
-
-	# Subtle untucked back tail of the open flannel shirt draping over the hips
-	_add_open_shell_loft(pelvis, "FlannelTailBack", [
-		[0.105, 0.0, 0.172, 0.116, -0.008],
-		[0.025, 0.002, 0.190, 0.128, -0.014],
-		[-0.055, -0.004, 0.200, 0.136, -0.020],
-		[-0.120, 0.002, 0.198, 0.132, -0.024],
-	], 16, deg_to_rad(132.0), deg_to_rad(408.0), mats["flannel"], 0.80, 0.012)
-
-
-static func _build_torso_tee_flannel_lanyard(torso: Node3D, mats: Dictionary) -> void:
-	# Smooth human neck with subtle trapezius blend into shoulders
-	_add_smooth_loft(torso, "NeckMesh", [
-		[0.548, 0.0, 0.052, 0.054, 0.008],
-		[0.500, 0.0, 0.056, 0.058, 0.006],
-		[0.452, 0.0, 0.072, 0.066, 0.002],
-		[0.422, 0.0, 0.110, 0.084, -0.004],
-	], 16, mats["skin"], 0.90)
-
-	# Adam's apple hint
-	var throat := _add_ellipsoid(torso, "AdamsApple", Vector3(0.0, 0.494, 0.054), Vector3(0.014, 0.015, 0.012), 8, 6, mats["skin_warm"])
-	throat.rotation_degrees = Vector3(10, 0, 0)
-
-	# Faded graphic T-shirt torso (full anatomical chest/ribcage/waist contour)
-	_add_smooth_loft(torso, "GraphicTeeCore", [
-		[0.448, 0.0, 0.116, 0.090, 0.000],
-		[0.402, 0.0, 0.192, 0.112, 0.004],
-		[0.325, 0.0, 0.188, 0.122, 0.010],
-		[0.215, 0.0, 0.166, 0.118, 0.008],
-		[0.105, 0.0, 0.152, 0.108, 0.004],
-		[0.000, 0.0, 0.150, 0.102, 0.002],
-	], 22, mats["tee_graphic"], 0.85)
-
-	# Crew-neck ribbed collar ring around base of neck
-	_add_torus_tube(torso, "TeeCollarRib", Vector3(0.0, 0.442, 0.008), 0.078, 0.012, 20, 8, mats["tee_rib"], Vector3(10, 0, 0), Vector3(1.0, 1.0, 0.96))
-
-	# Open plaid flannel shirt wrapping back & both sides, leaving the front graphic tee exposed!
-	_add_open_shell_loft(torso, "FlannelOpenBody", [
-		[0.448, 0.0, 0.140, 0.104, -0.006],
-		[0.402, 0.0, 0.218, 0.126, -0.010],
-		[0.325, 0.0, 0.212, 0.136, -0.006],
-		[0.215, 0.0, 0.190, 0.134, -0.006],
-		[0.105, 0.0, 0.178, 0.126, -0.008],
-		[0.004, 0.0, 0.176, 0.120, -0.010],
-	], 20, deg_to_rad(124.0), deg_to_rad(416.0), mats["flannel"], 0.82, 0.013)
-
-	# Flannel folded collar wrapping sides & back of neck
-	_add_open_shell_loft(torso, "FlannelCollar", [
-		[0.486, 0.0, 0.090, 0.082, -0.008],
-		[0.444, 0.0, 0.112, 0.096, -0.006],
-	], 16, deg_to_rad(134.0), deg_to_rad(406.0), mats["flannel_dark"], 0.88, 0.010)
-
-	# Folded front collar points resting on the open flannel chest
+		[0.084, 0.0, 0.162, 0.110, 0.005],
+		[0.050, 0.0, 0.166, 0.113, 0.005],
+	], 20, mats["belt"], 0.84)
+	_add_box(pelvis, "BeltBuckle", Vector3(0.0, 0.067, 0.119), Vector3(0.046, 0.036, 0.012), mats["brass"])
 	for s in [-1.0, 1.0]:
 		var suf := "R" if s < 0 else "L"
-		var cp := _add_rounded_box(torso, "FlannelCollarPt" + suf, Vector3(s * 0.072, 0.422, 0.088), Vector3(0.068, 0.044, 0.014), mats["flannel_dark"], 0.004)
-		cp.rotation_degrees = Vector3(18.0, -s * 24.0, -s * 22.0)
+		_add_box(pelvis, "BeltLoop" + suf, Vector3(s * 0.094, 0.067, 0.090), Vector3(0.014, 0.040, 0.012), mats["denim"]).rotation_degrees = Vector3(0, -s * 30, 0)
 
-		# Small horn button strip detail on inner front flannel edge
-		for by in [0.33, 0.25, 0.17, 0.09]:
-			_add_ellipsoid(torso, "FlannelBtn_%s_%d" % [suf, int(by * 100)], Vector3(s * 0.088, by, 0.124), Vector3(0.008, 0.008, 0.005), 6, 4, mats["ink"])
+	# Full-length lab coat LOWER SKIRT: reaches down to y_rel = -0.49 m (world y = 0.41 m,
+	# clearly below the knees at ~0.47 m, exposing lower calves, cuffs, and boots!).
+	# Spans +28 deg (front-left) around back (180 deg) to +332 deg (front-right),
+	# leaving the front (-28..+28 deg) wide open!
+	_add_open_shell_loft(pelvis, "WhitecoatSkirt", [
+		[0.096, 0.0, 0.194, 0.132, -0.008],
+		[-0.020, 0.0, 0.208, 0.140, -0.010],
+		[-0.180, 0.0, 0.220, 0.148, -0.012],
+		[-0.340, 0.0, 0.232, 0.156, -0.014],
+		[-0.490, 0.0, 0.242, 0.164, -0.016],
+	], 24, deg_to_rad(28.0), deg_to_rad(332.0), mats["whitecoat_plaid"], 0.84, 0.012)
 
-	# Left chest patch pocket + thrift-store maker pen
-	var pocket := _add_rounded_box(torso, "FlannelPocketL", Vector3(0.126, 0.300, 0.114), Vector3(0.064, 0.070, 0.012), mats["flannel_dark"], 0.004)
-	pocket.rotation_degrees = Vector3(-4.0, 28.0, -2.0)
-	var pen := _add_smooth_loft(torso, "MakerPen", [
-		[0.372, 0.132, 0.006, 0.006, 0.116],
-		[0.320, 0.128, 0.005, 0.005, 0.116],
-	], 8, mats["pen_red"], 1.0)
-	pen.rotation_degrees = Vector3(0, 0, -6)
+	# Subtle rear center vent seam line on back of coat skirt
+	_add_box(pelvis, "CoatRearVentLine", Vector3(0.0, -0.320, -0.168), Vector3(0.007, 0.340, 0.006), mats["whitecoat_shadow"])
 
-	# Comic contrast: MUSTARD-YELLOW sponsor lanyard draped naturally over the tee & collar
-	var left_strap_pts := [
-		Vector3(0.022, 0.472, -0.074),
-		Vector3(0.066, 0.456, -0.012),
-		Vector3(0.072, 0.415, 0.078),
-		Vector3(0.056, 0.340, 0.128),
-		Vector3(0.028, 0.258, 0.134),
-		Vector3(0.006, 0.198, 0.132),
+	# Lower hip patch pockets on front-sides of lab coat
+	for s in [-1.0, 1.0]:
+		var suf := "R" if s < 0 else "L"
+		var hp := _add_box(pelvis, "CoatHipPocket" + suf, Vector3(s * 0.142, -0.135, 0.104), Vector3(0.078, 0.118, 0.012), mats["whitecoat_plaid"])
+		hp.rotation_degrees = Vector3(0.0, s * 36.0, 0.0)
+
+
+static func _build_torso_tee_whitecoat_lanyard(torso: Node3D, mats: Dictionary) -> void:
+	# Anatomical neck with smooth trapezius flare
+	_add_smooth_loft(torso, "NeckMesh", [
+		[0.548, 0.0, 0.056, 0.056, 0.006],
+		[0.498, 0.0, 0.060, 0.060, 0.004],
+		[0.452, 0.0, 0.078, 0.070, 0.000],
+		[0.422, 0.0, 0.118, 0.088, -0.004],
+	], 18, mats["skin"], 0.90)
+
+	# Faded charcoal-slate graphic T-shirt (slightly softer mid-40s torso)
+	_add_smooth_loft(torso, "GraphicTeeCore", [
+		[0.448, 0.0, 0.120, 0.092, 0.000],
+		[0.402, 0.0, 0.194, 0.114, 0.004],
+		[0.320, 0.0, 0.190, 0.124, 0.012],
+		[0.205, 0.0, 0.174, 0.124, 0.014], # gentle natural mid-40s waist
+		[0.095, 0.0, 0.164, 0.116, 0.008],
+		[0.000, 0.0, 0.158, 0.108, 0.004],
+	], 24, mats["tee_graphic"], 0.86)
+
+	# Crew-neck ribbed collar ring
+	_add_torus_tube(torso, "TeeCollarRib", Vector3(0.0, 0.442, 0.008), 0.078, 0.012, 22, 8, mats["tee_rib"], Vector3(10, 0, 0), Vector3(1.0, 1.0, 0.94))
+
+	# OPEN WHITE-ON-WHITE FLANNEL PLAID LAB COAT (torso upper body)
+	# Spans +34 deg (front-left) around back (180 deg) to +326 deg (front-right),
+	# leaving (-34..+34 deg) completely open across the chest so the graphic tee
+	# and mustard lanyard read clearly with ZERO clipping!
+	_add_open_shell_loft(torso, "WhitecoatUpper", [
+		[0.448, 0.0, 0.144, 0.108, -0.006],
+		[0.402, 0.0, 0.224, 0.130, -0.008],
+		[0.320, 0.0, 0.218, 0.138, -0.004],
+		[0.205, 0.0, 0.202, 0.138, -0.004],
+		[0.095, 0.0, 0.194, 0.132, -0.006],
+		[0.004, 0.0, 0.192, 0.128, -0.008],
+	], 24, deg_to_rad(34.0), deg_to_rad(326.0), mats["whitecoat_plaid"], 0.84, 0.013)
+
+	# Lab coat collar wrapping back & sides of neck (+115 deg around back to +245 deg)
+	_add_open_shell_loft(torso, "WhitecoatCollar", [
+		[0.484, 0.0, 0.098, 0.088, -0.008],
+		[0.444, 0.0, 0.118, 0.102, -0.006],
+	], 16, deg_to_rad(108.0), deg_to_rad(252.0), mats["whitecoat_plaid"], 0.88, 0.010)
+
+	# Notched lab-coat lapels resting cleanly along the open front edges
+	for s in [-1.0, 1.0]:
+		var suf := "R" if s < 0 else "L"
+		var lapel := _add_box(torso, "WhitecoatLapel" + suf, Vector3(s * 0.104, 0.352, 0.114), Vector3(0.056, 0.210, 0.014), mats["whitecoat_plaid"])
+		lapel.rotation_degrees = Vector3(-3.0, -s * 24.0, -s * 14.0)
+		# Small front coat buttons along lower open edge
+		for by in [0.16, 0.06]:
+			_add_ellipsoid(torso, "CoatBtn_%s_%d" % [suf, int(by * 100)], Vector3(s * 0.102, by, 0.122), Vector3(0.008, 0.008, 0.005), 6, 4, mats["whitecoat_shadow"])
+
+	# Left chest pocket ("frocket") + pocket protector + fountain pen with brass clip
+	var frocket := _add_box(torso, "FrocketL", Vector3(0.132, 0.292, 0.118), Vector3(0.066, 0.082, 0.012), mats["whitecoat_plaid"])
+	frocket.rotation_degrees = Vector3(-2.0, 26.0, 0.0)
+	var protector := _add_box(torso, "PocketProtector", Vector3(0.134, 0.326, 0.122), Vector3(0.056, 0.032, 0.008), mats["protector"])
+	protector.rotation_degrees = Vector3(-2.0, 26.0, 0.0)
+	var pen := _add_smooth_loft(torso, "FountainPen", [
+		[0.376, 0.132, 0.007, 0.007, 0.124],
+		[0.322, 0.132, 0.006, 0.006, 0.124],
+	], 10, mats["fountain_pen"], 1.0)
+	var pen_cap := _add_box(torso, "FountainPenClip", Vector3(0.130, 0.354, 0.131), Vector3(0.004, 0.032, 0.004), mats["brass"])
+	pen.rotation_degrees = Vector3(0, 0, -3)
+	pen_cap.rotation_degrees = Vector3(0, 26, -3)
+
+	# Mustard-yellow sponsor lanyard draped smoothly inside the open coat over the graphic tee
+	var left_strap := [
+		Vector3(0.022, 0.468, -0.078),
+		Vector3(0.064, 0.452, -0.010),
+		Vector3(0.068, 0.412, 0.084),
+		Vector3(0.050, 0.336, 0.132),
+		Vector3(0.024, 0.256, 0.140),
+		Vector3(0.006, 0.194, 0.138),
 	]
-	var right_strap_pts := [
-		Vector3(-0.022, 0.472, -0.074),
-		Vector3(-0.066, 0.456, -0.012),
-		Vector3(-0.072, 0.415, 0.078),
-		Vector3(-0.056, 0.340, 0.128),
-		Vector3(-0.028, 0.258, 0.134),
-		Vector3(-0.006, 0.198, 0.132),
+	var right_strap := [
+		Vector3(-0.022, 0.468, -0.078),
+		Vector3(-0.064, 0.452, -0.010),
+		Vector3(-0.068, 0.412, 0.084),
+		Vector3(-0.050, 0.336, 0.132),
+		Vector3(-0.024, 0.256, 0.140),
+		Vector3(-0.006, 0.194, 0.138),
 	]
-	_add_ribbon_path(torso, "LanyardStrapL", left_strap_pts, 0.018, mats["lanyard"])
-	_add_ribbon_path(torso, "LanyardStrapR", right_strap_pts, 0.018, mats["lanyard"])
-	_add_rounded_box(torso, "LanyardClip", Vector3(0.0, 0.190, 0.136), Vector3(0.022, 0.026, 0.012), mats["brass"], 0.003)
+	_add_ribbon_path(torso, "LanyardStrapL", left_strap, 0.018, mats["lanyard"])
+	_add_ribbon_path(torso, "LanyardStrapR", right_strap, 0.018, mats["lanyard"])
+	_add_box(torso, "LanyardClip", Vector3(0.0, 0.186, 0.142), Vector3(0.022, 0.024, 0.010), mats["brass"])
 
-	# Askew sponsor ID badge with custom texture & blinking green LED
-	var badge := _add_textured_card(torso, "SponsorBadge", Vector3(0.002, 0.136, 0.140), Vector3(0.070, 0.094, 0.006), mats["badge_card"], mats["badge_edge"])
-	badge.rotation_degrees = Vector3(-4.0, 2.0, 5.5)
-	_add_ellipsoid(torso, "SponsorBadgeLED", Vector3(-0.018, 0.160, 0.145), Vector3(0.007, 0.007, 0.005), 8, 6, mats["accent_glow"])
+	var badge := _add_textured_card(torso, "SponsorBadge", Vector3(0.002, 0.132, 0.146), Vector3(0.068, 0.092, 0.006), mats["badge_card"], mats["lanyard"])
+	badge.rotation_degrees = Vector3(-3.0, 1.5, 4.5)
+	_add_ellipsoid(torso, "SponsorBadgeLED", Vector3(-0.018, 0.156, 0.151), Vector3(0.0065, 0.0065, 0.004), 8, 6, mats["accent_glow"])
 
 
 static func _build_head_face_hair_glasses(head: Node3D, mats: Dictionary) -> void:
-	# High-control sculpted stylized-human head mesh (smooth normals + UV-mapped face skin texture
-	# carrying under-eye sleep-deprivation shadows, blush, faint stubble transition, forehead lines)
-	var head_mesh := _build_sculpted_head_mesh()
+	# Continuous sculpted early-40s male head mesh with UV-mapped 512x512 face texture:
+	# forehead creases, crow's feet, tired under-eye bags, cheek warmth, integrated
+	# natural short salt-and-pepper beard & mustache, and lopsided confident grin!
 	var head_mi := MeshInstance3D.new()
 	head_mi.name = "HeadMesh"
-	head_mi.mesh = head_mesh
+	head_mi.mesh = _build_sculpted_head_mesh()
 	head_mi.material_override = mats["face_skin"]
 	head.add_child(head_mi)
 
-	# Sculpted ears with natural outer curve & inner shadow pocket
+	# Curved ears tucked naturally against side of head
 	for s in [-1.0, 1.0]:
 		var suf := "R" if s < 0 else "L"
-		var ear := _add_ellipsoid(head, "Ear" + suf, Vector3(s * 0.098, 0.128, -0.006), Vector3(0.018, 0.036, 0.026), 10, 8, mats["skin_warm"])
-		ear.rotation_degrees = Vector3(-8.0, -s * 18.0, s * 10.0)
-		var inner := _add_ellipsoid(head, "EarInner" + suf, Vector3(s * 0.105, 0.126, -0.002), Vector3(0.008, 0.020, 0.012), 8, 6, mats["skin_shadow"])
-		inner.rotation_degrees = Vector3(-8.0, -s * 18.0, s * 10.0)
+		var ear := _add_ellipsoid(head, "Ear" + suf, Vector3(s * 0.100, 0.128, -0.008), Vector3(0.018, 0.036, 0.026), 10, 8, mats["skin_warm"])
+		ear.rotation_degrees = Vector3(-6.0, -s * 16.0, s * 10.0)
+		var inner := _add_ellipsoid(head, "EarInner" + suf, Vector3(s * 0.106, 0.126, -0.004), Vector3(0.008, 0.020, 0.012), 8, 6, mats["skin_shadow"])
+		inner.rotation_degrees = Vector3(-6.0, -s * 16.0, s * 10.0)
 
-	# Sculpted nose: bridge -> soft tip -> slight nostril wings
-	_add_smooth_loft(head, "NoseBridge", [
-		[0.148, 0.0, 0.012, 0.012, 0.098],
-		[0.128, 0.0, 0.014, 0.018, 0.108],
-		[0.106, 0.0, 0.018, 0.022, 0.120],
-		[0.096, 0.0, 0.015, 0.016, 0.114],
-	], 10, mats["skin_warm"], 0.90)
+	# Slightly larger eccentric nose (natural bridge -> slightly rounded tip -> nostril wings)
+	_add_smooth_loft(head, "Nose", [
+		[0.150, 0.0, 0.013, 0.013, 0.098],
+		[0.126, 0.0, 0.016, 0.020, 0.112],
+		[0.104, 0.002, 0.021, 0.024, 0.126], # tiny crook for character!
+		[0.094, 0.001, 0.017, 0.018, 0.116],
+	], 12, mats["skin_warm"], 0.90)
 	for s in [-1.0, 1.0]:
-		_add_ellipsoid(head, "Nostril" + ("R" if s < 0 else "L"), Vector3(s * 0.013, 0.098, 0.110), Vector3(0.010, 0.008, 0.010), 8, 6, mats["skin_warm"])
+		_add_ellipsoid(head, "Nostril" + ("R" if s < 0 else "L"), Vector3(s * 0.014, 0.098, 0.112), Vector3(0.010, 0.008, 0.010), 8, 6, mats["skin_warm"])
 
-	# Expressive slightly sleep-deprived eyes (almond sclera, hazel-green iris, pupil, glint, heavy upper lids)
+	# Natural restrained eyes (NOT exaggerated cartoon eyes!)
 	for s in [-1.0, 1.0]:
 		var suf := "R" if s < 0 else "L"
-		var ec := Vector3(s * 0.036, 0.142, 0.092)
-		_add_ellipsoid(head, "EyeSclera" + suf, ec, Vector3(0.017, 0.011, 0.010), 10, 8, mats["sclera"])
-		_add_ellipsoid(head, "EyeIris" + suf, ec + Vector3(s * 0.001, -0.001, 0.008), Vector3(0.008, 0.008, 0.005), 8, 6, mats["iris"])
-		_add_ellipsoid(head, "EyePupil" + suf, ec + Vector3(s * 0.001, -0.001, 0.011), Vector3(0.004, 0.004, 0.003), 6, 4, mats["ink"])
-		_add_ellipsoid(head, "EyeGlint" + suf, ec + Vector3(s * 0.003 + 0.002, 0.003, 0.013), Vector3(0.0022, 0.0022, 0.002), 6, 4, mats["glint"])
-		# Slightly lowered heavy upper eyelid for tired-founder charm
-		var lid := _add_ellipsoid(head, "UpperLid" + suf, ec + Vector3(0.0, 0.006, 0.004), Vector3(0.020, 0.008, 0.011), 10, 6, mats["skin_shadow"])
-		lid.rotation_degrees = Vector3(8.0, -s * 14.0, -s * 6.0)
-		# Lower eyelid crease hint
-		var llid := _add_ellipsoid(head, "LowerLid" + suf, ec + Vector3(0.0, -0.009, 0.001), Vector3(0.019, 0.004, 0.009), 8, 4, mats["skin_shadow"])
-		llid.rotation_degrees = Vector3(-6.0, -s * 14.0, s * 4.0)
+		var ec := Vector3(s * 0.036, 0.142, 0.094)
+		_add_ellipsoid(head, "EyeSclera" + suf, ec, Vector3(0.0155, 0.0095, 0.009), 10, 8, mats["sclera"])
+		_add_ellipsoid(head, "EyeIris" + suf, ec + Vector3(0.0, -0.0005, 0.0075), Vector3(0.0072, 0.0072, 0.004), 8, 6, mats["iris"])
+		_add_ellipsoid(head, "EyePupil" + suf, ec + Vector3(0.0, -0.0005, 0.0105), Vector3(0.0036, 0.0036, 0.003), 6, 4, mats["ink"])
+		_add_ellipsoid(head, "EyeGlint" + suf, ec + Vector3(0.0024, 0.0024, 0.012), Vector3(0.0018, 0.0018, 0.0015), 6, 4, mats["glint"])
+		# Subtle upper eyelid fold for sleep-deprived charm
+		var lid := _add_ellipsoid(head, "UpperLid" + suf, ec + Vector3(0.0, 0.0055, 0.0035), Vector3(0.018, 0.0068, 0.010), 10, 6, mats["skin_shadow"])
+		lid.rotation_degrees = Vector3(6.0, -s * 14.0, -s * 4.0)
 
-	# Expressive asymmetric eyebrows (left eyebrow cocked high in overconfident grin)
-	var brow_l := _add_ellipsoid(head, "BrowL", Vector3(0.038, 0.172, 0.098), Vector3(0.025, 0.0058, 0.007), 8, 6, mats["hair"])
-	brow_l.rotation_degrees = Vector3(0.0, 18.0, 15.0)
-	var brow_r := _add_ellipsoid(head, "BrowR", Vector3(-0.038, 0.163, 0.098), Vector3(0.025, 0.0058, 0.007), 8, 6, mats["hair"])
+	# Expressive slightly bushy salt-and-pepper eyebrows
+	var brow_l := _add_ellipsoid(head, "BrowL", Vector3(0.038, 0.170, 0.100), Vector3(0.025, 0.0056, 0.007), 8, 6, mats["hair"])
+	brow_l.rotation_degrees = Vector3(0.0, 18.0, 10.0)
+	var brow_r := _add_ellipsoid(head, "BrowR", Vector3(-0.038, 0.165, 0.100), Vector3(0.025, 0.0056, 0.007), 8, 6, mats["hair"])
 	brow_r.rotation_degrees = Vector3(0.0, -18.0, 4.0)
 
-	# Scruffy contoured beard & mustache (jaw/chin volume + textured whisker transition)
-	_add_open_shell_loft(head, "BeardJaw", [
-		[0.094, 0.0, 0.088, 0.094, 0.008],
-		[0.064, 0.0, 0.082, 0.096, 0.014],
-		[0.034, 0.0, 0.068, 0.086, 0.024],
-		[0.006, 0.0, 0.044, 0.058, 0.032],
-	], 18, deg_to_rad(-16.0), deg_to_rad(196.0), mats["beard"], 0.88, 0.006)
-	# Mustache framing the smirk
-	var stache_l := _add_ellipsoid(head, "MustacheL", Vector3(0.018, 0.077, 0.098), Vector3(0.022, 0.009, 0.012), 8, 6, mats["beard"])
-	stache_l.rotation_degrees = Vector3(10.0, 22.0, -14.0)
-	var stache_r := _add_ellipsoid(head, "MustacheR", Vector3(-0.018, 0.075, 0.098), Vector3(0.022, 0.009, 0.012), 8, 6, mats["beard"])
-	stache_r.rotation_degrees = Vector3(10.0, -22.0, 10.0)
-
-	# Overconfident asymmetric grin (curved lips + flash of teeth)
-	var grin := _add_ellipsoid(head, "GrinTeeth", Vector3(0.006, 0.058, 0.099), Vector3(0.028, 0.0075, 0.010), 10, 6, mats["teeth"])
-	grin.rotation_degrees = Vector3(8.0, 8.0, 10.0)
-	var ulip := _add_ellipsoid(head, "UpperLip", Vector3(0.005, 0.065, 0.100), Vector3(0.030, 0.0042, 0.009), 10, 5, mats["lip"])
-	ulip.rotation_degrees = Vector3(8.0, 8.0, 10.0)
-	var llip := _add_ellipsoid(head, "LowerLip", Vector3(0.006, 0.050, 0.098), Vector3(0.026, 0.0050, 0.010), 10, 5, mats["lip"])
-	llip.rotation_degrees = Vector3(8.0, 8.0, 10.0)
-
-	# Thin round hipster glasses (true torus frames + bridge + curved temples + translucent lenses)
-	var gz := 0.114
-	var gy := 0.142
+	# Round tortoiseshell glasses resting on nose bridge, very faintly askew (~1.6 deg)
+	var glasses := Node3D.new()
+	glasses.name = "Glasses"
+	glasses.rotation_degrees = Vector3(0.0, 0.0, 1.6)
+	head.add_child(glasses)
+	var gz := 0.118
+	var gy := 0.141
 	for s in [-1.0, 1.0]:
 		var suf := "R" if s < 0 else "L"
-		var gx: float = float(s) * 0.038
-		_add_torus_tube(head, "GlassRim" + suf, Vector3(gx, gy, gz), 0.028, 0.0036, 22, 8, mats["glasses_frame"], Vector3(90.0, 0.0, 0.0), Vector3(1.0, 1.0, 1.0))
-		var lens := _add_ellipsoid(head, "GlassLens" + suf, Vector3(gx, gy, gz), Vector3(0.026, 0.026, 0.003), 14, 6, mats["glass_lens"])
-		lens.rotation_degrees = Vector3(0.0, -s * 6.0, 0.0)
-		var glint := _add_rounded_box(head, "GlassGlint" + suf, Vector3(gx + 0.008, gy + 0.009, gz + 0.0035), Vector3(0.012, 0.0035, 0.001), mats["glint"], 0.001)
-		glint.rotation_degrees = Vector3(0.0, 0.0, 32.0)
-		# Temple arm going cleanly back to rest on ear
-		_add_ribbon_path(head, "GlassTemple" + suf, [
-			Vector3(gx + s * 0.028, gy + 0.004, gz - 0.002),
-			Vector3(s * 0.088, gy + 0.006, 0.072),
-			Vector3(s * 0.101, gy + 0.002, -0.002),
-			Vector3(s * 0.098, gy - 0.016, -0.032),
+		var gx: float = float(s) * 0.037
+		_add_torus_tube(glasses, "GlassRim" + suf, Vector3(gx, gy, gz), 0.026, 0.0038, 22, 8, mats["tortoise"], Vector3(90.0, 0.0, 0.0))
+		var lens := _add_ellipsoid(glasses, "GlassLens" + suf, Vector3(gx, gy, gz), Vector3(0.024, 0.024, 0.0025), 14, 6, mats["glass_lens"])
+		lens.rotation_degrees = Vector3(0.0, -s * 4.0, 0.0)
+		_add_ribbon_path(glasses, "GlassTemple" + suf, [
+			Vector3(gx + float(s) * 0.026, gy + 0.004, gz - 0.002),
+			Vector3(float(s) * 0.090, gy + 0.006, 0.072),
+			Vector3(float(s) * 0.102, gy + 0.002, -0.004),
+			Vector3(float(s) * 0.098, gy - 0.014, -0.032),
 		], 0.0055, mats["glasses_metal"])
-	# Nose bridge arch
-	_add_ribbon_path(head, "GlassBridge", [
-		Vector3(-0.011, gy + 0.006, gz),
-		Vector3(0.0, gy + 0.012, gz + 0.004),
-		Vector3(0.011, gy + 0.006, gz),
-	], 0.005, mats["glasses_metal"])
+	_add_ribbon_path(glasses, "GlassBridge", [
+		Vector3(-0.012, gy + 0.005, gz),
+		Vector3(0.0, gy + 0.011, gz + 0.004),
+		Vector3(0.012, gy + 0.005, gz),
+	], 0.005, mats["tortoise"])
 
-	# --- Messy Medium-Length Hipster Hair (crown dome + sculpted layered curtain strands + nape flow) ---
-	_add_open_shell_loft(head, "HairCrown", [
-		[0.268, 0.004, 0.070, 0.082, -0.012],
-		[0.240, 0.002, 0.106, 0.120, -0.014],
-		[0.194, 0.0, 0.114, 0.126, -0.024],
-		[0.132, 0.0, 0.112, 0.116, -0.036],
-		[0.068, 0.0, 0.098, 0.092, -0.048],
-		[0.012, 0.0, 0.082, 0.070, -0.056],
-	], 20, deg_to_rad(130.0), deg_to_rad(410.0), mats["hair"], 0.88, 0.014)
+	# --- Solid cohesive messy medium-length brown hair (NO floating thin ribbons!) ---
+	# Main hair volume wrapping back & sides from +58 deg around back (180 deg) to +302 deg
+	_add_open_shell_loft(head, "HairMassBack", [
+		[0.258, 0.0, 0.068, 0.078, -0.012],
+		[0.232, 0.0, 0.108, 0.122, -0.014],
+		[0.186, 0.0, 0.116, 0.128, -0.020],
+		[0.128, 0.0, 0.114, 0.120, -0.030],
+		[0.068, 0.0, 0.102, 0.100, -0.042],
+		[0.018, 0.0, 0.084, 0.078, -0.048],
+	], 22, deg_to_rad(56.0), deg_to_rad(304.0), mats["hair"], 0.88, 0.014)
 
-	# Layered messy curtain bangs & side locks framing the forehead and temples
-	var strand_defs := [
-		# [name, points, start_w, end_w]
-		["BangSweepL1", [Vector3(0.018, 0.258, 0.044), Vector3(0.058, 0.228, 0.092), Vector3(0.084, 0.172, 0.098), Vector3(0.092, 0.116, 0.072)], 0.044, 0.014],
-		["BangSweepL2", [Vector3(0.004, 0.266, 0.038), Vector3(0.036, 0.242, 0.098), Vector3(0.056, 0.196, 0.106)], 0.036, 0.012],
-		["BangSweepR1", [Vector3(-0.006, 0.256, 0.046), Vector3(-0.048, 0.228, 0.094), Vector3(-0.082, 0.174, 0.096), Vector3(-0.094, 0.112, 0.064)], 0.046, 0.014],
-		["BangSweepR2", [Vector3(-0.022, 0.262, 0.028), Vector3(-0.068, 0.214, 0.080), Vector3(-0.098, 0.148, 0.054), Vector3(-0.106, 0.088, 0.022)], 0.040, 0.014],
-		["SideLockL", [Vector3(0.084, 0.216, 0.012), Vector3(0.112, 0.162, 0.010), Vector3(0.116, 0.098, -0.008), Vector3(0.106, 0.046, -0.024)], 0.042, 0.016],
-		["SideLockR", [Vector3(-0.084, 0.216, 0.012), Vector3(-0.114, 0.158, 0.008), Vector3(-0.118, 0.092, -0.010), Vector3(-0.104, 0.040, -0.028)], 0.042, 0.016],
-		["CrownTuft1", [Vector3(-0.016, 0.270, -0.010), Vector3(0.026, 0.292, 0.028), Vector3(0.066, 0.272, 0.058)], 0.042, 0.014],
-		["CrownTuft2", [Vector3(0.020, 0.266, -0.022), Vector3(-0.032, 0.288, 0.008), Vector3(-0.072, 0.262, 0.042)], 0.040, 0.014],
-		["NapeFlowL", [Vector3(0.058, 0.154, -0.082), Vector3(0.074, 0.086, -0.096), Vector3(0.068, 0.020, -0.100), Vector3(0.058, -0.022, -0.090)], 0.048, 0.018],
-		["NapeFlowC", [Vector3(0.0, 0.152, -0.094), Vector3(0.004, 0.080, -0.108), Vector3(-0.006, 0.014, -0.106), Vector3(-0.002, -0.032, -0.094)], 0.058, 0.020],
-		["NapeFlowR", [Vector3(-0.058, 0.154, -0.082), Vector3(-0.076, 0.084, -0.094), Vector3(-0.070, 0.018, -0.098), Vector3(-0.056, -0.024, -0.088)], 0.048, 0.018],
+	# Solid crown cap covering top of skull (receding hairline starts slightly back from brow)
+	var crown := _add_ellipsoid(head, "HairCrownCap", Vector3(0.0, 0.214, -0.018), Vector3(0.104, 0.056, 0.108), 16, 10, mats["hair"])
+	crown.rotation_degrees = Vector3(-12.0, 0.0, 0.0)
+
+	# Solid sculpted tousled hair tufts seated directly INTO the crown & temples (zero air gaps!)
+	var tufts := [
+		["TuftTopL", Vector3(0.032, 0.252, -0.002), Vector3(0.052, 0.030, 0.058), Vector3(-16, 14, -18), "hair"],
+		["TuftTopR", Vector3(-0.036, 0.254, -0.010), Vector3(0.048, 0.032, 0.056), Vector3(-14, -16, 22), "hair"],
+		["TuftFront", Vector3(0.012, 0.244, 0.040), Vector3(0.060, 0.026, 0.042), Vector3(-22, 12, -10), "hair"],
+		["TempleGreyL", Vector3(0.096, 0.174, 0.006), Vector3(0.022, 0.054, 0.046), Vector3(6, 10, -8), "hair_grey"],
+		["TempleGreyR", Vector3(-0.096, 0.174, 0.006), Vector3(0.022, 0.054, 0.046), Vector3(6, -10, 8), "hair_grey"],
+		["SideCurlL", Vector3(0.102, 0.132, -0.034), Vector3(0.028, 0.056, 0.048), Vector3(12, 16, -16), "hair"],
+		["SideCurlR", Vector3(-0.102, 0.132, -0.034), Vector3(0.028, 0.056, 0.048), Vector3(12, -16, 16), "hair"],
+		["NapeVolume", Vector3(0.0, 0.068, -0.094), Vector3(0.088, 0.052, 0.038), Vector3(14, 0, 0), "hair"],
 	]
-	for sd in strand_defs:
-		_add_hair_strand(head, sd[0], sd[1], sd[2], sd[3], mats["hair"])
+	for tf in tufts:
+		var t_mi := _add_ellipsoid(head, tf[0], tf[1], tf[2], 12, 8, mats[tf[4]])
+		t_mi.rotation_degrees = tf[3]
 
 
 static func _build_arms_tattoos_and_hands(arm_n: Node3D, fore_n: Node3D, s: float, suf: String, mats: Dictionary, is_holding_clicker: bool) -> void:
-	# Upper flannel sleeve (natural shoulder cap -> bicep taper)
-	_add_smooth_loft(arm_n, "UpperFlannel" + suf, [
-		[0.042, 0.0, 0.058, 0.066, 0.0],
-		[-0.020, s * 0.016, 0.066, 0.068, 0.0],
-		[-0.140, s * 0.040, 0.058, 0.060, 0.004],
-		[-0.258, s * 0.054, 0.052, 0.054, 0.010],
-	], 16, mats["flannel"], 0.85)
+	# Upper rolled whitecoat sleeve (natural shoulder cap -> bicep taper)
+	_add_smooth_loft(arm_n, "UpperCoatSleeve" + suf, [
+		[0.042, 0.0, 0.062, 0.068, 0.0],
+		[-0.022, s * 0.016, 0.068, 0.070, 0.0],
+		[-0.140, s * 0.040, 0.062, 0.064, 0.004],
+		[-0.258, s * 0.054, 0.056, 0.058, 0.010],
+	], 16, mats["whitecoat_plaid"], 0.86)
 
-	# Rolled-up flannel cuff just below elbow
-	_add_smooth_loft(fore_n, "FlannelCuff" + suf, [
-		[0.024, 0.0, 0.054, 0.056, 0.0],
-		[-0.032, s * 0.004, 0.058, 0.060, 0.006],
-		[-0.056, s * 0.005, 0.054, 0.056, 0.010],
-	], 16, mats["flannel_dark"], 0.85)
+	# Thick rolled-up flannel whitecoat cuff just below elbow
+	_add_smooth_loft(fore_n, "RolledCoatCuff" + suf, [
+		[0.026, 0.0, 0.058, 0.060, 0.0],
+		[-0.034, s * 0.004, 0.064, 0.066, 0.006],
+		[-0.062, s * 0.005, 0.058, 0.060, 0.010],
+	], 16, mats["whitecoat_plaid"], 0.84)
 
-	# Bare forearm with subtle original tattoo texture (different motif on L vs R!)
+	# Exposed forearm with subtle original slate-ink tattoos (L: sun/gear; R: arched bridge)
 	var fore_mat: Material = mats["forearm_tattoo_l"] if suf == "L" else mats["forearm_tattoo_r"]
 	_add_smooth_loft(fore_n, "ForearmSkin" + suf, [
-		[-0.048, s * 0.005, 0.044, 0.046, 0.010],
-		[-0.118, s * 0.009, 0.043, 0.045, 0.022],
+		[-0.052, s * 0.005, 0.044, 0.046, 0.010],
+		[-0.120, s * 0.009, 0.043, 0.045, 0.022],
 		[-0.194, s * 0.012, 0.034, 0.035, 0.036],
 		[-0.240, s * 0.014, 0.028, 0.026, 0.046],
 	], 16, fore_mat, 0.90)
 
-	# Articulated stylized human hand (sculpted palm + 4 tapered fingers + opposable thumb)
+	# Articulated stylized 5-finger hand
 	var hand_base := Vector3(s * 0.014, -0.248, 0.048)
 	var palm := _add_ellipsoid(fore_n, "Palm" + suf, hand_base + Vector3(0.0, -0.030, 0.004), Vector3(0.030, 0.040, 0.015), 12, 8, mats["skin"])
 	palm.rotation_degrees = Vector3(12.0, -s * 8.0, 0.0)
@@ -401,7 +390,6 @@ static func _build_arms_tattoos_and_hands(arm_n: Node3D, fore_n: Node3D, s: floa
 		var base_p := hand_base + Vector3(fx, -0.064, 0.012)
 		var f_pts: Array = []
 		if is_holding_clicker:
-			# Curled comfortably around the PrototypeClicker body
 			f_pts = [
 				base_p,
 				base_p + Vector3(0.0, -fl * 0.45, 0.014),
@@ -409,7 +397,6 @@ static func _build_arms_tattoos_and_hands(arm_n: Node3D, fore_n: Node3D, s: floa
 				base_p + Vector3(0.0, -fl * 0.62, 0.050),
 			]
 		else:
-			# Relaxed expressive open presentation curl
 			var spread := float(i - 1.5) * 0.004 * s
 			f_pts = [
 				base_p,
@@ -418,7 +405,6 @@ static func _build_arms_tattoos_and_hands(arm_n: Node3D, fore_n: Node3D, s: floa
 			]
 		_add_tube_chain(fore_n, "Finger%s_%d" % [suf, i], f_pts, fr, fr * 0.72, 8, mats["skin"])
 
-	# Opposable articulated thumb
 	var t_base := hand_base + Vector3(-s * 0.026, -0.024, 0.010)
 	var t_pts: Array = []
 	if is_holding_clicker:
@@ -437,22 +423,20 @@ static func _build_arms_tattoos_and_hands(arm_n: Node3D, fore_n: Node3D, s: floa
 
 
 static func _build_clicker_prop(clicker: Node3D, mats: Dictionary) -> void:
-	_add_rounded_box(clicker, "ClickerBody", Vector3(0.0, 0.0, 0.0), Vector3(0.048, 0.086, 0.022), mats["clicker_body"], 0.005)
-	_add_rounded_box(clicker, "ClickerSolar", Vector3(0.0, 0.018, 0.011), Vector3(0.038, 0.030, 0.004), mats["clicker_solar"], 0.002)
-	_add_ellipsoid(clicker, "ClickerButton", Vector3(0.0, -0.018, 0.012), Vector3(0.011, 0.011, 0.005), 8, 6, mats["lanyard"])
+	_add_box(clicker, "ClickerBody", Vector3(0.0, 0.0, 0.0), Vector3(0.048, 0.086, 0.022), mats["clicker_body"])
+	_add_box(clicker, "ClickerSolar", Vector3(0.0, 0.018, 0.012), Vector3(0.038, 0.030, 0.004), mats["clicker_solar"])
+	_add_ellipsoid(clicker, "ClickerButton", Vector3(0.0, -0.018, 0.013), Vector3(0.011, 0.011, 0.005), 8, 6, mats["lanyard"])
 	_add_ellipsoid(clicker, "ClickerLED", Vector3(0.012, 0.046, 0.0), Vector3(0.0055, 0.008, 0.0055), 8, 6, mats["accent_glow"])
 
 
 static func _build_legs_and_boots(t_n: Node3D, k_n: Node3D, f_n: Node3D, s: float, suf: String, mats: Dictionary) -> void:
-	# Smooth anatomical dark denim jeans
 	_add_smooth_loft(t_n, "ThighDenim" + suf, [
-		[0.046, 0.0, 0.084, 0.092, 0.0],
-		[-0.140, s * 0.007, 0.074, 0.080, 0.002],
+		[0.046, 0.0, 0.086, 0.094, 0.0],
+		[-0.140, s * 0.007, 0.076, 0.082, 0.002],
 		[-0.315, s * 0.012, 0.064, 0.068, 0.006],
 		[-0.382, s * 0.013, 0.058, 0.062, 0.008],
 	], 18, mats["denim"], 0.88)
 
-	# Shin jeans tapering down into a slightly slouched turned-up cuff
 	_add_smooth_loft(k_n, "ShinDenim" + suf, [
 		[0.028, 0.0, 0.060, 0.064, 0.0],
 		[-0.140, s * 0.004, 0.063, 0.068, -0.006],
@@ -460,20 +444,18 @@ static func _build_legs_and_boots(t_n: Node3D, k_n: Node3D, f_n: Node3D, s: floa
 		[-0.305, s * 0.006, 0.056, 0.058, 0.000],
 	], 18, mats["denim"], 0.88)
 
-	# Distinct thick cuffed denim turn-up (lighter interior weft contrast!)
 	_add_smooth_loft(k_n, "DenimCuff" + suf, [
 		[-0.282, s * 0.006, 0.062, 0.064, 0.001],
 		[-0.332, s * 0.006, 0.064, 0.066, 0.001],
 		[-0.340, s * 0.006, 0.054, 0.056, 0.001],
 	], 18, mats["denim_cuff"], 0.85)
 
-	# Hint of dark sock above the boot shaft
 	_add_smooth_loft(k_n, "Sock" + suf, [
 		[-0.336, s * 0.006, 0.046, 0.048, 0.000],
 		[-0.378, s * 0.006, 0.044, 0.046, 0.000],
 	], 14, mats["sock"], 0.92)
 
-	# Worn laced leather work boot (joint y = 0.90 - 0.044 - 0.376 - 0.370 = 0.110 m -> sole bottom at -0.110 m)
+	# Worn brown laced leather work boots (sole bottom flush at y_rel = -0.110 m -> world y = 0.0000 m)
 	_add_smooth_loft(f_n, "BootShaft" + suf, [
 		[0.056, 0.0, 0.048, 0.054, -0.002],
 		[0.008, 0.0, 0.050, 0.060, 0.006],
@@ -481,19 +463,15 @@ static func _build_legs_and_boots(t_n: Node3D, k_n: Node3D, f_n: Node3D, s: floa
 		[-0.078, 0.0, 0.059, 0.124, 0.058],
 	], 18, mats["boot"], 0.82)
 
-	# Rounded worn toe cap volume
 	_add_ellipsoid(f_n, "BootToe" + suf, Vector3(0.0, -0.058, 0.132), Vector3(0.056, 0.034, 0.066), 14, 10, mats["boot_scuff"])
+	_add_box(f_n, "BootSoleFront" + suf, Vector3(0.0, -0.098, 0.058), Vector3(0.114, 0.024, 0.256), mats["sole"])
+	_add_box(f_n, "BootHeel" + suf, Vector3(0.0, -0.098, -0.028), Vector3(0.106, 0.024, 0.082), mats["sole"])
+	_add_box(f_n, "BootWelt" + suf, Vector3(0.0, -0.084, 0.058), Vector3(0.118, 0.008, 0.258), mats["boot_scuff"])
 
-	# Stacked rugged rubber sole + heel block (bottom flush at -0.110 m!)
-	_add_rounded_box(f_n, "BootSoleFront" + suf, Vector3(0.0, -0.095, 0.058), Vector3(0.114, 0.024, 0.256), mats["sole"], 0.006)
-	_add_rounded_box(f_n, "BootHeel" + suf, Vector3(0.0, -0.098, -0.028), Vector3(0.106, 0.024, 0.082), mats["sole"], 0.005)
-	_add_rounded_box(f_n, "BootWelt" + suf, Vector3(0.0, -0.082, 0.058), Vector3(0.118, 0.008, 0.258), mats["boot_scuff"], 0.003)
-
-	# Crisscrossed boot laces up the instep
 	for ly in [-0.042, -0.018, 0.006, 0.030]:
 		var lz: float = 0.098 - (float(ly) + 0.042) * 0.62
-		_add_rounded_box(f_n, "LaceA_%s_%d" % [suf, int((ly + 1.0) * 100)], Vector3(0.0, ly, lz), Vector3(0.052, 0.006, 0.008), mats["lace"], 0.002).rotation_degrees = Vector3(0, 0, 14)
-		_add_rounded_box(f_n, "LaceB_%s_%d" % [suf, int((ly + 1.0) * 100)], Vector3(0.0, ly, lz), Vector3(0.052, 0.006, 0.008), mats["lace"], 0.002).rotation_degrees = Vector3(0, 0, -14)
+		_add_box(f_n, "LaceA_%s_%d" % [suf, int((float(ly) + 1.0) * 100)], Vector3(0.0, ly, lz), Vector3(0.052, 0.006, 0.008), mats["lace"]).rotation_degrees = Vector3(0, 0, 14)
+		_add_box(f_n, "LaceB_%s_%d" % [suf, int((float(ly) + 1.0) * 100)], Vector3(0.0, ly, lz), Vector3(0.052, 0.006, 0.008), mats["lace"]).rotation_degrees = Vector3(0, 0, -14)
 
 
 # ==============================================================================
@@ -502,25 +480,22 @@ static func _build_legs_and_boots(t_n: Node3D, k_n: Node3D, f_n: Node3D, s: floa
 
 static func _make_materials() -> Dictionary:
 	var out := {}
-
-	# Basic solid PBR materials
 	for key in PALETTE:
 		var m := StandardMaterial3D.new()
-		m.resource_name = "v2_" + key
+		m.resource_name = "v3_" + key
 		m.albedo_color = PALETTE[key]
 		m.roughness = 0.80
 		m.metallic = 0.0
-		m.cull_mode = BaseMaterial3D.CULL_BACK
 		if key in ["brass", "glasses_metal"]:
-			m.metallic = 0.62
-			m.roughness = 0.36
-		elif key == "glasses_frame":
+			m.metallic = 0.58
+			m.roughness = 0.38
+		elif key == "tortoise":
 			m.roughness = 0.32
-			m.metallic = 0.15
+			m.metallic = 0.12
 		elif key == "boot":
-			m.roughness = 0.62
+			m.roughness = 0.60
 		elif key == "boot_scuff":
-			m.roughness = 0.72
+			m.roughness = 0.70
 		elif key == "sole":
 			m.roughness = 0.90
 		elif key == "accent_glow":
@@ -529,36 +504,31 @@ static func _make_materials() -> Dictionary:
 			m.emission_energy_multiplier = 1.4
 		out[key] = m
 
-	# Skin helper variants
-	var skin_shadow := StandardMaterial3D.new()
-	skin_shadow.albedo_color = Color(0.60, 0.41, 0.33)
-	skin_shadow.roughness = 0.76
-	out["skin_shadow"] = skin_shadow
-
 	var glint := StandardMaterial3D.new()
 	glint.albedo_color = Color(0.98, 0.99, 1.0)
 	glint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	out["glint"] = glint
 
 	var glass_lens := StandardMaterial3D.new()
-	glass_lens.albedo_color = Color(0.76, 0.90, 0.94, 0.22)
+	glass_lens.albedo_color = Color(0.82, 0.92, 0.95, 0.18)
 	glass_lens.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass_lens.roughness = 0.10
-	glass_lens.metallic = 0.18
+	glass_lens.roughness = 0.08
+	glass_lens.metallic = 0.14
 	glass_lens.cull_mode = BaseMaterial3D.CULL_DISABLED
 	out["glass_lens"] = glass_lens
 
-	# Procedural Textured Materials
+	var whitecoat_shadow := StandardMaterial3D.new()
+	whitecoat_shadow.albedo_color = Color(0.68, 0.66, 0.62)
+	whitecoat_shadow.roughness = 0.94
+	out["whitecoat_shadow"] = whitecoat_shadow
+
 	out["face_skin"] = _tex_mat("face_skin", _gen_face_skin_tex(), 0.70, 0.0, false)
-	out["hair"] = _tex_mat("hair", _gen_hair_tex(), 0.62, 0.0, true)
-	out["beard"] = _tex_mat("beard", _gen_beard_tex(), 0.88, 0.0, true)
-	out["flannel"] = _tex_mat("flannel", _gen_flannel_tex(), 0.92, 0.0, true)
-	out["flannel_dark"] = _tex_mat("flannel_dark", _gen_flannel_tex(0.78), 0.92, 0.0, true)
+	out["hair"] = _tex_mat("hair", _gen_hair_tex(), 0.66, 0.0, true)
+	out["whitecoat_plaid"] = _tex_mat("whitecoat_plaid", _gen_white_flannel_plaid_tex(), 0.94, 0.0, true)
 	out["tee_graphic"] = _tex_mat("tee_graphic", _gen_graphic_tee_tex(), 0.90, 0.0, false)
 	out["denim"] = _tex_mat("denim", _gen_denim_tex(), 0.92, 0.0, false)
-	out["lanyard"] = _tex_mat("lanyard", _gen_lanyard_tex(), 0.78, 0.0, true)
+	out["lanyard"] = _tex_mat("lanyard", _gen_lanyard_tex(), 0.80, 0.0, true)
 	out["badge_card"] = _tex_mat("badge_card", _gen_badge_tex(), 0.45, 0.0, false)
-	out["badge_edge"] = out["lanyard"]
 	out["forearm_tattoo_l"] = _tex_mat("forearm_tat_l", _gen_tattoo_skin_tex(true), 0.72, 0.0, false)
 	out["forearm_tattoo_r"] = _tex_mat("forearm_tat_r", _gen_tattoo_skin_tex(false), 0.72, 0.0, false)
 
@@ -567,7 +537,7 @@ static func _make_materials() -> Dictionary:
 
 static func _tex_mat(label: String, tex: ImageTexture, rough: float, metal: float, double_sided: bool) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.resource_name = "v2_" + label
+	m.resource_name = "v3_" + label
 	m.albedo_texture = tex
 	m.roughness = rough
 	m.metallic = metal
@@ -584,34 +554,69 @@ static func _hash(x: int, y: int) -> float:
 
 
 static func _gen_face_skin_tex() -> ImageTexture:
-	var w := 256
-	var h := 256
+	# 512x512 cohesive mid-40s face texture with forehead creases, under-eye fatigue bags,
+	# crow's feet, warm cheek flush, INTEGRATED short salt-and-pepper scruffy beard,
+	# mustache, and lopsided confident grin — zero floating beard geometry!
+	var w := 512
+	var h := 512
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var base := PALETTE["skin"]
+	var beard_dark := Color(0.24, 0.18, 0.14)
+	var beard_grey := Color(0.54, 0.52, 0.49)
 	for y in h:
-		var v := float(y) / float(h - 1) # 0 = top of head, 1 = chin
+		var v := float(y) / float(h - 1) # 0 = top of crown, 1 = chin bottom
 		for x in w:
 			var u := float(x) / float(w - 1) # 0.5 = front center (+Z)
 			var c := base
-			var n := (_hash(x, y) - 0.5) * 0.025
-			# Slight warm flush across cheeks & nose bridge
-			var front := exp(-pow((u - 0.5) / 0.14, 2.0))
-			var cheek := exp(-pow((v - 0.56) / 0.12, 2.0)) * (exp(-pow((u - 0.42) / 0.07, 2.0)) + exp(-pow((u - 0.58) / 0.07, 2.0)))
-			c = c.lerp(Color(0.84, 0.50, 0.40), clampf(cheek * 0.34, 0.0, 0.38))
-			# Sleep-deprived subtle under-eye shadows (purple-brown soft crescent)
-			var bag_y := exp(-pow((v - 0.49) / 0.036, 2.0))
-			var bag_l := exp(-pow((u - 0.555) / 0.038, 2.0)) * bag_y
-			var bag_r := exp(-pow((u - 0.445) / 0.038, 2.0)) * bag_y
-			c = c.lerp(Color(0.46, 0.30, 0.31), clampf((bag_l + bag_r) * 0.58, 0.0, 0.58))
-			# Faint tired forehead lines
-			var brow_f := front * exp(-pow((v - 0.28) / 0.045, 2.0))
-			var crease := sin(v * 140.0) * 0.5 + 0.5
-			c = c.darkened(brow_f * crease * 0.045)
-			# Subtle jaw stubble transition so beard blends organically into skin
-			if v > 0.62:
-				var st_mask := clampf((v - 0.62) / 0.20, 0.0, 1.0) * exp(-pow((u - 0.5) / 0.24, 2.0))
-				var stipple := 0.35 + 0.65 * _hash(x, y)
-				c = c.lerp(Color(0.26, 0.18, 0.14), clampf(st_mask * stipple * 0.38, 0.0, 0.42))
+			var n := (_hash(x, y) - 0.5) * 0.024
+			var front := exp(-pow((u - 0.5) / 0.18, 2.0))
+
+			# Warm cheek/nose flush
+			var cheek := exp(-pow((v - 0.54) / 0.11, 2.0)) * (exp(-pow((u - 0.41) / 0.065, 2.0)) + exp(-pow((u - 0.59) / 0.065, 2.0)))
+			c = c.lerp(Color(0.84, 0.54, 0.46), clampf(cheek * 0.28, 0.0, 0.30))
+
+			# Deeper mid-40s forehead creases
+			var fh_zone := front * exp(-pow((v - 0.27) / 0.055, 2.0))
+			var crease := pow(0.5 + 0.5 * sin((v - 0.22) * 190.0), 4.0)
+			c = c.darkened(fh_zone * crease * 0.14)
+
+			# Sleep-deprived under-eye bags
+			var bag_y := exp(-pow((v - 0.485) / 0.032, 2.0))
+			var bag_l := exp(-pow((u - 0.558) / 0.038, 2.0)) * bag_y
+			var bag_r := exp(-pow((u - 0.442) / 0.038, 2.0)) * bag_y
+			c = c.lerp(Color(0.46, 0.32, 0.33), clampf((bag_l + bag_r) * 0.56, 0.0, 0.56))
+
+			# Natural short scruffy salt-and-pepper beard wrapping BOTH sides of jaw symmetrically
+			var jaw_dist := absf(u - 0.50)
+			var jaw_line_v := 0.625 + pow(clampf(jaw_dist / 0.26, 0.0, 1.0), 2.0) * 0.06
+			var beard_mask := 0.0
+			if v > jaw_line_v and jaw_dist < 0.28:
+				var soft_top := clampf((v - jaw_line_v) / 0.075, 0.0, 1.0)
+				var soft_side := clampf((0.28 - jaw_dist) / 0.07, 0.0, 1.0)
+				beard_mask = soft_top * soft_side
+			# Upper lip mustache curving across center above grin
+			var st_v := absf(v - 0.652)
+			if st_v < 0.030 and jaw_dist < 0.088:
+				beard_mask = maxf(beard_mask, (1.0 - st_v / 0.030) * (1.0 - jaw_dist / 0.088) * 1.15)
+
+			if beard_mask > 0.02:
+				var h1 := _hash(x, y)
+				var h2 := _hash(x / 2, y / 2)
+				var salt := 0.28 if (h1 > 0.72 and v > 0.70) else 0.08
+				var b_col := beard_dark.lerp(beard_grey, clampf(h2 * 0.35 + salt, 0.0, 0.72))
+				var stipple := 0.52 + 0.48 * h1
+				c = c.lerp(b_col, clampf(beard_mask * stipple * 0.88, 0.0, 0.88))
+
+			# Subtle lopsided confident smile painted cohesively across lower face (higher on left u>0.5)
+			var sm_dx := u - 0.502
+			var sm_curve := 0.726 - sm_dx * 0.22 - sm_dx * sm_dx * 3.8
+			if absf(sm_dx) < 0.062:
+				var sm_dist := absf(v - sm_curve)
+				if sm_dist < 0.011:
+					c = c.lerp(Color(0.56, 0.34, 0.32), (1.0 - sm_dist / 0.011) * 0.78)
+				if sm_dist < 0.0045:
+					c = Color(0.24, 0.14, 0.13)
+
 			img.set_pixel(x, y, Color(clampf(c.r + n, 0, 1), clampf(c.g + n, 0, 1), clampf(c.b + n, 0, 1), 1.0))
 	return ImageTexture.create_from_image(img)
 
@@ -621,99 +626,80 @@ static func _gen_hair_tex() -> ImageTexture:
 	var h := 128
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var c0 := PALETTE["hair"]
-	var c1 := PALETTE["hair_hi"]
+	var c1 := Color(0.42, 0.32, 0.24)
+	var cg := PALETTE["hair_grey"]
 	for y in h:
 		for x in w:
-			var strand := 0.5 + 0.5 * sin(float(x) * 0.85 + _hash(x / 3, 17) * 5.0)
-			var sheen := exp(-pow((float(y) / float(h) - 0.38) / 0.16, 2.0)) * 0.28
+			var strand := 0.5 + 0.5 * sin(float(x) * 0.9 + _hash(x / 3, 19) * 5.0)
 			var fine := (_hash(x, y) - 0.5) * 0.05
-			var c := c0.lerp(c1, clampf(strand * 0.55 + sheen, 0.0, 1.0))
+			var c := c0.lerp(c1, strand * 0.52)
+			# Subtle salt-and-pepper flecks mixed into brown hair
+			if _hash(x / 2, y / 3) > 0.84:
+				c = c.lerp(cg, 0.55)
 			img.set_pixel(x, y, Color(clampf(c.r + fine, 0, 1), clampf(c.g + fine, 0, 1), clampf(c.b + fine, 0, 1), 1.0))
 	return ImageTexture.create_from_image(img)
 
 
-static func _gen_beard_tex() -> ImageTexture:
-	var w := 128
-	var h := 128
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var b0 := PALETTE["beard"]
-	var b1 := Color(0.36, 0.25, 0.18)
-	for y in h:
-		for x in w:
-			var n := _hash(x, y)
-			var tuft := _hash(x / 2, y / 4)
-			var c := b0.lerp(b1, clampf(tuft * 0.55 + n * 0.25, 0.0, 1.0))
-			img.set_pixel(x, y, c)
-	return ImageTexture.create_from_image(img)
-
-
-static func _gen_flannel_tex(darken: float = 1.0) -> ImageTexture:
-	# Authentic thrift-store muted burgundy / charcoal / ochre plaid flannel
+static func _gen_white_flannel_plaid_tex() -> ImageTexture:
+	# Subtle tone-on-tone WHITE-ON-WHITE flannel plaid (matching approved concept sheet!)
+	# Uses only crisp ivory, warm cream, soft chalk-white, and very pale dove-gray checks
 	var s := 256
 	var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
-	var c_bg := Color(0.34, 0.13, 0.14) * darken      # Deep faded burgundy
-	var c_dark := Color(0.11, 0.12, 0.14) * darken    # Charcoal twill band
-	var c_ochre := Color(0.76, 0.56, 0.20) * darken   # Subtle mustard-cream pincheck
-	var c_slate := Color(0.24, 0.28, 0.30) * darken   # Muted teal-slate stripe
+	var c_ivory := Color(0.95, 0.94, 0.90)
+	var c_cream := Color(0.88, 0.86, 0.80)
+	var c_dove := Color(0.81, 0.80, 0.77)
+	var c_line := Color(0.75, 0.74, 0.70)
 	for y in s:
 		var ym := y % 64
-		var y_band := 0 if ym < 22 else (1 if ym < 44 else 2)
-		var y_pin := (ym == 32 or ym == 33)
+		var y_band := 0 if ym < 24 else (1 if ym < 46 else 2)
+		var y_pin := (ym == 12 or ym == 54)
 		for x in s:
 			var xm := x % 64
-			var x_band := 0 if xm < 22 else (1 if xm < 44 else 2)
-			var x_pin := (xm == 32 or xm == 33)
-			var c := c_bg
+			var x_band := 0 if xm < 24 else (1 if xm < 46 else 2)
+			var x_pin := (xm == 12 or xm == 54)
+			var c := c_ivory
 			if x_band == 1 and y_band == 1:
-				c = c_dark
+				c = c_dove
 			elif x_band == 1 or y_band == 1:
-				c = c_bg.lerp(c_dark, 0.52)
-			elif x_band == 2 or y_band == 2:
-				c = c.lerp(c_slate, 0.42)
+				c = c_cream
 			if x_pin or y_pin:
-				c = c.lerp(c_ochre, 0.72)
-			# Twill weave micro-grain
-			var twill := 0.035 * (1.0 if ((x + y) % 4) < 2 else -1.0)
-			var fuzz := (_hash(x, y) - 0.5) * 0.04
+				c = c.lerp(c_line, 0.55)
+			var twill := 0.015 * (1.0 if ((x + y) % 4) < 2 else -1.0)
+			var fuzz := (_hash(x, y) - 0.5) * 0.022
 			img.set_pixel(x, y, Color(clampf(c.r + twill + fuzz, 0, 1), clampf(c.g + twill + fuzz, 0, 1), clampf(c.b + twill + fuzz, 0, 1), 1.0))
 	return ImageTexture.create_from_image(img)
 
 
 static func _gen_graphic_tee_tex() -> ImageTexture:
-	# Faded charcoal-sage vintage graphic tee with clean-energy sunburst + arch bridge print
 	var w := 256
 	var h := 256
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var bg := PALETTE["tee_base"]
 	var cream := Color(0.86, 0.80, 0.66)
-	var mustard := Color(0.84, 0.60, 0.18)
-	var teal := Color(0.28, 0.58, 0.56)
+	var mustard := Color(0.84, 0.62, 0.18)
+	var slate := Color(0.32, 0.34, 0.32)
 	for y in h:
 		var v := float(y) / float(h - 1)
 		for x in w:
 			var u := float(x) / float(w - 1)
-			var n := (_hash(x, y) - 0.5) * 0.035
+			var n := (_hash(x, y) - 0.5) * 0.03
 			var c := bg
-			# Centered on front chest (u ~ 0.5, v ~ 0.28..0.52 in loft UV where u=0.5 is +Z)
-			var dx := (u - 0.50) * 2.6
-			var dy := (v - 0.36) * 2.2
+			var dx := (u - 0.50) * 2.8
+			var dy := (v - 0.38) * 2.2
 			var dist := sqrt(dx * dx + dy * dy)
-			if dist < 0.26 and dist > 0.22:
+			if dist < 0.25 and dist > 0.21:
 				c = cream
-			elif dist <= 0.22:
-				# Retro sunburst rays over stylized river bridge arches
-				if dy < 0.02:
+			elif dist <= 0.21:
+				if dy < 0.03:
 					var ang := atan2(dy, dx)
-					var ray := sin(ang * 10.0)
-					c = mustard if ray > 0.15 else teal
+					c = mustard if sin(ang * 9.0) > 0.05 else slate
 				else:
-					c = Color(0.18, 0.22, 0.24)
+					c = bg
 					var arch := absf(dy - (0.14 - 0.10 * absf(sin(dx * 16.0))))
 					if arch < 0.022 or absf(dy - 0.04) < 0.018:
 						c = cream
-				# Distress / thrift-store fade
 				if _hash(x, y) > 0.78:
-					c = c.lerp(bg, 0.52)
+					c = c.lerp(bg, 0.50)
 			img.set_pixel(x, y, Color(clampf(c.r + n, 0, 1), clampf(c.g + n, 0, 1), clampf(c.b + n, 0, 1), 1.0))
 	return ImageTexture.create_from_image(img)
 
@@ -725,10 +711,10 @@ static func _gen_denim_tex() -> ImageTexture:
 	var base := PALETTE["denim"]
 	for y in h:
 		for x in w:
-			var twill := 0.022 * sin(float(x + y) * 1.4)
-			var grain := (_hash(x / 1, y / 2) - 0.5) * 0.04
-			var fade := 0.03 * exp(-pow((float(y) / float(h) - 0.45) / 0.25, 2.0))
-			var c := base + Color(fade, fade, fade * 1.2)
+			var twill := 0.018 * sin(float(x + y) * 1.4)
+			var grain := (_hash(x, y / 2) - 0.5) * 0.035
+			var fade := 0.035 * exp(-pow((float(y) / float(h) - 0.45) / 0.25, 2.0))
+			var c := base + Color(fade, fade, fade * 1.15)
 			img.set_pixel(x, y, Color(clampf(c.r + twill + grain, 0, 1), clampf(c.g + twill + grain, 0, 1), clampf(c.b + twill + grain, 0, 1), 1.0))
 	return ImageTexture.create_from_image(img)
 
@@ -763,15 +749,12 @@ static func _gen_badge_tex() -> ImageTexture:
 				c = mustard
 			elif y >= 132:
 				c = ink
-			# Fake ID photo box
 			elif x >= 18 and x <= 58 and y >= 48 and y <= 98:
 				c = Color(0.72, 0.76, 0.74)
 				if absf(x - 38) < 12 and y >= 58 and y <= 76:
 					c = Color(0.32, 0.28, 0.26)
-			# Fake text lines
 			elif x >= 68 and x <= 112 and ((y >= 54 and y <= 60) or (y >= 70 and y <= 75) or (y >= 84 and y <= 89)):
 				c = ink
-			# Barcode stripes
 			elif y >= 108 and y <= 122 and x >= 18 and x <= 110:
 				c = ink if ((x * 7) % 5 < 2) else paper
 			img.set_pixel(x, y, c)
@@ -779,7 +762,6 @@ static func _gen_badge_tex() -> ImageTexture:
 
 
 static func _gen_tattoo_skin_tex(is_left: bool) -> ImageTexture:
-	# Subtle faded vintage slate-ink forearm tattoos (Richmond maker-space vibe)
 	var w := 128
 	var h := 128
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
@@ -790,55 +772,47 @@ static func _gen_tattoo_skin_tex(is_left: bool) -> ImageTexture:
 		for x in w:
 			var u := float(x) / float(w - 1)
 			var c := base
-			var n := (_hash(x, y) - 0.5) * 0.028
+			var n := (_hash(x, y) - 0.5) * 0.025
 			var tat := 0.0
 			if is_left:
-				# Minimalist geometric diamond + lightning/leaf linework on outer forearm
-				var dx := absf(u - 0.52) * 3.0
-				var dy := absf(v - 0.48) * 3.0
-				if absf((dx + dy) - 0.56) < 0.045:
-					tat = 0.55
-				if absf((u - 0.52) - (v - 0.48) * 0.35) < 0.025 and v > 0.30 and v < 0.66:
-					tat = 0.62
-				# Tiny horizontal band near wrist
-				if absf(v - 0.78) < 0.018:
-					tat = 0.38
-			else:
-				# Minimalist Richmond arched bridge + half-sun line tattoo
-				var dx := (u - 0.48) * 2.8
-				var dy := (v - 0.50) * 2.8
+				# Minimalist sun + gear motif on outer left forearm
+				var dx := (u - 0.50) * 3.0
+				var dy := (v - 0.44) * 3.0
 				var r := sqrt(dx * dx + dy * dy)
-				if dy < 0.0 and absf(r - 0.36) < 0.045:
-					tat = 0.52
-				if absf(dy) < 0.032 and absf(dx) < 0.52:
-					tat = 0.58
-				if dy > 0.0 and dy < 0.24 and absf(dy - 0.14 * absf(sin(dx * 8.0))) < 0.035:
+				if absf(r - 0.28) < 0.045:
+					tat = 0.56
+				if r > 0.28 and r < 0.50 and absf(sin(atan2(dy, dx) * 8.0)) > 0.86:
+					tat = 0.48
+			else:
+				# Minimalist Richmond arched bridge line tattoo on right forearm
+				var dx := (u - 0.50) * 3.0
+				var dy := (v - 0.48) * 3.0
+				if absf(dy) < 0.032 and absf(dx) < 0.54:
+					tat = 0.56
+				if dy > 0.0 and dy < 0.26 and absf(dy - 0.14 * absf(sin(dx * 8.0))) < 0.035:
 					tat = 0.50
 			if tat > 0.0:
-				c = c.lerp(ink, tat * 0.52)
+				c = c.lerp(ink, tat * 0.54)
 			img.set_pixel(x, y, Color(clampf(c.r + n, 0, 1), clampf(c.g + n, 0, 1), clampf(c.b + n, 0, 1), 1.0))
 	return ImageTexture.create_from_image(img)
 
 
 # ==============================================================================
-# Smooth Sculpted Mesh Helpers (Proper UVs + Welded Smooth Normals!)
+# Smooth Sculpted Mesh Helpers (Proper UVs + Verified Outward Normals!)
 # ==============================================================================
 
 static func _build_sculpted_head_mesh() -> ArrayMesh:
-	# Parametric stylized human head: y from -0.008 (chin bottom) to 0.248 (crown top)
-	# Ring angles start at u=0 (-Z back), u=0.5 (+Z front face) so texture maps cleanly!
 	var profiles := [
-		# [y, rx, rz, cz, jaw_pinch]
-		[0.248, 0.034, 0.040, -0.010, 0.0],
-		[0.228, 0.072, 0.084, -0.008, 0.0],
-		[0.198, 0.094, 0.106, -0.006, 0.0],
-		[0.166, 0.096, 0.108, -0.002, 0.02], # Brow level
-		[0.140, 0.094, 0.104,  0.000, 0.03], # Eye socket level
-		[0.114, 0.092, 0.100,  0.002, 0.05], # Cheekbones
-		[0.082, 0.084, 0.094,  0.008, 0.10], # Upper jaw
-		[0.048, 0.072, 0.086,  0.018, 0.16], # Mouth / smile
-		[0.018, 0.052, 0.072,  0.026, 0.22], # Chin
-		[-0.006, 0.028, 0.040, 0.028, 0.25], # Chin base
+		[0.248, 0.038, 0.044, -0.010, 0.0],
+		[0.226, 0.076, 0.088, -0.008, 0.0],
+		[0.194, 0.096, 0.108, -0.006, 0.0],
+		[0.164, 0.098, 0.110, -0.002, 0.02], # Brow
+		[0.138, 0.096, 0.106,  0.000, 0.02], # Eye sockets
+		[0.110, 0.094, 0.102,  0.002, 0.04], # Cheekbones
+		[0.078, 0.086, 0.096,  0.008, 0.08], # Upper jaw
+		[0.044, 0.076, 0.090,  0.016, 0.12], # Full natural jaw
+		[0.016, 0.056, 0.076,  0.024, 0.18], # Chin
+		[-0.006, 0.032, 0.044, 0.026, 0.20], # Chin base
 	]
 	var rows := profiles.size()
 	var cols := 24
@@ -857,21 +831,20 @@ static func _build_sculpted_head_mesh() -> ArrayMesh:
 		var v := float(r) / float(rows - 1)
 		for i in cols + 1:
 			var u := float(i) / float(cols)
-			var ang := -PI + u * TAU # 0 at u=0.5 (+Z front)
+			var ang := -PI + u * TAU # u=0.5 -> ang=0 -> +Z front
 			var sx := sin(ang)
 			var sz := cos(ang)
 			var px := sx * rx
 			var pz := cz + sz * rz
-			# Subtle anatomical sculpt: brow prominence, slight eye-socket recess, cheekbones
 			if sz > 0.2:
 				if r == 3:
-					pz += sz * 0.006 # Brow ridge
+					pz += sz * 0.005
 				elif r == 4:
-					pz -= exp(-pow((absf(sx) - 0.36) / 0.18, 2.0)) * 0.007 # Eye socket recess
+					pz -= exp(-pow((absf(sx) - 0.36) / 0.18, 2.0)) * 0.006
 				elif r == 5:
-					px += signf(sx) * exp(-pow((absf(sx) - 0.62) / 0.22, 2.0)) * 0.006 # Cheekbone width
+					px += signf(sx) * exp(-pow((absf(sx) - 0.62) / 0.22, 2.0)) * 0.005
 				if pinch > 0.0:
-					px *= (1.0 - pinch * sz * 0.35)
+					px *= (1.0 - pinch * sz * 0.24)
 			verts.append(Vector3(px, y, pz))
 			uvs.append(Vector2(u, v))
 
@@ -911,7 +884,7 @@ static func _add_smooth_loft(parent: Node3D, node_name: String, sections: Array,
 		var v := float(r) / float(max(rows - 1, 1))
 		for i in sides + 1:
 			var u := float(i) / float(sides)
-			var a := -PI + u * TAU # u=0.5 -> +Z front
+			var a := -PI + u * TAU
 			var sa := sin(a)
 			var ca := cos(a)
 			var px := cx + signf(sa) * pow(absf(sa), power) * rx
@@ -933,7 +906,6 @@ static func _add_smooth_loft(parent: Node3D, node_name: String, sections: Array,
 			st.set_uv(uvs[c]); st.add_vertex(verts[c])
 			st.set_uv(uvs[b]); st.add_vertex(verts[b])
 
-	# Smooth indexed caps
 	var top_sec = sections[0]
 	var top_c := Vector3(top_sec[1], top_sec[0], top_sec[4])
 	for i in sides:
@@ -960,7 +932,7 @@ static func _add_smooth_loft(parent: Node3D, node_name: String, sections: Array,
 
 
 static func _add_open_shell_loft(parent: Node3D, node_name: String, sections: Array, cols: int, start_rad: float, end_rad: float, mat: Material, power: float = 0.85, thickness: float = 0.0) -> MeshInstance3D:
-	# Open curved shell with optional inward thickness for crisp flannel lapels/collar/cuffs
+	# Angle convention: 0 = FRONT (+Z), +PI/2 = LEFT (+X), PI = BACK (-Z), 3*PI/2 = RIGHT (-X)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rows := sections.size()
@@ -977,7 +949,7 @@ static func _add_open_shell_loft(parent: Node3D, node_name: String, sections: Ar
 		var v := float(r) / float(max(rows - 1, 1))
 		for i in cols + 1:
 			var u := float(i) / float(cols)
-			var a := lerpf(start_rad, end_rad, u) # 0 rad = +Z front? Wait: use sin(a) for X, cos(a) for Z
+			var a := lerpf(start_rad, end_rad, u)
 			var sa := sin(a)
 			var ca := cos(a)
 			var px := cx + signf(sa) * pow(absf(sa), power) * rx
@@ -1016,28 +988,23 @@ static func _add_open_shell_loft(parent: Node3D, node_name: String, sections: Ar
 				var px := cx + signf(sa) * pow(absf(sa), power) * rx
 				var pz := cz + signf(ca) * pow(absf(ca), power) * rz
 				verts_i.append(Vector3(px, y, pz))
-		# Close front vertical edges (i=0 and i=cols) for solid clothing edge feel
 		for r in rows - 1:
 			var o0 := r * stride
 			var o1 := (r + 1) * stride
-			var i0 := r * stride
-			var i1 := (r + 1) * stride
 			st.set_uv(uvs[o0]); st.add_vertex(verts_o[o0])
 			st.set_uv(uvs[o1]); st.add_vertex(verts_o[o1])
-			st.set_uv(uvs[i0]); st.add_vertex(verts_i[i0])
-			st.set_uv(uvs[i0]); st.add_vertex(verts_i[i0])
+			st.set_uv(uvs[o0]); st.add_vertex(verts_i[o0])
+			st.set_uv(uvs[o0]); st.add_vertex(verts_i[o0])
 			st.set_uv(uvs[o1]); st.add_vertex(verts_o[o1])
-			st.set_uv(uvs[i1]); st.add_vertex(verts_i[i1])
+			st.set_uv(uvs[o1]); st.add_vertex(verts_i[o1])
 
 			var oe0 := r * stride + cols
 			var oe1 := (r + 1) * stride + cols
-			var ie0 := r * stride + cols
-			var ie1 := (r + 1) * stride + cols
 			st.set_uv(uvs[oe0]); st.add_vertex(verts_o[oe0])
-			st.set_uv(uvs[ie0]); st.add_vertex(verts_i[ie0])
+			st.set_uv(uvs[oe0]); st.add_vertex(verts_i[oe0])
 			st.set_uv(uvs[oe1]); st.add_vertex(verts_o[oe1])
-			st.set_uv(uvs[ie0]); st.add_vertex(verts_i[ie0])
-			st.set_uv(uvs[ie1]); st.add_vertex(verts_i[ie1])
+			st.set_uv(uvs[oe0]); st.add_vertex(verts_i[oe0])
+			st.set_uv(uvs[oe1]); st.add_vertex(verts_i[oe1])
 			st.set_uv(uvs[oe1]); st.add_vertex(verts_o[oe1])
 
 	st.index()
@@ -1066,8 +1033,7 @@ static func _add_ellipsoid(parent: Node3D, node_name: String, pos: Vector3, radi
 	return mi
 
 
-static func _add_rounded_box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, mat: Material, bevel: float = 0.004) -> MeshInstance3D:
-	# Slightly chamfered/soft box using BoxMesh with subtle bevel via subdivide-free clean material
+static func _add_box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
 	var bm := BoxMesh.new()
 	bm.size = size
 	var mi := MeshInstance3D.new()
@@ -1080,7 +1046,7 @@ static func _add_rounded_box(parent: Node3D, node_name: String, pos: Vector3, si
 
 
 static func _add_textured_card(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, front_mat: Material, edge_mat: Material) -> MeshInstance3D:
-	var frame := _add_rounded_box(parent, node_name, pos, size, edge_mat, 0.002)
+	var frame := _add_box(parent, node_name, pos, size, edge_mat)
 	var quad := QuadMesh.new()
 	quad.size = Vector2(size.x * 0.96, size.y * 0.96)
 	var face := MeshInstance3D.new()
@@ -1166,51 +1132,6 @@ static func _add_ribbon_path(parent: Node3D, node_name: String, pts: Array, widt
 	return mi
 
 
-static func _add_hair_strand(parent: Node3D, node_name: String, pts: Array, start_w: float, end_w: float, mat: Material) -> MeshInstance3D:
-	# Slightly arched 3D hair lock ribbon (3 vertices across width for sculpted ridge volume!)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var count := pts.size()
-	var rings: Array = []
-	var uvs: Array = []
-	for i in count:
-		var t := float(i) / float(max(count - 1, 1))
-		var w := lerpf(start_w, end_w, t) * 0.5
-		var p: Vector3 = pts[i]
-		var out_n := Vector3(p.x, maxf(p.y - 0.14, 0.0) * 0.4, p.z).normalized()
-		var tang: Vector3
-		if i == 0:
-			tang = (pts[1] - p).normalized()
-		elif i == count - 1:
-			tang = (p - pts[i - 1]).normalized()
-		else:
-			tang = (pts[i + 1] - pts[i - 1]).normalized()
-		var side := tang.cross(out_n).normalized()
-		var crest := out_n * (w * 0.42)
-		rings.append([p - side * w, p + crest, p + side * w])
-		uvs.append([Vector2(0.0, t), Vector2(0.5, t), Vector2(1.0, t)])
-	for i in count - 1:
-		for c in 2:
-			var a: Vector3 = rings[i][c]
-			var b: Vector3 = rings[i][c + 1]
-			var d: Vector3 = rings[i + 1][c]
-			var e: Vector3 = rings[i + 1][c + 1]
-			st.set_uv(uvs[i][c]); st.add_vertex(a)
-			st.set_uv(uvs[i][c + 1]); st.add_vertex(b)
-			st.set_uv(uvs[i + 1][c]); st.add_vertex(d)
-			st.set_uv(uvs[i][c + 1]); st.add_vertex(b)
-			st.set_uv(uvs[i + 1][c + 1]); st.add_vertex(e)
-			st.set_uv(uvs[i + 1][c]); st.add_vertex(d)
-	st.index()
-	st.generate_normals()
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = st.commit()
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi
-
-
 static func _add_tube_chain(parent: Node3D, node_name: String, pts: Array, r_start: float, r_end: float, sides: int, mat: Material) -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1240,7 +1161,6 @@ static func _add_tube_chain(parent: Node3D, node_name: String, pts: Array, r_sta
 			var s1 := (s + 1) % sides
 			st.add_vertex(rings[i][s]); st.add_vertex(rings[i][s1]); st.add_vertex(rings[i + 1][s])
 			st.add_vertex(rings[i][s1]); st.add_vertex(rings[i + 1][s1]); st.add_vertex(rings[i + 1][s])
-	# Tip cap
 	var tip_c: Vector3 = pts[count - 1]
 	for s in sides:
 		var s1 := (s + 1) % sides

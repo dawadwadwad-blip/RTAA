@@ -4,16 +4,17 @@
 		"Present",
 		"Talk"
 	],
-	"bounds_depth_m": 0.603,
-	"bounds_height_m": 1.817,
-	"bounds_max_y_m": 1.8168,
+	"bounds_depth_m": 0.627,
+	"bounds_height_m": 1.833,
+	"bounds_max_y_m": 1.8331,
 	"bounds_min_y_m": 0.0,
-	"bounds_width_m": 0.631,
+	"bounds_width_m": 0.645,
 	"character_id": "dright_inventor_npc",
 	"joints": [
 		"Pelvis",
 		"Pelvis/Shirt",
 		"Pelvis/Shirt/Head",
+		"Pelvis/Shirt/Head/Glasses",
 		"Pelvis/Shirt/SleeveR",
 		"Pelvis/Shirt/SleeveR/ForearmR",
 		"Pelvis/Shirt/SleeveL",
@@ -26,9 +27,9 @@
 		"Pelvis/ThighL/ShinL",
 		"Pelvis/ThighL/ShinL/ShoeL"
 	],
-	"mesh_count": 135,
+	"mesh_count": 123,
 	"renderer": "gl_compatibility",
 	"rig_convention": "wilson_compatible_v1",
-	"triangle_count": 11118,
-	"vertex_count": 7389
+	"triangle_count": 12134,
+	"vertex_count": 7909
 }
