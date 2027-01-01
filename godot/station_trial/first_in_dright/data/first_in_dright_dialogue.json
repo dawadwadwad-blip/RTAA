@@ -1,0 +1,114 @@
+{
+  "mission": {
+    "id": "first_in_dright",
+    "title": "First in Dright",
+    "sponsor": "Earl's Mustard",
+    "tagline": "A standalone test mission. No campaign progress is recorded."
+  },
+  "beats": {
+    "briefing": {
+      "heading": "First in Dright · Briefing",
+      "lines": [
+        {
+          "speaker": "Earl",
+          "text": "You must be the certified pilot from the program. Earl's Mustard, sponsor and inventor. Meet the Solar Flivver: a flying car that runs on sunshine and mustard-yellow optimism."
+        },
+        {
+          "speaker": "Wilson",
+          "text": "I am Wilson White. I drive a kei truck. I am not a certified—"
+        },
+        {
+          "speaker": "Earl",
+          "text": "No time for modesty, pilot! The press is here. Drive up the ramp, take off, and land on the yellow runway. Earl's Mustard is counting on you."
+        },
+        {
+          "speaker": "Wilson",
+          "text": "One year, one dollar, and now one airplane car."
+        }
+      ],
+      "objective": "Drive up the orange ramp, take off and land on the yellow runway.",
+      "prompt": "Press Enter or Space to start the countdown."
+    },
+    "countdown": {
+      "heading": "Countdown",
+      "lines": [
+        {
+          "text": "Earl gives a thumbs-up from the mustard banner. The Solar Flivver hums."
+        }
+      ],
+      "objective": "Get ready to launch.",
+      "prompt": "The ramp launch starts by itself."
+    },
+    "launch": {
+      "heading": "Launch",
+      "lines": [
+        {
+          "text": "The Solar Flivver climbs the ramp at full charge."
+        }
+      ],
+      "objective": "Hold on until the wheels leave the ramp.",
+      "prompt": "Launch is automatic."
+    },
+    "flight": {
+      "heading": "Flight",
+      "lines": [
+        {
+          "text": "Wings out, solar panels bright. Keep calm and look for the yellow runway."
+        }
+      ],
+      "objective": "Line up with the yellow runway and touch down gently. Crashes near the press stand become bad PR.",
+      "prompt": "W / S throttle · A / D turn · Up / Down climb or dive"
+    },
+    "landed": {
+      "heading": "First in Dright!",
+      "lines": [
+        {
+          "speaker": "Earl",
+          "text": "A perfect landing! The Solar Flivver is a triumph, and Earl's Mustard is first in Dright."
+        },
+        {
+          "speaker": "Wilson",
+          "text": "I should tell him I am not a pilot. Maybe after the photo."
+        }
+      ],
+      "objective": "You landed on the yellow runway.",
+      "prompt": "Press Enter, Space or R to fly again."
+    },
+    "crash": {
+      "heading": "SPLAT!",
+      "lines": [
+        {
+          "speaker": "Earl",
+          "text": "A minor engineering opportunity! Do not worry, pilot. The Solar Flivver pops back together."
+        }
+      ],
+      "objective": "The flight ended in a crash. The test course resets, and the city is unchanged.",
+      "prompt": "Press Enter, Space or R to retry."
+    },
+    "bad_pr": {
+      "heading": "BAD PR!",
+      "lines": [
+        {
+          "speaker": "Reporter",
+          "text": "Pilot crashes mustard-powered car in front of the Earl's Mustard press stand. Film at eleven."
+        },
+        {
+          "speaker": "Earl",
+          "text": "That was not the headline I ordered! Get back on the ramp, pilot."
+        }
+      ],
+      "objective": "The crash happened in front of the press. Earl's Mustard calls it bad PR.",
+      "prompt": "Press Enter, Space or R to retry."
+    },
+    "retry": {
+      "heading": "Retry",
+      "lines": [
+        {
+          "text": "The cartoon dust settles. The Solar Flivver rolls back to the start line."
+        }
+      ],
+      "objective": "Resetting the test run.",
+      "prompt": "The countdown starts again."
+    }
+  }
+}
