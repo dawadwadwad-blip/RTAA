@@ -232,10 +232,11 @@ void fragment() {
 	float s_n0 = vnoise(flow_uv - vec2(adv_s * phase * 2.2, 0.0) + n.xz * 0.65);
 	float s_n1 = vnoise(flow_uv - vec2(adv_s * phase_b * 2.2, 11.3) + n.xz * 0.65);
 	float streak_noise = mix(s_n0, s_n1, abs(phase * 2.0 - 1.0));
-	float rapid_foam = fast * smoothstep(0.2, 1.75, speed_mag) * smoothstep(0.56, 0.82, foam_noise * 0.72 + h0 * 0.42 + streak_noise * 0.18) * fm_scale;
-	float drop_foam = f_drop * smoothstep(0.36, 0.76, streak_noise * 0.72 + h0 * 0.42) * fm_scale * 0.78;
+	float steep_drop = smoothstep(0.14, 0.52, f_drop);
+	float rapid_foam = fast * smoothstep(0.45, 1.80, speed_mag) * smoothstep(0.56, 0.82, foam_noise * 0.72 + h0 * 0.42 + streak_noise * 0.18) * mix(0.42, 1.0, max(steep_drop, f_chute)) * fm_scale;
+	float drop_foam = steep_drop * smoothstep(0.42, 0.78, streak_noise * 0.72 + h0 * 0.42) * fm_scale * 0.78;
 	float chute_foam = f_chute * smoothstep(0.38, 0.80, streak_noise * 0.62 + foam_noise * 0.48) * (0.48 + 0.52 * f_accel) * fm_scale * 0.72;
-	float flow_streaks = fast * smoothstep(0.55, 1.65, speed_mag) * smoothstep(0.68, 0.92, streak_noise) * (0.20 + 0.45 * f_accel) * fm_scale * (1.0 - v_east_t);
+	float flow_streaks = fast * smoothstep(0.85, 1.85, speed_mag) * smoothstep(0.72, 0.94, streak_noise) * smoothstep(0.32, 0.75, f_accel) * fm_scale * (1.0 - v_east_t);
 	// Sheltered leeward eddy pocket behind boulders with delicate swirling shear line.
 	float eddy_ring = smoothstep(0.14, 0.34, f_eddy) * (1.0 - smoothstep(0.42, 0.76, f_eddy));
 	float eddy_foam = eddy_ring * smoothstep(0.42, 0.74, foam_noise) * fm_scale * 0.44;

@@ -14,6 +14,13 @@ is added.
 - Merged branch: `feat/belle-isle-rapids` at `a3246b0`. This is the latest
   verified commit on the branch and it contains all of
   `feat/unified-james-river` (`8f03c71`).
+- Foam correction: the four-line gentle-slope foam change from
+  `feat/belle-isle-rapids` at `95c461c` is applied on top of the merge:
+  `steep_drop` gate, `rapid_foam` speed onset `0.45..1.80` with gentle-slope
+  damping, `drop_foam` gated by `steep_drop`, and `flow_streaks` gated by
+  `smoothstep(0.85, 1.85, speed_mag)` and
+  `smoothstep(0.32, 0.75, f_accel)`. All other shader code and the
+  `DayNightCycle` bridge are kept.
 
 ## Merge result
 
@@ -41,7 +48,8 @@ is added.
 ## Water `light_scale` wiring
 
 - `james_water_shader.gd` keeps the shader uniform `light_scale = 1.0`. The
-  shader code is not changed by this candidate.
+  only shader code change in this candidate is the four-line foam correction
+  from `95c461c`.
 - New static helpers in `james_water_shader.gd`:
   - `light_scale_for_darkness(darkness)`: `1.0` at day, `0.22` at night,
     linear in `DayNightCycle.darkness_factor`.
