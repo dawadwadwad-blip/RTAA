@@ -1,0 +1,39 @@
+[gd_scene load_steps=4 format=3 uid="uid://preview_scene_001"]
+
+[ext_resource type="PackedScene" path="res://signage-prefabs/entrance_sign/entrance_sign.tscn" id="1_entrance"]
+[ext_resource type="PackedScene" path="res://signage-prefabs/event_banner/event_banner.tscn" id="2_banner"]
+[ext_resource type="PackedScene" path="res://signage-prefabs/sponsor_billboard/sponsor_billboard.tscn" id="3_billboard"]
+[ext_resource type="PackedScene" path="res://signage-prefabs/promotional_poster/promotional_poster.tscn" id="4_poster"]
+[ext_resource type="PackedScene" path="res://signage-prefabs/car_decal/car_decal.tscn" id="5_decal"]
+
+[node name="PreviewScene" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 10)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 5)
+
+[node name="Origin" type="Node3D" parent="."]
+transform = Transform3D()
+
+# Arrange signage along Z axis
+[node name="EntranceInstance" type="MeshInstance3D" parent="."]
+scene = ExtResource("1_entrance")
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,0,2) # position
+
+[node name="BannerInstance" type="MeshInstance3D" parent="."]
+scene = ExtResource("2_banner")
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,0,4)
+
+[node name="BillboardInstance" type="MeshInstance3D" parent="."]
+scene = ExtResource("3_billboard")
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,0,6)
+
+[node name="PosterInstance" type="MeshInstance3D" parent="."]
+scene = ExtResource("4_poster")
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,0,8)
+
+[node name="DecalInstance" type="MeshInstance3D" parent="."]
+scene = ExtResource("5_decal")
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,0,10)

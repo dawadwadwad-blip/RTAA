@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://car_decal_001"]
+
+[ext_resource type="Texture2D" path="res://art/earls-mustard-brand-kit/logo.svg" id="1_tex"]
+[ext_resource type="Material" uid="uid://mat_car_decal" path="res://signage-prefabs/car_decal/car_decal_material.tres" id="2_mat"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_decal"]
+size = Vector2(1.0, 1.0)
+
+[node name="CarDecal" type="Node3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_decal")
+surface_material_override/0 = ExtResource("2_mat")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 3)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 5)

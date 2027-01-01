@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3 uid="uid://mat_car_decal"]
+
+[ext_resource type="Texture2D" path="res://art/earls-mustard-brand-kit/logo.svg" id="1_tex"]
+
+resource_name = "Car Decal Material"
+albedo_texture = ExtResource("1_tex")
+albedo_color = Color(1, 1, 1, 1)
+emission_enabled = false
+flags_transparent = false
+flags_unshaded = true
+uv1_scale = Vector3(1, 1, 1)
+uv1_offset = Vector3(0, 0, 0)

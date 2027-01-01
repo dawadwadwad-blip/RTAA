@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://event_banner_001"]
+
+[ext_resource type="Texture2D" path="res://art/earls-mustard-brand-kit/event-banner.svg" id="1_tex"]
+[ext_resource type="Material" uid="uid://mat_event_banner" path="res://signage-prefabs/event_banner/event_banner_material.tres" id="2_mat"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_banner"]
+size = Vector2(8.0, 2.0)
+
+[node name="EventBanner" type="Node3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_banner")
+surface_material_override/0 = ExtResource("2_mat")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 8)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 5)
