@@ -163,6 +163,20 @@ const Games := preload("res://suav_games.gd")
 var games: Games
 
 
+var _vcu_campus_queued := false
+
+func _mount_vcu_health_campus() -> void:
+	var host := get_parent()
+	if host == null or _vcu_campus_queued:
+		return
+	if host.get_node_or_null("VCUHealthCampus") != null:
+		_vcu_campus_queued = true
+		return
+	_vcu_campus_queued = true
+	var campus := preload("res://tools/vcu_health_campus.gd").new()
+	campus.name = "VCUHealthCampus"
+	host.add_child.call_deferred(campus)
+
 func _ready() -> void:
 	session_locked = true
 	deferred_ready = false
@@ -207,6 +221,7 @@ func _ready() -> void:
 		church_hill.name = "ChurchHill"
 		add_child(church_hill)
 		church_hill.install(self)
+		_mount_vcu_health_campus()
 	INPUT_SETTINGS.apply_defaults()
 	var interactions := {&"kayak": KEY_K, &"recover": KEY_T}
 	for action: StringName in interactions:

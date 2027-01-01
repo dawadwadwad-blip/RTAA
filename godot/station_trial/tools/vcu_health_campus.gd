@@ -114,6 +114,7 @@ func _build_campus() -> void:
 			built_count += 1
 			continue
 		if survey_id == 224530979:
+			if has_node("../GISLayers"): Civic.connect_monumental(get_node("../GISLayers"),b)
 			var monumental := preload("res://interiors/monumental_church/monumental_church_streamer.gd").new()
 			monumental.name = "MonumentalChurchStreamer_224530979"
 			add_child(monumental)

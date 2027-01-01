@@ -311,6 +311,9 @@ static func connect_square(stream: Node, site: Dictionary) -> void:
 static func connect_henry(stream: Node, site: Dictionary) -> void:
 	_replace_shell(stream,site,"rva_shockoe_slip_em002_np001",43,67,"Patrick Henry")
 
+static func connect_monumental(stream: Node, site: Dictionary) -> void:
+	_replace_shell(stream,site,"rva_shockoe_slip_em002_np001",34,58,"Monumental Church")
+
 static func _replace_shell(stream: Node,site: Dictionary,tile: String,low: float,high: float,label: String) -> void:
 	var ring := PackedVector2Array()
 	for p: Array in site.pts: ring.append(Vector2(p[0],p[1]))
