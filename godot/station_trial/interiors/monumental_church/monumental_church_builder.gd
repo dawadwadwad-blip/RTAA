@@ -257,6 +257,7 @@ func _init_materials() -> void:
 	_mats["copper_roof"] = _make_mat("copper_roof", Color("5c7a6b"), 0.56, 0.32)
 	_mats["copper_dark"] = _make_mat("copper_dark", Color("465c51"), 0.62, 0.35)
 	_mats["copper_seam"] = _make_mat("copper_seam", Color("4a6658"), 0.48, 0.40)
+	_mats["slate_roof"] = _make_mat("slate_roof", Color("3e4247"), 0.86, 0.06)
 	_mats["gold_finial"] = _make_mat("gold_finial", Color("c9a452"), 0.32, 0.75)
 	# Interior palette: 2025/2026 Historic Richmond restoration (soft blush-rose upper walls
 	# & cobalt-blue apse columns/entablature; 1989 HABS VA-1241 records white plaster & green
@@ -768,25 +769,16 @@ func _build_funerary_portico() -> void:
 		_box(Vector3(0.48, 0.30, 0.38), Vector3(sx * (PORTICO_HALF_W + 0.08), PORTICO_ENTAB_TOP + 0.16, PORTICO_Z_FRONT - 0.12), "aquia_stone", 0.0, true, false)
 		_cyl(0.18, 0.24, 0.36, Vector3(sx * (PORTICO_HALF_W + 0.08), PORTICO_ENTAB_TOP + 0.48, PORTICO_Z_FRONT - 0.12), "stucco_trim", 8, true, false)
 
-	# Standing-seam copper gable roof over portico + standing seams
+	# Slate-shingle gable roof over funerary portico (HABS VA-1241 §8.a)
 	var r_l0 := Vector3(-PORTICO_HALF_W - 0.38, PORTICO_ENTAB_TOP - 0.02, PORTICO_Z_FRONT - 0.34)
 	var r_l1 := Vector3(-PORTICO_HALF_W - 0.38, PORTICO_ENTAB_TOP - 0.02, PORTICO_Z_BACK + 0.35)
 	var r_r0 := Vector3(PORTICO_HALF_W + 0.38, PORTICO_ENTAB_TOP - 0.02, PORTICO_Z_FRONT - 0.34)
 	var r_r1 := Vector3(PORTICO_HALF_W + 0.38, PORTICO_ENTAB_TOP - 0.02, PORTICO_Z_BACK + 0.35)
 	var r_t0 := Vector3(0.0, PORTICO_PEAK_Y + 0.12, PORTICO_Z_FRONT - 0.34)
 	var r_t1 := Vector3(0.0, PORTICO_PEAK_Y + 0.12, PORTICO_Z_BACK + 0.35)
-	_add_quad(r_l0, r_l1, r_t1, r_t0, "copper_roof", true)
-	_add_quad(r_t0, r_t1, r_r1, r_r0, "copper_roof", true)
-	_box(Vector3(0.14, 0.12, PORTICO_Z_BACK + 0.68), Vector3(0.0, PORTICO_PEAK_Y + 0.16, pc_z), "copper_seam", 0.0, true, false)
-	for sz: float in [0.6, 2.2, 3.8, 5.4, 7.0, 8.6, 10.0]:
-		for sx: float in [-1.0, 1.0]:
-			var s_eave := Vector3(sx * (PORTICO_HALF_W + 0.38), PORTICO_ENTAB_TOP + 0.02, sz)
-			var s_ridge := Vector3(0.0, PORTICO_PEAK_Y + 0.14, sz)
-			var s_dir := (s_ridge - s_eave).normalized()
-			var s_len := (s_ridge - s_eave).length()
-			var s_r := s_dir.cross(Vector3.UP).normalized()
-			var s_u := s_r.cross(s_dir).normalized()
-			_box_xf(Vector3(0.04, 0.06, s_len), Transform3D(Basis(s_r, s_u, -s_dir), (s_eave + s_ridge) * 0.5), "copper_seam", false, false)
+	_add_quad(r_l0, r_l1, r_t1, r_t0, "slate_roof", true)
+	_add_quad(r_t0, r_t1, r_r1, r_r0, "slate_roof", true)
+	_box(Vector3(0.14, 0.12, PORTICO_Z_BACK + 0.68), Vector3(0.0, PORTICO_PEAK_Y + 0.16, pc_z), "copper_dark", 0.0, true, false)
 
 	# Flat ceiling soffit + layered Adamesque circular medallion
 	_box(Vector3(PORTICO_HALF_W * 2.0 - 0.6, 0.18, PORTICO_Z_BACK - 0.6), Vector3(0.0, PORTICO_ENTAB_BOT - 0.04, pc_z), "plaster_int", 0.0, false, false)
@@ -1024,11 +1016,12 @@ func _build_sacristy_tower_and_apse() -> void:
 		var fan_ang := -PI * 0.35 + float(k) * (PI * 0.70 / 6.0)
 		_box_xf(Vector3(0.06, 1.42, 0.18), Transform3D(Basis.from_euler(Vector3(0.0, 0.0, fan_ang)), Vector3(0.0, 14.55, SAC_Z_OUT + 0.06)), "stucco_trim", false, false)
 
-	# Broad apse skylight lunette illuminating chancel interior (with vertical muntin mullions)
+	# Broad apse skylight lunette illuminating chancel interior (15 vertical metal mullions, HABS VA-1241 sheet 14)
 	_cyl(2.25, 2.25, 0.14, Vector3(0.0, 7.35, APSE_Z_BACK - 0.16), "window_cupola", 18, false, false, Vector3(PI * 0.5, 0.0, 0.0))
-	for mx: float in [-1.6, -1.07, -0.53, 0.0, 0.53, 1.07, 1.6]:
+	for m_i in 15:
+		var mx := -1.96 + float(m_i) * (3.92 / 14.0)
 		var mh := 2.0 * sqrt(maxf(0.1, 2.25 * 2.25 - mx * mx))
-		_box(Vector3(0.05, mh * 0.96, 0.18), Vector3(mx, 7.35, APSE_Z_BACK - 0.16), "stucco_trim", 0.0, false, false)
+		_box(Vector3(0.035, mh * 0.96, 0.18), Vector3(mx, 7.35, APSE_Z_BACK - 0.16), "iron_black", 0.0, false, false)
 	_box(Vector3(4.56, 0.06, 0.18), Vector3(0.0, 7.35, APSE_Z_BACK - 0.16), "stucco_trim", 0.0, false, false)
 
 	# --- Monumental Cobalt-Blue Ionic Columns & Apse Entablature (2025/2026 Restoration) ---
@@ -1135,6 +1128,9 @@ func _build_dome_and_cupola() -> void:
 		var amid := (a + an) * 0.5
 		var pos_col := ROT_C + Vector3(sin(a) * CUPOLA_R, CUPOLA_BASE_Y, cos(a) * CUPOLA_R)
 		_cyl(0.14, 0.16, c_h, pos_col + Vector3(0.0, c_h * 0.5, 0.0), "stucco_trim", 10, true, false)
+		# Partial-fluting collar bands at base & capital necking (HABS VA-1241 §8.c)
+		_cyl(0.165, 0.175, 0.24, pos_col + Vector3(0.0, 0.31, 0.0), "aquia_stone", 12, false, false)
+		_cyl(0.155, 0.162, 0.24, pos_col + Vector3(0.0, c_h - 0.28, 0.0), "aquia_stone", 12, false, false)
 		_box(Vector3(0.34, 0.18, 0.34), pos_col + Vector3(0.0, 0.10, 0.0), "stucco_trim", a, false, false)
 		_box(Vector3(0.36, 0.16, 0.36), pos_col + Vector3(0.0, c_h - 0.08, 0.0), "stucco_trim", a, false, false)
 		var win_h := c_h - 0.65
@@ -1193,11 +1189,17 @@ func _build_gallery() -> void:
 		_box(Vector3(rail_len + 0.08, 0.07, 0.24), rim_pos + Vector3(0.0, GAL_Y + 0.29, 0.0), "stucco_trim", ang, false, false)
 		# Top molded handrail
 		_box(Vector3(rail_len + 0.10, 0.12, 0.26), rim_pos + Vector3(0.0, GAL_Y + 1.04, 0.0), "stucco_trim", ang, false, false)
-		# Square paneled newel posts & short triglyph accents on lower fascia
+		# Square paneled newel posts, short triglyphs, acroteria caps & incised circles (HABS VA-1241 sheets 11 & 17)
 		for k: int in [-2, -1, 0, 1, 2]:
 			var post_p := rim_pos + t * (k * 1.45)
 			_box(Vector3(0.18, 0.72, 0.20), post_p + Vector3(0.0, GAL_Y + 0.65, 0.0), "wainscot", ang, false, false)
 			_box(Vector3(0.22, 0.20, 0.05), post_p - n * 0.11 + Vector3(0.0, GAL_Y + 0.14, 0.0), "stucco_trim", ang, false, false)
+			# Carved palmette acroterion cap block atop newel post
+			_box(Vector3(0.16, 0.14, 0.12), post_p + Vector3(0.0, GAL_Y + 1.15, 0.0), "stucco_trim", ang, false, false)
+			# Incised circle medallion centered between adjacent newel posts on lower fascia
+			if k < 2:
+				var med_p := rim_pos + t * ((float(k) + 0.5) * 1.45) - n * 0.105 + Vector3(0.0, GAL_Y + 0.13, 0.0)
+				_cyl(0.075, 0.075, 0.04, med_p, "stucco_trim", 10, false, false, Vector3(PI * 0.5, ang, 0.0))
 		# Vertical open balusters between newel posts
 		var num_bal := 20
 		for b_i in num_bal:
