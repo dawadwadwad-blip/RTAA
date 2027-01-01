@@ -1,0 +1,425 @@
+{
+  "commit_base": "68bfb92",
+  "dt": 0.0333333333333333,
+  "gps_checks": {
+    "ok_count": 4,
+    "passed": true,
+    "routes": [
+      {
+        "distance_m": 568.8,
+        "edges": 24,
+        "error": "",
+        "mode": "car",
+        "name": "church_hill_to_shockoe",
+        "ok": true,
+        "turns": 3
+      },
+      {
+        "distance_m": 1922.4,
+        "edges": 86,
+        "error": "",
+        "mode": "car",
+        "name": "shockoe_to_downtown",
+        "ok": true,
+        "turns": 6
+      },
+      {
+        "distance_m": 2209.4,
+        "edges": 104,
+        "error": "",
+        "mode": "car",
+        "name": "downtown_to_church_hill",
+        "ok": true,
+        "turns": 6
+      },
+      {
+        "distance_m": 2201.2,
+        "edges": 90,
+        "error": "",
+        "mode": "foot",
+        "name": "church_hill_to_downtown_walk",
+        "ok": true,
+        "turns": 6
+      }
+    ],
+    "total": 4
+  },
+  "gps_loaded": true,
+  "memory_baseline": {
+    "loaded_chunks": 161,
+    "nodes": 46998,
+    "objects": 72485,
+    "orphans": 0,
+    "static_mb": 1339.81
+  },
+  "memory_delta_mb": 51.58,
+  "memory_final": {
+    "loaded_chunks": 176,
+    "nodes": 45675,
+    "objects": 71798,
+    "orphans": 2,
+    "static_mb": 1391.39
+  },
+  "memory_samples": [
+    {
+      "loaded_chunks": 194,
+      "nodes": 48337,
+      "objects": 75178,
+      "orphans": 0,
+      "pedestrians": 5,
+      "phase": "low",
+      "sim_time_s": 60.0,
+      "static_mb": 1432.88,
+      "visible_vehicles": 9
+    },
+    {
+      "loaded_chunks": 137,
+      "nodes": 44296,
+      "objects": 66479,
+      "orphans": 0,
+      "pedestrians": 5,
+      "phase": "low",
+      "sim_time_s": 120.0,
+      "static_mb": 1137.51,
+      "visible_vehicles": 0
+    },
+    {
+      "loaded_chunks": 95,
+      "nodes": 42986,
+      "objects": 63859,
+      "orphans": 0,
+      "pedestrians": 0,
+      "phase": "low",
+      "sim_time_s": 180.0,
+      "static_mb": 1091.44,
+      "visible_vehicles": 4
+    },
+    {
+      "loaded_chunks": 88,
+      "nodes": 43274,
+      "objects": 64497,
+      "orphans": 20,
+      "pedestrians": 0,
+      "phase": "low",
+      "sim_time_s": 240.0,
+      "static_mb": 1120.75,
+      "visible_vehicles": 4
+    },
+    {
+      "loaded_chunks": 178,
+      "nodes": 45686,
+      "objects": 71807,
+      "orphans": 2,
+      "pedestrians": 0,
+      "phase": "low",
+      "sim_time_s": 300.0,
+      "static_mb": 1392.37,
+      "visible_vehicles": 10
+    },
+    {
+      "loaded_chunks": 194,
+      "nodes": 47148,
+      "objects": 74817,
+      "orphans": 430,
+      "pedestrians": 5,
+      "phase": "balanced",
+      "sim_time_s": 360.0,
+      "static_mb": 1443.28,
+      "visible_vehicles": 16
+    },
+    {
+      "loaded_chunks": 137,
+      "nodes": 44296,
+      "objects": 66685,
+      "orphans": 0,
+      "pedestrians": 5,
+      "phase": "balanced",
+      "sim_time_s": 420.0,
+      "static_mb": 1139.86,
+      "visible_vehicles": 0
+    },
+    {
+      "loaded_chunks": 99,
+      "nodes": 43008,
+      "objects": 64106,
+      "orphans": 0,
+      "pedestrians": 0,
+      "phase": "balanced",
+      "sim_time_s": 480.0,
+      "static_mb": 1112.27,
+      "visible_vehicles": 6
+    },
+    {
+      "loaded_chunks": 88,
+      "nodes": 43274,
+      "objects": 64700,
+      "orphans": 20,
+      "pedestrians": 0,
+      "phase": "balanced",
+      "sim_time_s": 540.0,
+      "static_mb": 1122.73,
+      "visible_vehicles": 6
+    },
+    {
+      "loaded_chunks": 176,
+      "nodes": 45675,
+      "objects": 71793,
+      "orphans": 2,
+      "pedestrians": 0,
+      "phase": "balanced",
+      "sim_time_s": 600.0,
+      "static_mb": 1390.95,
+      "visible_vehicles": 19
+    },
+    {
+      "loaded_chunks": 194,
+      "nodes": 47148,
+      "objects": 74823,
+      "orphans": 430,
+      "pedestrians": 5,
+      "phase": "high",
+      "sim_time_s": 660.0,
+      "static_mb": 1443.74,
+      "visible_vehicles": 16
+    },
+    {
+      "loaded_chunks": 137,
+      "nodes": 44296,
+      "objects": 66691,
+      "orphans": 0,
+      "pedestrians": 5,
+      "phase": "high",
+      "sim_time_s": 720.0,
+      "static_mb": 1140.32,
+      "visible_vehicles": 0
+    },
+    {
+      "loaded_chunks": 99,
+      "nodes": 43008,
+      "objects": 64112,
+      "orphans": 0,
+      "pedestrians": 0,
+      "phase": "high",
+      "sim_time_s": 780.0,
+      "static_mb": 1112.73,
+      "visible_vehicles": 6
+    },
+    {
+      "loaded_chunks": 87,
+      "nodes": 43268,
+      "objects": 64697,
+      "orphans": 20,
+      "pedestrians": 0,
+      "phase": "high",
+      "sim_time_s": 840.0,
+      "static_mb": 1120.46,
+      "visible_vehicles": 6
+    },
+    {
+      "loaded_chunks": 176,
+      "nodes": 45675,
+      "objects": 71798,
+      "orphans": 2,
+      "pedestrians": 0,
+      "phase": "high",
+      "sim_time_s": 900.0,
+      "static_mb": 1391.4,
+      "visible_vehicles": 19
+    }
+  ],
+  "phases": [
+    {
+      "checks": {
+        "heading_violations": 0,
+        "immediate_path_spawn_defects": 0,
+        "lod_enable_overlap_defects": 0,
+        "max_vertical_jump_m": 0.191,
+        "max_visible_step_jump_m": 0.281,
+        "moving_box_overlap_events": 26,
+        "non_finite_positions": 0,
+        "one_way_samples": 1569,
+        "one_way_violations": 0,
+        "ped_cross_transitions": 122,
+        "ped_crossings_completed": 53,
+        "ped_vehicle_overlap_events": 264,
+        "player_box_violation_events": 0,
+        "stalled_outside_stop_events": 1
+      },
+      "chunk_holds": 0,
+      "collision_deferred_overlaps": 400,
+      "completions": 11,
+      "density": 0.4,
+      "districts_seen": [
+        "church_hill",
+        "shockoe_bottom",
+        "downtown"
+      ],
+      "driving_frames": 7950,
+      "duration_s": 300.0,
+      "entities": {
+        "avg_visible_vehicles": 5.6,
+        "chunk_transitions": 72,
+        "max_loaded_chunks": 195,
+        "max_pedestrians": 5,
+        "max_physics_queries": 19,
+        "max_raycasts": 20,
+        "max_tier_mid": 11,
+        "max_tier_near": 9,
+        "max_visible_vehicles": 12,
+        "min_loaded_chunks": 79
+      },
+      "frames": 9000,
+      "gridlock_recoveries": 1,
+      "intersection_stops": 53,
+      "phase": "low",
+      "player_distance_m": 4442.6,
+      "respawns": 78,
+      "routes_seen_count": 13,
+      "spawn_path_blocks": 8319,
+      "step_time_ms": {
+        "max": 7.422,
+        "p50": 0.317,
+        "p95": 2.212,
+        "p99": 4.533
+      },
+      "turns_completed": 21,
+      "walking_frames": 1050
+    },
+    {
+      "checks": {
+        "heading_violations": 0,
+        "immediate_path_spawn_defects": 0,
+        "lod_enable_overlap_defects": 0,
+        "max_vertical_jump_m": 0.19,
+        "max_visible_step_jump_m": 0.281,
+        "moving_box_overlap_events": 9,
+        "non_finite_positions": 0,
+        "one_way_samples": 2594,
+        "one_way_violations": 0,
+        "ped_cross_transitions": 102,
+        "ped_crossings_completed": 46,
+        "ped_vehicle_overlap_events": 209,
+        "player_box_violation_events": 48,
+        "stalled_outside_stop_events": 3
+      },
+      "chunk_holds": 0,
+      "collision_deferred_overlaps": 1200,
+      "completions": 15,
+      "density": 0.75,
+      "districts_seen": [
+        "church_hill",
+        "shockoe_bottom",
+        "downtown"
+      ],
+      "driving_frames": 7950,
+      "duration_s": 300.0,
+      "entities": {
+        "avg_visible_vehicles": 9.3,
+        "chunk_transitions": 76,
+        "max_loaded_chunks": 196,
+        "max_pedestrians": 5,
+        "max_physics_queries": 33,
+        "max_raycasts": 34,
+        "max_tier_mid": 18,
+        "max_tier_near": 16,
+        "max_visible_vehicles": 22,
+        "min_loaded_chunks": 79
+      },
+      "frames": 9000,
+      "gridlock_recoveries": 2,
+      "intersection_stops": 79,
+      "phase": "balanced",
+      "player_distance_m": 4442.6,
+      "respawns": 146,
+      "routes_seen_count": 13,
+      "spawn_path_blocks": 14861,
+      "step_time_ms": {
+        "max": 16.56,
+        "p50": 0.503,
+        "p95": 3.025,
+        "p99": 4.628
+      },
+      "turns_completed": 32,
+      "walking_frames": 1050
+    },
+    {
+      "checks": {
+        "heading_violations": 0,
+        "immediate_path_spawn_defects": 0,
+        "lod_enable_overlap_defects": 0,
+        "max_vertical_jump_m": 0.187,
+        "max_visible_step_jump_m": 0.279,
+        "moving_box_overlap_events": 38,
+        "non_finite_positions": 0,
+        "one_way_samples": 2591,
+        "one_way_violations": 0,
+        "ped_cross_transitions": 94,
+        "ped_crossings_completed": 41,
+        "ped_vehicle_overlap_events": 266,
+        "player_box_violation_events": 37,
+        "stalled_outside_stop_events": 3
+      },
+      "chunk_holds": 0,
+      "collision_deferred_overlaps": 1128,
+      "completions": 16,
+      "density": 1.0,
+      "districts_seen": [
+        "church_hill",
+        "shockoe_bottom",
+        "downtown"
+      ],
+      "driving_frames": 7950,
+      "duration_s": 300.0,
+      "entities": {
+        "avg_visible_vehicles": 10.0,
+        "chunk_transitions": 79,
+        "max_loaded_chunks": 196,
+        "max_pedestrians": 5,
+        "max_physics_queries": 33,
+        "max_raycasts": 32,
+        "max_tier_mid": 19,
+        "max_tier_near": 16,
+        "max_visible_vehicles": 22,
+        "min_loaded_chunks": 79
+      },
+      "frames": 9000,
+      "gridlock_recoveries": 2,
+      "intersection_stops": 89,
+      "phase": "high",
+      "player_distance_m": 4442.6,
+      "respawns": 172,
+      "routes_seen_count": 13,
+      "spawn_path_blocks": 13207,
+      "step_time_ms": {
+        "max": 12.176,
+        "p50": 0.543,
+        "p95": 3.257,
+        "p99": 5.146
+      },
+      "turns_completed": 36,
+      "walking_frames": 1050
+    }
+  ],
+  "scene": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+  "seed": 68092,
+  "stress_checks": [
+    {
+      "detail": "overlap_on_foot=true (walker at target, Gladys 45m away)",
+      "name": "on_foot_overlap_checks_walker_not_parked_car",
+      "passed": true
+    },
+    {
+      "detail": "path_block_on_foot=true (spawn 5m from walker, Gladys 45m away)",
+      "name": "on_foot_spawn_path_checks_walker_not_parked_car",
+      "passed": true
+    },
+    {
+      "detail": "slot0_sees_moving_slot1=true",
+      "name": "slot0_yields_to_moving_higher_slot_in_box",
+      "passed": true
+    }
+  ],
+  "suite": "combined_traffic_soak",
+  "total_sim_seconds": 899.999999999839,
+  "wall_elapsed_s": 111.1
+}

@@ -1044,17 +1044,7 @@ func _spawn_clear(query: PhysicsShapeQueryParameters3D, pos: Vector3, dir: Vecto
 	return space.intersect_shape(query, 1).is_empty()
 
 
-func _overlaps_player_body(driver: Node, pos: Vector3, dir: Vector3) -> bool:
-	var check_pos := Vector3.ZERO
-	var has_body := false
-	if driver.body != null:
-		check_pos = driver.body.global_position
-		has_body = true
-	elif bool(driver.get("on_foot")) and driver.walker != null:
-		check_pos = driver.walker.global_position
-		has_body = true
-	if not has_body:
-		return false
+func _point_overlaps_actor(pos: Vector3, dir: Vector3, check_pos: Vector3) -> bool:
 	var dy := absf(pos.y - check_pos.y)
 	if dy > 2.6:
 		return false
@@ -1067,10 +1057,23 @@ func _overlaps_player_body(driver: Node, pos: Vector3, dir: Vector3) -> bool:
 	return absf(rel.dot(fwd)) < 4.9 and absf(rel.dot(right)) < 2.8
 
 
+func _overlaps_player_body(driver: Node, pos: Vector3, dir: Vector3) -> bool:
+	var hit := false
+	if bool(driver.get("on_foot")) and driver.walker != null:
+		hit = _point_overlaps_actor(pos, dir, (driver.walker as Node3D).global_position)
+	if not hit and driver.body != null:
+		hit = _point_overlaps_actor(pos, dir, (driver.body as Node3D).global_position)
+	return hit
+
+
 func _is_in_player_immediate_path(driver: Node, spawn_pos: Vector3) -> bool:
-	if driver.body == null:
+	var player_node: Node3D = null
+	if bool(driver.get("on_foot")) and driver.walker != null:
+		player_node = driver.walker as Node3D
+	elif driver.body != null:
+		player_node = driver.body as Node3D
+	if player_node == null:
 		return false
-	var player_node := driver.body as Node3D
 	var p_pos := player_node.global_position
 	var rel_xz := Vector2(spawn_pos.x - p_pos.x, spawn_pos.z - p_pos.z)
 	var dist := rel_xz.length()
@@ -1140,10 +1143,10 @@ func _intersection_occupied(driver: Node, center: Vector3, radius: float, my_slo
 	if _player_or_ped_in_box(driver, center, radius):
 		return true
 	var c2 := Vector2(center.x, center.z)
-	# Also check other ambient vehicles already inside the intersection box (with deterministic slot priority)
+	# Yield to any other visible vehicle already moving inside the intersection box.
 	for other: Dictionary in vehicles:
 		var onode: Node3D = other.node
-		if not onode.visible or int(other.slot) >= my_slot:
+		if not onode.visible or int(other.slot) == my_slot:
 			continue
 		if Vector2(onode.global_position.x - c2.x, onode.global_position.z - c2.y).length() <= radius * 0.72:
 			if float(other.speed) > 0.3:
