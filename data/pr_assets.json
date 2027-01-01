@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "generated": "2027-01-01",
+  "content": {
+    "slogans": [
+      {
+        "id": "slogan-001",
+        "text": "Earl's Mustard: The safe, tested condiment for the modern urban landscape.",
+        "category": "sponsorship"
+      },
+      {
+        "id": "slogan-002",
+        "text": "Earl's Mustard: Approved for public consumption where regulations permit.",
+        "category": "sponsorship"
+      },
+      {
+        "id": "slogan-003",
+        "text": "Earl's Mustard: Meeting specification since 1923.",
+        "category": "sponsorship"
+      },
+      {
+        "id": "slogan-004",
+        "text": "Earl's Mustard: Consistency you can file away.",
+        "category": "sponsorship"
+      },
+      {
+        "id": "slogan-005",
+        "text": "Earl's Mustard: In every tube, a sealed promise.",
+        "category": "sponsorship"
+      }
+    ],
+    "event_signage": [
+      {
+        "id": "sign-001",
+        "text": "WELCOME TO FIRST IN DIGHT",
+        "subtitle": "EARL'S MUSTARD SPONSORED EVENT",
+        "location": "city_square",
+        "status": "pending"
+      },
+      {
+        "id": "sign-002",
+        "text": "NO PARKING",
+        "subtitle": "TOW AWAY ZONE – EARL'S MUSTARD LOADING ZONE",
+        "location": "main_street",
+        "status": "pending"
+      },
+      {
+        "id": "sign-003",
+        "text": "EVENT CANCELLED",
+        "subtitle": "PER CITY ORDER 449–A, EFFECTIVE IMMEDIATELY",
+        "location": "downtown_park",
+        "status": "cancelled"
+      },
+      {
+        "id": "sign-004",
+        "text": "QUARANTINE ZONE",
+        "subtitle": "UNAUTHORIZED ENTRY PROHIBITED – MUSTARD RESIDUE DETECTED",
+        "location": "landing_site_alpha",
+        "status": "active"
+      }
+    ],
+    "press_releases": [
+      {
+        "id": "release-001",
+        "headline": "CITY ANNOUNCES FIRST IN DIGHT FESTIVAL",
+        "body": "The city of Richmond confirms the First in Dight festival will proceed as scheduled. Earl's Mustard is confirmed as the exclusive condiment sponsor. All safety protocols are in place.",
+        "date": "2027-01-15",
+        "status": "issued"
+      },
+      {
+        "id": "release-002",
+        "headline": "POSTPONEMENT NOTICE – FIRST IN DIGHT",
+        "body": "Due to unexpected logistical considerations, the First in Dight festival is postponed by fourteen days. Earl's Mustard rescheduling coordination is underway. Updated timelines will follow.",
+        "date": "2027-01-20",
+        "status": "issued"
+      },
+      {
+        "id": "release-003",
+        "headline": "EMERGENCY CITY BRIEFING – WEATHER DIVERSION",
+        "body": "High winds have prompted a temporary flight‑path diversion. No ground personnel are at risk. Earl's Mustard branding on signage remains unchanged. Public advisories are posted.",
+        "date": "2027-01-22",
+        "status": "issued"
+      }
+    ],
+    "countdown_announcements": [
+      {
+        "id": "count-001",
+        "text": "T‑MINUS 72 HOURS TO FIRST IN DIGHT EVENT OPENING.",
+        "category": "countdown"
+      },
+      {
+        "id": "count-002",
+        "text": "T‑MINUS 48 HOURS. ALL SPONSOR BRANDING VERIFIED AND SEALED.",
+        "category": "countdown"
+      },
+      {
+        "id": "count-003",
+        "text": "T‑MINUS 24 HOURS. FINAL SAFETY INSPECTIONS IN PROGRESS.",
+        "category": "countdown"
+      },
+      {
+        "id": "count-004",
+        "text": "T‑MINUS 12 HOURS. ALL SYSTEMS NOMINAL. EARL'S MUSTARD DEPLOYMENT READY.",
+        "category": "countdown"
+      },
+      {
+        "id": "count-005",
+        "text": "T‑MINUS 1 HOUR. LAUNCH AUTHORIZED. ALL PARTIES INFORMED.",
+        "category": "countdown"
+      },
+      {
+        "id": "count-006",
+        "text": "T‑MINUS 0. LIFT‑OFF. GODSPEED.",
+        "category": "countdown"
+      }
+    ],
+    "headlines": {
+      "success": [
+        {
+          "id": "headline-success-001",
+          "text": "FIRST IN DIGHT A SUCCESS – CITY REPORT FILED WITHOUT CORRECTION",
+          "date": "2027-01-30"
+        },
+        {
+          "id": "headline-success-002",
+          "text": "EARL'S MUSTARD BRANDING INTact AFTER LANDING – NO INCIDENTS REPORTED",
+          "date": "2027-01-30"
+        }
+      ],
+      "failure": [
+        {
+          "id": "headline-failure-001",
+          "text": "FIRST IN DIGHT LANDING ABORTED – SAFETY PROTOCOLS ACTIVATED",
+          "date": "2027-01-28"
+        },
+        {
+          "id": "headline-failure-002",
+          "text": "EARL'S MUSTARD SLOGAN REPLACED BY CITY‑ISSUED SAFETY NOTICE ON‑SCENE",
+          "date": "2027-01-28"
+        },
+        {
+          "id": "headline-failure-003",
+          "text": "POST‑FAILURE PR SPIN: \"EVERY ATTEMPT ADVANCES OUR DATA SET\"",
+          "date": "2027-01-28"
+        },
+        {
+          "id": "headline-failure-004",
+          "text": "EARL'S MUSTARD: SPECIFICATION‑COMPLIANT EVEN IN ABORT SEQUENCE",
+          "date": "2027-01-28"
+        }
+      ]
+    }
+  }
+}
