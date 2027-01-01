@@ -1,13 +1,16 @@
 extends SceneTree
 
-## Renders GL Compatibility review screenshots and turntable/pose frames for the
-## Dright eccentric inventor NPC. Needs a display (do NOT pass --headless).
+## Renders GL Compatibility matched before/after screenshots, dialogue preview
+## frames, and performance timings for the Dright inventor NPC.
+## Needs a display (do NOT pass --headless).
 ##
-##   godot --path godot/gameplay_core --script res://art/dright_inventor_npc/tool_capture_dright_inventor_npc.gd
+## Usage:
+##   godot --path godot/gameplay_core --script res://art/dright_inventor_npc/tool_capture_dright_inventor_npc.gd -- --phase=before
+##   godot --path godot/gameplay_core --script res://art/dright_inventor_npc/tool_capture_dright_inventor_npc.gd -- --phase=after
 
 const NPC_SCENE := "res://art/dright_inventor_npc/dright_inventor_npc.tscn"
 const PREVIEW_SCENE := "res://art/dright_inventor_npc/dright_inventor_npc_dialogue_preview.tscn"
-const SHOT_DIR := "res://art/dright_inventor_npc/screenshots/"
+const BASE_SHOT_DIR := "res://art/dright_inventor_npc/screenshots/"
 const FRAME_DIR := "res://art/dright_inventor_npc/screenshots/_frames/"
 const WIDTH := 1280
 const HEIGHT := 800
@@ -22,9 +25,19 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+func _parse_phase() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--phase="):
+			return arg.substr(8)
+	return "after"
+
+
 func _run() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOT_DIR))
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FRAME_DIR))
+	var phase := _parse_phase()
+	var out_dir := BASE_SHOT_DIR + phase + "/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
+	if phase == "after":
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FRAME_DIR))
 	root.size = Vector2i(WIDTH, HEIGHT)
 
 	stage = Node3D.new()
@@ -33,24 +46,34 @@ func _run() -> void:
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.84, 0.87, 0.89)
+	env.background_color = Color(0.84, 0.86, 0.88)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.76, 0.80, 0.85)
-	env.ambient_light_energy = 0.72
+	env.ambient_light_color = Color(0.76, 0.79, 0.84)
+	env.ambient_light_energy = 0.68
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.05
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	stage.add_child(world_env)
 
+	# Warm 3-point studio lighting matching early-PS3 look-dev
 	var key := DirectionalLight3D.new()
-	key.light_color = Color(1.0, 0.96, 0.89)
-	key.light_energy = 1.25
-	key.rotation_degrees = Vector3(-36.0, 34.0, 0.0)
+	key.light_color = Color(1.0, 0.94, 0.86)
+	key.light_energy = 1.35
+	key.shadow_enabled = true
+	key.rotation_degrees = Vector3(-34.0, 32.0, 0.0)
 	stage.add_child(key)
 
+	var fill := DirectionalLight3D.new()
+	fill.light_color = Color(0.74, 0.84, 0.98)
+	fill.light_energy = 0.48
+	fill.rotation_degrees = Vector3(-16.0, -58.0, 0.0)
+	stage.add_child(fill)
+
 	var rim := DirectionalLight3D.new()
-	rim.light_color = Color(0.72, 0.86, 1.0)
-	rim.light_energy = 0.55
-	rim.rotation_degrees = Vector3(-22.0, -142.0, 0.0)
+	rim.light_color = Color(0.88, 0.92, 1.0)
+	rim.light_energy = 0.62
+	rim.rotation_degrees = Vector3(-20.0, -148.0, 0.0)
 	stage.add_child(rim)
 
 	var ground := MeshInstance3D.new()
@@ -62,7 +85,7 @@ func _run() -> void:
 	ground.mesh = plane
 	ground.position = Vector3(0.0, -0.02, 0.0)
 	var gmat := StandardMaterial3D.new()
-	gmat.albedo_color = Color(0.72, 0.75, 0.77)
+	gmat.albedo_color = Color(0.70, 0.73, 0.75)
 	gmat.roughness = 0.92
 	ground.material_override = gmat
 	stage.add_child(ground)
@@ -85,51 +108,93 @@ func _run() -> void:
 	ap = npc.get_node("AnimationPlayer")
 
 	camera = Camera3D.new()
-	camera.fov = 34.0
+	camera.fov = 32.0
 	camera.current = true
 	stage.add_child(camera)
 
 	await process_frame
 	await process_frame
 
-	# Still shots
+	# Warmup & basic render timing sample (10 frames)
 	ap.play("Idle")
 	ap.seek(0.0, true)
-	await _shoot(SHOT_DIR + "01_front_idle.png", Vector3(0.0, 1.04, 3.25), Vector3(0.0, 0.94, 0.0))
-	await _shoot(SHOT_DIR + "02_side_idle.png", Vector3(3.25, 1.04, 0.0), Vector3(0.0, 0.94, 0.0))
-	await _shoot(SHOT_DIR + "03_three_quarter_idle.png", Vector3(1.85, 1.22, 2.85), Vector3(0.0, 0.96, 0.0))
+	var t0 := Time.get_ticks_usec()
+	for _i in 10:
+		await process_frame
+		await RenderingServer.frame_post_draw
+	var avg_frame_ms := float(Time.get_ticks_usec() - t0) / 10000.0
+	var render_objs := Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+	var render_prims := Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+	var render_draws := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+	print("PERF[%s]: avg_frame_ms=%.2f objects=%.0f primitives=%.0f draw_calls=%.0f" % [
+		phase, avg_frame_ms, render_objs, render_prims, render_draws
+	])
 
+	# Matched full-body views
+	ap.play("Idle")
+	ap.seek(0.0, true)
+	await _shoot(out_dir + "full_front_idle.png", Vector3(0.0, 1.02, 3.45), Vector3(0.0, 0.94, 0.0))
+	await _shoot(out_dir + "full_side_idle.png", Vector3(3.45, 1.02, 0.0), Vector3(0.0, 0.94, 0.0))
+	await _shoot(out_dir + "full_three_quarter_idle.png", Vector3(1.88, 1.22, 2.95), Vector3(0.0, 0.96, 0.0))
+	await _shoot(out_dir + "full_back_idle.png", Vector3(-0.75, 1.18, -3.25), Vector3(0.0, 0.96, 0.0))
+
+	# Matched face & torso close-ups
+	await _shoot(out_dir + "face_closeup_front.png", Vector3(0.0, 1.62, 1.08), Vector3(0.0, 1.54, 0.02))
+	await _shoot(out_dir + "face_closeup_three_quarter.png", Vector3(0.62, 1.66, 0.94), Vector3(0.0, 1.54, 0.02))
+
+	# Matched hand / forearm / clicker close-up
 	ap.play("Present")
 	ap.seek(0.55, true)
-	await _shoot(SHOT_DIR + "04_three_quarter_present.png", Vector3(2.05, 1.24, 3.05), Vector3(0.0, 0.98, 0.0))
+	await _shoot(out_dir + "full_three_quarter_present.png", Vector3(2.05, 1.24, 3.10), Vector3(0.0, 0.98, 0.0))
+	await _shoot(out_dir + "hand_closeup.png", Vector3(0.88, 1.28, 1.05), Vector3(0.24, 1.22, 0.24))
 
-	# Short preview recording sequence: 60 frames @ 20 fps = 3.0s
-	# 0..19: Idle front-3/4, 20..59: Present turntable orbit
-	for f in 60:
-		if f < 20:
-			ap.play("Idle")
-			ap.seek(float(f) / 10.0, true)
-			var ang := 0.35 + float(f) * 0.02
-			var pos := Vector3(sin(ang) * 3.2, 1.20, cos(ang) * 3.2)
-			await _shoot(FRAME_DIR + "frame_%03d.png" % f, pos, Vector3(0.0, 0.96, 0.0))
-		else:
-			ap.play("Present")
-			ap.seek(float(f - 20) / 15.0, true)
-			var ang := 0.75 + float(f - 20) * (TAU * 0.65 / 40.0)
-			var pos := Vector3(sin(ang) * 3.4, 1.26, cos(ang) * 3.4)
-			await _shoot(FRAME_DIR + "frame_%03d.png" % f, pos, Vector3(0.0, 0.98, 0.0))
+	# Short dialogue animation clip (after phase only): 90 frames @ 20 fps = 4.5s
+	if phase == "after":
+		stage.queue_free()
+		await process_frame
+		var preview: Node = load(PREVIEW_SCENE).instantiate()
+		root.add_child(preview)
+		await process_frame
+		await process_frame
+		preview.call("set_camera_preset", "three_quarter")
+		var p_ap: AnimationPlayer = preview.get("anim_player")
 
-	# Dialogue preview shot
-	stage.queue_free()
-	await process_frame
-	var preview: Node = load(PREVIEW_SCENE).instantiate()
-	root.add_child(preview)
-	await process_frame
-	await process_frame
-	await RenderingServer.frame_post_draw
-	var img := root.get_texture().get_image()
-	img.save_png(ProjectSettings.globalize_path(SHOT_DIR + "05_dialogue_preview.png"))
-	print("Saved dialogue preview screenshot")
+		# Save hero dialogue preview screenshot
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var hero_img := root.get_texture().get_image()
+		hero_img.save_png(ProjectSettings.globalize_path(out_dir + "dialogue_preview.png"))
+
+		for f in 90:
+			if f == 0:
+				preview.call("_apply_dialogue", 0) # Present
+			elif f == 34:
+				preview.call("_apply_dialogue", 1) # Talk
+			elif f == 66:
+				preview.call("_apply_dialogue", 3) # Idle
+			if p_ap != null:
+				var anim_name := String(p_ap.current_animation)
+				if anim_name == "Present":
+					p_ap.seek(fmod(float(f) * 0.05, 2.4), true)
+				elif anim_name == "Talk":
+					p_ap.seek(fmod(float(f - 34) * 0.05, 2.0), true)
+				else:
+					p_ap.seek(fmod(float(f - 66) * 0.05, 3.2), true)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var img := root.get_texture().get_image()
+			img.save_png(ProjectSettings.globalize_path(FRAME_DIR + "frame_%03d.png" % f))
+		print("Saved 90 dialogue animation frames")
+	else:
+		stage.queue_free()
+		await process_frame
+		var preview: Node = load(PREVIEW_SCENE).instantiate()
+		root.add_child(preview)
+		await process_frame
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var img := root.get_texture().get_image()
+		img.save_png(ProjectSettings.globalize_path(out_dir + "dialogue_preview.png"))
 
 	quit(0)
 

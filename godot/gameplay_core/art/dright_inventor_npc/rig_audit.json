@@ -4,11 +4,11 @@
 		"Present",
 		"Talk"
 	],
-	"bounds_depth_m": 0.567,
-	"bounds_height_m": 1.855,
-	"bounds_max_y_m": 1.8549,
+	"bounds_depth_m": 0.603,
+	"bounds_height_m": 1.817,
+	"bounds_max_y_m": 1.8168,
 	"bounds_min_y_m": 0.0,
-	"bounds_width_m": 0.643,
+	"bounds_width_m": 0.631,
 	"character_id": "dright_inventor_npc",
 	"joints": [
 		"Pelvis",
@@ -26,9 +26,9 @@
 		"Pelvis/ThighL/ShinL",
 		"Pelvis/ThighL/ShinL/ShoeL"
 	],
-	"mesh_count": 80,
+	"mesh_count": 135,
 	"renderer": "gl_compatibility",
 	"rig_convention": "wilson_compatible_v1",
-	"triangle_count": 2116,
-	"vertex_count": 5616
+	"triangle_count": 11118,
+	"vertex_count": 7389
 }

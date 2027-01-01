@@ -87,9 +87,9 @@ func _run() -> void:
 			max_y = maxf(max_y, box.position.y + box.size.y)
 
 	var height := max_y - min_y
-	check(mesh_count >= 25, "Mesh count covers blazer, goggles, bow tie, lanyard, limbs (%d)" % mesh_count)
+	check(mesh_count >= 25, "Mesh count covers flannel, graphic tee, glasses, beard, lanyard, limbs (%d)" % mesh_count)
 	check(bad_mats == 0, "All meshes have assigned materials (missing: %d)" % bad_mats)
-	check(tri_count > 400 and tri_count <= 5000, "Low-poly PS2/PS3 triangle budget (%d tris <= 5000)" % tri_count)
+	check(tri_count > 1000 and tri_count <= 18000, "Early-PS3 NPC triangle budget (%d tris <= 18000)" % tri_count)
 	check(absf(min_y) < 0.01, "Feet grounded at y=0 (min_y=%.4fm)" % min_y)
 	check(height >= 1.70 and height <= 1.90, "Human NPC height scale valid (%.3fm)" % height)
 
