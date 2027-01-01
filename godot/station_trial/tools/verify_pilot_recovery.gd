@@ -15,6 +15,10 @@ extends SceneTree
 ## re-entry history separation, and preservation of campaign/GPS/permit state.
 
 const SCENE_PATH := "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
+
+func _scene_path() -> String:
+	var override := OS.get_environment("RVA_FREE_DRIVE_TEST_SCENE")
+	return override if not override.is_empty() else SCENE_PATH
 const RECOVERY := preload("res://pilot_recovery.gd")
 const CAMPAIGN_PATH := "user://pilot_recovery_scene_fixture.cfg"
 const LOG_PATH := "user://pilot_recovery_scene_fixture.jsonl"
@@ -89,9 +93,10 @@ func run() -> void:
 	remove_file(CAMPAIGN_PATH)
 	remove_file(LOG_PATH)
 	OS.set_environment("RVA_TRAFFIC_TRIAL", "0")
-	var packed := load(SCENE_PATH) as PackedScene
+	var scene_path := _scene_path()
+	var packed := load(scene_path) as PackedScene
 	if packed == null:
-		_check("scene_available", false, SCENE_PATH)
+		_check("scene_available", false, scene_path)
 		finish()
 		return
 	world = packed.instantiate() as Node3D

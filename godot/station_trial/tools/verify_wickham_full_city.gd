@@ -9,6 +9,14 @@ const CITY_SCENE := "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
 const STREAMER_SCRIPT := preload("res://interiors/wickham_house/wickham_house_streamer.gd")
 const OUT_DIR := "res://outputs/wickham_full_city"
 
+func _scene_path() -> String:
+	var override := OS.get_environment("RVA_FREE_DRIVE_TEST_SCENE")
+	return override if not override.is_empty() else CITY_SCENE
+
+func _out_dir() -> String:
+	var override := OS.get_environment("RVA_WICKHAM_OUT_DIR")
+	return override if not override.is_empty() else OUT_DIR
+
 var _passed := 0
 var _failed := 0
 
@@ -27,17 +35,18 @@ func _shot(fname: String) -> void:
 	for k in range(4):
 		await process_frame
 	var img := root.get_texture().get_image()
-	var err := img.save_png(ProjectSettings.globalize_path(OUT_DIR + "/" + fname))
+	var err := img.save_png(ProjectSettings.globalize_path(_out_dir() + "/" + fname))
 	_check(err == OK, "Saved walkthrough shot %s" % fname)
 
 func _run() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	DisplayServer.window_set_size(Vector2i(1280, 720))
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out_dir()))
 
 	var t_city0 := Time.get_ticks_usec()
-	var packed := load(CITY_SCENE) as PackedScene
-	_check(packed != null, "Loaded full cooked richmond_free_drive.tscn")
+	var scene_path := _scene_path()
+	var packed := load(scene_path) as PackedScene
+	_check(packed != null, "Loaded full cooked richmond_free_drive.tscn (%s)" % scene_path)
 	if packed == null:
 		quit(1)
 		return

@@ -8,6 +8,14 @@ const BUILDER := preload("res://interiors/monumental_church/monumental_church_bu
 const STREAMER := preload("res://interiors/monumental_church/monumental_church_streamer.gd")
 const OUT_DIR := "res://outputs/monumental_church_city"
 
+func _scene_path() -> String:
+	var override := OS.get_environment("RVA_FREE_DRIVE_TEST_SCENE")
+	return override if not override.is_empty() else CITY_SCENE
+
+func _out_dir() -> String:
+	var override := OS.get_environment("RVA_MONUMENTAL_OUT_DIR")
+	return override if not override.is_empty() else OUT_DIR
+
 var _pass := 0
 var _fail := 0
 var _capture := false
@@ -89,8 +97,9 @@ func _ray_down(space: PhysicsDirectSpaceState3D, world_pos: Vector3, top_off: fl
 func _run() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var t_city0 := Time.get_ticks_usec()
-	var packed := load(CITY_SCENE) as PackedScene
-	_check(packed != null, "Loaded full cooked city scene (%s)" % CITY_SCENE)
+	var scene_path := _scene_path()
+	var packed := load(scene_path) as PackedScene
+	_check(packed != null, "Loaded full cooked city scene (%s)" % scene_path)
 	if packed == null:
 		quit(1)
 		return
@@ -273,7 +282,7 @@ func _run() -> void:
 	if _capture:
 		streamer.call("load_interior")
 		await _wait_frames(6)
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out_dir()))
 		var shots := [
 			{"name": "01_city_broad_st_approach.png", "pos": Vector3(-18.5, 9.2, -16.5), "look": Vector3(0.0, 6.2, 16.0), "night": 0.0},
 			{"name": "02_city_portico_step_seam.png", "pos": Vector3(-4.0, 2.2, -3.2), "look": Vector3(0.0, 1.4, 4.5), "night": 0.0},
@@ -288,7 +297,7 @@ func _run() -> void:
 			cam.look_at_from_position(wtf * (s["pos"] as Vector3), wtf * (s["look"] as Vector3), Vector3.UP)
 			await _wait_frames(8)
 			var img := root.get_viewport().get_texture().get_image()
-			var path := OUT_DIR.path_join(str(s["name"]))
+			var path := _out_dir().path_join(str(s["name"]))
 			var err := img.save_png(ProjectSettings.globalize_path(path))
 			_check(err == OK, "Captured %s" % path)
 		streamer.call("set_day_night_factor", 0.0)

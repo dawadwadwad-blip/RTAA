@@ -17,6 +17,14 @@ const CITY_SCENE := "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
 const WICKHAM_ORIGIN := Vector3(-789.36, 51.98, -1128.23)
 const MONUMENTAL_BUILDER := preload("res://interiors/monumental_church/monumental_church_builder.gd")
 const OUT_DIR := "res://outputs/landmarks_validation_071304a"
+
+func _scene_path() -> String:
+	var override := OS.get_environment("RVA_FREE_DRIVE_TEST_SCENE")
+	return override if not override.is_empty() else CITY_SCENE
+
+func _out_dir() -> String:
+	var override := OS.get_environment("RVA_LANDMARKS_OUT_DIR")
+	return override if not override.is_empty() else OUT_DIR
 const PHYS_DT := 1.0 / 60.0
 
 var _passed := 0
@@ -52,7 +60,7 @@ func _wait_physics(n: int = 6) -> void:
 func _shot(fname: String, group: String) -> void:
 	await _wait_frames(6)
 	var img := root.get_texture().get_image()
-	var path := ProjectSettings.globalize_path(OUT_DIR.path_join(fname))
+	var path := ProjectSettings.globalize_path(_out_dir().path_join(fname))
 	var err := img.save_png(path)
 	_check(err == OK, "Saved capture %s" % fname, group)
 
@@ -209,10 +217,11 @@ func _check_culling_disabled(streamer: Node, prop_name: String, group: String) -
 func _run() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	DisplayServer.window_set_size(Vector2i(1280, 720))
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out_dir()))
 
 	var t_city0 := Time.get_ticks_usec()
-	var packed := load(CITY_SCENE) as PackedScene
+	var scene_path := _scene_path()
+	var packed := load(scene_path) as PackedScene
 	_check(packed != null, "Loaded cooked richmond_free_drive.tscn", "city")
 	if packed == null:
 		quit(1)
@@ -540,13 +549,16 @@ func _run() -> void:
 	var report := {
 		"commit": "bc83e11+fixes",
 		"branch": "validation/landmarks-combined-river-071304a",
+		"scene_path": scene_path,
+		"scene_sha256": FileAccess.get_sha256(scene_path),
+		"generation": gen,
 		"experimental_interior_culling": false,
 		"passed": _passed,
 		"failed": _failed,
 		"metrics": _metrics,
 		"checks": _checks,
 	}
-	var report_path := ProjectSettings.globalize_path(OUT_DIR.path_join("validation_report.json"))
+	var report_path := ProjectSettings.globalize_path(_out_dir().path_join("validation_report.json"))
 	var rf := FileAccess.open(report_path, FileAccess.WRITE)
 	if rf != null:
 		rf.store_string(JSON.stringify(report, "\t"))

@@ -7,7 +7,11 @@ extends SceneTree
 ##   4. Captures sequential gameplay frames for a short underpass traversal clip.
 
 const SCENE := "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
-const PILOT_SCRIPT := "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\Floating-road-pilot\\godot\\station_trial\\tools\\overpass_structure_pilot.gd"
+const PILOT_SCRIPT := "res://tools/overpass_structure_pilot.gd"
+
+func _scene_path() -> String:
+	var override := OS.get_environment("RVA_FREE_DRIVE_TEST_SCENE")
+	return override if not override.is_empty() else SCENE
 
 const ROAD_MASK := 2
 const METRO_MASK := 16
@@ -256,7 +260,8 @@ func _drive_underpass(label: String, pts: Array[Vector3], capture_frames: bool, 
 
 
 func run() -> void:
-	world = load(SCENE).instantiate()
+	var scene_path := _scene_path()
+	world = load(scene_path).instantiate()
 	root.add_child(world)
 	driver = world.get_node_or_null("FreeDrive")
 	stream = world.get_node_or_null("GISLayers")
@@ -313,6 +318,9 @@ func run() -> void:
 	var d_rev := await _drive_underpass("I195_under_SSheppard_rev", rev_pts, false, null)
 
 	var report := {
+		"scene_path": scene_path,
+		"scene_sha256": FileAccess.get_sha256(scene_path),
+		"generation": str(world.get_meta("free_drive_generation", "")),
 		"pilot_stats": pilot_stats,
 		"i195_axis": axis,
 		"strip": strip,
@@ -323,4 +331,4 @@ func run() -> void:
 	f.store_string(JSON.stringify(report, "  "))
 	f.close()
 	print("SHEPPARD_I195_DONE fwd_ok=", d_fwd.ok, " rev_ok=", d_rev.ok)
-	quit(0)
+	quit(0 if (d_fwd.ok and d_rev.ok) else 1)

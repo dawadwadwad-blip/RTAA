@@ -3,6 +3,10 @@ extends SceneTree
 ## records per-phase frame timing benchmarks, and saves transition clip frames.
 
 const SCENE := "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
+
+func _scene_path() -> String:
+	var override := OS.get_environment("RVA_FREE_DRIVE_TEST_SCENE")
+	return override if not override.is_empty() else SCENE
 const OUT_DIR := "user://day_night_review"
 
 var world: Node3D
@@ -33,7 +37,8 @@ func _run() -> void:
 	var frames_dir := out_dir.path_join("transition_frames")
 	DirAccess.make_dir_recursive_absolute(frames_dir)
 
-	world = (load(SCENE) as PackedScene).instantiate()
+	var scene_path := _scene_path()
+	world = (load(scene_path) as PackedScene).instantiate()
 	root.add_child(world)
 	driver = world.get_node("FreeDrive")
 	stream = world.get_node("GISLayers")
@@ -78,6 +83,8 @@ func _run() -> void:
 			break
 
 	var report := {
+		"scene_path": scene_path,
+		"scene_sha256": FileAccess.get_sha256(scene_path),
 		"renderer": RenderingServer.get_current_rendering_method(),
 		"gpu": RenderingServer.get_video_adapter_name(),
 		"viewpoint": {"x": cam.global_position.x, "y": cam.global_position.y, "z": cam.global_position.z},
