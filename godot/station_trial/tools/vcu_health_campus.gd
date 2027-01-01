@@ -126,6 +126,26 @@ func _build_campus() -> void:
 			add_child(wickham)
 			built_count += 1
 			continue
+		if survey_id == 783435525:
+			if b_name != "":
+				by_name[b_name] = b
+			add_child(preload("res://tools/vcu_adult_outpatient_pavilion.gd").new().build(b))
+			built_count += 1
+			continue
+		if survey_id in [224510149, 224510150]:
+			if b_name != "":
+				by_name[b_name] = b
+			if survey_id == 224510149:
+				add_child(preload("res://tools/vcu_childrens_campus.gd").new().build())
+			built_count += 1
+			continue
+		if survey_id in [224601746, 224601747, 224510152]:
+			if b_name != "":
+				by_name[b_name] = b
+			if survey_id == 224601746:
+				add_child(preload("res://tools/vcu_main_hospital_campus.gd").new().build())
+			built_count += 1
+			continue
 		if survey_id in [751167421,751167422]:
 			broad.shelter(b)
 			built_count += 1
@@ -282,14 +302,13 @@ func _build_campus() -> void:
 
 		built_count += 1
 
-	# Elevated enclosed glass pedestrian skybridges linking key VCU Health buildings
+	# Elevated enclosed glass pedestrian skybridges linking external VCU Health buildings.
+	# Internal connectors for Main/Gateway/Critical Care and Children's Tower/Pavilion
+	# are built directly inside their unified campus modules to prevent duplicates.
 	var skybridge_pairs := [
-		["Main Hospital", "Critical Care Hospital", 24.0],
-		["Main Hospital", "Gateway Building", 20.0],
 		["Gateway Building", "Nelson Clinic", 16.0],
 		["Main Hospital", "West Hospital", 22.0],
 		["Main Hospital", "James W. and Frances G. McGlothlin Medical Education Center", 18.0],
-		["Children's Hospital of Richmond at VCU Inpatient Pavilion", "Children’s Hospital of Richmond at VCU", 22.0],
 		["Ambulatory Care Center", "Robert Blackwell Smith Building", 14.0],
 		["Gateway Building", "Sanger Hall", 18.0],
 	]
