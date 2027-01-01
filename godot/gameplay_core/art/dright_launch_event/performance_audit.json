@@ -1,0 +1,225 @@
+{
+	"asset_id": "dright_launch_event_set",
+	"batched_prop_instances": 42,
+	"batches": {
+		"FoldingChairs_LOD0": {
+			"draw_calls_surfaces": 5,
+			"instances": 18,
+			"mesh_triangles": 96,
+			"naive_unbatched_surfaces": 90,
+			"total_triangles": 1728
+		},
+		"FoldingChairs_LOD1": {
+			"draw_calls_surfaces": 4,
+			"instances": 18,
+			"mesh_triangles": 72,
+			"naive_unbatched_surfaces": 72,
+			"total_triangles": 1296
+		},
+		"PortableCameras_LOD0": {
+			"draw_calls_surfaces": 6,
+			"instances": 4,
+			"mesh_triangles": 280,
+			"naive_unbatched_surfaces": 24,
+			"total_triangles": 1120
+		},
+		"PortableCameras_LOD1": {
+			"draw_calls_surfaces": 4,
+			"instances": 4,
+			"mesh_triangles": 112,
+			"naive_unbatched_surfaces": 16,
+			"total_triangles": 448
+		},
+		"SolarDemoStands_LOD0": {
+			"draw_calls_surfaces": 12,
+			"instances": 2,
+			"mesh_triangles": 232,
+			"naive_unbatched_surfaces": 24,
+			"total_triangles": 464
+		},
+		"SolarDemoStands_LOD1": {
+			"draw_calls_surfaces": 5,
+			"instances": 2,
+			"mesh_triangles": 112,
+			"naive_unbatched_surfaces": 10,
+			"total_triangles": 224
+		},
+		"SpectatorBarriers_LOD0": {
+			"draw_calls_surfaces": 7,
+			"instances": 12,
+			"mesh_triangles": 336,
+			"naive_unbatched_surfaces": 84,
+			"total_triangles": 4032
+		},
+		"SpectatorBarriers_LOD1": {
+			"draw_calls_surfaces": 7,
+			"instances": 12,
+			"mesh_triangles": 144,
+			"naive_unbatched_surfaces": 84,
+			"total_triangles": 1728
+		},
+		"SponsorBanners_LOD0": {
+			"draw_calls_surfaces": 8,
+			"instances": 6,
+			"mesh_triangles": 204,
+			"naive_unbatched_surfaces": 48,
+			"total_triangles": 1224
+		},
+		"SponsorBanners_LOD1": {
+			"draw_calls_surfaces": 8,
+			"instances": 6,
+			"mesh_triangles": 72,
+			"naive_unbatched_surfaces": 48,
+			"total_triangles": 432
+		}
+	},
+	"branding_status": "provisional_earls_mustard",
+	"checks_failed": 0,
+	"checks_passed": 174,
+	"failures": [],
+	"hero_props": 3,
+	"lod_switch_distance_m": 40.0,
+	"performance": {
+		"draw_call_reduction_pct": 78.6,
+		"lod0_draw_calls_batched_surfaces": 63,
+		"lod0_draw_calls_naive_unbatched_surfaces": 295,
+		"lod0_total_triangles": 10758,
+		"lod1_draw_calls_batched_surfaces": 46,
+		"lod1_ratio_pct": 44.1,
+		"lod1_total_triangles": 4744,
+		"shadow_casting_enabled_count": 0,
+		"texture_count": 0
+	},
+	"props": {
+		"ceremonial_mustard_bottle": {
+			"aabb_min": [
+				-1.05,
+				0.0,
+				-1.05
+			],
+			"aabb_size": [
+				2.1,
+				3.44,
+				2.1
+			],
+			"lod0_surfaces": 8,
+			"lod0_triangles": 624,
+			"lod1_surfaces": 7,
+			"lod1_triangles": 256
+		},
+		"ceremony_arch": {
+			"aabb_min": [
+				-4.27,
+				0.0,
+				-0.62
+			],
+			"aabb_size": [
+				8.54,
+				5.57,
+				1.24
+			],
+			"lod0_surfaces": 8,
+			"lod0_triangles": 1238,
+			"lod1_surfaces": 6,
+			"lod1_triangles": 276
+		},
+		"folding_chair": {
+			"aabb_min": [
+				-0.22,
+				-0.01,
+				-0.23
+			],
+			"aabb_size": [
+				0.45,
+				0.86,
+				0.44
+			],
+			"lod0_surfaces": 5,
+			"lod0_triangles": 96,
+			"lod1_surfaces": 4,
+			"lod1_triangles": 72
+		},
+		"portable_camera": {
+			"aabb_min": [
+				-0.37,
+				-0.01,
+				-0.46
+			],
+			"aabb_size": [
+				0.81,
+				1.72,
+				0.85
+			],
+			"lod0_surfaces": 6,
+			"lod0_triangles": 280,
+			"lod1_surfaces": 4,
+			"lod1_triangles": 112
+		},
+		"press_podium": {
+			"aabb_min": [
+				-0.46,
+				0.0,
+				-0.34
+			],
+			"aabb_size": [
+				0.92,
+				1.39,
+				0.68
+			],
+			"lod0_surfaces": 9,
+			"lod0_triangles": 328,
+			"lod1_surfaces": 5,
+			"lod1_triangles": 84
+		},
+		"solar_demo_stand": {
+			"aabb_min": [
+				-0.72,
+				0.0,
+				-0.42
+			],
+			"aabb_size": [
+				1.43,
+				1.75,
+				0.84
+			],
+			"lod0_surfaces": 12,
+			"lod0_triangles": 232,
+			"lod1_surfaces": 5,
+			"lod1_triangles": 112
+		},
+		"spectator_barrier": {
+			"aabb_min": [
+				-1.1,
+				0.0,
+				-0.34
+			],
+			"aabb_size": [
+				2.25,
+				1.09,
+				0.68
+			],
+			"lod0_surfaces": 7,
+			"lod0_triangles": 336,
+			"lod1_surfaces": 7,
+			"lod1_triangles": 144
+		},
+		"sponsor_banner": {
+			"aabb_min": [
+				-0.56,
+				0.0,
+				-0.26
+			],
+			"aabb_size": [
+				1.12,
+				2.3,
+				0.52
+			],
+			"lod0_surfaces": 8,
+			"lod0_triangles": 204,
+			"lod1_surfaces": 8,
+			"lod1_triangles": 72
+		}
+	},
+	"shared_materials_count": 19,
+	"total_props": 45
+}
