@@ -138,7 +138,11 @@ func _verify_gps_routing(router: RefCounted) -> Dictionary:
 	return {"passed": ok_count == pairs.size(), "ok_count": ok_count, "total": pairs.size(), "routes": results}
 
 func _run() -> void:
-	seed(SOAK_SEED)
+	var soak_seed := SOAK_SEED
+	var seed_env := OS.get_environment("RVA_SOAK_SEED")
+	if not seed_env.is_empty() and seed_env.is_valid_int():
+		soak_seed = seed_env.to_int()
+	seed(soak_seed)
 	var wall_start_ms := Time.get_ticks_msec()
 
 	var packed := load(SCENE_PATH) as PackedScene
@@ -234,8 +238,14 @@ func _run() -> void:
 	var phase_frames := int(round(PHASE_SECONDS / DT))
 	var ch_walk_center := Vector3(-140.33, 25.63, -181.37)
 
+	var phase_filter_env := OS.get_environment("RVA_SOAK_PHASES").strip_edges()
+	var phase_filter: PackedStringArray = phase_filter_env.split(",", false) if not phase_filter_env.is_empty() else PackedStringArray()
+	var log_ped_overlaps := OS.get_environment("RVA_SOAK_LOG_PED_OVERLAPS") == "1"
+
 	for phase in DENSITY_PHASES:
 		var pname: String = String(phase.name)
+		if not phase_filter.is_empty() and not phase_filter.has(pname):
+			continue
 		var pdensity: float = float(phase.density)
 		print("STARTING_PHASE %s density=%.2f frames=%d (%.0fs)" % [pname, pdensity, phase_frames, PHASE_SECONDS])
 
@@ -278,6 +288,7 @@ func _run() -> void:
 		var moving_box_overlap_events := 0
 		var player_box_violation_events := 0
 		var ped_vehicle_overlap_events := 0
+		var ped_obb_conflicts := 0
 		var ped_crossings_completed := 0
 		var ped_cross_transitions := 0
 		var prev_ped_states := {}
@@ -464,10 +475,27 @@ func _run() -> void:
 					if dxz < 3.5 and dy < 1.8:
 						lod_enable_overlap_defects += 1
 
-				# Pedestrian-vehicle overlap check
+				# Pedestrian-vehicle overlap check (distinguish actual OBB conflict vs 2.6m proximity circle)
 				for cp: Vector3 in active_crossers:
-					if absf(p.y - cp.y) < 2.2 and Vector2(p.x - cp.x, p.z - cp.z).length() < 2.6:
+					var dy_ped := absf(p.y - cp.y)
+					var d_xz_ped := Vector2(p.x - cp.x, p.z - cp.z).length()
+					if dy_ped < 2.2 and d_xz_ped < 2.6:
 						ped_vehicle_overlap_events += 1
+						var vf := -n.global_transform.basis.x
+						var vfwd := Vector2(vf.x, vf.z).normalized()
+						var vright := Vector2(-vfwd.y, vfwd.x)
+						var rel_p := Vector2(cp.x - p.x, cp.z - p.z)
+						var along_p := rel_p.dot(vfwd)
+						var lat_p := rel_p.dot(vright)
+						var in_obb := (absf(along_p) <= 2.35 and absf(lat_p) <= 1.05)
+						if in_obb:
+							ped_obb_conflicts += 1
+						if log_ped_overlaps:
+							print("PED_OVL_DETAIL phase=%s f=%d slot=%d route=%s lod=%d spd=%.2f dist=%.2f dy=%.2f along=%.2f lat=%.2f in_obb=%s ped=(%.2f,%.2f,%.2f) veh=(%.2f,%.2f,%.2f) wait=%.2f" % [
+								pname, f, slot, String(v.route_id), int(v.lod), float(v.speed),
+								d_xz_ped, dy_ped, along_p, lat_p, str(in_obb),
+								cp.x, cp.y, cp.z, p.x, p.y, p.z, float(v.wait_secs)
+							])
 
 				# Moving vehicle inside intersection box check (detects slot-priority blind spot)
 				if float(v.speed) > 0.5 and int(v.lod) == int(traffic.LOD_NEAR):
@@ -573,13 +601,14 @@ func _run() -> void:
 				"moving_box_overlap_events": moving_box_overlap_events,
 				"player_box_violation_events": player_box_violation_events,
 				"ped_vehicle_overlap_events": ped_vehicle_overlap_events,
+				"ped_obb_conflicts": ped_obb_conflicts,
 				"ped_cross_transitions": ped_cross_transitions,
 				"ped_crossings_completed": ped_crossings_completed,
 				"stalled_outside_stop_events": stalled_outside_stop_events,
 			},
 		}
 		phase_reports.append(p_report)
-		print("PHASE_DONE %s p50=%.3fms p95=%.3fms p99=%.3fms max_vis=%d completions=%d respawns=%d stops=%d ped_crossings=%d one_way_v=%d heading_v=%d ped_ovl=%d box_ovl=%d stall=%d jump=%.3f" % [
+		print("PHASE_DONE %s p50=%.3fms p95=%.3fms p99=%.3fms max_vis=%d completions=%d respawns=%d stops=%d ped_crossings=%d one_way_v=%d heading_v=%d ped_ovl=%d ped_obb=%d box_ovl=%d stall=%d jump=%.3f" % [
 			pname,
 			float(p_report.step_time_ms.p50),
 			float(p_report.step_time_ms.p95),
@@ -592,6 +621,7 @@ func _run() -> void:
 			one_way_violations,
 			heading_violations,
 			ped_vehicle_overlap_events,
+			ped_obb_conflicts,
 			moving_box_overlap_events,
 			stalled_outside_stop_events,
 			max_visible_step_jump,
@@ -657,7 +687,7 @@ func _run() -> void:
 	var report := {
 		"suite": "combined_traffic_soak",
 		"commit_base": "68bfb92",
-		"seed": SOAK_SEED,
+		"seed": soak_seed,
 		"dt": DT,
 		"total_sim_seconds": sim_elapsed_total,
 		"wall_elapsed_s": wall_elapsed_s,
@@ -672,11 +702,14 @@ func _run() -> void:
 		"stress_checks": stress_checks,
 	}
 
+	var out_path := OS.get_environment("RVA_SOAK_OUT")
+	if out_path.is_empty():
+		out_path = OUTPUT_JSON
 	var abs_out := ProjectSettings.globalize_path("res://outputs")
 	DirAccess.make_dir_recursive_absolute(abs_out)
-	var f := FileAccess.open(OUTPUT_JSON, FileAccess.WRITE)
+	var f := FileAccess.open(out_path, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(report, "  "))
 		f.close()
-	print("COMBINED_SOAK_DONE wall_s=%.1f mem_delta_mb=%.2f json=%s" % [wall_elapsed_s, mem_delta_mb, OUTPUT_JSON])
+	print("COMBINED_SOAK_DONE wall_s=%.1f mem_delta_mb=%.2f json=%s" % [wall_elapsed_s, mem_delta_mb, out_path])
 	quit(0)
