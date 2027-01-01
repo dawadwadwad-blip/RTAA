@@ -42,7 +42,7 @@ var audio_menu: CanvasLayer
 
 
 func _ready() -> void:
-	DisplayServer.window_set_title("RVA | The Pilot")
+	DisplayServer.window_set_title("RVA | The Pilot - Integration UA2")
 	get_tree().auto_accept_quit = false
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	var is_laptop := OS.get_cmdline_user_args().has("--laptop")

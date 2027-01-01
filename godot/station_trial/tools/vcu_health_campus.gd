@@ -1,6 +1,6 @@
 extends Node3D
 
-const DATA_PATH := "res://../../data/vcu_health_campus_buildings.json"
+const DATA_PATH := "res://data/vcu_health_campus_buildings.json"
 
 var _built := false
 
@@ -11,7 +11,7 @@ func _ready() -> void:
 	_build_campus()
 
 func _build_campus() -> void:
-	var f := FileAccess.open(ProjectSettings.globalize_path(DATA_PATH).simplify_path(), FileAccess.READ)
+	var f := FileAccess.open(DATA_PATH, FileAccess.READ)
 	if f == null:
 		printerr("VCU_HEALTH_CAMPUS missing data: ", DATA_PATH)
 		return

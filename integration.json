@@ -1,76 +1,86 @@
-﻿{
-    "branch":  "integration/vcu-complete-campus",
-    "baseline":  "f5a7d0f",
-    "merged":  {
-                   "RC followup":  "32902a3",
-                   "GPS":  "ec42ec1",
-                   "traffic":  "0c7a48e",
-                   "streaming":  "5cf8e3c",
-                   "recovery":  "7905a30",
-                   "graphics":  "7ed52eb",
-                   "world interactions":  "fbce276",
-                   "input":  "fb3f13f",
-                   "pause":  "ecfc783",
-                   "ambience, audio settings and day/night":  "d8c97eb"
-               },
-    "selected":  {
-                     "day/night persistence":  "9f521b8 implementation and regression included in d8c97eb",
-                     "street cook":  "RTAA-StreetCompletion at 4eddc3e, not a branch merge",
-                     "Wilson":  "RTAA-EastMain motion, on_foot, movement_audio and verifier snapshot",
-                     "facades":  "rebaked on Arc GL then photo reconstruction, 419 buildings, 132 chunks, 8 cells, 43 extension files",
-                     "staged streaming":  "0a78116 delta from 5c576df, port 90ed86d",
-                     "unified river":  "071304a including 95c461c foam correction",
-                     "freeway corridors":  [
-                                               "OverpassStructurePilot",
-                                               "DowntownExpresswayCap"
-                                           ],
-                     "landmarks":  {
-                                       "source":  "d6511ca88beb911e18d2c0edee1f433b8db72b94",
-                                       "integrated_as":  "ac495177ff4e91e066fccc58ffdfd349ddcc196f",
-                                       "experimental_interior_culling":  false
-                                   },
-                     "historic_campus":  {
-                                             "source":  "025875e",
-                                             "integrated_as":  "dea6c04",
-                                             "buildings":  [
-                                                               "Monumental Church (224530979)",
-                                                               "Egyptian Building (224530980)"
-                                                           ]
-                                         },
-                     "modern_campus":  {
-                                           "candidate":  "241236b",
-                                           "packages":  [
-                                                            "AOP 0974610 (783435525)",
-                                                            "Childrens f4e7297 (224510149, 224510150)",
-                                                            "Main/Gateway/Critical Care 4611449 (224601746, 224601747, 224510152)"
-                                                        ],
-                                           "external_connectors_preserved":  5,
-                                           "collision_audit":  "AOPCollision (44.60-74.60 m) \u0026 ChildrensCampusCollision (49.45-71.45 m) are intentionally simplified podium colliders; MainHospitalCampusCollision covers full roof heights (94.48-107.80 m)"
-                                       }
-                 },
-    "engine":  "4.7.2.stable.official.ed1daf0bf",
-    "renderer":  "gl_compatibility",
-    "project":  "godot/station_trial",
-    "entry":  "res://pilot_start.tscn",
-    "launcher":  "Play-The-Pilot-Alpha.cmd",
-    "generation":  "free_drive_f79f3ddfd1a21456",
-    "source_scene_sha256":  "e7351e568549e5b2c6d1df1298ac988fb27a9f9578adc8eec8c18cd7aaebe079",
-    "source_manifest_sha256":  "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
-    "graph_hash":  "3362718a6ab7ffe8",
-    "generation_files":  3233,
-    "edges":  19324,
-    "sha256":  {
-                   "assets/rva_gis/pilot/richmond_free_drive.tscn":  "bc336324462624a36d434e28d7f4a85fdc6a82d2b88905c74ff23c5bcb61ca2f",
-                   "assets/rva_gis/pilot/rva_gps_graph.json":  "5dc6e8ae6fa8b1d28bfe2aee883c08bf1579cdfdd6cbbd6c3429d11552b99394",
-                   "data/richmond_expanded_traffic.json":  "0ebbd6497ddca826771fbbdf11cc592095681ff707ee0995f03c721659cffc30",
-                   "assets/ch_photo/manifest.json":  "98e48ac5ad7ee3bd6dd09856f3a6869ec134af701b61e409f7f4d7da945b78e7",
-                   "assets/rva_gis/hill_cache/manifest.json":  "de7dfa87463b86c27eb78bd46b5293dfadfb48cf44b28409fa2529035daaa3a8",
-                   "assets/rva_gis/terrain_cache/manifest.json":  "7bd6df04c566e45fb92a922360f7d71c39297645c605aa223818d75e1eb6f436"
-               },
-    "archived_windows_before_streaming":  "../Pilot-Alpha-Windows/The-Pilot-Alpha.exe",
-    "windows":  "../.tools/godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
-    "checkpoint_base":  "071304a",
-    "unwired_scene_sha256":  "9b887e09bb38dcc368ba8f887c97059ca118a32fd98c559e7ab21470ba3e6810",
-    "gps_generation_hash":  "3362718a6ab7ffe8000f0cd1b991cdc43b9f36c755b45964c0f279f3678e72f7",
-    "cooked_chunk_dir_sha256":  "2981938debb8663f03eedf1b6847cd4d1e83c630b23bd08f5ffe1dd611c9f734"
+{
+  "branch": "integration/pilot-unified-alpha",
+  "baseline": "f5a7d0f",
+  "merged": {
+    "RC followup": "32902a3",
+    "GPS": "ec42ec1",
+    "traffic": "0c7a48e",
+    "streaming": "5cf8e3c",
+    "recovery": "7905a30",
+    "graphics": "7ed52eb",
+    "world interactions": "fbce276",
+    "input": "fb3f13f",
+    "pause": "ecfc783",
+    "ambience, audio settings and day/night": "d8c97eb",
+    "campus": "07c95a6",
+    "reservations": "e121ee9",
+    "acceptance": "ea28ced",
+    "river_tests": "17a0738",
+    "campus_report": "8b554da",
+    "traffic_tests": "6ad0fc5"
+  },
+  "selected": {
+    "day/night persistence": "9f521b8 implementation and regression included in d8c97eb",
+    "street cook": "RTAA-StreetCompletion at 4eddc3e, not a branch merge",
+    "Wilson": "RTAA-EastMain motion, on_foot, movement_audio and verifier snapshot",
+    "facades": "rebaked on Arc GL then photo reconstruction, 419 buildings, 132 chunks, 8 cells, 43 extension files",
+    "staged streaming": "0a78116 delta from 5c576df, port 90ed86d",
+    "unified river": "071304a including 95c461c foam correction",
+    "freeway corridors": [
+      "OverpassStructurePilot",
+      "DowntownExpresswayCap"
+    ],
+    "landmarks": {
+      "source": "d6511ca88beb911e18d2c0edee1f433b8db72b94",
+      "integrated_as": "ac495177ff4e91e066fccc58ffdfd349ddcc196f",
+      "experimental_interior_culling": false
+    },
+    "historic_campus": {
+      "source": "025875e",
+      "integrated_as": "dea6c04",
+      "buildings": [
+        "Monumental Church (224530979)",
+        "Egyptian Building (224530980)"
+      ]
+    },
+    "modern_campus": {
+      "candidate": "241236b",
+      "packages": [
+        "AOP 0974610 (783435525)",
+        "Childrens f4e7297 (224510149, 224510150)",
+        "Main/Gateway/Critical Care 4611449 (224601746, 224601747, 224510152)"
+      ],
+      "external_connectors_preserved": 5,
+      "collision_audit": "AOPCollision (44.60-74.60 m) & ChildrensCampusCollision (49.45-71.45 m) are intentionally simplified podium colliders; MainHospitalCampusCollision covers full roof heights (94.48-107.80 m)"
+    },
+    "save_tests": "e233e7e identical verifier and report via ea28ced",
+    "campus_data": "res://data/vcu_health_campus_buildings.json copied from repository data"
+  },
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "renderer": "gl_compatibility",
+  "project": "godot/station_trial",
+  "entry": "res://pilot_start.tscn",
+  "launcher": "../Pilot-UA2/The-Pilot-UA2.exe",
+  "generation": "free_drive_f79f3ddfd1a21456",
+  "source_scene_sha256": "e7351e568549e5b2c6d1df1298ac988fb27a9f9578adc8eec8c18cd7aaebe079",
+  "source_manifest_sha256": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
+  "graph_hash": "3362718a6ab7ffe8",
+  "generation_files": 3233,
+  "edges": 19324,
+  "sha256": {
+    "assets/rva_gis/pilot/richmond_free_drive.tscn": "bc336324462624a36d434e28d7f4a85fdc6a82d2b88905c74ff23c5bcb61ca2f",
+    "assets/rva_gis/pilot/rva_gps_graph.json": "5dc6e8ae6fa8b1d28bfe2aee883c08bf1579cdfdd6cbbd6c3429d11552b99394",
+    "data/richmond_expanded_traffic.json": "0ebbd6497ddca826771fbbdf11cc592095681ff707ee0995f03c721659cffc30",
+    "assets/ch_photo/manifest.json": "98e48ac5ad7ee3bd6dd09856f3a6869ec134af701b61e409f7f4d7da945b78e7",
+    "assets/rva_gis/hill_cache/manifest.json": "de7dfa87463b86c27eb78bd46b5293dfadfb48cf44b28409fa2529035daaa3a8",
+    "assets/rva_gis/terrain_cache/manifest.json": "7bd6df04c566e45fb92a922360f7d71c39297645c605aa223818d75e1eb6f436",
+    "data/vcu_health_campus_buildings.json": "23eed666eb2e38a89ad7b94a7073ac369617f120e8f27bffa4f425303bb4bb1a"
+  },
+  "archived_windows_before_streaming": "../Pilot-Alpha-Windows/The-Pilot-Alpha.exe",
+  "windows": "../Pilot-UA2/The-Pilot-UA2.exe",
+  "checkpoint_base": "9a66a37",
+  "unwired_scene_sha256": "9b887e09bb38dcc368ba8f887c97059ca118a32fd98c559e7ab21470ba3e6810",
+  "gps_generation_hash": "3362718a6ab7ffe8000f0cd1b991cdc43b9f36c755b45964c0f279f3678e72f7",
+  "cooked_chunk_dir_sha256": "2981938debb8663f03eedf1b6847cd4d1e83c630b23bd08f5ffe1dd611c9f734",
+  "candidate": "UA2"
 }
