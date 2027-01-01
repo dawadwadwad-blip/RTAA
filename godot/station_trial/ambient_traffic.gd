@@ -67,6 +67,10 @@ var total_chunk_holds := 0
 var total_turns_completed := 0
 var total_collision_deferred_overlaps := 0
 var total_spawn_path_blocks := 0
+var total_reservation_waits := 0
+var total_active_crossing_yields := 0
+var _box_reservations: Dictionary = {}
+var _sim_time := 0.0
 var _shared_mats: Dictionary = {}
 var _frame_counter := 0
 var _physics_queries_last_frame := 0
@@ -702,6 +706,7 @@ func route_status() -> Dictionary:
 
 
 func _reset_vehicle(v: Dictionary, delay: float) -> void:
+	_release_vehicle_reservations(int(v.slot))
 	var node: Node3D = v.node
 	var body: AnimatableBody3D = v.collider
 	node.hide()
@@ -728,6 +733,8 @@ func _reset_opp() -> void:
 
 
 func update_traffic(delta: float, driver: Node, focus: Vector3) -> void:
+	_sim_time += maxf(0.0, delta)
+	_prune_reservations()
 	_frame_counter += 1
 	_physics_queries_last_frame = 0
 	_raycasts_last_frame = 0
@@ -930,6 +937,13 @@ func _step_vehicle(v: Dictionary, delta: float, driver: Node, lod: int, camera: 
 				allowed = maxf(0.0, gap - 6.0)
 				break
 
+	# Active crossing pedestrian yield applies to ALL visible vehicles (LOD_NEAR and LOD_MID).
+	var ped_clearance := _active_crossing_clearance(driver, node.global_position, dir, maxf(lookahead, 8.5))
+	if ped_clearance >= 0.0:
+		blocked = true
+		allowed = minf(allowed, ped_clearance)
+		total_active_crossing_yields += 1
+
 	# Find the next uncleared intersection stop/yield along this route.
 	var next_idx := -1
 	for i in range(stops.size()):
@@ -940,15 +954,16 @@ func _step_vehicle(v: Dictionary, delta: float, driver: Node, lod: int, camera: 
 	var limit := r_len
 	if next_idx >= 0:
 		var inter: Dictionary = stops[next_idx]
+		var inter_id: String = String(inter.get("id", ""))
 		var stop_at: float = float(inter.stop_at)
 		var control: String = String(inter.control)
 		var need_wait: float = float(inter.stop_seconds)
 		var clear_r: float = float(inter.clearance_radius)
-		var occupied := false
-		if lod == LOD_NEAR:
-			occupied = _intersection_occupied(driver, inter.center, clear_r, int(v.slot))
+		var occupied := _intersection_occupied(driver, inter.center, clear_r, int(v.slot))
+		var reserved_by_other := _is_reserved_by_other(inter_id, int(v.slot))
 
-		if control == "yield" and not occupied and lane_travel >= stop_at - 10.0:
+		if control == "yield" and not occupied and not reserved_by_other and lane_travel >= stop_at - 10.0:
+			_reserve_intersection(inter_id, int(v.slot), inter.center, clear_r, stop_at)
 			cleared[next_idx] = true
 			v.stops_completed = int(v.stops_completed) + 1
 			total_intersection_stops += 1
@@ -957,13 +972,17 @@ func _step_vehicle(v: Dictionary, delta: float, driver: Node, lod: int, camera: 
 			if lane_travel >= stop_at - 0.05:
 				lane_speed = 0.0
 				wait_secs += delta
-				var player_or_ped_in_box := (lod == LOD_NEAR) and _player_or_ped_in_box(driver, inter.center, clear_r)
-				# Gridlock recovery: if stalled past timeout with no player/pedestrian inside box, arbitrate release.
-				var force_release := (wait_secs >= gridlock_timeout_s and not player_or_ped_in_box)
-				if (wait_secs >= need_wait and not occupied) or force_release:
+				var player_or_ped_in_box := _player_or_ped_in_box(driver, inter.center, clear_r)
+				var box_busy := occupied or reserved_by_other
+				if reserved_by_other:
+					total_reservation_waits += 1
+				# Gridlock recovery: only release if no player/pedestrian and no other active reservation or moving car in box.
+				var force_release := (wait_secs >= gridlock_timeout_s and not player_or_ped_in_box and not box_busy)
+				if (wait_secs >= need_wait and not box_busy) or force_release:
 					if force_release:
 						v.gridlock_recoveries = int(v.gridlock_recoveries) + 1
 						total_gridlock_recoveries += 1
+					_reserve_intersection(inter_id, int(v.slot), inter.center, clear_r, stop_at)
 					cleared[next_idx] = true
 					wait_secs = 0.0
 					stuck_secs = 0.0
@@ -1152,6 +1171,85 @@ func _intersection_occupied(driver: Node, center: Vector3, radius: float, my_slo
 			if float(other.speed) > 0.3:
 				return true
 	return false
+
+
+func _active_crossing_clearance(driver: Node, pos: Vector3, dir: Vector3, lookahead_m: float) -> float:
+	if driver.ambient == null or not driver.ambient.has_method(&"crossing_positions"):
+		return -1.0
+	var fwd := Vector2(dir.x, dir.z)
+	if fwd.length_squared() < 0.0001:
+		return -1.0
+	fwd = fwd.normalized()
+	var right := Vector2(-fwd.y, fwd.x)
+	var best_allowed := -1.0
+	for cp: Vector3 in driver.ambient.crossing_positions():
+		if absf(cp.y - pos.y) > 2.4:
+			continue
+		var rel := Vector2(cp.x - pos.x, cp.z - pos.z)
+		var along := rel.dot(fwd)
+		var lat := absf(rel.dot(right))
+		if along >= -1.5 and along <= lookahead_m and lat <= 3.4:
+			var hold := maxf(0.0, along - 3.8)
+			if best_allowed < 0.0 or hold < best_allowed:
+				best_allowed = hold
+	return best_allowed
+
+
+func _is_reserved_by_other(inter_id: String, my_slot: int) -> bool:
+	if inter_id.is_empty() or not _box_reservations.has(inter_id):
+		return false
+	var rec: Dictionary = _box_reservations[inter_id]
+	if int(rec.get("slot", -1)) == my_slot:
+		return false
+	return _sim_time < float(rec.get("expires_s", 0.0))
+
+
+func _reserve_intersection(inter_id: String, slot: int, center: Vector3, clear_r: float, stop_at: float) -> void:
+	if inter_id.is_empty():
+		return
+	_box_reservations[inter_id] = {
+		"slot": slot,
+		"center": center,
+		"clear_r": clear_r,
+		"stop_at": stop_at,
+		"expires_s": _sim_time + maxf(gridlock_timeout_s, 6.0),
+	}
+
+
+func _release_vehicle_reservations(slot: int) -> void:
+	var to_erase: Array[String] = []
+	for k in _box_reservations.keys():
+		var rec: Dictionary = _box_reservations[k]
+		if int(rec.get("slot", -1)) == slot:
+			to_erase.append(String(k))
+	for k: String in to_erase:
+		_box_reservations.erase(k)
+
+
+func _prune_reservations() -> void:
+	var to_erase: Array[String] = []
+	for k in _box_reservations.keys():
+		var rec: Dictionary = _box_reservations[k]
+		if _sim_time >= float(rec.get("expires_s", 0.0)):
+			to_erase.append(String(k))
+			continue
+		var owner_slot: int = int(rec.get("slot", -1))
+		var owner_valid := false
+		for v: Dictionary in vehicles:
+			if int(v.slot) == owner_slot:
+				var onode: Node3D = v.node
+				if onode.visible and not bool(v.completed):
+					var c: Vector3 = rec.get("center", Vector3.ZERO)
+					var cr: float = float(rec.get("clear_r", 10.0))
+					var d_xz := Vector2(onode.global_position.x - c.x, onode.global_position.z - c.z).length()
+					var past_stop := float(v.travel) > float(rec.get("stop_at", 0.0)) + cr * 0.45
+					if not (d_xz > cr * 0.95 and past_stop):
+						owner_valid = true
+				break
+		if not owner_valid:
+			to_erase.append(String(k))
+	for k: String in to_erase:
+		_box_reservations.erase(k)
 
 
 func _sync_compat_aliases() -> void:

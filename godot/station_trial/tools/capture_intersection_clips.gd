@@ -2,42 +2,66 @@ extends SceneTree
 ## Captures three short 1280x720 real-GPU gameplay clips showing representative
 ## intersections across Church Hill, Shockoe Bottom, and Downtown using the
 ## production richmond_free_drive.tscn, ambient_traffic.gd, and ambient_pedestrians.gd.
+## Grounds each probe on verified streamed road support so pilot_recovery is never triggered.
 
 const SCENE_PATH := "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
-const WARMUP_FRAMES := 45
+const CONFIG_PATH := "res://data/richmond_expanded_traffic.json"
+const WARMUP_FRAMES := 60
 const CLIP_FRAMES := 90 # 3 seconds @ 30fps per intersection
 const DT := 1.0 / 30.0
-
-const INTERSECTIONS := [
-	{
-		"id": "church_hill_n21_grace",
-		"pos": Vector3(-140.33, 25.63, -181.37),
-		"eye_offset": Vector3(24.0, 12.0, 26.0),
-		"aim_offset": Vector3(0.0, 1.4, -2.0),
-		"density": 1.0,
-	},
-	{
-		"id": "shockoe_bottom_main",
-		"pos": Vector3(-580.0, 10.5, -350.0),
-		"eye_offset": Vector3(26.0, 13.0, 24.0),
-		"aim_offset": Vector3(-8.0, 1.5, 0.0),
-		"density": 1.0,
-	},
-	{
-		"id": "downtown_broad",
-		"pos": Vector3(-1060.0, 22.0, -1080.0),
-		"eye_offset": Vector3(28.0, 15.0, 26.0),
-		"aim_offset": Vector3(-10.0, 1.5, -6.0),
-		"density": 1.0,
-	},
-]
 
 func _init() -> void:
 	call_deferred("_run")
 
+func _find_route_anchor(cfg: Dictionary, route_id: String, frac: float, fallback: Vector3) -> Vector3:
+	for r in cfg.get("routes", []):
+		if String(r.get("id", "")) == route_id:
+			var wps: Array = r.get("waypoints_xz", [])
+			if wps.size() >= 2:
+				var idx := clampi(int(round(frac * float(wps.size() - 1))), 0, wps.size() - 1)
+				var wp: Array = wps[idx]
+				return Vector3(float(wp[0]), fallback.y, float(wp[1]))
+	return fallback
+
+func _ground_support(driver: Node, candidate: Vector3, fallback_y: float) -> Vector3:
+	var ry: float = float(driver.road_height(Vector3(candidate.x, fallback_y + 20.0, candidate.z)))
+	if is_finite(ry) and ry > -10.0 and ry < 200.0:
+		return Vector3(candidate.x, ry, candidate.z)
+	return Vector3(candidate.x, fallback_y, candidate.z)
+
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	DisplayServer.window_set_size(Vector2i(1280, 720))
+
+	var cfg: Dictionary = {}
+	if FileAccess.file_exists(CONFIG_PATH):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONFIG_PATH))
+		if parsed is Dictionary:
+			cfg = parsed
+
+	var intersections := [
+		{
+			"id": "church_hill_n21_grace",
+			"pos": Vector3(-140.33, 25.63, -181.37),
+			"eye_offset": Vector3(24.0, 12.0, 26.0),
+			"aim_offset": Vector3(0.0, 1.4, -2.0),
+			"density": 1.0,
+		},
+		{
+			"id": "shockoe_bottom_main",
+			"pos": _find_route_anchor(cfg, "sb_main_wb", 0.5, Vector3(-580.0, 10.5, -350.0)),
+			"eye_offset": Vector3(26.0, 13.0, 24.0),
+			"aim_offset": Vector3(-8.0, 1.5, 0.0),
+			"density": 1.0,
+		},
+		{
+			"id": "downtown_broad",
+			"pos": _find_route_anchor(cfg, "dt_broad_wb", 0.35, Vector3(-1000.41, 22.0, -1143.41)),
+			"eye_offset": Vector3(28.0, 15.0, 26.0),
+			"aim_offset": Vector3(-10.0, 1.5, -6.0),
+			"density": 1.0,
+		},
+	]
 
 	var packed := load(SCENE_PATH) as PackedScene
 	if packed == null:
@@ -73,30 +97,37 @@ func _run() -> void:
 
 	var frame_times_ms := PackedFloat64Array()
 
-	for inter: Dictionary in INTERSECTIONS:
+	for inter: Dictionary in intersections:
 		var cid: String = String(inter.id)
 		var out_dir := "res://outputs/clips/%s" % cid
 		var abs_out := ProjectSettings.globalize_path(out_dir)
 		DirAccess.make_dir_recursive_absolute(abs_out)
 
-		var pos: Vector3 = inter.pos
-		var ry: float = float(driver.road_height(pos))
-		if is_finite(ry):
-			pos.y = ry
+		var raw_pos: Vector3 = inter.pos
+		if survey_stream != null and survey_stream.has_method("load_now"):
+			survey_stream.load_now(raw_pos)
+		await process_frame
+		var pos := _ground_support(driver, raw_pos, raw_pos.y)
+		var park_pos := _ground_support(driver, pos + Vector3(38.0, 0.0, 12.0), pos.y)
 
 		if traffic != null:
 			traffic.set_density(float(inter.density))
 		if body != null:
-			body.global_position = pos + Vector3(38.0, 0.9, 12.0)
-		if survey_stream != null and survey_stream.has_method("load_now"):
-			survey_stream.load_now(pos)
+			body.global_position = park_pos + Vector3(0.0, 0.9, 0.0)
+			if body is RigidBody3D:
+				(body as RigidBody3D).linear_velocity = Vector3.ZERO
+				(body as RigidBody3D).angular_velocity = Vector3.ZERO
 
 		var eye := pos + (inter.eye_offset as Vector3)
 		var aim := pos + (inter.aim_offset as Vector3)
 		cam.look_at_from_position(eye, aim)
 
-		# Warmup streaming and let traffic/pedestrians populate around the intersection
+		# Warmup streaming and let traffic/pedestrians populate around the verified anchor
 		for _w in range(WARMUP_FRAMES):
+			if body != null:
+				body.global_position = park_pos + Vector3(0.0, 0.9, 0.0)
+				if body is RigidBody3D:
+					(body as RigidBody3D).linear_velocity = Vector3.ZERO
 			if survey_stream != null and survey_stream.has_method("set_focus"):
 				survey_stream.set_focus(pos)
 			if ambient != null:
@@ -106,11 +137,18 @@ func _run() -> void:
 			await process_frame
 
 		var saved := 0
+		var body_drift_max := 0.0
 		for i in range(CLIP_FRAMES):
 			var t0 := Time.get_ticks_usec()
 			var orbit := float(i) / float(CLIP_FRAMES - 1) * 0.25 - 0.125
 			var off := (inter.eye_offset as Vector3).rotated(Vector3.UP, orbit)
 			cam.look_at_from_position(pos + off, aim)
+			if body != null:
+				var drift := Vector2(body.global_position.x - park_pos.x, body.global_position.z - park_pos.z).length()
+				body_drift_max = maxf(body_drift_max, drift)
+				body.global_position = park_pos + Vector3(0.0, 0.9, 0.0)
+				if body is RigidBody3D:
+					(body as RigidBody3D).linear_velocity = Vector3.ZERO
 			if survey_stream != null and survey_stream.has_method("set_focus"):
 				survey_stream.set_focus(pos)
 			if ambient != null:
@@ -132,7 +170,9 @@ func _run() -> void:
 		if traffic != null:
 			var st: Dictionary = traffic.perf_stats()
 			vis = int(st.tier_near) + int(st.tier_mid)
-		print("CLIP_DONE id=%s frames=%d visible_vehicles=%d dir=%s" % [cid, saved, vis, abs_out])
+		print("CLIP_DONE id=%s anchor=(%.1f,%.1f,%.1f) park=(%.1f,%.1f,%.1f) frames=%d visible_vehicles=%d body_drift_max_m=%.2f dir=%s" % [
+			cid, pos.x, pos.y, pos.z, park_pos.x, park_pos.y, park_pos.z, saved, vis, body_drift_max, abs_out
+		])
 
 	frame_times_ms.sort()
 	var n := frame_times_ms.size()
