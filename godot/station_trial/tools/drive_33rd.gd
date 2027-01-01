@@ -93,4 +93,3 @@ func run() -> void:
 				print("RESULT ",label," distance=",distance," max_dy=",peak," air=",air," p95=",elapsed[int(elapsed.size()*0.95)]," max=",elapsed[-1])
 				failed = failed or distance < 9 or peak > 0.12 or air > 0
 	quit(1 if failed else 0)
-

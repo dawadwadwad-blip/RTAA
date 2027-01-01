@@ -25,4 +25,3 @@ for name,x,z in [("Veterans Memorial Bridge",330,1588),("Powhite Parkway",-5376,
 out = data/"ring_gps.json"
 gps.write_json(out,graph)
 print("GPS",len(graph["edges"]),len(graph["streets"]),"ring",len({e[5] for e in graph["edges"] if e[5]<0}),len(ring))
-

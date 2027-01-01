@@ -111,4 +111,3 @@ func camera_test(d: Node) -> void:
 	ok = ok and d.orbit_angle==0 and d.orbit_pitch==0 and d.body.is_on_floor() and d.speed>5 and d.yaw==initial
 	print("CAMERA_TEST ",ok)
 	quit(0 if ok else 1)
-
