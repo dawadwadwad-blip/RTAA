@@ -1,0 +1,1328 @@
+{
+  "asset": "dright_solar_car",
+  "checks": {
+    "failed": 0,
+    "items": [
+      {
+        "check": "packed scene loads",
+        "detail": "",
+        "group": "scene",
+        "pass": true
+      },
+      {
+        "check": "root is Node3D named DrightSolarCar",
+        "detail": "",
+        "group": "scene",
+        "pass": true
+      },
+      {
+        "check": "root has no script dependency",
+        "detail": "",
+        "group": "scene",
+        "pass": true
+      },
+      {
+        "check": "root transform is neutral",
+        "detail": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+        "group": "scene",
+        "pass": true
+      },
+      {
+        "check": "group Body exists",
+        "detail": "",
+        "group": "structure",
+        "pass": true
+      },
+      {
+        "check": "group Wheels exists",
+        "detail": "",
+        "group": "structure",
+        "pass": true
+      },
+      {
+        "check": "group Wings exists",
+        "detail": "",
+        "group": "structure",
+        "pass": true
+      },
+      {
+        "check": "group Propellers exists",
+        "detail": "",
+        "group": "structure",
+        "pass": true
+      },
+      {
+        "check": "group TailControls exists",
+        "detail": "",
+        "group": "structure",
+        "pass": true
+      },
+      {
+        "check": "Wheel_FL pivot exists",
+        "detail": "",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wheel_FR pivot exists",
+        "detail": "",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wheel_RL pivot exists",
+        "detail": "",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wheel_RR pivot exists",
+        "detail": "",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wing_L pivot exists",
+        "detail": "",
+        "group": "wings",
+        "pass": true
+      },
+      {
+        "check": "Wing_R pivot exists",
+        "detail": "",
+        "group": "wings",
+        "pass": true
+      },
+      {
+        "check": "Aileron_L control surface separate",
+        "detail": "",
+        "group": "wings",
+        "pass": true
+      },
+      {
+        "check": "Aileron_R control surface separate",
+        "detail": "",
+        "group": "wings",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L/Prop_Wing_L pivot exists",
+        "detail": "",
+        "group": "propellers",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R/Prop_Wing_R pivot exists",
+        "detail": "",
+        "group": "propellers",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_L pivot exists",
+        "detail": "",
+        "group": "propellers",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_R pivot exists",
+        "detail": "",
+        "group": "propellers",
+        "pass": true
+      },
+      {
+        "check": "Elevator_L pivot exists",
+        "detail": "",
+        "group": "control surfaces",
+        "pass": true
+      },
+      {
+        "check": "Elevator_R pivot exists",
+        "detail": "",
+        "group": "control surfaces",
+        "pass": true
+      },
+      {
+        "check": "Rudder pivot exists",
+        "detail": "",
+        "group": "control surfaces",
+        "pass": true
+      },
+      {
+        "check": "9+ pivot nodes found",
+        "detail": "15",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_L neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_L has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_L has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_R neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_R has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_R has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Elevator_L neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Elevator_L has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Elevator_L has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Elevator_R neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Elevator_R has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Elevator_R has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Rudder neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Rudder has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Rudder has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_FL neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_FL has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_FL has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_FR neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_FR has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_FR has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_RL neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_RL has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_RL has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_RR neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_RR has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_RR has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L/Aileron_L neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L/Aileron_L has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L/Aileron_L has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L/Prop_Wing_L neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L/Prop_Wing_L has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L/Prop_Wing_L has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R/Aileron_R neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R/Aileron_R has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R/Aileron_R has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R/Prop_Wing_R neutral transform",
+        "detail": "rot=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R/Prop_Wing_R has axis metadata",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R/Prop_Wing_R has separate LOD0 and LOD1",
+        "detail": "",
+        "group": "pivots",
+        "pass": true
+      },
+      {
+        "check": "Wheel_FL spins on X",
+        "detail": "",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wheel_FL axle height matches radius",
+        "detail": "(-0.8, 0.3, 1.28)",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wheel_FR spins on X",
+        "detail": "",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wheel_FR axle height matches radius",
+        "detail": "(0.8, 0.3, 1.28)",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wheel_RL spins on X",
+        "detail": "",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wheel_RL axle height matches radius",
+        "detail": "(-0.8, 0.3, -1.26)",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wheel_RR spins on X",
+        "detail": "",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wheel_RR axle height matches radius",
+        "detail": "(0.8, 0.3, -1.26)",
+        "group": "wheels",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L/Prop_Wing_L spins on Z",
+        "detail": "",
+        "group": "propellers",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R/Prop_Wing_R spins on Z",
+        "detail": "",
+        "group": "propellers",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_L spins on Z",
+        "detail": "",
+        "group": "propellers",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_R spins on Z",
+        "detail": "",
+        "group": "propellers",
+        "pass": true
+      },
+      {
+        "check": "Wing_L folds on Z with a documented angle",
+        "detail": "",
+        "group": "wings",
+        "pass": true
+      },
+      {
+        "check": "Wing_R folds on Z with a documented angle",
+        "detail": "",
+        "group": "wings",
+        "pass": true
+      },
+      {
+        "check": "wing hinges sit on the roof edges",
+        "detail": "",
+        "group": "wings",
+        "pass": true
+      },
+      {
+        "check": "Elevator/Rudder hinge axes documented",
+        "detail": "",
+        "group": "control surfaces",
+        "pass": true
+      },
+      {
+        "check": "Aileron hinge axes documented",
+        "detail": "",
+        "group": "control surfaces",
+        "pass": true
+      },
+      {
+        "check": "LOD0 ends and LOD1 starts at the switch distance",
+        "detail": "16 LOD0 parts, 16 LOD1 parts",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "all branding labels hide at the LOD switch",
+        "detail": "",
+        "group": "labels",
+        "pass": true
+      },
+      {
+        "check": "shadow casting is off for unshaded meshes",
+        "detail": "",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "LOD0 triangle total within budget",
+        "detail": "1984 / 6000",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "LOD1 triangle total within budget",
+        "detail": "676 / 2500",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "LOD1 is at most 40% of LOD0 triangles",
+        "detail": "676 vs 1984 (34.1%)",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "LOD0 and LOD1 both populated",
+        "detail": "",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_L LOD0 heavier than LOD1",
+        "detail": "128 vs 80",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Propellers/Prop_Rear_R LOD0 heavier than LOD1",
+        "detail": "128 vs 80",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Elevator_L LOD0 heavier than LOD1",
+        "detail": "24 vs 12",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Elevator_R LOD0 heavier than LOD1",
+        "detail": "24 vs 12",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "TailControls/Rudder LOD0 heavier than LOD1",
+        "detail": "24 vs 12",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_FL LOD0 heavier than LOD1",
+        "detail": "84 vs 24",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_FR LOD0 heavier than LOD1",
+        "detail": "84 vs 24",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_RL LOD0 heavier than LOD1",
+        "detail": "84 vs 24",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Wheels/Wheel_RR LOD0 heavier than LOD1",
+        "detail": "84 vs 24",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L LOD0 heavier than LOD1",
+        "detail": "110 vs 24",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L/Aileron_L LOD0 heavier than LOD1",
+        "detail": "24 vs 12",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_L/Prop_Wing_L LOD0 heavier than LOD1",
+        "detail": "128 vs 80",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R LOD0 heavier than LOD1",
+        "detail": "110 vs 24",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R/Aileron_R LOD0 heavier than LOD1",
+        "detail": "24 vs 12",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "Wings/Wing_R/Prop_Wing_R LOD0 heavier than LOD1",
+        "detail": "128 vs 80",
+        "group": "lod",
+        "pass": true
+      },
+      {
+        "check": "all surfaces use simple unshaded, untextured materials",
+        "detail": "[\"body_white\", \"body_shade\", \"earl_mustard\", \"ink\", \"glass\", \"solar\", \"solar_line\", \"light_white\", \"light_red\", \"rubber\", \"rim\", \"metal\", \"prop_blade\"]",
+        "group": "materials",
+        "pass": true
+      },
+      {
+        "check": "palette covers body, glass, solar, rubber, metal and lights",
+        "detail": "",
+        "group": "materials",
+        "pass": true
+      },
+      {
+        "check": "Earl's Mustard accent is on body, wing and propeller",
+        "detail": "",
+        "group": "materials",
+        "pass": true
+      },
+      {
+        "check": "solar roof surface uses the solar colour",
+        "detail": "",
+        "group": "materials",
+        "pass": true
+      },
+      {
+        "check": "label text 'DRIGHT SUNCHASER' present",
+        "detail": "DRIGHT SUNCHASER | DRIGHT SUNCHASER | PROTOTYPE 001  •  100% SOLAR* | PROTOTYPE 001  •  100% SOLAR* | OVERCONFIDENT | PROTOTYPE 001 | FIRST IN DRIGHT | FIRST IN DRIGHT",
+        "group": "branding",
+        "pass": true
+      },
+      {
+        "check": "label text 'PROTOTYPE 001' present",
+        "detail": "DRIGHT SUNCHASER | DRIGHT SUNCHASER | PROTOTYPE 001  •  100% SOLAR* | PROTOTYPE 001  •  100% SOLAR* | OVERCONFIDENT | PROTOTYPE 001 | FIRST IN DRIGHT | FIRST IN DRIGHT",
+        "group": "branding",
+        "pass": true
+      },
+      {
+        "check": "label text '100% SOLAR*' present",
+        "detail": "DRIGHT SUNCHASER | DRIGHT SUNCHASER | PROTOTYPE 001  •  100% SOLAR* | PROTOTYPE 001  •  100% SOLAR* | OVERCONFIDENT | PROTOTYPE 001 | FIRST IN DRIGHT | FIRST IN DRIGHT",
+        "group": "branding",
+        "pass": true
+      },
+      {
+        "check": "label text 'OVERCONFIDENT' present",
+        "detail": "DRIGHT SUNCHASER | DRIGHT SUNCHASER | PROTOTYPE 001  •  100% SOLAR* | PROTOTYPE 001  •  100% SOLAR* | OVERCONFIDENT | PROTOTYPE 001 | FIRST IN DRIGHT | FIRST IN DRIGHT",
+        "group": "branding",
+        "pass": true
+      },
+      {
+        "check": "label text 'FIRST IN DRIGHT' present",
+        "detail": "DRIGHT SUNCHASER | DRIGHT SUNCHASER | PROTOTYPE 001  •  100% SOLAR* | PROTOTYPE 001  •  100% SOLAR* | OVERCONFIDENT | PROTOTYPE 001 | FIRST IN DRIGHT | FIRST IN DRIGHT",
+        "group": "branding",
+        "pass": true
+      },
+      {
+        "check": "side branding exists on both sides",
+        "detail": "",
+        "group": "branding",
+        "pass": true
+      },
+      {
+        "check": "wing branding exists on both wings",
+        "detail": "",
+        "group": "branding",
+        "pass": true
+      },
+      {
+        "check": "deployed bounds match declared dimensions",
+        "detail": "measured (5.98, 1.98, 4.37) declared (5.98, 1.98, 4.37)",
+        "group": "dimensions",
+        "pass": true
+      },
+      {
+        "check": "wheels rest on the ground plane",
+        "detail": "0.00000002980232",
+        "group": "dimensions",
+        "pass": true
+      },
+      {
+        "check": "origin is centred across the car",
+        "detail": "(0.0, 0.99, -0.065)",
+        "group": "dimensions",
+        "pass": true
+      },
+      {
+        "check": "folded wings stow upright and shrink the span below 2.2 m",
+        "detail": "deployed 5.98 m, folded span 2.18 m, folded height 3.84 m",
+        "group": "dimensions",
+        "pass": true
+      },
+      {
+        "check": "rebuild matches the committed scene signature",
+        "detail": "1705993168 vs 1705993168",
+        "group": "determinism",
+        "pass": true
+      },
+      {
+        "check": "LOD0 budget is provisional 6000 triangles",
+        "detail": "6000",
+        "group": "budget",
+        "pass": true
+      },
+      {
+        "check": "LOD1 budget is provisional 2500 triangles",
+        "detail": "2500",
+        "group": "budget",
+        "pass": true
+      }
+    ],
+    "passed": 127,
+    "total": 127
+  },
+  "declared_dimensions_m": {
+    "x": 5.98000001907349,
+    "y": 1.98000001907349,
+    "z": 4.36999988555908
+  },
+  "engine": "4.7.2-stable (official)",
+  "labels": [
+    "DRIGHT SUNCHASER",
+    "DRIGHT SUNCHASER",
+    "PROTOTYPE 001  •  100% SOLAR*",
+    "PROTOTYPE 001  •  100% SOLAR*",
+    "OVERCONFIDENT",
+    "PROTOTYPE 001",
+    "FIRST IN DRIGHT",
+    "FIRST IN DRIGHT"
+  ],
+  "license": "project-procedural (no third-party meshes, textures or fonts)",
+  "limitations": [
+    "Screenshots are produced separately with a real GL Compatibility window (tool_capture_dright_solar_car.gd).",
+    "LOD switching uses GeometryInstance3D visibility ranges, not a LODGroup node.",
+    "No collision shape is included; gameplay integration is out of scope.",
+    "No flight, folding, propeller or control-surface animation is implemented; only separate pivots with axes are provided."
+  ],
+  "lod_switch_distance_m": 36.0,
+  "materials": [
+    "body_white",
+    "body_shade",
+    "earl_mustard",
+    "ink",
+    "glass",
+    "solar",
+    "solar_line",
+    "light_white",
+    "light_red",
+    "rubber",
+    "rim",
+    "metal",
+    "prop_blade"
+  ],
+  "measured_dimensions_deployed_m": {
+    "x": 5.98,
+    "y": 1.98,
+    "z": 4.37
+  },
+  "measured_dimensions_folded_m": {
+    "x": 2.182,
+    "y": 3.838,
+    "z": 4.37
+  },
+  "mesh_rows": [
+    {
+      "lod": "LOD0",
+      "materials": [
+        "body_white",
+        "body_shade",
+        "earl_mustard",
+        "ink",
+        "glass",
+        "solar",
+        "solar_line",
+        "light_white",
+        "light_red"
+      ],
+      "node": "Body/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 9,
+      "triangles": 796,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "earl_mustard",
+        "metal",
+        "prop_blade"
+      ],
+      "node": "Propellers/Prop_Rear_L/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 128,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "earl_mustard",
+        "metal",
+        "prop_blade"
+      ],
+      "node": "Propellers/Prop_Rear_R/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 128,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "body_white",
+        "body_shade",
+        "earl_mustard"
+      ],
+      "node": "TailControls/Elevator_L/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 24,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "body_white",
+        "body_shade",
+        "earl_mustard"
+      ],
+      "node": "TailControls/Elevator_R/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 24,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "body_white",
+        "body_shade",
+        "earl_mustard"
+      ],
+      "node": "TailControls/Rudder/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 24,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "earl_mustard",
+        "rubber",
+        "rim"
+      ],
+      "node": "Wheels/Wheel_FL/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 84,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "earl_mustard",
+        "rubber",
+        "rim"
+      ],
+      "node": "Wheels/Wheel_FR/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 84,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "earl_mustard",
+        "rubber",
+        "rim"
+      ],
+      "node": "Wheels/Wheel_RL/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 84,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "earl_mustard",
+        "rubber",
+        "rim"
+      ],
+      "node": "Wheels/Wheel_RR/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 84,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "body_white",
+        "body_shade",
+        "earl_mustard"
+      ],
+      "node": "Wings/Wing_L/Aileron_L/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 24,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "body_white",
+        "body_shade",
+        "earl_mustard",
+        "ink"
+      ],
+      "node": "Wings/Wing_L/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 4,
+      "triangles": 110,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "earl_mustard",
+        "metal",
+        "prop_blade"
+      ],
+      "node": "Wings/Wing_L/Prop_Wing_L/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 128,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "body_white",
+        "body_shade",
+        "earl_mustard"
+      ],
+      "node": "Wings/Wing_R/Aileron_R/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 24,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "body_white",
+        "body_shade",
+        "earl_mustard",
+        "ink"
+      ],
+      "node": "Wings/Wing_R/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 4,
+      "triangles": 110,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD0",
+      "materials": [
+        "earl_mustard",
+        "metal",
+        "prop_blade"
+      ],
+      "node": "Wings/Wing_R/Prop_Wing_R/LOD0",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 128,
+      "visibility_begin": 0.0,
+      "visibility_end": 36.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "body_white",
+        "body_shade",
+        "earl_mustard",
+        "ink",
+        "glass",
+        "solar"
+      ],
+      "node": "Body/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 6,
+      "triangles": 152,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "earl_mustard",
+        "metal",
+        "prop_blade"
+      ],
+      "node": "Propellers/Prop_Rear_L/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 80,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "earl_mustard",
+        "metal",
+        "prop_blade"
+      ],
+      "node": "Propellers/Prop_Rear_R/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 80,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "body_shade"
+      ],
+      "node": "TailControls/Elevator_L/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 1,
+      "triangles": 12,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "body_shade"
+      ],
+      "node": "TailControls/Elevator_R/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 1,
+      "triangles": 12,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "body_shade"
+      ],
+      "node": "TailControls/Rudder/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 1,
+      "triangles": 12,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "rubber"
+      ],
+      "node": "Wheels/Wheel_FL/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 1,
+      "triangles": 24,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "rubber"
+      ],
+      "node": "Wheels/Wheel_FR/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 1,
+      "triangles": 24,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "rubber"
+      ],
+      "node": "Wheels/Wheel_RL/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 1,
+      "triangles": 24,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "rubber"
+      ],
+      "node": "Wheels/Wheel_RR/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 1,
+      "triangles": 24,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "body_shade"
+      ],
+      "node": "Wings/Wing_L/Aileron_L/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 1,
+      "triangles": 12,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "body_white",
+        "body_shade",
+        "earl_mustard"
+      ],
+      "node": "Wings/Wing_L/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 24,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "earl_mustard",
+        "metal",
+        "prop_blade"
+      ],
+      "node": "Wings/Wing_L/Prop_Wing_L/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 80,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "body_shade"
+      ],
+      "node": "Wings/Wing_R/Aileron_R/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 1,
+      "triangles": 12,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "body_white",
+        "body_shade",
+        "earl_mustard"
+      ],
+      "node": "Wings/Wing_R/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 24,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    },
+    {
+      "lod": "LOD1",
+      "materials": [
+        "earl_mustard",
+        "metal",
+        "prop_blade"
+      ],
+      "node": "Wings/Wing_R/Prop_Wing_R/LOD1",
+      "shadows_off": true,
+      "simple_materials": true,
+      "surfaces": 3,
+      "triangles": 80,
+      "visibility_begin": 36.0,
+      "visibility_end": 0.0
+    }
+  ],
+  "parts": {
+    "lod0_meshes": 16,
+    "lod1_meshes": 16,
+    "pivot_nodes": 15
+  },
+  "pivots": [
+    "Propellers/Prop_Rear_L",
+    "Propellers/Prop_Rear_R",
+    "TailControls/Elevator_L",
+    "TailControls/Elevator_R",
+    "TailControls/Rudder",
+    "Wheels/Wheel_FL",
+    "Wheels/Wheel_FR",
+    "Wheels/Wheel_RL",
+    "Wheels/Wheel_RR",
+    "Wings/Wing_L",
+    "Wings/Wing_L/Aileron_L",
+    "Wings/Wing_L/Prop_Wing_L",
+    "Wings/Wing_R",
+    "Wings/Wing_R/Aileron_R",
+    "Wings/Wing_R/Prop_Wing_R"
+  ],
+  "renderer": "gl_compatibility (unshaded flat StandardMaterial3D, no textures)",
+  "scene": "res://art/dright/dright_solar_car.tscn",
+  "schema": "dright-solar-car-mesh-lod-audit/1",
+  "triangles": {
+    "lod0": 1984,
+    "lod0_budget": 6000,
+    "lod1": 676,
+    "lod1_budget": 2500,
+    "lod1_ratio": 0.341
+  }
+}
