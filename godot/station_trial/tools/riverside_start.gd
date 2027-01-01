@@ -37,6 +37,18 @@ func run() -> void:
 	if "--local" in args:
 		key = 294874987
 		index = 12
+	if "--west" in args:
+		key = -64077
+		index = 33
+		if "--grove" in args:
+			key = 502782285
+			index = 1
+		elif "--northbound" in args:
+			key = -64033
+			index = 28
+		elif "--downtown" in args:
+			key = 123061030
+			index = 25
 	var points: Array = []
 	for way in Network.ways:
 		if int(way.id) == key:
@@ -86,7 +98,8 @@ func camera_test(d: Node) -> void:
 		await physics_frame
 	print("ORBIT ",d.orbit_angle," pitch=",d.orbit_pitch," radius=",d.orbit_distance)
 	var ok: bool = absf(d.orbit_angle)>1.4 and d.orbit_pitch>0.2 and d.orbit_distance<7.3 and d.yaw==initial
-	root.get_texture().get_image().save_jpg(ProjectSettings.globalize_path("res://../../reports/roads/Orbit.jpg").simplify_path(),.93)
+	var review := "west" if "--west" in OS.get_cmdline_user_args() else "roads"
+	root.get_texture().get_image().save_jpg(ProjectSettings.globalize_path("res://../../reports/"+review+"/Orbit.jpg").simplify_path(),.93)
 	d.set_details_visible(true)
 	var angle: float = d.orbit_angle
 	Input.parse_input_event(drag)
