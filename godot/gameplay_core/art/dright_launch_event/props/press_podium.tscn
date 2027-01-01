@@ -25,7 +25,7 @@ albedo_color = Color(0.24, 0.29, 0.35, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5v5bl"]
 resource_name = "civic_navy"
 shading_mode = 0
-albedo_color = Color(0.169, 0.169, 0.169, 1)
+albedo_color = Color(0.102, 0.102, 0.102, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p4v1j"]
 resource_name = "wood_walnut"
@@ -40,7 +40,7 @@ albedo_color = Color(0.56, 0.39, 0.22, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f6ptw"]
 resource_name = "ink"
 shading_mode = 0
-albedo_color = Color(0.169, 0.169, 0.169, 1)
+albedo_color = Color(0.102, 0.102, 0.102, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_twv8c"]
 resource_name = "steel_dark"
@@ -209,12 +209,12 @@ _surfaces = [{
 "vertex_data": PackedByteArray("exSuvhSuhz+PwnU+exSuPhSuhz+PwnU+exSuPhSuhz+PwnW+exSuvhSuhz+PwnU+exSuPhSuhz+PwnW+exSuvhSuhz+PwnW+PQrXvhSuhz+amZk+PQrXPhSuhz+amZk+PQrXPjMzkz+amZk+PQrXvhSuhz+amZk+PQrXPjMzkz+amZk+PQrXvjMzkz+amZk+PQrXPhSuhz8K16O+PQrXvhSuhz8K16O+PQrXvjMzkz8K16O+PQrXPhSuhz8K16O+PQrXvjMzkz8K16O+PQrXPjMzkz8K16O+PQrXPhSuhz+amZk+PQrXPhSuhz8K16O+PQrXPjMzkz8K16O+PQrXPhSuhz+amZk+PQrXPjMzkz8K16O+PQrXPjMzkz+amZk+PQrXvhSuhz8K16O+PQrXvhSuhz+amZk+PQrXvjMzkz+amZk+PQrXvhSuhz8K16O+PQrXvjMzkz+amZk+PQrXvjMzkz8K16O+PQrXvhSuhz8K16O+PQrXPhSuhz8K16O+PQrXPhSuhz+amZk+PQrXvhSuhz8K16O+PQrXPhSuhz+amZk+PQrXvhSuhz+amZk+/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
 }]
 
-[node name="PressPodium" type="Node3D" unique_id=291477276]
+[node name="PressPodium" type="Node3D" unique_id=731538054]
 metadata/asset_id = "press_podium"
 metadata/title = "Municipal Press Podium"
 metadata/category = "hero"
 metadata/branding_status = "official_earls_mustard_brand_kit"
-metadata/brand_kit_commit = "87d0987"
+metadata/brand_kit_commit = "07b75be"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -222,17 +222,17 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(0.92, 1.4, 0.68)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1419524543]
+[node name="LOD0" type="MeshInstance3D" parent="." unique_id=874554468]
 cast_shadow = 0
 visibility_range_end = 40.0
 mesh = SubResource("ArrayMesh_wt8g7")
 
-[node name="LOD1" type="MeshInstance3D" parent="." unique_id=927839205]
+[node name="LOD1" type="MeshInstance3D" parent="." unique_id=732382507]
 cast_shadow = 0
 visibility_range_begin = 40.0
 mesh = SubResource("ArrayMesh_gd4sw")
 
-[node name="BrandArt_SponsorDecal" type="Sprite3D" parent="." unique_id=1631481774]
+[node name="BrandArt_SponsorDecal" type="Sprite3D" parent="." unique_id=1166394320]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0.292)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -240,7 +240,7 @@ pixel_size = 0.001640625
 double_sided = false
 texture = ExtResource("1_k2fws")
 
-[node name="Label_Front" type="Label3D" parent="." unique_id=649371761]
+[node name="Label_Front" type="Label3D" parent="." unique_id=2122475354]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0.28)
 visibility_range_end = 40.0
 pixel_size = 0.0022
@@ -251,7 +251,7 @@ OFFICIAL SPONSOR"
 font_size = 20
 outline_size = 0
 
-[node name="Label_Sub" type="Label3D" parent="." unique_id=726430080]
+[node name="Label_Sub" type="Label3D" parent="." unique_id=1470931364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, 0.28)
 visibility_range_end = 40.0
 pixel_size = 0.0018

@@ -8,8 +8,8 @@ extends RefCounted
 ## renderer. No external textures, fonts, or scripts on the saved scenes.
 ##
 ## Branding status: OFFICIAL Earl's Mustard brand kit (art/earls-mustard-brand-kit
-## commit 87d0987). Palette, copy, and SVG decals match the published artwork
-## copied into brand/.
+## commit 07b75be). Palette, copy, and SVG decals match the published artwork
+## copied into brand/ (medieval royal Gothic identity).
 ##
 ## Coordinate convention:
 ##   units = metres, +Y up, +Z forward (toward spectators), +X right.
@@ -17,13 +17,13 @@ extends RefCounted
 
 const ASSET_ID := "dright_launch_event_set"
 const BRANDING_STATUS := "official_earls_mustard_brand_kit"
-const BRAND_KIT_COMMIT := "87d0987"
+const BRAND_KIT_COMMIT := "07b75be"
 const BRAND_DIR := "res://art/dright_launch_event/brand/"
 const MISSION_ID := "the_pilot_launch_event"
 const LOD_SWITCH_DISTANCE := 40.0
 
 ## Shared flat-color palette aligned to official Earl's Mustard brand kit SVGs:
-##   Mustard Gold #D4A017 | Seed Brown #8B6914 | Cream #F5F1E6 | Charcoal #2B2B2B
+##   Mustard Gold #D4A017 | Seed Brown #8B6914 | Cream #F5F1E6 | Ink Black #1A1A1A | Burgundy #800020
 const PALETTE := {
 	"earl_mustard": Color(0.831, 0.627, 0.090),
 	"mustard_bright": Color(0.902, 0.725, 0.220),
@@ -33,10 +33,11 @@ const PALETTE := {
 	"polish_gold": Color(0.94, 0.80, 0.34),
 	"polish_highlight": Color(1.00, 0.99, 0.93),
 	"civic_slate": Color(0.24, 0.29, 0.35),
-	"civic_navy": Color(0.169, 0.169, 0.169),
+	"civic_navy": Color(0.102, 0.102, 0.102),
+	"burgundy": Color(0.502, 0.0, 0.125),
 	"wood_walnut": Color(0.42, 0.28, 0.16),
 	"wood_trim": Color(0.56, 0.39, 0.22),
-	"ink": Color(0.169, 0.169, 0.169),
+	"ink": Color(0.102, 0.102, 0.102),
 	"steel_mid": Color(0.48, 0.52, 0.56),
 	"steel_dark": Color(0.26, 0.29, 0.33),
 	"solar_blue": Color(0.10, 0.22, 0.46),

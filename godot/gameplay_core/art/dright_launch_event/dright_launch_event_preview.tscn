@@ -57,7 +57,7 @@ albedo_color = Color(1, 0.99, 0.93, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ik4gm"]
 resource_name = "civic_navy"
 shading_mode = 0
-albedo_color = Color(0.169, 0.169, 0.169, 1)
+albedo_color = Color(0.102, 0.102, 0.102, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vfprd"]
 resource_name = "ribbon_crimson"
@@ -244,7 +244,7 @@ albedo_color = Color(0.56, 0.39, 0.22, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xmlhm"]
 resource_name = "ink"
 shading_mode = 0
-albedo_color = Color(0.169, 0.169, 0.169, 1)
+albedo_color = Color(0.102, 0.102, 0.102, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3nxaf"]
 resource_name = "steel_dark"
@@ -1432,23 +1432,23 @@ transform_format = 1
 instance_count = 2
 mesh = SubResource("ArrayMesh_whftg")
 
-[node name="DrightLaunchEventPreview" type="Node3D" unique_id=1338347564]
+[node name="DrightLaunchEventPreview" type="Node3D" unique_id=1519478536]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=346831275]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=865125821]
 environment = SubResource("Environment_fa4g0")
 
-[node name="PreviewPlazaGround" type="MeshInstance3D" parent="." unique_id=51152836]
+[node name="PreviewPlazaGround" type="MeshInstance3D" parent="." unique_id=1351196345]
 material_override = SubResource("StandardMaterial3D_qdckk")
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_idg12")
 
-[node name="PreviewCeremonyCarpet" type="MeshInstance3D" parent="." unique_id=805281659]
+[node name="PreviewCeremonyCarpet" type="MeshInstance3D" parent="." unique_id=356667464]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -1.6)
 material_override = SubResource("StandardMaterial3D_mvw7u")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_kfq1t")
 
-[node name="DrightLaunchEventSet" type="Node3D" parent="." unique_id=702793530]
+[node name="DrightLaunchEventSet" type="Node3D" parent="." unique_id=1737063981]
 metadata/asset_id = "dright_launch_event_set"
 metadata/title = "First in Dright Launch Event Set"
 metadata/game = "RVA: The Pilot"
@@ -1468,17 +1468,17 @@ metadata/batched_counts = {
 "sponsor_banners": 6
 }
 metadata/hero_count = 3
-metadata/brand_kit_commit = "87d0987"
+metadata/brand_kit_commit = "07b75be"
 
-[node name="HeroProps" type="Node3D" parent="DrightLaunchEventSet" unique_id=1728416912]
+[node name="HeroProps" type="Node3D" parent="DrightLaunchEventSet" unique_id=1107987763]
 
-[node name="CeremonyArch" type="Node3D" parent="DrightLaunchEventSet/HeroProps" unique_id=514634854]
+[node name="CeremonyArch" type="Node3D" parent="DrightLaunchEventSet/HeroProps" unique_id=1690510853]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.2)
 metadata/asset_id = "ceremony_arch"
 metadata/title = "Absurdly Polished Launch Ceremony Arch"
 metadata/category = "hero"
 metadata/branding_status = "official_earls_mustard_brand_kit"
-metadata/brand_kit_commit = "87d0987"
+metadata/brand_kit_commit = "07b75be"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -1486,17 +1486,17 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(8.54, 5.57, 1.24)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=567073267]
+[node name="LOD0" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=144973697]
 cast_shadow = 0
 visibility_range_end = 40.0
 mesh = SubResource("ArrayMesh_y1m17")
 
-[node name="LOD1" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=1713715163]
+[node name="LOD1" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=837036370]
 cast_shadow = 0
 visibility_range_begin = 40.0
 mesh = SubResource("ArrayMesh_pcujm")
 
-[node name="BrandArt_ArchBanner_Front" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=648079538]
+[node name="BrandArt_ArchBanner_Front" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=1875804928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.07, 0.228)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1504,7 +1504,7 @@ pixel_size = 0.0039
 double_sided = false
 texture = ExtResource("1_rnowf")
 
-[node name="BrandArt_ArchBanner_Back" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=914351202]
+[node name="BrandArt_ArchBanner_Back" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=339718025]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 5.07, -0.188)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1512,7 +1512,7 @@ pixel_size = 0.0039
 double_sided = false
 texture = ExtResource("1_rnowf")
 
-[node name="BrandArt_PillarLogo_L" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=1803927547]
+[node name="BrandArt_PillarLogo_L" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=1167819957]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.52, 0.372)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1520,7 +1520,7 @@ pixel_size = 0.0021875
 double_sided = false
 texture = ExtResource("2_wusji")
 
-[node name="BrandArt_PillarLogo_R" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=1689857552]
+[node name="BrandArt_PillarLogo_R" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=987414760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 1.52, 0.372)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1528,43 +1528,43 @@ pixel_size = 0.0021875
 double_sided = false
 texture = ExtResource("2_wusji")
 
-[node name="Label_Crest_Front" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=1207227896]
+[node name="Label_Crest_Front" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=2016684225]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.15, 0.242)
 visibility_range_end = 40.0
 pixel_size = 0.0052
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S MUSTARD"
 font_size = 40
 outline_size = 0
 
-[node name="Label_Crest_Front_Sub" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=1403820483]
+[node name="Label_Crest_Front_Sub" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=815333207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.89, 0.242)
 visibility_range_end = 40.0
 pixel_size = 0.0028
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "OFFICIAL SPONSOR — FIRST IN DRIGHT • CONDIMENTS OF RECORD"
 font_size = 18
 outline_size = 0
 
-[node name="Label_Crest_Back" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=1350419083]
+[node name="Label_Crest_Back" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonyArch" unique_id=740671950]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 5.15, -0.202)
 visibility_range_end = 40.0
 pixel_size = 0.0052
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S MUSTARD"
 font_size = 40
 outline_size = 0
 
-[node name="PressPodium" type="Node3D" parent="DrightLaunchEventSet/HeroProps" unique_id=1612419101]
+[node name="PressPodium" type="Node3D" parent="DrightLaunchEventSet/HeroProps" unique_id=723402269]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 metadata/asset_id = "press_podium"
 metadata/title = "Municipal Press Podium"
 metadata/category = "hero"
 metadata/branding_status = "official_earls_mustard_brand_kit"
-metadata/brand_kit_commit = "87d0987"
+metadata/brand_kit_commit = "07b75be"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -1572,17 +1572,17 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(0.92, 1.4, 0.68)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/PressPodium" unique_id=1316590126]
+[node name="LOD0" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/PressPodium" unique_id=151533636]
 cast_shadow = 0
 visibility_range_end = 40.0
 mesh = SubResource("ArrayMesh_s7t1e")
 
-[node name="LOD1" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/PressPodium" unique_id=1475274972]
+[node name="LOD1" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/PressPodium" unique_id=1351858266]
 cast_shadow = 0
 visibility_range_begin = 40.0
 mesh = SubResource("ArrayMesh_2houi")
 
-[node name="BrandArt_SponsorDecal" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/PressPodium" unique_id=719320945]
+[node name="BrandArt_SponsorDecal" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/PressPodium" unique_id=1988492901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0.292)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1590,7 +1590,7 @@ pixel_size = 0.001640625
 double_sided = false
 texture = ExtResource("3_xpfye")
 
-[node name="Label_Front" type="Label3D" parent="DrightLaunchEventSet/HeroProps/PressPodium" unique_id=85646798]
+[node name="Label_Front" type="Label3D" parent="DrightLaunchEventSet/HeroProps/PressPodium" unique_id=143035283]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0.28)
 visibility_range_end = 40.0
 pixel_size = 0.0022
@@ -1601,7 +1601,7 @@ OFFICIAL SPONSOR"
 font_size = 20
 outline_size = 0
 
-[node name="Label_Sub" type="Label3D" parent="DrightLaunchEventSet/HeroProps/PressPodium" unique_id=1667821261]
+[node name="Label_Sub" type="Label3D" parent="DrightLaunchEventSet/HeroProps/PressPodium" unique_id=1131148451]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, 0.28)
 visibility_range_end = 40.0
 pixel_size = 0.0018
@@ -1611,13 +1611,13 @@ text = "FIRST IN DRIGHT"
 font_size = 14
 outline_size = 0
 
-[node name="CeremonialMustardBottle" type="Node3D" parent="DrightLaunchEventSet/HeroProps" unique_id=1526283673]
+[node name="CeremonialMustardBottle" type="Node3D" parent="DrightLaunchEventSet/HeroProps" unique_id=968542554]
 transform = Transform3D(0.92718387, 0, -0.37460658, 0, 1, 0, 0.37460658, 0, 0.92718387, 2.85, 0, -2.05)
 metadata/asset_id = "ceremonial_mustard_bottle"
 metadata/title = "Oversized Ceremonial Mustard Bottle"
 metadata/category = "hero"
 metadata/branding_status = "official_earls_mustard_brand_kit"
-metadata/brand_kit_commit = "87d0987"
+metadata/brand_kit_commit = "07b75be"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -1625,17 +1625,17 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(2.1, 3.44, 2.1)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=840018050]
+[node name="LOD0" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=2013402572]
 cast_shadow = 0
 visibility_range_end = 40.0
 mesh = SubResource("ArrayMesh_0xrgj")
 
-[node name="LOD1" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=212516884]
+[node name="LOD1" type="MeshInstance3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=369602775]
 cast_shadow = 0
 visibility_range_begin = 40.0
 mesh = SubResource("ArrayMesh_bjh8y")
 
-[node name="BrandArt_Logo" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=885438070]
+[node name="BrandArt_Logo" type="Sprite3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=215034133]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, 0.712)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1643,17 +1643,17 @@ pixel_size = 0.00296875
 double_sided = false
 texture = ExtResource("2_wusji")
 
-[node name="Label_Bottle_Title" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=789747493]
+[node name="Label_Bottle_Title" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=690306471]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, 0.726)
 visibility_range_end = 40.0
 pixel_size = 0.0032
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S MUSTARD"
 font_size = 26
 outline_size = 0
 
-[node name="Label_Bottle_Sub" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=530274675]
+[node name="Label_Bottle_Sub" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=257701397]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0.726)
 visibility_range_end = 40.0
 pixel_size = 0.0023
@@ -1663,7 +1663,7 @@ text = "CONDIMENTS OF RECORD"
 font_size = 18
 outline_size = 0
 
-[node name="Label_Bottle_Tag" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=1580396986]
+[node name="Label_Bottle_Tag" type="Label3D" parent="DrightLaunchEventSet/HeroProps/CeremonialMustardBottle" unique_id=479966735]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0.728)
 visibility_range_end = 40.0
 pixel_size = 0.0022
@@ -1673,64 +1673,64 @@ text = "MISSION APPROVED"
 font_size = 16
 outline_size = 0
 
-[node name="BatchedProps" type="Node3D" parent="DrightLaunchEventSet" unique_id=161257323]
+[node name="BatchedProps" type="Node3D" parent="DrightLaunchEventSet" unique_id=1174956039]
 
-[node name="FoldingChairs_LOD0" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=1484575935]
+[node name="FoldingChairs_LOD0" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=1709228078]
 cast_shadow = 0
 visibility_range_end = 40.0
 multimesh = SubResource("MultiMesh_k277f")
 
-[node name="FoldingChairs_LOD1" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=50736139]
+[node name="FoldingChairs_LOD1" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=1693021645]
 cast_shadow = 0
 visibility_range_begin = 40.0
 multimesh = SubResource("MultiMesh_e3lba")
 
-[node name="SpectatorBarriers_LOD0" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=706962446]
+[node name="SpectatorBarriers_LOD0" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=2118776749]
 cast_shadow = 0
 visibility_range_end = 40.0
 multimesh = SubResource("MultiMesh_yf3f6")
 
-[node name="SpectatorBarriers_LOD1" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=2110851354]
+[node name="SpectatorBarriers_LOD1" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=534618629]
 cast_shadow = 0
 visibility_range_begin = 40.0
 multimesh = SubResource("MultiMesh_npjp3")
 
-[node name="PortableCameras_LOD0" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=531365788]
+[node name="PortableCameras_LOD0" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=1420227697]
 cast_shadow = 0
 visibility_range_end = 40.0
 multimesh = SubResource("MultiMesh_kkgyh")
 
-[node name="PortableCameras_LOD1" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=1676189604]
+[node name="PortableCameras_LOD1" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=797409390]
 cast_shadow = 0
 visibility_range_begin = 40.0
 multimesh = SubResource("MultiMesh_lsibd")
 
-[node name="SponsorBanners_LOD0" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=1811967695]
+[node name="SponsorBanners_LOD0" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=1270332914]
 cast_shadow = 0
 visibility_range_end = 40.0
 multimesh = SubResource("MultiMesh_afu7r")
 
-[node name="SponsorBanners_LOD1" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=409957011]
+[node name="SponsorBanners_LOD1" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=2043806960]
 cast_shadow = 0
 visibility_range_begin = 40.0
 multimesh = SubResource("MultiMesh_hhi2x")
 
-[node name="SolarDemoStands_LOD0" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=2080033928]
+[node name="SolarDemoStands_LOD0" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=479560561]
 cast_shadow = 0
 visibility_range_end = 40.0
 multimesh = SubResource("MultiMesh_b6xwr")
 
-[node name="SolarDemoStands_LOD1" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=2116592171]
+[node name="SolarDemoStands_LOD1" type="MultiMeshInstance3D" parent="DrightLaunchEventSet/BatchedProps" unique_id=845933001]
 cast_shadow = 0
 visibility_range_begin = 40.0
 multimesh = SubResource("MultiMesh_pquv6")
 
-[node name="EventLabels" type="Node3D" parent="DrightLaunchEventSet" unique_id=1003729698]
+[node name="EventLabels" type="Node3D" parent="DrightLaunchEventSet" unique_id=230587169]
 
-[node name="BannerLabel_00" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=2058649418]
+[node name="BannerLabel_00" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=1918133186]
 transform = Transform3D(0.95105654, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.95105654, -4.95, 0, -3.55)
 
-[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_00" unique_id=62055860]
+[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_00" unique_id=661733426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.19, 0.028)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1738,18 +1738,18 @@ pixel_size = 0.0015333333
 double_sided = false
 texture = ExtResource("4_glwoa")
 
-[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_00" unique_id=1698051107]
+[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_00" unique_id=652576269]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.044)
 visibility_range_end = 40.0
 pixel_size = 0.0028
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S
 MUSTARD"
 font_size = 22
 outline_size = 0
 
-[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_00" unique_id=809443538]
+[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_00" unique_id=2070561571]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.034)
 visibility_range_end = 40.0
 pixel_size = 0.0022
@@ -1759,10 +1759,10 @@ text = "MISSION APPROVED"
 font_size = 14
 outline_size = 0
 
-[node name="BannerLabel_01" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=2039708799]
+[node name="BannerLabel_01" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=2039223334]
 transform = Transform3D(0.9945219, 0, 0.104528464, 0, 1, 0, -0.104528464, 0, 0.9945219, -2.35, 0, -4.45)
 
-[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_01" unique_id=453165397]
+[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_01" unique_id=1689308440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.19, 0.028)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1770,18 +1770,18 @@ pixel_size = 0.0015333333
 double_sided = false
 texture = ExtResource("4_glwoa")
 
-[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_01" unique_id=1215486322]
+[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_01" unique_id=1443236830]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.044)
 visibility_range_end = 40.0
 pixel_size = 0.0028
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S
 MUSTARD"
 font_size = 22
 outline_size = 0
 
-[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_01" unique_id=121390504]
+[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_01" unique_id=712458919]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.034)
 visibility_range_end = 40.0
 pixel_size = 0.0022
@@ -1791,10 +1791,10 @@ text = "MISSION APPROVED"
 font_size = 14
 outline_size = 0
 
-[node name="BannerLabel_02" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=402787368]
+[node name="BannerLabel_02" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=1428539854]
 transform = Transform3D(0.9945219, 0, -0.104528464, 0, 1, 0, 0.104528464, 0, 0.9945219, 2.35, 0, -4.45)
 
-[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_02" unique_id=465160840]
+[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_02" unique_id=1243916563]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.19, 0.028)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1802,18 +1802,18 @@ pixel_size = 0.0015333333
 double_sided = false
 texture = ExtResource("4_glwoa")
 
-[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_02" unique_id=2090468190]
+[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_02" unique_id=94470703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.044)
 visibility_range_end = 40.0
 pixel_size = 0.0028
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S
 MUSTARD"
 font_size = 22
 outline_size = 0
 
-[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_02" unique_id=1379817259]
+[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_02" unique_id=467514570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.034)
 visibility_range_end = 40.0
 pixel_size = 0.0022
@@ -1823,10 +1823,10 @@ text = "MISSION APPROVED"
 font_size = 14
 outline_size = 0
 
-[node name="BannerLabel_03" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=1585781299]
+[node name="BannerLabel_03" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=1354934806]
 transform = Transform3D(0.95105654, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.95105654, 4.95, 0, -3.55)
 
-[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_03" unique_id=1127008349]
+[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_03" unique_id=372281080]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.19, 0.028)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1834,18 +1834,18 @@ pixel_size = 0.0015333333
 double_sided = false
 texture = ExtResource("4_glwoa")
 
-[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_03" unique_id=791923214]
+[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_03" unique_id=2068467048]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.044)
 visibility_range_end = 40.0
 pixel_size = 0.0028
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S
 MUSTARD"
 font_size = 22
 outline_size = 0
 
-[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_03" unique_id=1100653610]
+[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_03" unique_id=834410092]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.034)
 visibility_range_end = 40.0
 pixel_size = 0.0022
@@ -1855,10 +1855,10 @@ text = "MISSION APPROVED"
 font_size = 14
 outline_size = 0
 
-[node name="BannerLabel_04" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=797467393]
+[node name="BannerLabel_04" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=976561076]
 transform = Transform3D(0.7431448, 0, 0.6691306, 0, 1, 0, -0.6691306, 0, 0.7431448, -5.25, 0, 0.7)
 
-[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_04" unique_id=1294262896]
+[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_04" unique_id=444150997]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.19, 0.028)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1866,18 +1866,18 @@ pixel_size = 0.0015333333
 double_sided = false
 texture = ExtResource("4_glwoa")
 
-[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_04" unique_id=2021679293]
+[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_04" unique_id=1350147561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.044)
 visibility_range_end = 40.0
 pixel_size = 0.0028
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S
 MUSTARD"
 font_size = 22
 outline_size = 0
 
-[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_04" unique_id=1090313657]
+[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_04" unique_id=142705329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.034)
 visibility_range_end = 40.0
 pixel_size = 0.0022
@@ -1887,10 +1887,10 @@ text = "MISSION APPROVED"
 font_size = 14
 outline_size = 0
 
-[node name="BannerLabel_05" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=4711071]
+[node name="BannerLabel_05" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=1781870594]
 transform = Transform3D(0.7431448, 0, -0.6691306, 0, 1, 0, 0.6691306, 0, 0.7431448, 5.25, 0, 0.7)
 
-[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_05" unique_id=1233474909]
+[node name="BrandArt_Poster" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_05" unique_id=2035165346]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.19, 0.028)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1898,18 +1898,18 @@ pixel_size = 0.0015333333
 double_sided = false
 texture = ExtResource("4_glwoa")
 
-[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_05" unique_id=1359741836]
+[node name="Brand" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_05" unique_id=27346178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.044)
 visibility_range_end = 40.0
 pixel_size = 0.0028
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S
 MUSTARD"
 font_size = 22
 outline_size = 0
 
-[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_05" unique_id=937940302]
+[node name="Tag" type="Label3D" parent="DrightLaunchEventSet/EventLabels/BannerLabel_05" unique_id=1094050730]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.034)
 visibility_range_end = 40.0
 pixel_size = 0.0022
@@ -1919,10 +1919,10 @@ text = "MISSION APPROVED"
 font_size = 14
 outline_size = 0
 
-[node name="SolarLabel_00" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=1436674300]
+[node name="SolarLabel_00" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=1313061621]
 transform = Transform3D(0.9135454, 0, 0.40673664, 0, 1, 0, -0.40673664, 0, 0.9135454, -2.75, 0, -1.75)
 
-[node name="BrandArt_CampusSign" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/SolarLabel_00" unique_id=1789872252]
+[node name="BrandArt_CampusSign" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/SolarLabel_00" unique_id=642080455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0.285)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1930,21 +1930,21 @@ pixel_size = 0.00125
 double_sided = false
 texture = ExtResource("5_374lc")
 
-[node name="Spec" type="Label3D" parent="DrightLaunchEventSet/EventLabels/SolarLabel_00" unique_id=801267386]
+[node name="Spec" type="Label3D" parent="DrightLaunchEventSet/EventLabels/SolarLabel_00" unique_id=521682950]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0.296)
 visibility_range_end = 40.0
 pixel_size = 0.0022
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S MUSTARD
 RESULTS PENDING"
 font_size = 16
 outline_size = 0
 
-[node name="SolarLabel_01" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=457856472]
+[node name="SolarLabel_01" type="Node3D" parent="DrightLaunchEventSet/EventLabels" unique_id=2036503367]
 transform = Transform3D(0.809017, 0, 0.58778524, 0, 1, 0, -0.58778524, 0, 0.809017, -4.35, 0, -0.75)
 
-[node name="BrandArt_CampusSign" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/SolarLabel_01" unique_id=88611370]
+[node name="BrandArt_CampusSign" type="Sprite3D" parent="DrightLaunchEventSet/EventLabels/SolarLabel_01" unique_id=411472444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0.285)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -1952,18 +1952,18 @@ pixel_size = 0.00125
 double_sided = false
 texture = ExtResource("5_374lc")
 
-[node name="Spec" type="Label3D" parent="DrightLaunchEventSet/EventLabels/SolarLabel_01" unique_id=1225306709]
+[node name="Spec" type="Label3D" parent="DrightLaunchEventSet/EventLabels/SolarLabel_01" unique_id=2090726685]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0.296)
 visibility_range_end = 40.0
 pixel_size = 0.0022
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S MUSTARD
 RESULTS PENDING"
 font_size = 16
 outline_size = 0
 
-[node name="PreviewCamera" type="Camera3D" parent="." unique_id=1204321852]
+[node name="PreviewCamera" type="Camera3D" parent="." unique_id=334289017]
 transform = Transform3D(0.8096104, -0.10895642, 0.5767664, 0, 0.9826205, 0.18562596, -0.5869676, -0.15028471, 0.7955398, 8.5, 4.6, 10.6)
 current = true
 fov = 44.0

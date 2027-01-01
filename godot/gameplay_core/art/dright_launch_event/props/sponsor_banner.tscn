@@ -25,12 +25,12 @@ albedo_color = Color(0.76, 0.8, 0.85, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5v5bl"]
 resource_name = "civic_navy"
 shading_mode = 0
-albedo_color = Color(0.169, 0.169, 0.169, 1)
+albedo_color = Color(0.102, 0.102, 0.102, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f6ptw"]
 resource_name = "ink"
 shading_mode = 0
-albedo_color = Color(0.169, 0.169, 0.169, 1)
+albedo_color = Color(0.102, 0.102, 0.102, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pejsv"]
 resource_name = "steel_mid"
@@ -226,12 +226,12 @@ _surfaces = [{
 "vertex_data": PackedByteArray("KVwPPwAAAADNzMw9KVwPPwAAAADNzMy9KVwPP+xRuD3NzMy9KVwPPwAAAADNzMw9KVwPP+xRuD3NzMy9KVwPP+xRuD3NzMw9KVwPvwAAAADNzMy9KVwPvwAAAADNzMw9KVwPv+xRuD3NzMw9KVwPvwAAAADNzMy9KVwPv+xRuD3NzMw9KVwPv+xRuD3NzMy9KVwPvwAAAADNzMy9KVwPPwAAAADNzMy9KVwPPwAAAADNzMw9KVwPvwAAAADNzMy9KVwPPwAAAADNzMw9KVwPvwAAAADNzMw9zczMvgAAAAC4HoU+CtejvgAAAAC4HoU+Ctejvo/C9Ty4HoU+zczMvgAAAAC4HoU+Ctejvo/C9Ty4HoU+zczMvo/C9Ty4HoU+CtejvgAAAAC4HoW+zczMvgAAAAC4HoW+zczMvo/C9Ty4HoW+CtejvgAAAAC4HoW+zczMvo/C9Ty4HoW+Ctejvo/C9Ty4HoW+CtejvgAAAAC4HoU+CtejvgAAAAC4HoW+Ctejvo/C9Ty4HoW+CtejvgAAAAC4HoU+Ctejvo/C9Ty4HoW+Ctejvo/C9Ty4HoU+zczMvgAAAAC4HoW+zczMvgAAAAC4HoU+zczMvo/C9Ty4HoU+zczMvgAAAAC4HoW+zczMvo/C9Ty4HoU+zczMvo/C9Ty4HoW+zczMvo/C9Ty4HoU+Ctejvo/C9Ty4HoU+Ctejvo/C9Ty4HoW+zczMvo/C9Ty4HoU+Ctejvo/C9Ty4HoW+zczMvo/C9Ty4HoW+zczMvgAAAAC4HoW+CtejvgAAAAC4HoW+CtejvgAAAAC4HoU+zczMvgAAAAC4HoW+CtejvgAAAAC4HoU+zczMvgAAAAC4HoU+CtejPgAAAAC4HoU+zczMPgAAAAC4HoU+zczMPo/C9Ty4HoU+CtejPgAAAAC4HoU+zczMPo/C9Ty4HoU+CtejPo/C9Ty4HoU+zczMPgAAAAC4HoW+CtejPgAAAAC4HoW+CtejPo/C9Ty4HoW+zczMPgAAAAC4HoW+CtejPo/C9Ty4HoW+zczMPo/C9Ty4HoW+zczMPgAAAAC4HoU+zczMPgAAAAC4HoW+zczMPo/C9Ty4HoW+zczMPgAAAAC4HoU+zczMPo/C9Ty4HoW+zczMPo/C9Ty4HoU+CtejPgAAAAC4HoW+CtejPgAAAAC4HoU+CtejPo/C9Ty4HoU+CtejPgAAAAC4HoW+CtejPo/C9Ty4HoU+CtejPo/C9Ty4HoW+CtejPo/C9Ty4HoU+zczMPo/C9Ty4HoU+zczMPo/C9Ty4HoW+CtejPo/C9Ty4HoU+zczMPo/C9Ty4HoW+CtejPo/C9Ty4HoW+CtejPgAAAAC4HoW+zczMPgAAAAC4HoW+zczMPgAAAAC4HoU+CtejPgAAAAC4HoW+zczMPgAAAAC4HoU+CtejPgAAAAC4HoU+AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
 }]
 
-[node name="SponsorBanner" type="Node3D" unique_id=1029458454]
+[node name="SponsorBanner" type="Node3D" unique_id=1684959973]
 metadata/asset_id = "sponsor_banner"
 metadata/title = "Earl's Mustard Sponsor Banner"
 metadata/category = "batched"
 metadata/branding_status = "official_earls_mustard_brand_kit"
-metadata/brand_kit_commit = "87d0987"
+metadata/brand_kit_commit = "07b75be"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -239,17 +239,17 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(1.12, 2.3, 0.52)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="." unique_id=811603480]
+[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1489426626]
 cast_shadow = 0
 visibility_range_end = 40.0
 mesh = SubResource("ArrayMesh_8xlq2")
 
-[node name="LOD1" type="MeshInstance3D" parent="." unique_id=1698529878]
+[node name="LOD1" type="MeshInstance3D" parent="." unique_id=392342161]
 cast_shadow = 0
 visibility_range_begin = 40.0
 mesh = SubResource("ArrayMesh_myxt7")
 
-[node name="BrandArt_Poster" type="Sprite3D" parent="." unique_id=314995341]
+[node name="BrandArt_Poster" type="Sprite3D" parent="." unique_id=1289029721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.19, 0.028)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -257,7 +257,7 @@ pixel_size = 0.0015333333
 double_sided = false
 texture = ExtResource("1_gyuan")
 
-[node name="Label_Top" type="Label3D" parent="." unique_id=335943118]
+[node name="Label_Top" type="Label3D" parent="." unique_id=273658969]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.06, 0.034)
 visibility_range_end = 40.0
 pixel_size = 0.003
@@ -268,18 +268,18 @@ DRIGHT"
 font_size = 22
 outline_size = 0
 
-[node name="Label_Brand" type="Label3D" parent="." unique_id=1367461020]
+[node name="Label_Brand" type="Label3D" parent="." unique_id=1687429460]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.044)
 visibility_range_end = 40.0
 pixel_size = 0.003
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S
 MUSTARD"
 font_size = 24
 outline_size = 0
 
-[node name="Label_Bottom" type="Label3D" parent="." unique_id=1461754011]
+[node name="Label_Bottom" type="Label3D" parent="." unique_id=1714857690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.034)
 visibility_range_end = 40.0
 pixel_size = 0.0024

@@ -23,7 +23,7 @@ albedo_color = Color(0.76, 0.8, 0.85, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5v5bl"]
 resource_name = "civic_navy"
 shading_mode = 0
-albedo_color = Color(0.169, 0.169, 0.169, 1)
+albedo_color = Color(0.102, 0.102, 0.102, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pejsv"]
 resource_name = "steel_mid"
@@ -197,12 +197,12 @@ _surfaces = [{
 "vertex_data": PackedByteArray("AACAvwAAAAB7FK4+H4VrvwAAAAB7FK4+H4VrvwrXIz17FK4+AACAvwAAAAB7FK4+H4VrvwrXIz17FK4+AACAvwrXIz17FK4+H4VrvwAAAAB7FK6+AACAvwAAAAB7FK6+AACAvwrXIz17FK6+H4VrvwAAAAB7FK6+AACAvwrXIz17FK6+H4VrvwrXIz17FK6+H4VrvwAAAAB7FK4+H4VrvwAAAAB7FK6+H4VrvwrXIz17FK6+H4VrvwAAAAB7FK4+H4VrvwrXIz17FK6+H4VrvwrXIz17FK4+AACAvwAAAAB7FK6+AACAvwAAAAB7FK4+AACAvwrXIz17FK4+AACAvwAAAAB7FK6+AACAvwrXIz17FK4+AACAvwrXIz17FK6+AACAvwrXIz17FK4+H4VrvwrXIz17FK4+H4VrvwrXIz17FK6+AACAvwrXIz17FK4+H4VrvwrXIz17FK6+AACAvwrXIz17FK6+AACAvwAAAAB7FK6+H4VrvwAAAAB7FK6+H4VrvwAAAAB7FK4+AACAvwAAAAB7FK6+H4VrvwAAAAB7FK4+AACAvwAAAAB7FK4+H4VrPwAAAAB7FK4+AACAPwAAAAB7FK4+AACAPwrXIz17FK4+H4VrPwAAAAB7FK4+AACAPwrXIz17FK4+H4VrPwrXIz17FK4+AACAPwAAAAB7FK6+H4VrPwAAAAB7FK6+H4VrPwrXIz17FK6+AACAPwAAAAB7FK6+H4VrPwrXIz17FK6+AACAPwrXIz17FK6+AACAPwAAAAB7FK4+AACAPwAAAAB7FK6+AACAPwrXIz17FK6+AACAPwAAAAB7FK4+AACAPwrXIz17FK6+AACAPwrXIz17FK4+H4VrPwAAAAB7FK6+H4VrPwAAAAB7FK4+H4VrPwrXIz17FK4+H4VrPwAAAAB7FK6+H4VrPwrXIz17FK4+H4VrPwrXIz17FK6+H4VrPwrXIz17FK4+AACAPwrXIz17FK4+AACAPwrXIz17FK6+H4VrPwrXIz17FK4+AACAPwrXIz17FK6+H4VrPwrXIz17FK6+H4VrPwAAAAB7FK6+AACAPwAAAAB7FK6+AACAPwAAAAB7FK4+H4VrPwAAAAB7FK6+AACAPwAAAAB7FK4+H4VrPwAAAAB7FK4+//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
 }]
 
-[node name="SpectatorBarrier" type="Node3D" unique_id=437493835]
+[node name="SpectatorBarrier" type="Node3D" unique_id=1747786004]
 metadata/asset_id = "spectator_barrier"
 metadata/title = "Temporary Spectator Barrier"
 metadata/category = "batched"
 metadata/branding_status = "official_earls_mustard_brand_kit"
-metadata/brand_kit_commit = "87d0987"
+metadata/brand_kit_commit = "07b75be"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -210,12 +210,12 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(2.23, 1.09, 0.68)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1517823457]
+[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1302946983]
 cast_shadow = 0
 visibility_range_end = 40.0
 mesh = SubResource("ArrayMesh_7wvyp")
 
-[node name="LOD1" type="MeshInstance3D" parent="." unique_id=1876933635]
+[node name="LOD1" type="MeshInstance3D" parent="." unique_id=1547319806]
 cast_shadow = 0
 visibility_range_begin = 40.0
 mesh = SubResource("ArrayMesh_q0vuf")

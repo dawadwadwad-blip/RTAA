@@ -30,12 +30,12 @@ albedo_color = Color(0.24, 0.29, 0.35, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5v5bl"]
 resource_name = "civic_navy"
 shading_mode = 0
-albedo_color = Color(0.169, 0.169, 0.169, 1)
+albedo_color = Color(0.102, 0.102, 0.102, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f6ptw"]
 resource_name = "ink"
 shading_mode = 0
-albedo_color = Color(0.169, 0.169, 0.169, 1)
+albedo_color = Color(0.102, 0.102, 0.102, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pejsv"]
 resource_name = "steel_mid"
@@ -257,12 +257,12 @@ _surfaces = [{
 "vertex_data": PackedByteArray("exQuv4XrUT8K1yM+exQuP4XrUT8K1yM+exQuP/Yo3D+PwnW+exQuv4XrUT8K1yM+exQuP/Yo3D+PwnW+exQuv/Yo3D+PwnW+nNgAAJlwBZmc2AAAmXAFmZzYAACZcAWZnNgAAJlwBZmc2AAAmXAFmZzYAACZcAWZ")
 }]
 
-[node name="SolarDemoStand" type="Node3D" unique_id=1611982668]
+[node name="SolarDemoStand" type="Node3D" unique_id=1318597086]
 metadata/asset_id = "solar_demo_stand"
 metadata/title = "Solar Technology Demonstration Stand"
 metadata/category = "batched"
 metadata/branding_status = "official_earls_mustard_brand_kit"
-metadata/brand_kit_commit = "87d0987"
+metadata/brand_kit_commit = "07b75be"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -270,17 +270,17 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(1.42, 1.76, 0.84)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1959687801]
+[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1536147745]
 cast_shadow = 0
 visibility_range_end = 40.0
 mesh = SubResource("ArrayMesh_pnmkl")
 
-[node name="LOD1" type="MeshInstance3D" parent="." unique_id=548325600]
+[node name="LOD1" type="MeshInstance3D" parent="." unique_id=739161262]
 cast_shadow = 0
 visibility_range_begin = 40.0
 mesh = SubResource("ArrayMesh_isrph")
 
-[node name="BrandArt_CampusSign" type="Sprite3D" parent="." unique_id=1968627717]
+[node name="BrandArt_CampusSign" type="Sprite3D" parent="." unique_id=2031153885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0.285)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -288,12 +288,12 @@ pixel_size = 0.00125
 double_sided = false
 texture = ExtResource("1_telhv")
 
-[node name="Label_Spec" type="Label3D" parent="." unique_id=1220462196]
+[node name="Label_Spec" type="Label3D" parent="." unique_id=1494713295]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0.296)
 visibility_range_end = 40.0
 pixel_size = 0.0022
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S MUSTARD
 RESULTS PENDING"
 font_size = 16

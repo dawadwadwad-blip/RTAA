@@ -6,15 +6,16 @@ This branch adds only `godot/gameplay_core/art/dright_launch_event/` and this do
 
 ## Branding status
 
-Uses the **official published Earl's Mustard brand kit** from `art/earls-mustard-brand-kit` (commit `87d0987`), stamped on all props and the event-set root as:
+Uses the **official published Earl's Mustard brand kit** from `art/earls-mustard-brand-kit` (commit `07b75be`), stamped on all props and the event-set root as:
 - `branding_status = "official_earls_mustard_brand_kit"`
-- `brand_kit_commit = "87d0987"`
+- `brand_kit_commit = "07b75be"`
 
 Official palette applied in `dright_launch_event_builder.gd`:
 - `earl_mustard` (Mustard Gold `#D4A017`): `Color(0.831, 0.627, 0.090)`
 - `mustard_dark` (Seed Brown `#8B6914`): `Color(0.545, 0.412, 0.078)`
 - `chrome_white` (Cream `#F5F1E6`): `Color(0.961, 0.945, 0.902)`
-- `ink` / `civic_navy` (Charcoal Ink `#2B2B2B`): `Color(0.169, 0.169, 0.169)`
+- `ink` / `civic_navy` (Ink Black `#1A1A1A`): `Color(0.102, 0.102, 0.102)`
+- `burgundy` (Burgundy `#800020`): `Color(0.502, 0.000, 0.125)`
 
 Published SVG artwork copied into `godot/gameplay_core/art/dright_launch_event/brand/` (all 5 imported cleanly by Godot 4.7.2) and applied as unshaded `Sprite3D` overlays with crisp `Label3D` typography for GL Compatibility readability:
 - `logo.svg` — ceremonial mustard bottle label & ceremony arch pillar bases
@@ -23,7 +24,7 @@ Published SVG artwork copied into `godot/gameplay_core/art/dright_launch_event/b
 - `promotional-poster.svg` — sponsor banners (prefab + all 6 batched instances)
 - `innovation-campus-sign.svg` — solar demo stands (prefab + both batched instances)
 
-Note: `art/earls-mustard-signage-prefabs` currently contains uncommitted work-in-progress files in its worktree and was intentionally not depended on.
+Note: `art/earls-mustard-signage-prefabs` is now published (commit `027061e`) with medieval royal Gothic branding. This set reuses the published SVG textures directly; signage prefabs were not imported as meshes to preserve batching, LODs, and the removable root.
 
 ## Modular props
 
@@ -52,7 +53,7 @@ Every prop is saved as a standalone, script-free `.tscn` with `LOD0` and `LOD1` 
 | `godot/gameplay_core/art/dright_launch_event/tool_verify_dright_launch_event.gd` | 174-check headless audit writing `performance_audit.json`. |
 | `godot/gameplay_core/art/dright_launch_event/tool_capture_dright_launch_event.gd` | GL Compatibility screenshot renderer (`1280 × 800`). |
 | `godot/gameplay_core/art/dright_launch_event/performance_audit.json` | Generated triangle, LOD, material, batching, and teardown audit. |
-| `godot/gameplay_core/art/dright_launch_event/brand/*.svg` | Official Earl's Mustard SVG artwork reused from `art/earls-mustard-brand-kit` (`87d0987`). |
+| `godot/gameplay_core/art/dright_launch_event/brand/*.svg` | Official Earl's Mustard SVG artwork reused from `art/earls-mustard-brand-kit` (`07b75be`). |
 | `godot/gameplay_core/art/dright_launch_event/screenshots/*.png` | Seven GL Compatibility review screenshots. |
 
 ## Mission removal contract
@@ -62,7 +63,7 @@ The assembled `DrightLaunchEventSet` root node is completely self-contained and 
 - `removable_after_mission = true`
 - `mission_id = "the_pilot_launch_event"`
 - `branding_status = "official_earls_mustard_brand_kit"`
-- `brand_kit_commit = "87d0987"`
+- `brand_kit_commit = "07b75be"`
 
 After the mission, call `queue_free()` on the event root (or `Builder.remove_event_set(node)`) to remove all 45 props, batches, and labels cleanly with zero leftover nodes.
 

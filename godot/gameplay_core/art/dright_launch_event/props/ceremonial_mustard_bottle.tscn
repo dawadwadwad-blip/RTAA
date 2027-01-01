@@ -35,12 +35,12 @@ albedo_color = Color(1, 0.99, 0.93, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5v5bl"]
 resource_name = "civic_navy"
 shading_mode = 0
-albedo_color = Color(0.169, 0.169, 0.169, 1)
+albedo_color = Color(0.102, 0.102, 0.102, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f6ptw"]
 resource_name = "ink"
 shading_mode = 0
-albedo_color = Color(0.169, 0.169, 0.169, 1)
+albedo_color = Color(0.102, 0.102, 0.102, 1)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_jg0m8"]
 resource_name = "CeremonialMustardBottle_LOD0"
@@ -215,12 +215,12 @@ _surfaces = [{
 "vertex_data": PackedByteArray("AAAAAPYoXEAAAAAAUMetPPYoXEBQx608j8L1PPYoXEAAAAAAAAAAAPYoXEAAAAAAPYoHIvYoXECPwvU8UMetPPYoXEBQx608AAAAAPYoXEAAAAAAUMetvPYoXEBQx608PYoHIvYoXECPwvU8AAAAAPYoXEAAAAAAj8L1vPYoXEA9iociUMetvPYoXEBQx608AAAAAPYoXEAAAAAAUMetvPYoXEBQx628j8L1vPYoXEA9iociAAAAAPYoXEAAAAAAXE/LovYoXECPwvW8UMetvPYoXEBQx628AAAAAPYoXEAAAAAAUMetPPYoXEBQx628XE/LovYoXECPwvW8AAAAAPYoXEAAAAAAj8L1PPYoXEAAAAAAUMetPPYoXEBQx628/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
 }]
 
-[node name="CeremonialMustardBottle" type="Node3D" unique_id=294898564]
+[node name="CeremonialMustardBottle" type="Node3D" unique_id=129699930]
 metadata/asset_id = "ceremonial_mustard_bottle"
 metadata/title = "Oversized Ceremonial Mustard Bottle"
 metadata/category = "hero"
 metadata/branding_status = "official_earls_mustard_brand_kit"
-metadata/brand_kit_commit = "87d0987"
+metadata/brand_kit_commit = "07b75be"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -228,17 +228,17 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(2.1, 3.44, 2.1)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="." unique_id=153733229]
+[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1025656249]
 cast_shadow = 0
 visibility_range_end = 40.0
 mesh = SubResource("ArrayMesh_jg0m8")
 
-[node name="LOD1" type="MeshInstance3D" parent="." unique_id=1914728293]
+[node name="LOD1" type="MeshInstance3D" parent="." unique_id=635119581]
 cast_shadow = 0
 visibility_range_begin = 40.0
 mesh = SubResource("ArrayMesh_d3dcc")
 
-[node name="BrandArt_Logo" type="Sprite3D" parent="." unique_id=983222546]
+[node name="BrandArt_Logo" type="Sprite3D" parent="." unique_id=216970705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, 0.712)
 cast_shadow = 0
 visibility_range_end = 40.0
@@ -246,17 +246,17 @@ pixel_size = 0.00296875
 double_sided = false
 texture = ExtResource("1_2jk3g")
 
-[node name="Label_Bottle_Title" type="Label3D" parent="." unique_id=1697059846]
+[node name="Label_Bottle_Title" type="Label3D" parent="." unique_id=1916603543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, 0.726)
 visibility_range_end = 40.0
 pixel_size = 0.0032
 double_sided = false
-modulate = Color(0.169, 0.169, 0.169, 1)
+modulate = Color(0.102, 0.102, 0.102, 1)
 text = "EARL'S MUSTARD"
 font_size = 26
 outline_size = 0
 
-[node name="Label_Bottle_Sub" type="Label3D" parent="." unique_id=1388599392]
+[node name="Label_Bottle_Sub" type="Label3D" parent="." unique_id=37148002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0.726)
 visibility_range_end = 40.0
 pixel_size = 0.0023
@@ -266,7 +266,7 @@ text = "CONDIMENTS OF RECORD"
 font_size = 18
 outline_size = 0
 
-[node name="Label_Bottle_Tag" type="Label3D" parent="." unique_id=820762130]
+[node name="Label_Bottle_Tag" type="Label3D" parent="." unique_id=1830447760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0.728)
 visibility_range_end = 40.0
 pixel_size = 0.0022
