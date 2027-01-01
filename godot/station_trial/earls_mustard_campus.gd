@@ -2,10 +2,10 @@ extends Node3D
 class_name EarlsMustardCampus
 
 # Earl's Mustard Innovation Campus — modular architectural reimagining of Mayo Island.
-# Branding status: PROVISIONAL. The original brand kit (87d0987) is superseded and NOT imported.
-# Named replaceable signage mounts are registered under `SignageMounts` (and exposed via
-# `get_signage_mounts()`) so the revised medieval royal Gothic identity can be dropped directly
-# onto the existing ultra-modern glass architecture and yellow runway without geometry rework.
+# Branding status: APPLIED — Revised medieval royal Gothic brand kit
+#   art/earls-mustard-brand-kit @ 07b75be9efeddd5fe8170f4d7451322911921a45
+#   art/earls-mustard-signage-prefabs @ 027061e7430ab6ac86d7a131c515f1333911e780
+#   (Superseded 87d0987 is explicitly NOT used.)
 #
 # Fits strictly within the existing Mayo Island terrace footprint:
 #   Center: (-1040, 8.52, 223), Size: (58, 0.99, 56) -> X: [-1069, -1011], Z: [195, 251], Top Y: 9.015
@@ -34,13 +34,24 @@ const COLLISION_LAYER := 8
 const LOD_DETAIL_END := 120.0
 const LOD_PROXY_BEGIN := 112.0
 
-# Provisional campus surface colors (awaiting revised medieval royal Gothic brand kit)
+const BRAND_KIT_SHA := "07b75be9efeddd5fe8170f4d7451322911921a45"
+const SIGNAGE_PREFABS_SHA := "027061e7430ab6ac86d7a131c515f1333911e780"
+const GOTHIC_ASSET_DIR := "res://assets/earls_mustard_gothic"
+const ROLE_TO_SVG := {
+	"campus_primary_sign": "innovation-campus-sign.svg",
+	"event_banner": "event-banner.svg",
+	"sponsor_crest_decal": "sponsor-decal.svg",
+	"royal_seal_logo": "logo.svg",
+	"promotional_poster": "promotional-poster.svg",
+}
+
+# Campus accent palette (modern glass + royal mustard gold)
 const PROV_GOLD := "dca30e"
 const PROV_CREAM := "f2eee4"
 const PROV_INK := "23282e"
 const PROV_DEEP := "b57f08"
 
-# Verbatim provisional event copy from First-in-Dright/data/pr_assets.json
+# Verbatim event copy from First-in-Dright/data/pr_assets.json
 const SLOGANS := [
 	"Earl's Mustard: The safe, tested condiment for the modern urban landscape.",
 	"Earl's Mustard: Approved for public consumption where regulations permit.",
@@ -50,6 +61,7 @@ const SLOGANS := [
 ]
 
 var _mats := {}
+var _gothic_mats := {}
 var _meshes := {}
 var _colliders: Array[StaticBody3D] = []
 var _signage_root: Node3D
@@ -60,6 +72,9 @@ var _lod_detail_nodes := 0
 var _lod_proxy_nodes := 0
 var _accent_lights := 0
 var _tri_estimate := 0
+var _batched_sources_collapsed := 0
+var _batched_groups_created := 0
+var _gothic_mounts_applied := 0
 var _plaque_positions: Array[Vector3] = []
 
 func build(host_world: Node = null) -> void:
@@ -70,6 +85,7 @@ func build(host_world: Node = null) -> void:
 
 	_init_palette()
 	_init_meshes()
+	_load_gothic_brand_materials()
 
 	_build_ground_and_plazas()
 	_build_yellow_runway()
@@ -84,6 +100,9 @@ func build(host_world: Node = null) -> void:
 	_build_street_furniture_and_lights()
 	_build_campus_trees()
 	_build_flush_runway_plaques()
+
+	_apply_gothic_brand_kit()
+	_batch_static_mesh_parts()
 
 	# If mounted inside james_open_world.gd, preserve the two paved approach beams
 	if host_world != null and host_world.get("crossing") != null:
@@ -197,7 +216,13 @@ func get_stats() -> Dictionary:
 		"multimesh_instances": _multimesh_instances,
 		"label3d_nodes": label_nodes,
 		"replaceable_signage_mounts": _signage_mounts.size(),
-		"branding_status": "provisional_awaiting_gothic_kit",
+		"gothic_mounts_applied": _gothic_mounts_applied,
+		"gothic_shared_materials": _gothic_mats.size(),
+		"brand_kit_sha": BRAND_KIT_SHA,
+		"signage_prefabs_sha": SIGNAGE_PREFABS_SHA,
+		"branding_status": "gothic_07b75be_applied",
+		"batched_sources_collapsed": _batched_sources_collapsed,
+		"batched_groups_created": _batched_groups_created,
 		"accent_omni_lights": _accent_lights,
 		"collider_bodies": _colliders.size(),
 		"lod_detail_nodes": _lod_detail_nodes,
@@ -208,6 +233,144 @@ func get_stats() -> Dictionary:
 		"runway_center": [CENTER.x, RUNWAY_Y, RUNWAY_Z],
 		"runway_size": [RUNWAY_LEN, RUNWAY_W],
 	}
+
+# ── Gothic Brand Kit (07b75be / 027061e) & Static Mesh Batching ─────────────
+
+func _load_gothic_brand_materials() -> void:
+	for role in ROLE_TO_SVG.keys():
+		var fname: String = ROLE_TO_SVG[role]
+		var path := "%s/%s" % [GOTHIC_ASSET_DIR, fname]
+		var bytes := FileAccess.get_file_as_bytes(path)
+		if bytes.is_empty():
+			push_warning("Missing Gothic brand SVG: %s" % path)
+			continue
+		var img := Image.new()
+		var err := img.load_svg_from_buffer(bytes, 1.5)
+		if err != OK:
+			push_warning("Failed to load Gothic SVG %s (err=%d)" % [path, err])
+			continue
+		var tex := ImageTexture.create_from_image(img)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = tex
+		mat.roughness = 0.48
+		mat.metallic = 0.08
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.emission_enabled = true
+		mat.emission_texture = tex
+		mat.emission_energy_multiplier = 0.30
+		_gothic_mats[role] = mat
+
+func _apply_gothic_brand_kit() -> void:
+	_gothic_mounts_applied = 0
+	for m in _signage_mounts:
+		var slot_id: String = m["slot_id"]
+		var role: String = m["role"]
+		if not _gothic_mats.has(role):
+			continue
+		# Some mounts live on rotated sub-pivots (e.g. hero bottle wrap)
+		var node := _signage_root.get_node_or_null(slot_id) as MeshInstance3D
+		if node == null:
+			node = find_child(slot_id, true, false) as MeshInstance3D
+		if node != null:
+			node.material_override = _gothic_mats[role]
+			node.set_meta("status", "gothic_07b75be_applied")
+			node.set_meta("brand_kit_sha", BRAND_KIT_SHA)
+			_gothic_mounts_applied += 1
+
+func _batch_static_mesh_parts() -> void:
+	# Collapse repeated static MeshInstance3D nodes and duplicate MultiMeshInstance3D
+	# groups sharing the exact same (mesh, material, shadow, visibility_range) tuple
+	# into batched MultiMeshInstance3D nodes. Preserves colliders, SignageMounts,
+	# Label3D nodes, LOD cutoffs, and shadow casting verbatim.
+	var buckets := {}
+	var to_remove: Array[Node] = []
+
+	for child in get_children():
+		if child is MeshInstance3D:
+			var mi := child as MeshInstance3D
+			if mi.mesh == null or mi.material_override == null:
+				continue
+			var key := "%d|%d|%d|%.1f|%.1f" % [
+				mi.mesh.get_instance_id(),
+				mi.material_override.get_instance_id(),
+				int(mi.cast_shadow),
+				mi.visibility_range_begin,
+				mi.visibility_range_end,
+			]
+			if not buckets.has(key):
+				buckets[key] = {
+					"mesh": mi.mesh,
+					"mat": mi.material_override,
+					"shadow": mi.cast_shadow,
+					"vb": mi.visibility_range_begin,
+					"vbm": mi.visibility_range_begin_margin,
+					"ve": mi.visibility_range_end,
+					"vem": mi.visibility_range_end_margin,
+					"transforms": [] as Array[Transform3D],
+					"sources": [] as Array[Node],
+				}
+			buckets[key]["transforms"].append(mi.transform)
+			buckets[key]["sources"].append(mi)
+		elif child is MultiMeshInstance3D:
+			var mmi := child as MultiMeshInstance3D
+			if mmi.multimesh == null or mmi.multimesh.mesh == null or mmi.material_override == null:
+				continue
+			var key := "%d|%d|%d|%.1f|%.1f" % [
+				mmi.multimesh.mesh.get_instance_id(),
+				mmi.material_override.get_instance_id(),
+				int(mmi.cast_shadow),
+				mmi.visibility_range_begin,
+				mmi.visibility_range_end,
+			]
+			if not buckets.has(key):
+				buckets[key] = {
+					"mesh": mmi.multimesh.mesh,
+					"mat": mmi.material_override,
+					"shadow": mmi.cast_shadow,
+					"vb": mmi.visibility_range_begin,
+					"vbm": mmi.visibility_range_begin_margin,
+					"ve": mmi.visibility_range_end,
+					"vem": mmi.visibility_range_end_margin,
+					"transforms": [] as Array[Transform3D],
+					"sources": [] as Array[Node],
+				}
+			var mm := mmi.multimesh
+			for i in mm.instance_count:
+				buckets[key]["transforms"].append(mmi.transform * mm.get_instance_transform(i))
+			buckets[key]["sources"].append(mmi)
+
+	_batched_sources_collapsed = 0
+	_batched_groups_created = 0
+	for k in buckets.keys():
+		var b: Dictionary = buckets[k]
+		var srcs: Array[Node] = b["sources"]
+		if srcs.size() < 2:
+			continue
+		var xfs: Array[Transform3D] = b["transforms"]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = b["mesh"]
+		mm.instance_count = xfs.size()
+		for i in xfs.size():
+			mm.set_instance_transform(i, xfs[i])
+		var batch := MultiMeshInstance3D.new()
+		batch.name = "StaticBatch_%d" % _batched_groups_created
+		batch.multimesh = mm
+		batch.material_override = b["mat"]
+		batch.cast_shadow = b["shadow"]
+		batch.visibility_range_begin = b["vb"]
+		batch.visibility_range_begin_margin = b["vbm"]
+		batch.visibility_range_end = b["ve"]
+		batch.visibility_range_end_margin = b["vem"]
+		add_child(batch)
+		_batched_groups_created += 1
+		_batched_sources_collapsed += srcs.size()
+		for s in srcs:
+			to_remove.append(s)
+
+	for r in to_remove:
+		remove_child(r)
+		r.queue_free()
 
 # ── Materials & Shared Modular Meshes ────────────────────────────────────────
 
@@ -991,8 +1154,6 @@ func _build_signage() -> void:
 	_add_solid_box(m_pos + Vector3(0.0, 1.15, 0.0), Vector3(0.6, 2.3, 4.9), "EntranceMonument")
 	_add_signage_mount("monument_east_main", "campus_primary_sign", m_pos + Vector3(0.26, 1.25, 0.0), Vector2(4.4, 1.12), Vector3(0.0, PI * 0.5, 0.0), 120.0)
 	_add_signage_mount("monument_west_banner", "event_banner", m_pos + Vector3(-0.26, 1.25, 0.0), Vector2(4.4, 1.12), Vector3(0.0, -PI * 0.5, 0.0), 120.0)
-	_add_label(m_pos + Vector3(0.30, 1.25, 0.0), "EARL'S MUSTARD\nINNOVATION CAMPUS", 0.010, Color("f2c629"), Vector3(0.0, PI * 0.5, 0.0), false, 90.0, 46)
-	_add_label(m_pos + Vector3(-0.30, 1.25, 0.0), "WELCOME TO FIRST IN DRIGHT\nEARL'S MUSTARD SPONSORED EVENT", 0.0075, Color(PROV_CREAM), Vector3(0.0, -PI * 0.5, 0.0), false, 80.0, 42)
 
 	# Double-sided replaceable poster kiosk frames (2:3 vertical aspect ratio)
 	var kiosk_spots := [

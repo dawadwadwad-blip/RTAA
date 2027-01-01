@@ -13,6 +13,8 @@ const SHOTS := [
 	{"name": "city_bridge_hazard_east_day", "pos": Vector3(-866.0, 10.2, 205.5), "target": Vector3(-892.0, 11.8, 205.5), "fov": 52.0, "night": false},
 	{"name": "city_west_end_signs_day", "pos": Vector3(-1053.5, 11.6, 205.5), "target": Vector3(-1068.2, 11.0, 205.5), "fov": 58.0, "night": false},
 	{"name": "city_west_end_signs_night", "pos": Vector3(-1053.5, 11.6, 205.5), "target": Vector3(-1068.2, 11.0, 205.5), "fov": 58.0, "night": true},
+	{"name": "city_gothic_monument_day", "pos": Vector3(-1008.8, 10.6, 198.2), "target": Vector3(-1013.8, 10.3, 198.2), "fov": 48.0, "night": false},
+	{"name": "city_gothic_monument_night", "pos": Vector3(-1008.8, 10.6, 198.2), "target": Vector3(-1013.8, 10.3, 198.2), "fov": 48.0, "night": true},
 	{"name": "city_aerial_night", "pos": Vector3(-955.0, 62.0, 120.0), "target": Vector3(-976.0, 9.0, 210.0), "fov": 56.0, "night": true},
 	{"name": "city_ground_courtyard_day", "pos": Vector3(-1015.5, 11.4, 214.0), "target": Vector3(-1044.0, 12.2, 223.5), "fov": 62.0, "night": false},
 	{"name": "city_ground_courtyard_night", "pos": Vector3(-1015.5, 11.4, 214.0), "target": Vector3(-1044.0, 12.2, 223.5), "fov": 62.0, "night": true},
@@ -213,23 +215,85 @@ func _run() -> void:
 		for hn in hidden_nodes:
 			hn.visible = true
 
-	# Matched A/B settled performance comparison from identical aerial camera
+	# Repeated matched A/B settled performance comparison (3 alternating rounds, 60 frames each)
 	if do_bench:
 		shot_cam.global_position = Vector3(-988.0, 46.0, 172.0)
 		shot_cam.fov = 50.0
 		shot_cam.look_at(Vector3(-1040.0, 10.5, 222.0), Vector3.UP)
 		shot_cam.make_current()
-		park.visible = false
-		var perf_hidden := await _measure_settled(60)
+		# Initial shader/driver warm-up before alternating measured rounds
 		park.visible = true
-		var perf_campus := await _measure_settled(60)
+		await _measure_settled(20)
+		var rounds := []
+		var h_fps_sum := 0.0
+		var v_fps_sum := 0.0
+		var h_ms_sum := 0.0
+		var v_ms_sum := 0.0
+		var h_p95_sum := 0.0
+		var v_p95_sum := 0.0
+		var h_dc := 0
+		var v_dc := 0
+		var h_obj := 0
+		var v_obj := 0
+		var h_prim := 0
+		var v_prim := 0
+		var h_vram := 0.0
+		var v_vram := 0.0
+		var num_rounds := 3
+		for r in num_rounds:
+			park.visible = false
+			var ph := await _measure_settled(60)
+			park.visible = true
+			var pv := await _measure_settled(60)
+			rounds.append({
+				"round": r + 1,
+				"hidden": ph,
+				"visible": pv,
+				"delta_avg_frame_ms": snappedf(pv["avg_frame_ms"] - ph["avg_frame_ms"], 0.01),
+				"delta_draw_calls": pv["draw_calls"] - ph["draw_calls"],
+			})
+			h_fps_sum += ph["avg_fps"]
+			v_fps_sum += pv["avg_fps"]
+			h_ms_sum += ph["avg_frame_ms"]
+			v_ms_sum += pv["avg_frame_ms"]
+			h_p95_sum += ph["p95_frame_ms"]
+			v_p95_sum += pv["p95_frame_ms"]
+			h_dc = ph["draw_calls"]
+			v_dc = pv["draw_calls"]
+			h_obj = ph["objects_in_frame"]
+			v_obj = pv["objects_in_frame"]
+			h_prim = ph["primitives"]
+			v_prim = pv["primitives"]
+			h_vram = ph["video_mem_mb"]
+			v_vram = pv["video_mem_mb"]
+		var n_f := float(num_rounds)
 		report["settled_perf_comparison"] = {
-			"campus_hidden": perf_hidden,
-			"campus_visible": perf_campus,
-			"delta_avg_frame_ms": snappedf(perf_campus["avg_frame_ms"] - perf_hidden["avg_frame_ms"], 0.01),
-			"delta_draw_calls": perf_campus["draw_calls"] - perf_hidden["draw_calls"],
-			"delta_primitives": perf_campus["primitives"] - perf_hidden["primitives"],
-			"delta_objects_in_frame": perf_campus["objects_in_frame"] - perf_hidden["objects_in_frame"],
+			"rounds": rounds,
+			"num_rounds": num_rounds,
+			"frames_per_sample": 60,
+			"mean_hidden": {
+				"avg_fps": snappedf(h_fps_sum / n_f, 0.1),
+				"avg_frame_ms": snappedf(h_ms_sum / n_f, 0.01),
+				"p95_frame_ms": snappedf(h_p95_sum / n_f, 0.01),
+				"draw_calls": h_dc,
+				"objects_in_frame": h_obj,
+				"primitives": h_prim,
+				"video_mem_mb": h_vram,
+			},
+			"mean_visible": {
+				"avg_fps": snappedf(v_fps_sum / n_f, 0.1),
+				"avg_frame_ms": snappedf(v_ms_sum / n_f, 0.01),
+				"p95_frame_ms": snappedf(v_p95_sum / n_f, 0.01),
+				"draw_calls": v_dc,
+				"objects_in_frame": v_obj,
+				"primitives": v_prim,
+				"video_mem_mb": v_vram,
+			},
+			"delta_avg_frame_ms": snappedf((v_ms_sum - h_ms_sum) / n_f, 0.01),
+			"delta_draw_calls": v_dc - h_dc,
+			"delta_primitives": v_prim - h_prim,
+			"delta_objects_in_frame": v_obj - h_obj,
+			"delta_video_mem_mb": snappedf(v_vram - h_vram, 0.1),
 		}
 
 	shot_cam.queue_free()

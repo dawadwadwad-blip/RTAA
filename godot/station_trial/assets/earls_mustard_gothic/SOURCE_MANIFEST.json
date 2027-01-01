@@ -1,0 +1,14 @@
+﻿{
+    "superseded_sha_rejected":  "87d0987",
+    "files":  [
+                  "logo.svg",
+                  "innovation-campus-sign.svg",
+                  "event-banner.svg",
+                  "sponsor-decal.svg",
+                  "promotional-poster.svg"
+              ],
+    "brand_kit_branch":  "art/earls-mustard-brand-kit",
+    "signage_prefabs_sha":  "027061e7430ab6ac86d7a131c515f1333911e780",
+    "signage_prefabs_branch":  "art/earls-mustard-signage-prefabs",
+    "brand_kit_sha":  "07b75be9efeddd5fe8170f4d7451322911921a45"
+}
