@@ -6,14 +6,16 @@ extends SceneTree
 # res://assets/rva_gis/pilot/richmond_free_drive.tscn.
 
 const SHOTS := [
-	{"name": "city_aerial_day", "pos": Vector3(-988.0, 46.0, 172.0), "target": Vector3(-1040.0, 10.5, 222.0), "fov": 50.0, "night": false},
-	{"name": "city_runway_day", "pos": Vector3(-985.0, 20.0, 205.5), "target": Vector3(-1048.0, 9.8, 205.5), "fov": 46.0, "night": false},
+	{"name": "city_aerial_day", "pos": Vector3(-955.0, 62.0, 120.0), "target": Vector3(-976.0, 9.0, 210.0), "fov": 56.0, "night": false},
+	{"name": "city_runway_day", "pos": Vector3(-1078.0, 22.0, 205.5), "target": Vector3(-915.0, 6.8, 205.5), "fov": 50.0, "night": false},
+	{"name": "city_bridge_hazard_west_day", "pos": Vector3(-910.0, 9.8, 205.5), "target": Vector3(-888.4, 12.2, 205.5), "fov": 52.0, "night": false},
+	{"name": "city_bridge_hazard_west_night", "pos": Vector3(-910.0, 9.8, 205.5), "target": Vector3(-888.4, 12.2, 205.5), "fov": 52.0, "night": true},
+	{"name": "city_bridge_hazard_east_day", "pos": Vector3(-866.0, 10.2, 205.5), "target": Vector3(-892.0, 11.8, 205.5), "fov": 52.0, "night": false},
+	{"name": "city_west_end_signs_day", "pos": Vector3(-1053.5, 11.6, 205.5), "target": Vector3(-1068.2, 11.0, 205.5), "fov": 58.0, "night": false},
+	{"name": "city_west_end_signs_night", "pos": Vector3(-1053.5, 11.6, 205.5), "target": Vector3(-1068.2, 11.0, 205.5), "fov": 58.0, "night": true},
+	{"name": "city_aerial_night", "pos": Vector3(-955.0, 62.0, 120.0), "target": Vector3(-976.0, 9.0, 210.0), "fov": 56.0, "night": true},
 	{"name": "city_ground_courtyard_day", "pos": Vector3(-1015.5, 11.4, 214.0), "target": Vector3(-1044.0, 12.2, 223.5), "fov": 62.0, "night": false},
-	{"name": "city_tasting_pavilion_day", "pos": Vector3(-1024.0, 11.2, 211.0), "target": Vector3(-1034.0, 11.5, 218.0), "fov": 56.0, "night": false},
-	{"name": "city_public_art_day", "pos": Vector3(-1036.5, 11.2, 211.0), "target": Vector3(-1045.0, 14.0, 218.5), "fov": 54.0, "night": false},
-	{"name": "city_aerial_night", "pos": Vector3(-988.0, 46.0, 172.0), "target": Vector3(-1040.0, 10.5, 222.0), "fov": 50.0, "night": true},
 	{"name": "city_ground_courtyard_night", "pos": Vector3(-1015.5, 11.4, 214.0), "target": Vector3(-1044.0, 12.2, 223.5), "fov": 62.0, "night": true},
-	{"name": "city_distant_lod_day", "pos": Vector3(-1008.0, 26.0, 108.0), "target": Vector3(-1040.0, 11.0, 220.0), "fov": 40.0, "night": false},
 ]
 
 func _initialize() -> void:
@@ -109,9 +111,13 @@ func _run() -> void:
 	if do_verify:
 		var space := root.get_world_3d().direct_space_state
 		var checks := [
-			["runway_east_walkable", Vector3(-1016.0, 18.0, 205.5), 8.9, 9.2],
-			["runway_center_walkable", Vector3(-1040.0, 18.0, 205.5), 8.9, 9.2],
 			["runway_west_walkable", Vector3(-1062.0, 18.0, 205.5), 8.9, 9.2],
+			["runway_center_walkable", Vector3(-1040.0, 18.0, 205.5), 8.9, 9.2],
+			["runway_campus_east_walkable", Vector3(-1016.0, 18.0, 205.5), 8.9, 9.2],
+			["runway_mid_island_walkable", Vector3(-970.0, 18.0, 205.5), 8.4, 8.9],
+			["runway_slope_walkable", Vector3(-920.0, 18.0, 205.5), 7.9, 8.3],
+			["runway_under_bridge_walkable", Vector3(-888.37, 10.5, 205.5), 4.9, 5.5],
+			["runway_east_threshold_walkable", Vector3(-882.0, 10.5, 205.5), 4.2, 4.9],
 			["courtyard_walkable", Vector3(-1033.5, 18.0, 213.0), 8.9, 9.2],
 			["takeout_ramp_walkable", Vector3(-1007.5, 18.0, 203.0), 8.2, 9.2],
 			["warehouse_approach_walkable", Vector3(-1000.0, 18.0, 185.0), 8.1, 9.1],

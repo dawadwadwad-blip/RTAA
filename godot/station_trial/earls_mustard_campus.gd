@@ -18,8 +18,17 @@ const FOOTPRINT_MAX := Vector2(-1011.0, 251.0)
 const GROUND_Y := 9.015
 const RUNWAY_Z := 205.5
 const RUNWAY_Y := 9.045
-const RUNWAY_LEN := 55.0
+const RUNWAY_X_MIN := -1067.5
+const RUNWAY_X_MID1 := -1011.0
+const RUNWAY_X_MID2 := -920.0
+const RUNWAY_X_MAX := -880.0
+const RUNWAY_Y_MID2 := 8.10
+const RUNWAY_Y_EAST := 4.40
+const RUNWAY_LEN := 187.5
 const RUNWAY_W := 8.5
+const RAIL_A := Vector3(-879.0, 13.8, -86.0)
+const RAIL_B := Vector3(-895.0, 13.8, 412.0)
+const RAIL_GIRDER_BOTTOM_Y := 11.765
 const COLLISION_LAYER := 8
 
 const LOD_DETAIL_END := 120.0
@@ -108,27 +117,63 @@ func apply_signage_texture(slot_id: String, tex: Texture2D, emission_energy := 0
 	node.material_override = mat
 	return true
 
+func _runway_y_at(x: float) -> float:
+	if x <= RUNWAY_X_MID1:
+		return RUNWAY_Y
+	if x <= RUNWAY_X_MID2:
+		var t := (x - RUNWAY_X_MID1) / (RUNWAY_X_MID2 - RUNWAY_X_MID1)
+		return lerpf(RUNWAY_Y, RUNWAY_Y_MID2, t)
+	var t2 := clampf((x - RUNWAY_X_MID2) / (RUNWAY_X_MAX - RUNWAY_X_MID2), 0.0, 1.0)
+	return lerpf(RUNWAY_Y_MID2, RUNWAY_Y_EAST, t2)
+
+func _rail_center_at_runway() -> Vector3:
+	var t := (RUNWAY_Z - RAIL_A.z) / (RAIL_B.z - RAIL_A.z)
+	return RAIL_A.lerp(RAIL_B, t)
+
 ## Exact game-space runway bounds for the First in Dright mission team.
 func get_runway_bounds() -> Dictionary:
+	var rail_c := _rail_center_at_runway()
+	var under_y := _runway_y_at(rail_c.x) + 0.03
+	var clr_m := snappedf(RAIL_GIRDER_BOTTOM_Y - under_y, 0.01)
 	return {
 		"name": "EarlsMustard_FirstInDright_Runway_09_27",
 		"surface_y": RUNWAY_Y + 0.03,
+		"surface_y_east": RUNWAY_Y_EAST + 0.03,
 		"ground_collider_y": GROUND_Y,
-		"center": [CENTER.x, RUNWAY_Y + 0.03, RUNWAY_Z],
+		"center": [(RUNWAY_X_MIN + RUNWAY_X_MAX) * 0.5, RUNWAY_Y + 0.03, RUNWAY_Z],
 		"length_m": RUNWAY_LEN,
 		"width_m": RUNWAY_W,
 		"heading_deg_rwy09": 90.0,
 		"heading_deg_rwy27": 270.0,
-		"x_min": CENTER.x - RUNWAY_LEN * 0.5,
-		"x_max": CENTER.x + RUNWAY_LEN * 0.5,
+		"x_min": RUNWAY_X_MIN,
+		"x_max": RUNWAY_X_MAX,
 		"z_min": RUNWAY_Z - RUNWAY_W * 0.5,
 		"z_max": RUNWAY_Z + RUNWAY_W * 0.5,
-		"threshold_09_west": [CENTER.x - RUNWAY_LEN * 0.5 + 1.3, RUNWAY_Y + 0.03, RUNWAY_Z],
-		"threshold_27_east": [CENTER.x + RUNWAY_LEN * 0.5 - 1.3, RUNWAY_Y + 0.03, RUNWAY_Z],
+		"threshold_09_west": [RUNWAY_X_MIN + 1.3, _runway_y_at(RUNWAY_X_MIN + 1.3) + 0.03, RUNWAY_Z],
+		"threshold_27_east": [RUNWAY_X_MAX - 1.3, _runway_y_at(RUNWAY_X_MAX - 1.3) + 0.03, RUNWAY_Z],
+		"profile_segments": [
+			{"name": "campus_west_flat", "x0": RUNWAY_X_MIN, "x1": RUNWAY_X_MID1, "y0": RUNWAY_Y + 0.03, "y1": RUNWAY_Y + 0.03},
+			{"name": "island_east_grade", "x0": RUNWAY_X_MID1, "x1": RUNWAY_X_MID2, "y0": RUNWAY_Y + 0.03, "y1": RUNWAY_Y_MID2 + 0.03},
+			{"name": "train_bridge_underpass", "x0": RUNWAY_X_MID2, "x1": RUNWAY_X_MAX, "y0": RUNWAY_Y_MID2 + 0.03, "y1": RUNWAY_Y_EAST + 0.03},
+		],
 		"safety_shoulder_width_m": 0.96,
 		"clear_corridor_z_min": 200.3,
 		"clear_corridor_z_max": 211.5,
-		"notes": "No overhead obstacles inside z in [200.3, 211.5], x in [-1067.5, -1012.5]. Dright Control sits north at z=198.3 (height 4.4m, mast 8.0m)."
+		"hazards": [
+			{
+				"id": "east_train_bridge",
+				"type": "overhead_rail_bridge",
+				"x_center": snappedf(rail_c.x, 0.01),
+				"z_center": RUNWAY_Z,
+				"girder_bottom_y": RAIL_GIRDER_BOTTOM_Y,
+				"runway_surface_y": snappedf(under_y, 0.01),
+				"vertical_clearance_m": clr_m,
+				"vertical_clearance_ft": snappedf(clr_m * 3.28084, 0.1),
+				"clear_span_z_min": 195.48,
+				"clear_span_z_max": 217.13,
+			}
+		],
+		"notes": "Extends full length of Mayo Island east away from 14th St / Mayo Bridge, passing under the active rail bridge at x=-888.37 (pier clear span z in [195.48, 217.13], 6.56m / 21ft 6in clearance). Dright Control sits north at z=198.3."
 	}
 
 func get_stats() -> Dictionary:
@@ -221,6 +266,11 @@ func _init_palette() -> void:
 	_mat("fascia_glow", "ffe89e", 0.25, 0.0, 1.0, "f0c13a", 1.55)
 	_mat("runway_light_amber", "ffc838", 0.20, 0.0, 1.0, "ffbe24", 2.8)
 	_mat("runway_light_green", "4cd97a", 0.20, 0.0, 1.0, "34d96a", 2.5)
+	_mat("hazard_beacon_red", "ff3b28", 0.20, 0.0, 1.0, "ff3824", 3.1)
+	_mat("hazard_black", "1c1f22", 0.68, 0.18)
+	_mat("hazard_yellow", "f5c418", 0.42, 0.10, 1.0, "e5b010", 0.35)
+	_mat("stop_red", "cc1e1a", 0.38, 0.08, 1.0, "a61512", 0.38)
+	_mat("embankment_concrete", "7c7870", 0.88)
 	_mat("sign_bg", "22272d", 0.52, 0.20)
 	_mat("sign_mount_surface", "2b3036", 0.58, 0.12, 1.0, "3b3526", 0.22)
 	_mat("plaque_brass", "cfa43a", 0.30, 0.75)
@@ -431,47 +481,223 @@ func _build_ground_and_plazas() -> void:
 
 # ── 2. Yellow Runway for First in Dright ─────────────────────────────────────
 
-func _build_yellow_runway() -> void:
-	_add_part("box", Vector3(CENTER.x, RUNWAY_Y, RUNWAY_Z), Vector3(RUNWAY_LEN, 0.06, RUNWAY_W), "runway_yellow", Vector3.ZERO, false)
+func _add_runway_segment(x0: float, x1: float, y0: float, y1: float, seg_name: String, add_collider: bool, add_embankment: bool) -> void:
+	var dx := x1 - x0
+	var dy := y1 - y0
+	var seg_len := Vector2(dx, dy).length()
+	var rot_z := atan2(dy, dx)
+	var mid_x := (x0 + x1) * 0.5
+	var mid_y := (y0 + y1) * 0.5
+	var rot := Vector3(0.0, 0.0, rot_z)
+
+	_add_part("box", Vector3(mid_x, mid_y, RUNWAY_Z), Vector3(seg_len, 0.06, RUNWAY_W), "runway_yellow", rot, false)
+	if add_embankment:
+		# Clean concrete foundation skirt so east extension sits solidly on the sloping riverbank.
+		_add_part("box", Vector3(mid_x, mid_y - 1.35, RUNWAY_Z), Vector3(seg_len + 0.4, 2.66, RUNWAY_W + 2.1), "embankment_concrete", rot, false)
 
 	for s: float in [-1.0, 1.0]:
-		_add_part("box", Vector3(CENTER.x, RUNWAY_Y - 0.004, RUNWAY_Z + s * (RUNWAY_W * 0.5 + 0.48)), Vector3(RUNWAY_LEN + 0.8, 0.052, 0.96), "runway_shoulder", Vector3.ZERO, false)
-		_add_part("box", Vector3(CENTER.x, RUNWAY_Y + 0.034, RUNWAY_Z + s * (RUNWAY_W * 0.5 - 0.28)), Vector3(RUNWAY_LEN - 0.6, 0.008, 0.16), "runway_stripe", Vector3.ZERO, false)
+		_add_part("box", Vector3(mid_x, mid_y - 0.004, RUNWAY_Z + s * (RUNWAY_W * 0.5 + 0.48)), Vector3(seg_len + 0.2, 0.052, 0.96), "runway_shoulder", rot, false)
+		_add_part("box", Vector3(mid_x, mid_y + 0.034, RUNWAY_Z + s * (RUNWAY_W * 0.5 - 0.28)), Vector3(seg_len, 0.008, 0.16), "runway_stripe", rot, false)
+
+	if add_collider:
+		var body := StaticBody3D.new()
+		body.name = seg_name
+		body.collision_layer = COLLISION_LAYER
+		body.collision_mask = 0
+		body.position = Vector3(mid_x, mid_y - 0.12, RUNWAY_Z)
+		body.rotation = rot
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(seg_len + 0.3, 0.30, RUNWAY_W + 1.92)
+		shape.shape = box
+		body.add_child(shape)
+		add_child(body)
+		_colliders.append(body)
+
+func _build_train_bridge_hazard_sign() -> void:
+	var rail_c := _rail_center_at_runway()
+	var rail_axis := (RAIL_B - RAIL_A).normalized()
+	var rail_side := Vector3.UP.cross(rail_axis).normalized() # Points east (+X)
+	var rail_yaw := atan2(rail_axis.x, rail_axis.z)
+	var sign_y := 12.72
+	var under_y := _runway_y_at(rail_c.x) + 0.03
+	var clr_m := RAIL_GIRDER_BOTTOM_Y - under_y
+	var clr_ft_total := clr_m * 3.28084
+	var clr_ft := int(floor(clr_ft_total))
+	var clr_in := int(round((clr_ft_total - float(clr_ft)) * 12.0))
+	if clr_in >= 12:
+		clr_ft += 1
+		clr_in = 0
+	var clr_str := "%d' %d\" (%.2f m)" % [clr_ft, clr_in, clr_m]
+
+	# High-visibility black/yellow hazard stripe bumper along bottom edge of bridge girders over the runway
+	var stripe_count := 10
+	var stripe_w := 1.05
+	for s_side: float in [-1.0, 1.0]:
+		var face_c := Vector3(rail_c.x, RAIL_GIRDER_BOTTOM_Y + 0.14, RUNWAY_Z) + rail_side * (s_side * 1.90)
+		for i in stripe_count:
+			var z_off := -((stripe_count - 1) * 0.5) * stripe_w + float(i) * stripe_w
+			var mk := "hazard_yellow" if (i % 2 == 0) else "hazard_black"
+			_add_part("box", face_c + rail_axis * z_off, Vector3(0.08, 0.28, stripe_w - 0.02), mk, Vector3(0.0, rail_yaw, 0.0), false, false)
+
+	# Satirical low-clearance signs on BOTH faces of the rail bridge girder crossing the runway
+	var faces := [
+		[-1.0, -PI * 0.5, "LOW CLEARANCE  %s\nACTIVE TRAIN BRIDGE — DUCK" % clr_str],
+		[1.0, PI * 0.5, "LOW CLEARANCE  %s\nHOLD SHORT FOR FREIGHT" % clr_str],
+	]
+	for fd in faces:
+		var s_dir: float = fd[0]
+		var rot_y: float = fd[1] + rail_yaw
+		var msg: String = fd[2]
+		var board_pos := Vector3(rail_c.x, sign_y, RUNWAY_Z) + rail_side * (s_dir * 1.92)
+		_add_part("box", board_pos, Vector3(0.14, 1.52, 7.6), "hazard_yellow", Vector3(0.0, rail_yaw, 0.0), false, false)
+		_add_part("box", board_pos + rail_side * (s_dir * 0.02), Vector3(0.13, 1.30, 7.36), "hazard_black", Vector3(0.0, rail_yaw, 0.0), false, false)
+		_add_label(board_pos + rail_side * (s_dir * 0.11), msg, 0.011, Color("f5c418"), Vector3(0.0, rot_y, 0.0), false, 180.0, 46)
+
+		# Twin warning beacons flanking the sign right above the runway shoulders
+		for bz: float in [-4.55, 4.55]:
+			var bp := Vector3(rail_c.x, RAIL_GIRDER_BOTTOM_Y + 0.08, RUNWAY_Z) + rail_side * (s_dir * 2.04) + rail_axis * bz
+			_add_part("box", bp, Vector3(0.24, 0.24, 0.24), "hazard_black", Vector3(0.0, rail_yaw, 0.0), false, false)
+			_add_part("sphere_lo", bp + Vector3(0.0, -0.18, 0.0), Vector3(0.32, 0.24, 0.32), "hazard_beacon_red", Vector3.ZERO, false, false)
+
+	# Painted yellow/black hazard bars & pavement warning stencil approaching the bridge
+	var haz_xf: Array[Transform3D] = []
+	for bx: float in [-902.0, -898.0, -894.0]:
+		var by := _runway_y_at(bx) + 0.036
+		var rz := atan2(RUNWAY_Y_EAST - RUNWAY_Y_MID2, RUNWAY_X_MAX - RUNWAY_X_MID2)
+		var b_rot := Basis.from_euler(Vector3(0.0, 0.0, rz)).scaled(Vector3(1.15, 0.009, RUNWAY_W - 0.8))
+		haz_xf.append(Transform3D(b_rot, Vector3(bx, by, RUNWAY_Z)))
+	_add_multimesh("box", "hazard_black", haz_xf, false, false)
+	var wy := _runway_y_at(-912.0) + 0.056
+	var rz_s := atan2(RUNWAY_Y_EAST - RUNWAY_Y_MID2, RUNWAY_X_MAX - RUNWAY_X_MID2)
+	_add_label(Vector3(-912.0, wy, RUNWAY_Z), "CAUTION: TRAIN BRIDGE", 0.024, Color("1c1f22"), Vector3(-PI * 0.5, 0.0, rz_s), false, 200.0, 52)
+
+func _build_yellow_runway() -> void:
+	_add_runway_segment(RUNWAY_X_MIN, RUNWAY_X_MID1, RUNWAY_Y, RUNWAY_Y, "RunwayWestFlat", false, false)
+	_add_runway_segment(RUNWAY_X_MID1, RUNWAY_X_MID2, RUNWAY_Y, RUNWAY_Y_MID2, "RunwayEastGrade", true, false)
+	_add_runway_segment(RUNWAY_X_MID2, RUNWAY_X_MAX, RUNWAY_Y_MID2, RUNWAY_Y_EAST, "RunwayBridgeUnderpass", true, true)
 
 	var stripe_xf: Array[Transform3D] = []
-	for i in 11:
-		var x := -1061.5 + i * 4.3
-		stripe_xf.append(Transform3D(Basis.from_scale(Vector3(2.4, 0.008, 0.22)), Vector3(x, RUNWAY_Y + 0.035, RUNWAY_Z)))
-	for end_x: float in [-1066.2, -1013.8]:
+	var x := RUNWAY_X_MIN + 5.0
+	while x < RUNWAY_X_MAX - 5.0:
+		var y := _runway_y_at(x) + 0.035
+		var slope := atan2(_runway_y_at(x + 1.0) - _runway_y_at(x - 1.0), 2.0)
+		stripe_xf.append(Transform3D(Basis.from_euler(Vector3(0.0, 0.0, slope)).scaled(Vector3(2.8, 0.008, 0.22)), Vector3(x, y, RUNWAY_Z)))
+		x += 5.4
+
+	for end_x: float in [RUNWAY_X_MIN + 1.3, RUNWAY_X_MAX - 1.3]:
+		var ey := _runway_y_at(end_x) + 0.035
+		var es := atan2(_runway_y_at(end_x + 0.5) - _runway_y_at(end_x - 0.5), 1.0)
+		var eb := Basis.from_euler(Vector3(0.0, 0.0, es))
 		for k in 6:
 			var z_off := -3.1 + k * 1.24
-			stripe_xf.append(Transform3D(Basis.from_scale(Vector3(2.1, 0.009, 0.52)), Vector3(end_x, RUNWAY_Y + 0.035, RUNWAY_Z + z_off)))
-	for ax: float in [-1058.5, -1021.5]:
+			stripe_xf.append(Transform3D(eb.scaled(Vector3(2.1, 0.009, 0.52)), Vector3(end_x, ey, RUNWAY_Z + z_off)))
+
+	for ax: float in [RUNWAY_X_MIN + 9.0, RUNWAY_X_MAX - 9.0]:
+		var ay := _runway_y_at(ax) + 0.035
+		var as_ := atan2(_runway_y_at(ax + 0.5) - _runway_y_at(ax - 0.5), 1.0)
+		var ab := Basis.from_euler(Vector3(0.0, 0.0, as_))
 		for s: float in [-1.0, 1.0]:
-			stripe_xf.append(Transform3D(Basis.from_scale(Vector3(3.2, 0.009, 0.75)), Vector3(ax, RUNWAY_Y + 0.035, RUNWAY_Z + s * 2.1)))
+			stripe_xf.append(Transform3D(ab.scaled(Vector3(3.2, 0.009, 0.75)), Vector3(ax, ay, RUNWAY_Z + s * 2.1)))
 	_add_multimesh("box", "runway_stripe", stripe_xf, false, false)
 
-	_add_label(Vector3(-1062.8, RUNWAY_Y + 0.055, RUNWAY_Z), "09", 0.038, Color(PROV_CREAM), Vector3(-PI * 0.5, PI * 0.5, 0.0), false, 240.0, 64)
-	_add_label(Vector3(-1017.2, RUNWAY_Y + 0.055, RUNWAY_Z), "27", 0.038, Color(PROV_CREAM), Vector3(-PI * 0.5, -PI * 0.5, 0.0), false, 240.0, 64)
-	_add_label(Vector3(-1040.0, RUNWAY_Y + 0.055, RUNWAY_Z), "FIRST IN DRIGHT", 0.032, Color(PROV_INK), Vector3(-PI * 0.5, 0.0, 0.0), false, 260.0, 56)
+	_add_label(Vector3(RUNWAY_X_MIN + 4.7, _runway_y_at(RUNWAY_X_MIN + 4.7) + 0.055, RUNWAY_Z), "09", 0.038, Color(PROV_CREAM), Vector3(-PI * 0.5, PI * 0.5, 0.0), false, 280.0, 64)
+	var e_lbl_x := RUNWAY_X_MAX - 4.7
+	var e_slope := atan2(RUNWAY_Y_EAST - RUNWAY_Y_MID2, RUNWAY_X_MAX - RUNWAY_X_MID2)
+	_add_label(Vector3(e_lbl_x, _runway_y_at(e_lbl_x) + 0.055, RUNWAY_Z), "27", 0.038, Color(PROV_CREAM), Vector3(-PI * 0.5, -PI * 0.5, e_slope), false, 280.0, 64)
+	_add_label(Vector3(-1040.0, RUNWAY_Y + 0.055, RUNWAY_Z), "FIRST IN DRIGHT", 0.032, Color(PROV_INK), Vector3(-PI * 0.5, 0.0, 0.0), false, 280.0, 56)
+	_add_label(Vector3(-973.0, _runway_y_at(-973.0) + 0.055, RUNWAY_Z), "EARL'S MUSTARD INTL", 0.028, Color(PROV_INK), Vector3(-PI * 0.5, 0.0, 0.0), false, 260.0, 52)
 
 	var amber_xf: Array[Transform3D] = []
 	var housing_xf: Array[Transform3D] = []
 	var green_xf: Array[Transform3D] = []
-	for i in 12:
-		var x := -1066.5 + i * 4.82
+	var lx := RUNWAY_X_MIN + 1.0
+	while lx <= RUNWAY_X_MAX - 0.5:
+		var ly := _runway_y_at(lx)
 		for s: float in [-1.0, 1.0]:
 			var lz: float = RUNWAY_Z + s * (RUNWAY_W * 0.5 + 0.48)
-			housing_xf.append(Transform3D(Basis.from_scale(Vector3(0.28, 0.16, 0.28)), Vector3(x, RUNWAY_Y + 0.08, lz)))
-			amber_xf.append(Transform3D(Basis.from_scale(Vector3(0.20, 0.12, 0.20)), Vector3(x, RUNWAY_Y + 0.20, lz)))
-	for end_x: float in [-1067.6, -1012.4]:
+			housing_xf.append(Transform3D(Basis.from_scale(Vector3(0.28, 0.16, 0.28)), Vector3(lx, ly + 0.08, lz)))
+			amber_xf.append(Transform3D(Basis.from_scale(Vector3(0.20, 0.12, 0.20)), Vector3(lx, ly + 0.20, lz)))
+		lx += 7.5
+	for end_x: float in [RUNWAY_X_MIN - 0.1, RUNWAY_X_MAX + 0.1]:
+		var ey2 := _runway_y_at(end_x)
 		for k in 5:
 			var lz: float = RUNWAY_Z - 3.2 + k * 1.6
-			housing_xf.append(Transform3D(Basis.from_scale(Vector3(0.26, 0.16, 0.26)), Vector3(end_x, RUNWAY_Y + 0.08, lz)))
-			green_xf.append(Transform3D(Basis.from_scale(Vector3(0.22, 0.12, 0.22)), Vector3(end_x, RUNWAY_Y + 0.20, lz)))
+			housing_xf.append(Transform3D(Basis.from_scale(Vector3(0.26, 0.16, 0.26)), Vector3(end_x, ey2 + 0.08, lz)))
+			green_xf.append(Transform3D(Basis.from_scale(Vector3(0.22, 0.12, 0.22)), Vector3(end_x, ey2 + 0.20, lz)))
 	_add_multimesh("box", "steel_dark", housing_xf, false, true)
 	_add_multimesh("sphere_lo", "runway_light_amber", amber_xf, false, false)
 	_add_multimesh("sphere_lo", "runway_light_green", green_xf, false, false)
+
+	_build_train_bridge_hazard_sign()
+	_build_west_end_street_warning_signs()
+
+func _build_west_end_street_warning_signs() -> void:
+	# Comically excessive cluster of road & airfield termination signs at the west end
+	# of the runway facing east toward pilots rolling off toward 14th Street / Mayo Bridge.
+	var y0 := RUNWAY_Y
+	var post_rot := Vector3.ZERO
+
+	# 1) Twin tall flanking red STOP signs (east-facing toward runway traffic)
+	for s_side: float in [-1.0, 1.0]:
+		var sx := -1068.0
+		var sz := RUNWAY_Z + s_side * 4.85
+		_add_part("cyl8", Vector3(sx, y0 + 1.45, sz), Vector3(0.11, 2.9, 0.11), "steel_brushed", post_rot, false, true)
+		_add_part("cyl8", Vector3(sx, y0 + 2.75, sz), Vector3(1.18, 0.09, 1.18), "runway_stripe", Vector3(0.0, 0.0, PI * 0.5), false, false)
+		_add_part("cyl8", Vector3(sx + 0.02, y0 + 2.75, sz), Vector3(1.06, 0.09, 1.06), "stop_red", Vector3(0.0, 0.0, PI * 0.5), false, false)
+		_add_label(Vector3(sx + 0.09, y0 + 2.75, sz), "STOP", 0.0095, Color.WHITE, Vector3(0.0, PI * 0.5, 0.0), false, 160.0, 62)
+		_add_part("sphere_lo", Vector3(sx, y0 + 3.45, sz), Vector3(0.28, 0.22, 0.28), "hazard_beacon_red", Vector3.ZERO, false, false)
+
+	# 2) South shoulder: yellow/black "END OF RUNWAY" board
+	var eor_pos := Vector3(-1066.2, y0 + 2.55, RUNWAY_Z - 5.15)
+	_add_part("cyl8", Vector3(eor_pos.x, y0 + 1.25, eor_pos.z), Vector3(0.10, 2.5, 0.10), "steel_brushed", post_rot, false, true)
+	_add_part("box", eor_pos, Vector3(0.12, 1.15, 2.35), "hazard_yellow", Vector3.ZERO, false, false)
+	_add_part("box", eor_pos + Vector3(0.02, 0.0, 0.0), Vector3(0.11, 0.98, 2.18), "hazard_black", Vector3.ZERO, false, false)
+	_add_label(eor_pos + Vector3(0.09, 0.0, 0.0), "END OF\nRUNWAY", 0.0082, Color("f5c418"), Vector3(0.0, PI * 0.5, 0.0), false, 160.0, 52)
+
+	# 3) North shoulder: amber "ENTERING VEHICULAR TRAFFIC" board
+	var evt_pos := Vector3(-1066.2, y0 + 2.55, RUNWAY_Z + 5.15)
+	_add_part("cyl8", Vector3(evt_pos.x, y0 + 1.25, evt_pos.z), Vector3(0.10, 2.5, 0.10), "steel_brushed", post_rot, false, true)
+	_add_part("box", evt_pos, Vector3(0.12, 1.18, 2.65), "hazard_yellow", Vector3.ZERO, false, false)
+	_add_part("box", evt_pos + Vector3(0.02, 0.0, 0.0), Vector3(0.11, 1.00, 2.48), "hazard_black", Vector3.ZERO, false, false)
+	_add_label(evt_pos + Vector3(0.09, 0.0, 0.0), "ENTERING\nVEHICULAR\nTRAFFIC", 0.0066, Color("f5c418"), Vector3(0.0, PI * 0.5, 0.0), false, 160.0, 48)
+
+	# 4) Stacked goofy sub-signs flanking the west threshold edge
+	var stacks := [
+		[Vector3(-1068.55, y0, RUNWAY_Z - 3.35), "stop_red", "runway_stripe", Color.WHITE, "YIELD TO\n14TH STREET"],
+		[Vector3(-1068.55, y0, RUNWAY_Z + 3.35), "hazard_black", "hazard_yellow", Color("f5c418"), "CARS DO NOT\nYIELD TO\nPLANES"],
+	]
+	for st in stacks:
+		var base: Vector3 = st[0]
+		_add_part("cyl8", base + Vector3(0.0, 0.85, 0.0), Vector3(0.09, 1.7, 0.09), "steel_brushed", post_rot, false, true)
+		_add_part("box", base + Vector3(0.0, 1.65, 0.0), Vector3(0.10, 0.92, 1.85), st[2], Vector3.ZERO, false, false)
+		_add_part("box", base + Vector3(0.02, 1.65, 0.0), Vector3(0.09, 0.78, 1.71), st[1], Vector3.ZERO, false, false)
+		_add_label(base + Vector3(0.08, 1.65, 0.0), st[4], 0.0058, st[3], Vector3(0.0, PI * 0.5, 0.0), false, 150.0, 44)
+
+	# 5) Additional mid-edge signs slightly back from the street
+	var extra_signs := [
+		[Vector3(-1064.1, y0, RUNWAY_Z - 5.15), "hazard_yellow", "hazard_black", Color("f5c418"), "STOP AHEAD\n20 FT"],
+		[Vector3(-1064.1, y0, RUNWAY_Z + 5.15), "runway_stripe", "stop_red", Color.WHITE, "DO NOT\nTAKE OFF\nONTO BRIDGE"],
+	]
+	for es in extra_signs:
+		var eb: Vector3 = es[0]
+		_add_part("cyl8", eb + Vector3(0.0, 0.95, 0.0), Vector3(0.09, 1.9, 0.09), "steel_brushed", post_rot, false, true)
+		_add_part("box", eb + Vector3(0.0, 1.85, 0.0), Vector3(0.10, 0.96, 1.95), es[1], Vector3.ZERO, false, false)
+		_add_part("box", eb + Vector3(0.02, 1.85, 0.0), Vector3(0.09, 0.82, 1.81), es[2], Vector3.ZERO, false, false)
+		_add_label(eb + Vector3(0.08, 1.85, 0.0), es[4], 0.0058, es[3], Vector3(0.0, PI * 0.5, 0.0), false, 150.0, 44)
+
+	# 6) Low striped end-of-runway curb bumper bar along the west lip
+	var curb_segs := 11
+	var seg_w := 0.72
+	for i in curb_segs:
+		var cz := RUNWAY_Z - ((curb_segs - 1) * 0.5) * seg_w + float(i) * seg_w
+		var mk := "hazard_yellow" if (i % 2 == 0) else "stop_red"
+		_add_part("box", Vector3(-1068.6, y0 + 0.24, cz), Vector3(0.22, 0.42, seg_w - 0.02), mk, Vector3.ZERO, false, false)
+
+	# 7) Painted red/black pavement warning bars and stencil text well clear of "09" label
+	_add_part("box", Vector3(-1059.0, y0 + 0.036, RUNWAY_Z), Vector3(0.95, 0.009, RUNWAY_W - 0.8), "stop_red", Vector3.ZERO, false, false)
+	_add_part("box", Vector3(-1056.2, y0 + 0.036, RUNWAY_Z), Vector3(0.45, 0.009, RUNWAY_W - 0.8), "hazard_black", Vector3.ZERO, false, false)
+	_add_label(Vector3(-1057.4, y0 + 0.056, RUNWAY_Z), "STOP - 14TH ST", 0.022, Color.WHITE, Vector3(-PI * 0.5, PI * 0.5, 0.0), false, 200.0, 52)
 
 # ── 3. Contemporary Glass Research Buildings ─────────────────────────────────
 
