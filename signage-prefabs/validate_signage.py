@@ -8,7 +8,7 @@ Run from the repo root: python validate_signage.py
 import json, sys, os
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent.parent  # signage-prefabs folder parent
+BASE = Path(__file__).resolve().parent  # signage-prefabs folder
 
 # Map scene name -> expected SVG width, height (in units)
 EXPECTED = {
