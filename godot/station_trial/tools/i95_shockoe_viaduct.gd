@@ -32,6 +32,8 @@ var _mat_white: Material
 var _mat_light_glow: Material
 
 var _groups := {}
+var _building_ring := false
+var _ring_walls := PackedVector3Array()
 var _collision_faces := PackedVector3Array()
 var _guardrail_segments: Array[Dictionary] = []
 const GUARDRAIL_LAYER := 32
@@ -100,6 +102,7 @@ func _ready() -> void:
 	_tiles.clear()
 	_flush_multimeshes()
 	_commit_collision()
+
 
 	print("I95_VIADUCT_BUILT ways=%d segs=%d piers=%d poles=%d gantries=%d diaphragms=%d abutments=%d drains=%d" % [
 		_stat_ways, _stat_segs, _stat_piers, _stat_poles, _stat_gantries, _stat_diaphragms, _stat_abutments, _stat_drains
@@ -461,7 +464,9 @@ func _build_way(w: Dictionary) -> void:
 		return
 
 	var samples: Array[Dictionary] = []
-	var num_steps := maxi(int(ceil(total_len / SUBDIV_LEN)), 4)
+	var ring := osm_id <= -64000
+	_building_ring = ring
+	var num_steps := maxi(int(ceil(total_len / (8.0 if ring and highway == "motorway" else SUBDIV_LEN))), 4)
 	for s in range(num_steps + 1):
 		var target_d := total_len * float(s) / float(num_steps)
 		var idx := 0
@@ -604,6 +609,17 @@ func _build_way(w: Dictionary) -> void:
 			if _occupied(mid+offset,osm_id):
 				continue
 			var total_rail_h := barrier_h + (rail_h if elevated else 0.0)
+			if ring:
+				# Continuous parapets use one two-sided collision mesh on the perimeter.
+				var u := a_r if side > 0 else a_l
+				var v := b_r if side > 0 else b_l
+				var rise := Vector3.UP * total_rail_h
+				_ring_walls.append_array(PackedVector3Array([u,v,v+rise,u,v+rise,u+rise]))
+				_add_jersey_barrier(u,v,right*side,barrier_w,barrier_h)
+				_add_safety_rail(u,v,right,barrier_h,rail_h)
+				var mark := right*side*edge_off+stripe_y
+				_add_stripe(_st_yellow if side < 0 else _st_white,a+mark,b+mark,right,.17)
+				continue
 			_guardrail_segments.append({
 				"a": a + offset + right * side * barrier_w * 0.5,
 				"b": b + offset + right * side * barrier_w * 0.5,
@@ -631,9 +647,11 @@ func _build_way(w: Dictionary) -> void:
 
 		# Multi-column reinforced concrete piers + bearing pads + drainage downspouts
 		if elevated and db >= next_pier_d and not _occupied(mid,osm_id,true):
-			next_pier_d = db + PIER_SPACING
+			next_pier_d = db + (46.0 if ring else PIER_SPACING)
 			var g_mid := (ga + gb) * 0.5
 			var clearance := (mid.y - girder_depth) - g_mid
+			if ring and absf(mid.x-331)<105 and absf(mid.z-1580)<35:
+				continue # Navigation span.
 			if _blocks_station_approach(mid, right, width, is_mainline):
 				pass # Keep the following bays at their original stations.
 			elif clearance >= 2.2:
@@ -781,12 +799,13 @@ func _queue_pier(deck_pt: Vector3, basis: Basis, right: Vector3, deck_w: float, 
 	var col_bot_y := ground_y - 1.5
 	var col_h := maxf(col_top_y - col_bot_y, 1.0)
 	var col_mid_y := (col_top_y + col_bot_y) * 0.5
+	var diameter := clampf(col_h*.062,.62,2.6) if _building_ring else .62
 
 	if is_mainline and deck_w >= 9.0:
 		var offset := deck_w * 0.28
 		for side: float in [-1.0, 1.0]:
 			var cx: Vector3 = Vector3(deck_pt.x, col_mid_y, deck_pt.z) + right * (side * offset)
-			_push_cyl("pier_col_cyl", Transform3D(basis * Basis.from_scale(Vector3(0.62, col_h, 0.62)), cx), _mat_concrete_dark)
+			_push_cyl("pier_col_cyl", Transform3D(basis * Basis.from_scale(Vector3(diameter, col_h, diameter)), cx), _mat_concrete_dark)
 			var ft := Vector3(cx.x, ground_y - 0.15, cx.z)
 			_push_box("pier_foot", Transform3D(basis * Basis.from_scale(Vector3(2.3, 1.15, 2.3)), ft), _mat_concrete)
 		# Concrete crash wall tying the twin columns together at grade level
@@ -799,7 +818,7 @@ func _queue_pier(deck_pt: Vector3, basis: Basis, right: Vector3, deck_w: float, 
 		_stat_drains += 1
 	else:
 		var cx := Vector3(deck_pt.x, col_mid_y, deck_pt.z)
-		_push_cyl("pier_col_cyl", Transform3D(basis * Basis.from_scale(Vector3(0.68, col_h, 0.68)), cx), _mat_concrete_dark)
+		_push_cyl("pier_col_cyl", Transform3D(basis * Basis.from_scale(Vector3(maxf(.68,diameter), col_h, maxf(.68,diameter))), cx), _mat_concrete_dark)
 		var ft := Vector3(cx.x, ground_y - 0.15, cx.z)
 		_push_box("pier_foot", Transform3D(basis * Basis.from_scale(Vector3(2.4, 1.15, 2.4)), ft), _mat_concrete)
 		var dp := Vector3(deck_pt.x, col_mid_y + 0.2, deck_pt.z) + right * 0.78
@@ -835,8 +854,21 @@ func _queue_light_pole(base: Vector3, inward: Vector3, fwd: Vector3) -> void:
 
 
 func _build_gantries() -> void:
+	_building_ring = false
 	# Lane-aligned advance signs, positioned from the fitted road rather than the DEM.
-	for spec in [[175298361,0.52,["I-95 NORTH","LEFT LANE","I-95 SOUTH","RIGHT LANE"]],
+	# Each split has its own through panel and an amber exit tab on the right.
+	for spec in [[31839711,.07,["I-95 SOUTH","DOWNTOWN","I-64 EAST","STONY RUN"]],
+			[38232904,.39,["I-95 NORTH","I-64 WEST","I-64 EAST","STONY RUN"]],
+			[-64049,.85,["I-64 WEST","I-95 NORTH","I-95 SOUTH","DOWNTOWN"]],
+			[1042229492,.55,["I-64 NORTH","I-95","POWHITE SOUTH","SOUTHSIDE"]],
+			[-64033,.79,["I-64 NORTH","I-95","VA 195 EAST","DOWNTOWN"]],
+			[-64077,.65,["POWHITE SOUTH","SOUTHSIDE","VA 195 EAST","DOWNTOWN"]],
+			[-64014,.05,["I-64 WEST","POWHITE","I-95 NORTH","DOWNTOWN"]],
+			[-64069,.82,["I-64 EAST","STONY RUN","I-95 NORTH","DOWNTOWN"]],
+			[601107592,.02,["I-64 EAST","VETERANS BR","I-64 WEST","POWHITE"]],
+			[-64054,.65,["I-64 EAST","VETERANS","MEMORIAL","BRIDGE"]],
+			[45103262,.77,["I-64 WEST","POWHITE","VA 195","AHEAD"]],
+			[175298361,0.52,["I-95 NORTH","LEFT LANE","I-95 SOUTH","RIGHT LANE"]],
 			[601107595,0.84,["I-95 NORTH","WASHINGTON","VA 195 WEST","DOWNTOWN EXPY"]],
 			[693393547,0.48,["VA 195 WEST","TOLL","TO I-195"]],
 			[693393550,0.4,["VA 195 EAST","DOWNTOWN","TO I-95"]]]:
@@ -848,10 +880,17 @@ func _build_gantries() -> void:
 		var b := Vector3(pts[i+1][0],pts[i+1][1],pts[i+1][2])
 		var axis := Vector3(b.x-a.x,0,b.z-a.z).normalized()
 		var frame := Basis.looking_at(axis,Vector3.UP)
-		var side := frame.x * 5.9
+		var split := int(spec[0]) in [31839711,38232904,-64049,1042229492,-64033,-64077,-64014,-64069,601107592]
+		var side := frame.x * (4.46 if spec[0] in [175298361,693393547,693393550] else 5.91)
+		var span := 11.9 if split else 9.5
 		_push_box("guide_post",Transform3D(frame.scaled_local(Vector3(.22,8,.22)),a+side+Vector3.UP*4),_mat_galv_steel)
-		_push_box("guide_arm",Transform3D(frame.scaled_local(Vector3(11,.24,.24)),a+side*.32+Vector3.UP*7.8),_mat_galv_steel)
-		_mount_sign_panel(a+Vector3.UP*6.6,frame,Vector2(5.4,2.7),spec[2])
+		_push_box("guide_arm",Transform3D(frame.scaled_local(Vector3(span,.24,.24)),a+side-frame.x*(span*.5-.1)+Vector3.UP*7.8),_mat_galv_steel)
+		var center := a + Vector3.UP*6.6
+		if split:
+			_mount_sign_panel(center-frame.x*2.85,frame,Vector2(5.4,2.7),[spec[2][0],spec[2][1],"^ THROUGH"])
+			_mount_sign_panel(center+frame.x*2.85,frame,Vector2(5.4,2.7),[spec[2][2],spec[2][3],"EXIT >"])
+		else:
+			_mount_sign_panel(center,frame,Vector2(5.4,2.7),spec[2])
 
 	var specs := [
 		{
@@ -959,7 +998,10 @@ func _make_sign_texture(lines: Array) -> ImageTexture:
 		var text_w := txt.length() * 6 * scale_px
 		var sx := maxi(24, int((w - text_w) * 0.5))
 		var sy := 28 + li * step_y
-		_draw_bitmap_text(img, txt, sx, sy, scale_px, white)
+		var exit_tab := txt == "EXIT >"
+		if exit_tab:
+			img.fill_rect(Rect2i(b,sy-12,w-2*b,h-sy+12-b),Color("ffca43"))
+		_draw_bitmap_text(img, txt, sx, sy, scale_px, Color("142026") if exit_tab else white)
 
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
@@ -967,6 +1009,8 @@ func _make_sign_texture(lines: Array) -> ImageTexture:
 
 func _draw_bitmap_text(img: Image, text: String, sx: int, sy: int, scale_px: int, color: Color) -> void:
 	const FONT := {
+		"^": ["00100","01110","11111","00100","00100","00100","00100"],
+		">": ["00100","00010","00001","11111","00001","00010","00100"],
 		"A": ["01110","10001","10001","11111","10001","10001","10001"],
 		"B": ["11110","10001","10001","11110","10001","10001","11110"],
 		"C": ["01111","10000","10000","10000","10000","10000","01111"],
@@ -1022,7 +1066,7 @@ func _draw_bitmap_text(img: Image, text: String, sx: int, sy: int, scale_px: int
 
 
 func _push_box(key: String, xform: Transform3D, mat: Material) -> void:
-	if key == "diaphragm":
+	if key == "diaphragm" or _building_ring:
 		key += "_%d_%d" % [_active_tile.x, _active_tile.y]
 	if not _groups.has(key):
 		_groups[key] = {"mat": mat, "shape": "box", "xforms": []}
@@ -1108,6 +1152,18 @@ func _commit_collision() -> void:
 	cs.shape = shape
 	body.add_child(cs)
 	add_child(body)
+	if not _ring_walls.is_empty():
+		var walls := StaticBody3D.new()
+		walls.name = "RingParapets"
+		walls.collision_layer = GUARDRAIL_LAYER
+		walls.collision_mask = 0
+		var barrier := ConcavePolygonShape3D.new()
+		barrier.backface_collision = true
+		barrier.set_faces(_ring_walls)
+		var collision := CollisionShape3D.new()
+		collision.shape = barrier
+		walls.add_child(collision)
+		add_child(walls)
 	if not _guardrail_segments.is_empty():
 		var gr_root := Node3D.new()
 		gr_root.name = "I95BreakableGuardrails"
@@ -1160,6 +1216,13 @@ func _replace_preview(path: String, layer: Node3D) -> void:
 		if not layer.get_meta("freeway_cut_applied", false):
 			_fit_freeway_cut(layer)
 		return
+	if path.contains("terrain_") and layer.has_node("Ground"):
+		var ground := layer.get_node("Ground") as MeshInstance3D
+		var bounds := ground.global_transform * ground.get_aabb()
+		var tile := Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
+		if tile.intersects(SOUTH_CUT) or tile.intersects(WEST_CUT) or tile.intersects(NORTH_CUT) or tile.intersects(EAST_CUT):
+			_fit_freeway_cut(layer)
+		return
 	if path.get_file() != "station_viaducts.scn":
 		return
 	for node in layer.get_children():
@@ -1177,6 +1240,15 @@ func _replace_preview(path: String, layer: Node3D) -> void:
 # under these decks. The original baked terrain and other scenes stay intact.
 ## Ground-level street segments whose terrain must not be cut by the freeway fit.
 ## Each segment is [a: Vector2(x,z), b: Vector2(x,z), radius_m].
+# Keep the two runtime freeway cuts identical to the baked terrain, even
+# when the optional terrain cache is absent or invalidated.
+const WEST_CUT := Rect2(-5570,-2580,1360,785)
+const EAST_CUT := Rect2(-1240,-2130,940,1210)
+const NORTH_CUT := Rect2(-2880,-3900,320,770)
+const SOUTH_CUT := Rect2(-660,860,520,1020)
+const CUT_BOUNDS := Rect2(-730, -757, 95, 287)
+const GUARD_PATH := "res://data/i95_ground_streets.json"
+
 func index_ground_protection(segments: Array) -> void:
 	for segment in segments:
 		var a: Vector2 = segment[0]
@@ -1195,6 +1267,11 @@ func index_ground_protection(segments: Array) -> void:
 
 
 func _fit_freeway_cut(layer: Node3D) -> void:
+	if _protect_cells.is_empty() and FileAccess.file_exists(GUARD_PATH):
+		var segments := []
+		for row in JSON.parse_string(FileAccess.get_file_as_string(GUARD_PATH)):
+			segments.append([Vector2(row[0], row[1]), Vector2(row[2], row[3]), row[4]])
+		index_ground_protection(segments)
 	var ground := layer.get_node_or_null("Ground") as MeshInstance3D
 	var body := layer.get_node_or_null("TerrainCollision") as StaticBody3D
 	if ground == null or body == null or body.get_child_count() == 0:
@@ -1208,7 +1285,8 @@ func _fit_freeway_cut(layer: Node3D) -> void:
 		var p := ground.to_global(vertices[i])
 		var at := Vector2(p.x,p.z)
 		var broad := Rect2(-683,-757,48,46).has_point(at)
-		if not broad and not Rect2(-730,-552,68,82).has_point(at):
+		var south := SOUTH_CUT.has_point(at) or WEST_CUT.has_point(at) or NORTH_CUT.has_point(at) or EAST_CUT.has_point(at)
+		if not south and not broad and not Rect2(-730,-552,68,82).has_point(at):
 			continue
 		var key := Vector2i(floori(p.x/32),floori(p.z/32))
 		var on_street := false
@@ -1224,7 +1302,10 @@ func _fit_freeway_cut(layer: Node3D) -> void:
 			continue
 		var ceiling := p.y
 		for segment in _road_cells.get(key,[]):
-			if segment[0] not in [572934557,1539455043,1539455044,601107603,601103323,601107599,175298408,45088311]:
+			if south:
+				if segment[0] > -64000 and segment[0] not in [31839711,601102866,601102862,601102863,45103253,45103262,45103264,38335240,38335244,1042229492,1494289339,123061026,123061030,253547090,90276740,90276702,600023669,601107592,1539455038,1539455039,1539455040,1539455041,102209726,500733483,500733484]:
+					continue
+			elif segment[0] not in [572934557,1539455043,1539455044,601107603,601103323,601107599,175298408,45088311]:
 				continue
 			var a: Vector3 = segment[1]
 			var b: Vector3 = segment[2]

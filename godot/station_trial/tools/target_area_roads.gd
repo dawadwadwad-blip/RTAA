@@ -44,7 +44,8 @@ func _ready() -> void:
 			cooked[int(way_id)] = true
 	for w in NETWORK.ways:
 		_index_street(w)
-		if NETWORK.by_id.has(int(w.id)) or cooked.has(int(w.id)):
+		# Infill contains only missing segments, including clipped way ends.
+		if not w.get("infill",false) and (NETWORK.by_id.has(int(w.id)) or cooked.has(int(w.id))):
 			continue
 		_build_way(w)
 
@@ -140,7 +141,7 @@ func _build_way(w: Dictionary) -> void:
 	if raw_pts.size() < 2:
 		return
 
-	var rw := _width_for(hw, lanes)
+	var rw := 3.8 if hw == "service" else _width_for(hw, lanes)
 	var half_w := rw * 0.5
 	var is_arterial := hw in ["motorway", "trunk", "primary", "secondary", "tertiary"]
 	var has_sidewalk := hw in ["primary", "secondary", "tertiary", "residential"]
@@ -212,6 +213,10 @@ func _build_way(w: Dictionary) -> void:
 			if dist_acc >= next_pier_d and str(w.get("name","")) != "Robert E. Lee Memorial Bridge":
 				next_pier_d += 28.0
 				var gy := (ay + by) * 0.5
+				if w.has("bed"):
+					gy = (w.bed[i]+w.bed[i+1])*.5
+					if mx < -400 or mx > -30:
+						continue
 				var top_y := (a.y + b.y) * 0.5 - 1.35
 				var ph := maxf(top_y - (gy - 2.0), 1.0)
 				var basis := Basis(right, Vector3.UP, -dir).orthonormalized()
