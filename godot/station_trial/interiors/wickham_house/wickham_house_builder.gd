@@ -107,6 +107,8 @@ func build_into(root: Node3D, include_streetscape := true, enable_batching := tr
 			var sb := StaticBody3D.new()
 			sb.name = str(c["name"])
 			sb.transform = c["xf"]
+			if sb.name.begins_with("EntryStep_") or sb.name == "PorticoDeck_col" or sb.name.begins_with("StairTread"):
+				sb.collision_layer = 1 | 8
 			var cs := CollisionShape3D.new()
 			cs.shape = c["shape"]
 			sb.add_child(cs)
@@ -402,6 +404,8 @@ func _box_basis(parent: Node3D, nm: String, size: Vector3, pos: Vector3, mat: Ma
 			var sb := StaticBody3D.new()
 			sb.name = nm + "_col"
 			sb.transform = Transform3D(basis, pos)
+			if nm.begins_with("EntryStep_") or nm == "PorticoDeck" or nm.begins_with("StairTread"):
+				sb.collision_layer = 1 | 8
 			var cs := CollisionShape3D.new()
 			var bs := BoxShape3D.new()
 			bs.size = size

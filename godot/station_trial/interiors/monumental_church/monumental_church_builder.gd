@@ -140,7 +140,7 @@ func build_into(parent: Node3D, include_streetscape: bool = true, use_batching: 
 
 	_col_body = StaticBody3D.new()
 	_col_body.name = "MonumentalChurchCollision"
-	_col_body.collision_layer = 1
+	_col_body.collision_layer = 1 | 8  # Solid + PAVEMENT_LAYER so Wilson's step_up() climbs steps
 	_col_body.collision_mask = 0
 	parent.add_child(_col_body)
 
@@ -614,10 +614,18 @@ func _build_funerary_portico() -> void:
 	# Raised sandstone podium
 	_box(Vector3(PORTICO_HALF_W * 2.0, FLOOR_Y, PORTICO_Z_BACK - PORTICO_Z_FRONT), Vector3(0.0, FLOOR_Y * 0.5, pc_z), "aquia_stone", 0.0, true, true)
 	# 3-step Broad St entrance (0.15m risers <= Wilson STEP_HEIGHT 0.29m)
+	# Plus 2 grounded threshold apron steps (y=0.00, -0.15) bridging the cooked
+	# East Broad St sidewalk (local y=-0.268m, final rise 0.118m <= 0.29m).
 	for i in 3:
-		var h := (i + 1) * 0.15
+		var top_y := (i + 1) * 0.15
+		var bot_y := -0.45
 		var z := -1.08 + i * 0.36 + 0.18
-		_box(Vector3(5.60, 0.15, 0.38), Vector3(0.0, h - 0.075, z), "stone_dark", 0.0, true, true)
+		_box(Vector3(5.60, top_y - bot_y, 0.38), Vector3(0.0, (top_y + bot_y) * 0.5, z), "stone_dark", 0.0, true, true)
+	for j in 2:
+		var top_y := -0.15 * float(j)
+		var bot_y := -0.45
+		var z := -1.08 - (j + 1) * 0.36 + 0.18
+		_box(Vector3(5.60, top_y - bot_y, 0.38), Vector3(0.0, (top_y + bot_y) * 0.5, z), "stone_dark", 0.0, true, true)
 	# Side access steps on NW/SE flanks of portico
 	for sx: float in [-1.0, 1.0]:
 		for i in 3:

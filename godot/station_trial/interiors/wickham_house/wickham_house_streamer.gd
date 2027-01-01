@@ -242,6 +242,8 @@ func _add_apron_box(parent: Node3D, node_name: String, size: Vector3, pos: Vecto
 	var sb := StaticBody3D.new()
 	sb.name = node_name + "_Col"
 	sb.position = pos
+	if node_name.begins_with("ApronStep_") or node_name == "PorticoPlinthSkirt" or node_name == "EntryStepsSkirt":
+		sb.collision_layer = 1 | 8  # Solid + PAVEMENT_LAYER for Wilson's step_up()
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
 	sh.size = size
