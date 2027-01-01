@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#F5F1E6"/>
+  <text x="400" y="40" text-anchor="middle" font-family="Arial" font-size="28" font-weight="bold" fill="#2B2B2B">EARL'S MUSTARD — BRAND KIT PREVIEW</text>
+  <!-- logo -->
+  <rect x="40" y="70" width="220" height="220" fill="#fff" stroke="#2B2B2B" stroke-width="2"/>
+  <text x="50" y="85" font-family="Arial" font-size="12" fill="#2B2B2B">Logo</text>
+  <!-- sign -->
+  <rect x="280" y="70" width="480" height="120" fill="#fff" stroke="#2B2B2B" stroke-width="2"/>
+  <text x="290" y="85" font-family="Arial" font-size="12" fill="#2B2B2B">Innovation Campus Sign</text>
+  <!-- banner -->
+  <rect x="280" y="210" width="480" height="120" fill="#fff" stroke="#2B2B2B" stroke-width="2"/>
+  <text x="290" y="225" font-family="Arial" font-size="12" fill="#2B2B2B">Event Banner</text>
+  <!-- decal -->
+  <rect x="40" y="310" width="220" height="120" fill="#fff" stroke="#2B2B2B" stroke-width="2"/>
+  <text x="50" y="325" font-family="Arial" font-size="12" fill="#2B2B2B">Sponsor Decal</text>
+  <!-- poster -->
+  <rect x="280" y="350" width="240" height="220" fill="#fff" stroke="#2B2B2B" stroke-width="2"/>
+  <text x="290" y="365" font-family="Arial" font-size="12" fill="#2B2B2B">Promotional Poster</text>
+  <!-- palette -->
+  <rect x="40" y="460" width="80" height="80" fill="#D4A017" stroke="#2B2B2B" stroke-width="2"/>
+  <rect x="130" y="460" width="80" height="80" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+  <rect x="220" y="460" width="80" height="80" fill="#F5F1E6" stroke="#2B2B2B" stroke-width="2"/>
+  <text x="400" y="500" font-family="Arial" font-size="12" fill="#2B2B2B">Colors: Mustard Yellow #D4A017 · Charcoal #2B2B2B · Cream #F5F1E6</text>
+</svg>
