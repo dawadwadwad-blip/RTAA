@@ -40,8 +40,9 @@ func _run() -> void:
 	await _shoot("04_audience_and_barriers.png", Vector3(7.4, 2.8, 7.6), Vector3(0.2, 0.7, 3.2), Vector3.UP, 42.0)
 	await _shoot("05_solar_demo_props.png", Vector3(-1.2, 1.9, 2.1), Vector3(-3.45, 0.95, -1.3), Vector3.UP, 40.0)
 	await _shoot("06_top_plan.png", Vector3(0.0, 18.5, 0.8), Vector3(0.0, 0.0, 0.4), Vector3(0, 0, -1), 46.0)
+	await _shoot("07_sponsor_banner_closeup.png", Vector3(2.05, 1.30, -1.55), Vector3(2.35, 1.15, -4.45), Vector3.UP, 42.0)
 
-	print("Captured 6 screenshots to " + ProjectSettings.globalize_path(SHOT_DIR))
+	print("Captured 7 screenshots to " + ProjectSettings.globalize_path(SHOT_DIR))
 	quit(0)
 
 

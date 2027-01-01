@@ -1,26 +1,26 @@
 [gd_scene format=4]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_if4xg"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tamv1"]
 resource_name = "earl_mustard"
 shading_mode = 0
-albedo_color = Color(0.86, 0.62, 0.12, 1)
+albedo_color = Color(0.831, 0.627, 0.09, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jdcr4"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7v0wb"]
 resource_name = "civic_slate"
 shading_mode = 0
 albedo_color = Color(0.24, 0.29, 0.35, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x5uwo"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5v5bl"]
 resource_name = "civic_navy"
 shading_mode = 0
-albedo_color = Color(0.14, 0.2, 0.3, 1)
+albedo_color = Color(0.169, 0.169, 0.169, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pejsv"]
 resource_name = "steel_mid"
 shading_mode = 0
 albedo_color = Color(0.48, 0.52, 0.56, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x8l7q"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_twv8c"]
 resource_name = "steel_dark"
 shading_mode = 0
 albedo_color = Color(0.26, 0.29, 0.33, 1)
@@ -32,7 +32,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 24,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcA"),
-"material": SubResource("StandardMaterial3D_if4xg"),
+"material": SubResource("StandardMaterial3D_tamv1"),
 "name": "earl_mustard",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -43,7 +43,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 24,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcA"),
-"material": SubResource("StandardMaterial3D_jdcr4"),
+"material": SubResource("StandardMaterial3D_7v0wb"),
 "name": "civic_slate",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -54,7 +54,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 24,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcA"),
-"material": SubResource("StandardMaterial3D_x5uwo"),
+"material": SubResource("StandardMaterial3D_5v5bl"),
 "name": "civic_navy",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -76,7 +76,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 72,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcA"),
-"material": SubResource("StandardMaterial3D_x8l7q"),
+"material": SubResource("StandardMaterial3D_twv8c"),
 "name": "steel_dark",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -91,7 +91,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 24,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcA"),
-"material": SubResource("StandardMaterial3D_if4xg"),
+"material": SubResource("StandardMaterial3D_tamv1"),
 "name": "earl_mustard",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -102,7 +102,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 24,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcA"),
-"material": SubResource("StandardMaterial3D_jdcr4"),
+"material": SubResource("StandardMaterial3D_7v0wb"),
 "name": "civic_slate",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -113,7 +113,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 24,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcA"),
-"material": SubResource("StandardMaterial3D_x5uwo"),
+"material": SubResource("StandardMaterial3D_5v5bl"),
 "name": "civic_navy",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -132,11 +132,12 @@ _surfaces = [{
 "vertex_data": PackedByteArray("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AAD/f/9//78AAP9//3//vwAA/3//f/+//39JqfRuapr/f0mp9G5qmv9/San0bmqa/39JqfRuapr/f0mp9G5qmv9/San0bmqa////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//39KKQsRlKX/f0opCxGUpf9/SikLEZSl/39KKQsRlKX/f0opCxGUpf9/SikLEZSlSan//wsRlKVJqf//CxGUpUmp//8LEZSlSan//wsRlKVJqf//CxGUpUmp//8LEZSl/39lRQwy15H/f2VFDDLXkf9/ZUUMMteR/39lRQwy15H/f2VFDDLXkf9/ZUUMMteR////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/ZcX//wwy15Flxf//DDLXkWXF//8MMteRZcX//wwy15Flxf//DDLXkWXF//8MMteRAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/mboAAPNNJ66ZugAA800nrpm6AADzTSeumboAAPNNJ66ZugAA800nrpm6AADzTSeu/39lxfNNJ67/f2XF800nrv9/ZcXzTSeu/39lxfNNJ67/f2XF800nrv9/ZcXzTSeutNYAAPRuapq01gAA9G5qmrTWAAD0bmqatNYAAPRuapq01gAA9G5qmrTWAAD0bmqaAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//39JqfRuapr/f0mp9G5qmv9/San0bmqa/39JqfRuapr/f0mp9G5qmv9/San0bmqa////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//39KKQsRlKX/f0opCxGUpf9/SikLEZSl/39KKQsRlKX/f0opCxGUpf9/SikLEZSlSan//wsRlKVJqf//CxGUpUmp//8LEZSlSan//wsRlKVJqf//CxGUpUmp//8LEZSl/39lRQwy15H/f2VFDDLXkf9/ZUUMMteR/39lRQwy15H/f2VFDDLXkf9/ZUUMMteR////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/ZcX//wwy15Flxf//DDLXkWXF//8MMteRZcX//wwy15Flxf//DDLXkWXF//8MMteRAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/mboAAPNNJ66ZugAA800nrpm6AADzTSeumboAAPNNJ66ZugAA800nrpm6AADzTSeu/39lxfNNJ67/f2XF800nrv9/ZcXzTSeu/39lxfNNJ67/f2XF800nrv9/ZcXzTSeu")
 }]
 
-[node name="FoldingChair" type="Node3D" unique_id=1874152293]
+[node name="FoldingChair" type="Node3D" unique_id=367732873]
 metadata/asset_id = "folding_chair"
 metadata/title = "Municipal Folding Chair"
 metadata/category = "batched"
-metadata/branding_status = "provisional_earls_mustard"
+metadata/branding_status = "official_earls_mustard_brand_kit"
+metadata/brand_kit_commit = "87d0987"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -144,12 +145,12 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(0.46, 0.86, 0.48)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1395446833]
+[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1304812873]
 cast_shadow = 0
 visibility_range_end = 40.0
 mesh = SubResource("ArrayMesh_741ti")
 
-[node name="LOD1" type="MeshInstance3D" parent="." unique_id=2141728614]
+[node name="LOD1" type="MeshInstance3D" parent="." unique_id=1558500094]
 cast_shadow = 0
 visibility_range_begin = 40.0
 mesh = SubResource("ArrayMesh_u4bcg")

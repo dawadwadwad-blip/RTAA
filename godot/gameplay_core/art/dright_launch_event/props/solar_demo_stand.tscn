@@ -1,73 +1,75 @@
 [gd_scene format=4]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_if4xg"]
+[ext_resource type="Texture2D" path="res://art/dright_launch_event/brand/innovation-campus-sign.svg" id="1_telhv"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tamv1"]
 resource_name = "earl_mustard"
 shading_mode = 0
-albedo_color = Color(0.86, 0.62, 0.12, 1)
+albedo_color = Color(0.831, 0.627, 0.09, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kshbt"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kw1mc"]
 resource_name = "mustard_bright"
 shading_mode = 0
-albedo_color = Color(0.95, 0.78, 0.24, 1)
+albedo_color = Color(0.902, 0.725, 0.22, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k2fws"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jdcr4"]
 resource_name = "chrome_white"
 shading_mode = 0
-albedo_color = Color(0.96, 0.97, 0.99, 1)
+albedo_color = Color(0.961, 0.945, 0.902, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y2r4h"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v8c7w"]
 resource_name = "chrome_silver"
 shading_mode = 0
 albedo_color = Color(0.76, 0.8, 0.85, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jdcr4"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7v0wb"]
 resource_name = "civic_slate"
 shading_mode = 0
 albedo_color = Color(0.24, 0.29, 0.35, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x5uwo"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5v5bl"]
 resource_name = "civic_navy"
 shading_mode = 0
-albedo_color = Color(0.14, 0.2, 0.3, 1)
+albedo_color = Color(0.169, 0.169, 0.169, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p4v1j"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f6ptw"]
 resource_name = "ink"
 shading_mode = 0
-albedo_color = Color(0.11, 0.12, 0.15, 1)
+albedo_color = Color(0.169, 0.169, 0.169, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pejsv"]
 resource_name = "steel_mid"
 shading_mode = 0
 albedo_color = Color(0.48, 0.52, 0.56, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x8l7q"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_twv8c"]
 resource_name = "steel_dark"
 shading_mode = 0
 albedo_color = Color(0.26, 0.29, 0.33, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hu3rq"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_035j8"]
 resource_name = "solar_blue"
 shading_mode = 0
 albedo_color = Color(0.1, 0.22, 0.46, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_telhv"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lblyu"]
 resource_name = "solar_grid"
 shading_mode = 0
 albedo_color = Color(0.42, 0.58, 0.82, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_035j8"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8urva"]
 resource_name = "status_green"
 shading_mode = 0
 albedo_color = Color(0.2, 0.78, 0.36, 1)
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_lblyu"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_pnmkl"]
 resource_name = "SolarDemoStand_LOD0"
 _surfaces = [{
 "aabb": AABB(-0.71500003, 0.78499997, -0.275, 1.4300001, 0.97, 0.47),
 "format": 34359742471,
 "index_count": 144,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMAhACFAIYAhwCIAIkAigCLAIwAjQCOAI8A"),
-"material": SubResource("StandardMaterial3D_if4xg"),
+"material": SubResource("StandardMaterial3D_tamv1"),
 "name": "earl_mustard",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -78,7 +80,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 36,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMA"),
-"material": SubResource("StandardMaterial3D_kshbt"),
+"material": SubResource("StandardMaterial3D_kw1mc"),
 "name": "mustard_bright",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -89,7 +91,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 12,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsA"),
-"material": SubResource("StandardMaterial3D_k2fws"),
+"material": SubResource("StandardMaterial3D_jdcr4"),
 "name": "chrome_white",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -100,7 +102,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 6,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
-"material": SubResource("StandardMaterial3D_y2r4h"),
+"material": SubResource("StandardMaterial3D_v8c7w"),
 "name": "chrome_silver",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -111,7 +113,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 18,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEA"),
-"material": SubResource("StandardMaterial3D_jdcr4"),
+"material": SubResource("StandardMaterial3D_7v0wb"),
 "name": "civic_slate",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -122,7 +124,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 30,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0A"),
-"material": SubResource("StandardMaterial3D_x5uwo"),
+"material": SubResource("StandardMaterial3D_5v5bl"),
 "name": "civic_navy",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -133,7 +135,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 36,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMA"),
-"material": SubResource("StandardMaterial3D_p4v1j"),
+"material": SubResource("StandardMaterial3D_f6ptw"),
 "name": "ink",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -155,7 +157,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 78,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0A"),
-"material": SubResource("StandardMaterial3D_x8l7q"),
+"material": SubResource("StandardMaterial3D_twv8c"),
 "name": "steel_dark",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -166,7 +168,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 6,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
-"material": SubResource("StandardMaterial3D_hu3rq"),
+"material": SubResource("StandardMaterial3D_035j8"),
 "name": "solar_blue",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -177,7 +179,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 216,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMAhACFAIYAhwCIAIkAigCLAIwAjQCOAI8AkACRAJIAkwCUAJUAlgCXAJgAmQCaAJsAnACdAJ4AnwCgAKEAogCjAKQApQCmAKcAqACpAKoAqwCsAK0ArgCvALAAsQCyALMAtAC1ALYAtwC4ALkAugC7ALwAvQC+AL8AwADBAMIAwwDEAMUAxgDHAMgAyQDKAMsAzADNAM4AzwDQANEA0gDTANQA1QDWANcA"),
-"material": SubResource("StandardMaterial3D_telhv"),
+"material": SubResource("StandardMaterial3D_lblyu"),
 "name": "solar_grid",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -188,7 +190,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 36,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMA"),
-"material": SubResource("StandardMaterial3D_035j8"),
+"material": SubResource("StandardMaterial3D_8urva"),
 "name": "status_green",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -196,14 +198,14 @@ _surfaces = [{
 "vertex_data": PackedByteArray("KVwPPtej8D72KJw+rkdhPtej8D72KJw+rkdhPs3MDD/2KJw+KVwPPtej8D72KJw+rkdhPs3MDD/2KJw+KVwPPs3MDD/2KJw+rkdhPtej8D4rh5Y+KVwPPtej8D4rh5Y+KVwPPs3MDD8rh5Y+rkdhPtej8D4rh5Y+KVwPPs3MDD8rh5Y+rkdhPs3MDD8rh5Y+rkdhPtej8D72KJw+rkdhPtej8D4rh5Y+rkdhPs3MDD8rh5Y+rkdhPtej8D72KJw+rkdhPs3MDD8rh5Y+rkdhPs3MDD/2KJw+KVwPPtej8D4rh5Y+KVwPPtej8D72KJw+KVwPPs3MDD/2KJw+KVwPPtej8D4rh5Y+KVwPPs3MDD/2KJw+KVwPPs3MDD8rh5Y+KVwPPs3MDD/2KJw+rkdhPs3MDD/2KJw+rkdhPs3MDD8rh5Y+KVwPPs3MDD/2KJw+rkdhPs3MDD8rh5Y+KVwPPs3MDD8rh5Y+KVwPPtej8D4rh5Y+rkdhPtej8D4rh5Y+rkdhPtej8D72KJw+KVwPPtej8D4rh5Y+rkdhPtej8D72KJw+KVwPPtej8D72KJw+//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
 }]
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_8urva"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_isrph"]
 resource_name = "SolarDemoStand_LOD1"
 _surfaces = [{
 "aabb": AABB(-0.71500003, 0.78499997, -0.275, 1.4300001, 0.97, 0.47),
 "format": 34359742471,
 "index_count": 144,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMAhACFAIYAhwCIAIkAigCLAIwAjQCOAI8A"),
-"material": SubResource("StandardMaterial3D_if4xg"),
+"material": SubResource("StandardMaterial3D_tamv1"),
 "name": "earl_mustard",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -214,7 +216,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 30,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0A"),
-"material": SubResource("StandardMaterial3D_x5uwo"),
+"material": SubResource("StandardMaterial3D_5v5bl"),
 "name": "civic_navy",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -236,7 +238,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 78,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0A"),
-"material": SubResource("StandardMaterial3D_x8l7q"),
+"material": SubResource("StandardMaterial3D_twv8c"),
 "name": "steel_dark",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -247,7 +249,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 6,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
-"material": SubResource("StandardMaterial3D_hu3rq"),
+"material": SubResource("StandardMaterial3D_035j8"),
 "name": "solar_blue",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -255,11 +257,12 @@ _surfaces = [{
 "vertex_data": PackedByteArray("exQuv4XrUT8K1yM+exQuP4XrUT8K1yM+exQuP/Yo3D+PwnW+exQuv4XrUT8K1yM+exQuP/Yo3D+PwnW+exQuv/Yo3D+PwnW+nNgAAJlwBZmc2AAAmXAFmZzYAACZcAWZnNgAAJlwBZmc2AAAmXAFmZzYAACZcAWZ")
 }]
 
-[node name="SolarDemoStand" type="Node3D" unique_id=610982150]
+[node name="SolarDemoStand" type="Node3D" unique_id=1611982668]
 metadata/asset_id = "solar_demo_stand"
 metadata/title = "Solar Technology Demonstration Stand"
 metadata/category = "batched"
-metadata/branding_status = "provisional_earls_mustard"
+metadata/branding_status = "official_earls_mustard_brand_kit"
+metadata/brand_kit_commit = "87d0987"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -267,23 +270,31 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(1.42, 1.76, 0.84)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1198101408]
+[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1959687801]
 cast_shadow = 0
 visibility_range_end = 40.0
-mesh = SubResource("ArrayMesh_lblyu")
+mesh = SubResource("ArrayMesh_pnmkl")
 
-[node name="LOD1" type="MeshInstance3D" parent="." unique_id=58221141]
+[node name="LOD1" type="MeshInstance3D" parent="." unique_id=548325600]
 cast_shadow = 0
 visibility_range_begin = 40.0
-mesh = SubResource("ArrayMesh_8urva")
+mesh = SubResource("ArrayMesh_isrph")
 
-[node name="Label_Spec" type="Label3D" parent="." unique_id=302497566]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0.29)
+[node name="BrandArt_CampusSign" type="Sprite3D" parent="." unique_id=1968627717]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0.285)
+cast_shadow = 0
 visibility_range_end = 40.0
-pixel_size = 0.0024
+pixel_size = 0.00125
 double_sided = false
-modulate = Color(0.14, 0.2, 0.3, 1)
-text = "100% SOLAR*
-DEMO UNIT"
-font_size = 18
+texture = ExtResource("1_telhv")
+
+[node name="Label_Spec" type="Label3D" parent="." unique_id=1220462196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0.296)
+visibility_range_end = 40.0
+pixel_size = 0.0022
+double_sided = false
+modulate = Color(0.169, 0.169, 0.169, 1)
+text = "EARL'S MUSTARD
+RESULTS PENDING"
+font_size = 16
 outline_size = 0

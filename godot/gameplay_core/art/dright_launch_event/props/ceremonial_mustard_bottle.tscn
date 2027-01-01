@@ -1,53 +1,55 @@
 [gd_scene format=4]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_if4xg"]
-resource_name = "earl_mustard"
-shading_mode = 0
-albedo_color = Color(0.86, 0.62, 0.12, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kshbt"]
-resource_name = "mustard_bright"
-shading_mode = 0
-albedo_color = Color(0.95, 0.78, 0.24, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sgbmq"]
-resource_name = "mustard_dark"
-shading_mode = 0
-albedo_color = Color(0.63, 0.44, 0.08, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k2fws"]
-resource_name = "chrome_white"
-shading_mode = 0
-albedo_color = Color(0.96, 0.97, 0.99, 1)
+[ext_resource type="Texture2D" path="res://art/dright_launch_event/brand/logo.svg" id="1_2jk3g"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tamv1"]
-resource_name = "polish_gold"
+resource_name = "earl_mustard"
 shading_mode = 0
-albedo_color = Color(0.96, 0.84, 0.42, 1)
+albedo_color = Color(0.831, 0.627, 0.09, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f3jrj"]
-resource_name = "polish_highlight"
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kw1mc"]
+resource_name = "mustard_bright"
 shading_mode = 0
-albedo_color = Color(1, 0.99, 0.92, 1)
+albedo_color = Color(0.902, 0.725, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jvb31"]
+resource_name = "mustard_dark"
+shading_mode = 0
+albedo_color = Color(0.545, 0.412, 0.078, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jdcr4"]
+resource_name = "chrome_white"
+shading_mode = 0
+albedo_color = Color(0.961, 0.945, 0.902, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x5uwo"]
+resource_name = "polish_gold"
+shading_mode = 0
+albedo_color = Color(0.94, 0.8, 0.34, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6ji1o"]
+resource_name = "polish_highlight"
+shading_mode = 0
+albedo_color = Color(1, 0.99, 0.93, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5v5bl"]
 resource_name = "civic_navy"
 shading_mode = 0
-albedo_color = Color(0.14, 0.2, 0.3, 1)
+albedo_color = Color(0.169, 0.169, 0.169, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p4v1j"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f6ptw"]
 resource_name = "ink"
 shading_mode = 0
-albedo_color = Color(0.11, 0.12, 0.15, 1)
+albedo_color = Color(0.169, 0.169, 0.169, 1)
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_kgv21"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_jg0m8"]
 resource_name = "CeremonialMustardBottle_LOD0"
 _surfaces = [{
 "aabb": AABB(-0.68, 0.44, -0.68, 1.36, 2.94, 1.36),
 "format": 34359742471,
 "index_count": 384,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMAhACFAIYAhwCIAIkAigCLAIwAjQCOAI8AkACRAJIAkwCUAJUAlgCXAJgAmQCaAJsAnACdAJ4AnwCgAKEAogCjAKQApQCmAKcAqACpAKoAqwCsAK0ArgCvALAAsQCyALMAtAC1ALYAtwC4ALkAugC7ALwAvQC+AL8AwADBAMIAwwDEAMUAxgDHAMgAyQDKAMsAzADNAM4AzwDQANEA0gDTANQA1QDWANcA2ADZANoA2wDcAN0A3gDfAOAA4QDiAOMA5ADlAOYA5wDoAOkA6gDrAOwA7QDuAO8A8ADxAPIA8wD0APUA9gD3APgA+QD6APsA/AD9AP4A/wAAAQEBAgEDAQQBBQEGAQcBCAEJAQoBCwEMAQ0BDgEPARABEQESARMBFAEVARYBFwEYARkBGgEbARwBHQEeAR8BIAEhASIBIwEkASUBJgEnASgBKQEqASsBLAEtAS4BLwEwATEBMgEzATQBNQE2ATcBOAE5AToBOwE8AT0BPgE/AUABQQFCAUMBRAFFAUYBRwFIAUkBSgFLAUwBTQFOAU8BUAFRAVIBUwFUAVUBVgFXAVgBWQFaAVsBXAFdAV4BXwFgAWEBYgFjAWQBZQFmAWcBaAFpAWoBawFsAW0BbgFvAXABcQFyAXMBdAF1AXYBdwF4AXkBegF7AXwBfQF+AX8B"),
-"material": SubResource("StandardMaterial3D_if4xg"),
+"material": SubResource("StandardMaterial3D_tamv1"),
 "name": "earl_mustard",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -58,7 +60,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 294,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMAhACFAIYAhwCIAIkAigCLAIwAjQCOAI8AkACRAJIAkwCUAJUAlgCXAJgAmQCaAJsAnACdAJ4AnwCgAKEAogCjAKQApQCmAKcAqACpAKoAqwCsAK0ArgCvALAAsQCyALMAtAC1ALYAtwC4ALkAugC7ALwAvQC+AL8AwADBAMIAwwDEAMUAxgDHAMgAyQDKAMsAzADNAM4AzwDQANEA0gDTANQA1QDWANcA2ADZANoA2wDcAN0A3gDfAOAA4QDiAOMA5ADlAOYA5wDoAOkA6gDrAOwA7QDuAO8A8ADxAPIA8wD0APUA9gD3APgA+QD6APsA/AD9AP4A/wAAAQEBAgEDAQQBBQEGAQcBCAEJAQoBCwEMAQ0BDgEPARABEQESARMBFAEVARYBFwEYARkBGgEbARwBHQEeAR8BIAEhASIBIwEkASUB"),
-"material": SubResource("StandardMaterial3D_kshbt"),
+"material": SubResource("StandardMaterial3D_kw1mc"),
 "name": "mustard_bright",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -69,7 +71,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 240,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMAhACFAIYAhwCIAIkAigCLAIwAjQCOAI8AkACRAJIAkwCUAJUAlgCXAJgAmQCaAJsAnACdAJ4AnwCgAKEAogCjAKQApQCmAKcAqACpAKoAqwCsAK0ArgCvALAAsQCyALMAtAC1ALYAtwC4ALkAugC7ALwAvQC+AL8AwADBAMIAwwDEAMUAxgDHAMgAyQDKAMsAzADNAM4AzwDQANEA0gDTANQA1QDWANcA2ADZANoA2wDcAN0A3gDfAOAA4QDiAOMA5ADlAOYA5wDoAOkA6gDrAOwA7QDuAO8A"),
-"material": SubResource("StandardMaterial3D_sgbmq"),
+"material": SubResource("StandardMaterial3D_jvb31"),
 "name": "mustard_dark",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -80,7 +82,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 12,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsA"),
-"material": SubResource("StandardMaterial3D_k2fws"),
+"material": SubResource("StandardMaterial3D_jdcr4"),
 "name": "chrome_white",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -91,7 +93,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 384,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMAhACFAIYAhwCIAIkAigCLAIwAjQCOAI8AkACRAJIAkwCUAJUAlgCXAJgAmQCaAJsAnACdAJ4AnwCgAKEAogCjAKQApQCmAKcAqACpAKoAqwCsAK0ArgCvALAAsQCyALMAtAC1ALYAtwC4ALkAugC7ALwAvQC+AL8AwADBAMIAwwDEAMUAxgDHAMgAyQDKAMsAzADNAM4AzwDQANEA0gDTANQA1QDWANcA2ADZANoA2wDcAN0A3gDfAOAA4QDiAOMA5ADlAOYA5wDoAOkA6gDrAOwA7QDuAO8A8ADxAPIA8wD0APUA9gD3APgA+QD6APsA/AD9AP4A/wAAAQEBAgEDAQQBBQEGAQcBCAEJAQoBCwEMAQ0BDgEPARABEQESARMBFAEVARYBFwEYARkBGgEbARwBHQEeAR8BIAEhASIBIwEkASUBJgEnASgBKQEqASsBLAEtAS4BLwEwATEBMgEzATQBNQE2ATcBOAE5AToBOwE8AT0BPgE/AUABQQFCAUMBRAFFAUYBRwFIAUkBSgFLAUwBTQFOAU8BUAFRAVIBUwFUAVUBVgFXAVgBWQFaAVsBXAFdAV4BXwFgAWEBYgFjAWQBZQFmAWcBaAFpAWoBawFsAW0BbgFvAXABcQFyAXMBdAF1AXYBdwF4AXkBegF7AXwBfQF+AX8B"),
-"material": SubResource("StandardMaterial3D_tamv1"),
+"material": SubResource("StandardMaterial3D_x5uwo"),
 "name": "polish_gold",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -102,7 +104,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 132,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMA"),
-"material": SubResource("StandardMaterial3D_f3jrj"),
+"material": SubResource("StandardMaterial3D_6ji1o"),
 "name": "polish_highlight",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -113,7 +115,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 378,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMAhACFAIYAhwCIAIkAigCLAIwAjQCOAI8AkACRAJIAkwCUAJUAlgCXAJgAmQCaAJsAnACdAJ4AnwCgAKEAogCjAKQApQCmAKcAqACpAKoAqwCsAK0ArgCvALAAsQCyALMAtAC1ALYAtwC4ALkAugC7ALwAvQC+AL8AwADBAMIAwwDEAMUAxgDHAMgAyQDKAMsAzADNAM4AzwDQANEA0gDTANQA1QDWANcA2ADZANoA2wDcAN0A3gDfAOAA4QDiAOMA5ADlAOYA5wDoAOkA6gDrAOwA7QDuAO8A8ADxAPIA8wD0APUA9gD3APgA+QD6APsA/AD9AP4A/wAAAQEBAgEDAQQBBQEGAQcBCAEJAQoBCwEMAQ0BDgEPARABEQESARMBFAEVARYBFwEYARkBGgEbARwBHQEeAR8BIAEhASIBIwEkASUBJgEnASgBKQEqASsBLAEtAS4BLwEwATEBMgEzATQBNQE2ATcBOAE5AToBOwE8AT0BPgE/AUABQQFCAUMBRAFFAUYBRwFIAUkBSgFLAUwBTQFOAU8BUAFRAVIBUwFUAVUBVgFXAVgBWQFaAVsBXAFdAV4BXwFgAWEBYgFjAWQBZQFmAWcBaAFpAWoBawFsAW0BbgFvAXABcQFyAXMBdAF1AXYBdwF4AXkB"),
-"material": SubResource("StandardMaterial3D_x5uwo"),
+"material": SubResource("StandardMaterial3D_5v5bl"),
 "name": "civic_navy",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -124,7 +126,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 48,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8A"),
-"material": SubResource("StandardMaterial3D_p4v1j"),
+"material": SubResource("StandardMaterial3D_f6ptw"),
 "name": "ink",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -132,14 +134,14 @@ _surfaces = [{
 "vertex_data": PackedByteArray("AAAAAPYoXEAAAAAAeQ3jPPYoXEC4GDw8j8L1PPYoXEAAAAAAAAAAAPYoXEAAAAAAUMetPPYoXEBQx608eQ3jPPYoXEC4GDw8AAAAAPYoXEAAAAAAuBg8PPYoXEB5DeM8UMetPPYoXEBQx608AAAAAPYoXEAAAAAAPYoHIvYoXECPwvU8uBg8PPYoXEB5DeM8AAAAAPYoXEAAAAAAuBg8vPYoXEB5DeM8PYoHIvYoXECPwvU8AAAAAPYoXEAAAAAAUMetvPYoXEBQx608uBg8vPYoXEB5DeM8AAAAAPYoXEAAAAAAeQ3jvPYoXEC4GDw8UMetvPYoXEBQx608AAAAAPYoXEAAAAAAj8L1vPYoXEA9iocieQ3jvPYoXEC4GDw8AAAAAPYoXEAAAAAAeQ3jvPYoXEC4GDy8j8L1vPYoXEA9iociAAAAAPYoXEAAAAAAUMetvPYoXEBQx628eQ3jvPYoXEC4GDy8AAAAAPYoXEAAAAAAuBg8vPYoXEB5DeO8UMetvPYoXEBQx628AAAAAPYoXEAAAAAAXE/LovYoXECPwvW8uBg8vPYoXEB5DeO8AAAAAPYoXEAAAAAAuBg8PPYoXEB5DeO8XE/LovYoXECPwvW8AAAAAPYoXEAAAAAAUMetPPYoXEBQx628uBg8PPYoXEB5DeO8AAAAAPYoXEAAAAAAeQ3jPPYoXEC4GDy8UMetPPYoXEBQx628AAAAAPYoXEAAAAAAj8L1PPYoXEAAAAAAeQ3jPPYoXEC4GDy8/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
 }]
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_2jk3g"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_d3dcc"]
 resource_name = "CeremonialMustardBottle_LOD1"
 _surfaces = [{
 "aabb": AABB(-0.68, 0.44, -0.68, 1.36, 2.94, 1.36),
 "format": 34359742471,
 "index_count": 192,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMAhACFAIYAhwCIAIkAigCLAIwAjQCOAI8AkACRAJIAkwCUAJUAlgCXAJgAmQCaAJsAnACdAJ4AnwCgAKEAogCjAKQApQCmAKcAqACpAKoAqwCsAK0ArgCvALAAsQCyALMAtAC1ALYAtwC4ALkAugC7ALwAvQC+AL8A"),
-"material": SubResource("StandardMaterial3D_if4xg"),
+"material": SubResource("StandardMaterial3D_tamv1"),
 "name": "earl_mustard",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -150,7 +152,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 144,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMAhACFAIYAhwCIAIkAigCLAIwAjQCOAI8A"),
-"material": SubResource("StandardMaterial3D_kshbt"),
+"material": SubResource("StandardMaterial3D_kw1mc"),
 "name": "mustard_bright",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -161,7 +163,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 120,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcA"),
-"material": SubResource("StandardMaterial3D_sgbmq"),
+"material": SubResource("StandardMaterial3D_jvb31"),
 "name": "mustard_dark",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -172,7 +174,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 96,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8A"),
-"material": SubResource("StandardMaterial3D_tamv1"),
+"material": SubResource("StandardMaterial3D_x5uwo"),
 "name": "polish_gold",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -183,7 +185,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 48,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8A"),
-"material": SubResource("StandardMaterial3D_f3jrj"),
+"material": SubResource("StandardMaterial3D_6ji1o"),
 "name": "polish_highlight",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -194,7 +196,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 144,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQB2AHcAeAB5AHoAewB8AH0AfgB/AIAAgQCCAIMAhACFAIYAhwCIAIkAigCLAIwAjQCOAI8A"),
-"material": SubResource("StandardMaterial3D_x5uwo"),
+"material": SubResource("StandardMaterial3D_5v5bl"),
 "name": "civic_navy",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -205,7 +207,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 24,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcA"),
-"material": SubResource("StandardMaterial3D_p4v1j"),
+"material": SubResource("StandardMaterial3D_f6ptw"),
 "name": "ink",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -213,11 +215,12 @@ _surfaces = [{
 "vertex_data": PackedByteArray("AAAAAPYoXEAAAAAAUMetPPYoXEBQx608j8L1PPYoXEAAAAAAAAAAAPYoXEAAAAAAPYoHIvYoXECPwvU8UMetPPYoXEBQx608AAAAAPYoXEAAAAAAUMetvPYoXEBQx608PYoHIvYoXECPwvU8AAAAAPYoXEAAAAAAj8L1vPYoXEA9iociUMetvPYoXEBQx608AAAAAPYoXEAAAAAAUMetvPYoXEBQx628j8L1vPYoXEA9iociAAAAAPYoXEAAAAAAXE/LovYoXECPwvW8UMetvPYoXEBQx628AAAAAPYoXEAAAAAAUMetPPYoXEBQx628XE/LovYoXECPwvW8AAAAAPYoXEAAAAAAj8L1PPYoXEAAAAAAUMetPPYoXEBQx628/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
 }]
 
-[node name="CeremonialMustardBottle" type="Node3D" unique_id=759386438]
+[node name="CeremonialMustardBottle" type="Node3D" unique_id=294898564]
 metadata/asset_id = "ceremonial_mustard_bottle"
 metadata/title = "Oversized Ceremonial Mustard Bottle"
 metadata/category = "hero"
-metadata/branding_status = "provisional_earls_mustard"
+metadata/branding_status = "official_earls_mustard_brand_kit"
+metadata/brand_kit_commit = "87d0987"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -225,43 +228,50 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(2.1, 3.44, 2.1)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1598226102]
+[node name="LOD0" type="MeshInstance3D" parent="." unique_id=153733229]
 cast_shadow = 0
 visibility_range_end = 40.0
-mesh = SubResource("ArrayMesh_kgv21")
+mesh = SubResource("ArrayMesh_jg0m8")
 
-[node name="LOD1" type="MeshInstance3D" parent="." unique_id=514638822]
+[node name="LOD1" type="MeshInstance3D" parent="." unique_id=1914728293]
 cast_shadow = 0
 visibility_range_begin = 40.0
-mesh = SubResource("ArrayMesh_2jk3g")
+mesh = SubResource("ArrayMesh_d3dcc")
 
-[node name="Label_Bottle_Title" type="Label3D" parent="." unique_id=1086456672]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.44, 0.72)
+[node name="BrandArt_Logo" type="Sprite3D" parent="." unique_id=983222546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, 0.712)
+cast_shadow = 0
 visibility_range_end = 40.0
-pixel_size = 0.0044
+pixel_size = 0.00296875
 double_sided = false
-modulate = Color(0.14, 0.2, 0.3, 1)
-text = "EARL'S"
-font_size = 40
+texture = ExtResource("1_2jk3g")
+
+[node name="Label_Bottle_Title" type="Label3D" parent="." unique_id=1697059846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, 0.726)
+visibility_range_end = 40.0
+pixel_size = 0.0032
+double_sided = false
+modulate = Color(0.169, 0.169, 0.169, 1)
+text = "EARL'S MUSTARD"
+font_size = 26
 outline_size = 0
 
-[node name="Label_Bottle_Sub" type="Label3D" parent="." unique_id=1954581203]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.16, 0.72)
+[node name="Label_Bottle_Sub" type="Label3D" parent="." unique_id=1388599392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0.726)
 visibility_range_end = 40.0
-pixel_size = 0.0034
+pixel_size = 0.0023
 double_sided = false
-modulate = Color(0.63, 0.44, 0.08, 1)
-text = "YELLOW
-MUSTARD"
-font_size = 28
+modulate = Color(0.545, 0.412, 0.078, 1)
+text = "CONDIMENTS OF RECORD"
+font_size = 18
 outline_size = 0
 
-[node name="Label_Bottle_Tag" type="Label3D" parent="." unique_id=387961642]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0.726)
+[node name="Label_Bottle_Tag" type="Label3D" parent="." unique_id=820762130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0.728)
 visibility_range_end = 40.0
-pixel_size = 0.0024
+pixel_size = 0.0022
 double_sided = false
-modulate = Color(0.95, 0.78, 0.24, 1)
-text = "OFFICIAL LAUNCH FUEL*"
+modulate = Color(0.902, 0.725, 0.22, 1)
+text = "MISSION APPROVED"
 font_size = 16
 outline_size = 0

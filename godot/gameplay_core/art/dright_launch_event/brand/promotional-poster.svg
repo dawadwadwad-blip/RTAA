@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+  <rect width="600" height="900" fill="#F5F1E6"/>
+  <rect x="0" y="0" width="600" height="120" fill="#D4A017"/>
+  <text x="300" y="75" text-anchor="middle" font-family="Arial" font-size="48" font-weight="bold" fill="#2B2B2B">FIRST IN DRIGHT</text>
+  <text x="300" y="105" text-anchor="middle" font-family="Arial" font-size="18" fill="#2B2B2B">Earl's Mustard Presents</text>
+  <!-- jar illustration -->
+  <rect x="220" y="200" width="160" height="200" rx="24" fill="#F5F1E6" stroke="#2B2B2B" stroke-width="8"/>
+  <rect x="200" y="160" width="200" height="60" rx="12" fill="#D4A017" stroke="#2B2B2B" stroke-width="8"/>
+  <text x="300" y="300" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#2B2B2B">MISSION</text>
+  <text x="300" y="325" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#2B2B2B">APPROVED</text>
+  <text x="300" y="500" text-anchor="middle" font-family="Arial" font-size="16" fill="#2B2B2B">Official Condiment of the First in Dright Mission</text>
+  <text x="300" y="530" text-anchor="middle" font-family="Arial" font-size="14" fill="#2B2B2B">Results Pending Review</text>
+  <text x="300" y="860" text-anchor="middle" font-family="Arial" font-size="12" fill="#2B2B2B">No Mustard Was Harmed (Pending Review)</text>
+</svg>

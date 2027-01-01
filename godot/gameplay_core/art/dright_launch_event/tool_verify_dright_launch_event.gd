@@ -88,7 +88,7 @@ func _initialize() -> void:
 		_check(inst != null, "prop_is_node3d:" + fname)
 		_check(inst.get_script() == null, "prop_script_free:" + fname)
 		_check(inst.transform == Transform3D.IDENTITY, "prop_identity_transform:" + fname)
-		_check(String(inst.get_meta("branding_status", "")) == "provisional_earls_mustard", "prop_provisional_branding:" + fname)
+		_check(String(inst.get_meta("branding_status", "")) == "official_earls_mustard_brand_kit", "prop_official_branding:" + fname)
 		_check(bool(inst.get_meta("temporary_event_prop", false)) == true, "prop_temp_flag:" + fname)
 
 		var lod0 := inst.get_node_or_null("LOD0") as MeshInstance3D
@@ -134,7 +134,7 @@ func _initialize() -> void:
 	_check(set_inst.get_script() == null, "event_set_script_free")
 	_check(bool(set_inst.get_meta("temporary_event", false)), "event_set_temporary_flag")
 	_check(bool(set_inst.get_meta("removable_after_mission", false)), "event_set_removable_flag")
-	_check(String(set_inst.get_meta("branding_status", "")) == "provisional_earls_mustard", "event_set_branding_status")
+	_check(String(set_inst.get_meta("branding_status", "")) == "official_earls_mustard_brand_kit", "event_set_branding_status")
 
 	var heroes := set_inst.get_node_or_null("HeroProps") as Node3D
 	var batches := set_inst.get_node_or_null("BatchedProps") as Node3D

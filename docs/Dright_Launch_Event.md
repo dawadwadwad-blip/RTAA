@@ -6,12 +6,24 @@ This branch adds only `godot/gameplay_core/art/dright_launch_event/` and this do
 
 ## Branding status
 
-Uses **provisional Earl's Mustard branding** (`branding_status = "provisional_earls_mustard"`) matching the palette in `art/dright`:
-- `earl_mustard`: `Color(0.86, 0.62, 0.12)`
-- `mustard_bright`: `Color(0.95, 0.78, 0.24)`
-- `mustard_dark`: `Color(0.63, 0.44, 0.08)`
+Uses the **official published Earl's Mustard brand kit** from `art/earls-mustard-brand-kit` (commit `87d0987`), stamped on all props and the event-set root as:
+- `branding_status = "official_earls_mustard_brand_kit"`
+- `brand_kit_commit = "87d0987"`
 
-All provisional brand colors and label strings live in `dright_launch_event_builder.gd` so the final brand kit can be swapped in one place and regenerated cleanly.
+Official palette applied in `dright_launch_event_builder.gd`:
+- `earl_mustard` (Mustard Gold `#D4A017`): `Color(0.831, 0.627, 0.090)`
+- `mustard_dark` (Seed Brown `#8B6914`): `Color(0.545, 0.412, 0.078)`
+- `chrome_white` (Cream `#F5F1E6`): `Color(0.961, 0.945, 0.902)`
+- `ink` / `civic_navy` (Charcoal Ink `#2B2B2B`): `Color(0.169, 0.169, 0.169)`
+
+Published SVG artwork copied into `godot/gameplay_core/art/dright_launch_event/brand/` (all 5 imported cleanly by Godot 4.7.2) and applied as unshaded `Sprite3D` overlays with crisp `Label3D` typography for GL Compatibility readability:
+- `logo.svg` — ceremonial mustard bottle label & ceremony arch pillar bases
+- `event-banner.svg` — ceremony arch front/back header banners
+- `sponsor-decal.svg` — municipal press podium badge
+- `promotional-poster.svg` — sponsor banners (prefab + all 6 batched instances)
+- `innovation-campus-sign.svg` — solar demo stands (prefab + both batched instances)
+
+Note: `art/earls-mustard-signage-prefabs` currently contains uncommitted work-in-progress files in its worktree and was intentionally not depended on.
 
 ## Modular props
 
@@ -40,7 +52,8 @@ Every prop is saved as a standalone, script-free `.tscn` with `LOD0` and `LOD1` 
 | `godot/gameplay_core/art/dright_launch_event/tool_verify_dright_launch_event.gd` | 174-check headless audit writing `performance_audit.json`. |
 | `godot/gameplay_core/art/dright_launch_event/tool_capture_dright_launch_event.gd` | GL Compatibility screenshot renderer (`1280 × 800`). |
 | `godot/gameplay_core/art/dright_launch_event/performance_audit.json` | Generated triangle, LOD, material, batching, and teardown audit. |
-| `godot/gameplay_core/art/dright_launch_event/screenshots/*.png` | Six GL Compatibility review screenshots. |
+| `godot/gameplay_core/art/dright_launch_event/brand/*.svg` | Official Earl's Mustard SVG artwork reused from `art/earls-mustard-brand-kit` (`87d0987`). |
+| `godot/gameplay_core/art/dright_launch_event/screenshots/*.png` | Seven GL Compatibility review screenshots. |
 
 ## Mission removal contract
 
@@ -48,7 +61,8 @@ The assembled `DrightLaunchEventSet` root node is completely self-contained and 
 - `temporary_event = true`
 - `removable_after_mission = true`
 - `mission_id = "the_pilot_launch_event"`
-- `branding_status = "provisional_earls_mustard"`
+- `branding_status = "official_earls_mustard_brand_kit"`
+- `brand_kit_commit = "87d0987"`
 
 After the mission, call `queue_free()` on the event root (or `Builder.remove_event_set(node)`) to remove all 45 props, batches, and labels cleanly with zero leftover nodes.
 
@@ -59,7 +73,7 @@ Verified by `tool_verify_dright_launch_event.gd` (**174 passed, 0 failed**):
 - **Total props:** 45 (3 unique hero props + 42 repeated props in `MultiMeshInstance3D` batches: 18 folding chairs, 12 spectator barriers, 6 sponsor banners, 4 portable cameras, 2 solar demo stands).
 - **LOD0 / LOD1 triangles:** **10,758** at LOD0, **4,744** at LOD1 (**44.1 %** of LOD0), switching at 40 m.
 - **Draw-call batching (surfaces):** **295** naive unbatched → **63** batched at LOD0 (**78.6 % reduction**); **46** batched at LOD1.
-- **Shared materials:** **19** flat unshaded `StandardMaterial3D` materials, **0** textures, **0** shadow-casting meshes.
+- **Shared materials:** **19** flat unshaded `StandardMaterial3D` materials, **0** core-mesh textures (5 official SVGs overlaid via `Sprite3D`), **0** shadow-casting meshes.
 - **Teardown check:** removing `DrightLaunchEventSet` leaves **0** child nodes on the host.
 
 ## Screenshots
@@ -72,3 +86,4 @@ Captured in GL Compatibility on Intel Arc 140V (`1280 × 800`):
 - `screenshots/04_audience_and_barriers.png` — batched folding chairs and temporary spectator barriers
 - `screenshots/05_solar_demo_props.png` — solar technology demonstration stands
 - `screenshots/06_top_plan.png` — overhead plan showing modular footprint and sightlines
+- `screenshots/07_sponsor_banner_closeup.png` — close-up of the official Earl's Mustard promotional banner

@@ -7,33 +7,36 @@ extends RefCounted
 ## existing procedural art library and art/dright for the GL Compatibility
 ## renderer. No external textures, fonts, or scripts on the saved scenes.
 ##
-## Branding status: PROVISIONAL Earl's Mustard branding until the brand kit is
-## ready. All brand colors and copy live in the constants below for a one-stop
-## swap.
+## Branding status: OFFICIAL Earl's Mustard brand kit (art/earls-mustard-brand-kit
+## commit 87d0987). Palette, copy, and SVG decals match the published artwork
+## copied into brand/.
 ##
 ## Coordinate convention:
 ##   units = metres, +Y up, +Z forward (toward spectators), +X right.
 ##   Every modular prop and the assembled set rest on y = 0.
 
 const ASSET_ID := "dright_launch_event_set"
-const BRANDING_STATUS := "provisional_earls_mustard"
+const BRANDING_STATUS := "official_earls_mustard_brand_kit"
+const BRAND_KIT_COMMIT := "87d0987"
+const BRAND_DIR := "res://art/dright_launch_event/brand/"
 const MISSION_ID := "the_pilot_launch_event"
 const LOD_SWITCH_DISTANCE := 40.0
 
-## Shared flat-color palette. Earl's Mustard accents match art/dright.
+## Shared flat-color palette aligned to official Earl's Mustard brand kit SVGs:
+##   Mustard Gold #D4A017 | Seed Brown #8B6914 | Cream #F5F1E6 | Charcoal #2B2B2B
 const PALETTE := {
-	"earl_mustard": Color(0.86, 0.62, 0.12),
-	"mustard_bright": Color(0.95, 0.78, 0.24),
-	"mustard_dark": Color(0.63, 0.44, 0.08),
-	"chrome_white": Color(0.96, 0.97, 0.99),
+	"earl_mustard": Color(0.831, 0.627, 0.090),
+	"mustard_bright": Color(0.902, 0.725, 0.220),
+	"mustard_dark": Color(0.545, 0.412, 0.078),
+	"chrome_white": Color(0.961, 0.945, 0.902),
 	"chrome_silver": Color(0.76, 0.80, 0.85),
-	"polish_gold": Color(0.96, 0.84, 0.42),
-	"polish_highlight": Color(1.00, 0.99, 0.92),
+	"polish_gold": Color(0.94, 0.80, 0.34),
+	"polish_highlight": Color(1.00, 0.99, 0.93),
 	"civic_slate": Color(0.24, 0.29, 0.35),
-	"civic_navy": Color(0.14, 0.20, 0.30),
+	"civic_navy": Color(0.169, 0.169, 0.169),
 	"wood_walnut": Color(0.42, 0.28, 0.16),
 	"wood_trim": Color(0.56, 0.39, 0.22),
-	"ink": Color(0.11, 0.12, 0.15),
+	"ink": Color(0.169, 0.169, 0.169),
 	"steel_mid": Color(0.48, 0.52, 0.56),
 	"steel_dark": Color(0.26, 0.29, 0.33),
 	"solar_blue": Color(0.10, 0.22, 0.46),
@@ -287,11 +290,31 @@ static func _add_label(parent: Node, node_name: String, text: String, pos: Vecto
 	return lbl
 
 
+static func _add_brand_art(parent: Node, node_name: String, svg_file: String, pos: Vector3, rot_deg: Vector3, size_m: Vector2) -> Sprite3D:
+	var spr := Sprite3D.new()
+	spr.name = node_name
+	var tex := load(BRAND_DIR + svg_file) as Texture2D
+	if tex != null:
+		spr.texture = tex
+		var ts := tex.get_size()
+		if ts.x > 0.0 and ts.y > 0.0:
+			spr.pixel_size = minf(size_m.x / ts.x, size_m.y / ts.y)
+	spr.position = pos
+	spr.rotation_degrees = rot_deg
+	spr.shaded = false
+	spr.double_sided = false
+	spr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spr.visibility_range_end = LOD_SWITCH_DISTANCE
+	parent.add_child(spr)
+	return spr
+
+
 static func _stamp_prop_meta(root: Node3D, prop_id: String, title: String, dims: Vector3, category: String) -> void:
 	root.set_meta("asset_id", prop_id)
 	root.set_meta("title", title)
 	root.set_meta("category", category)
 	root.set_meta("branding_status", BRANDING_STATUS)
+	root.set_meta("brand_kit_commit", BRAND_KIT_COMMIT)
 	root.set_meta("units", "meters")
 	root.set_meta("origin", "ground_center")
 	root.set_meta("forward_axis", "+Z")
@@ -338,7 +361,9 @@ static func build_press_podium(mats: Dictionary) -> Node3D:
 	_stamp_prop_meta(root, "press_podium", "Municipal Press Podium", Vector3(0.92, 1.40, 0.68), "hero")
 	root.add_child(_make_mesh_instance("LOD0", _build_podium_mesh(mats, 0), false))
 	root.add_child(_make_mesh_instance("LOD1", _build_podium_mesh(mats, 1), true))
-	_add_label(root, "Label_Front", "CITY OF RICHMOND\nTHE PILOT", Vector3(0.0, 0.36, 0.275), Vector3.ZERO, 20, 0.0022, PALETTE["chrome_white"])
+	_add_brand_art(root, "BrandArt_SponsorDecal", "sponsor-decal.svg", Vector3(0.0, 0.62, 0.292), Vector3.ZERO, Vector2(0.42, 0.21))
+	_add_label(root, "Label_Front", "EARL'S MUSTARD\nOFFICIAL SPONSOR", Vector3(0.0, 0.39, 0.280), Vector3.ZERO, 20, 0.0022, PALETTE["chrome_white"])
+	_add_label(root, "Label_Sub", "FIRST IN DRIGHT", Vector3(0.0, 0.29, 0.280), Vector3.ZERO, 14, 0.0018, PALETTE["mustard_bright"])
 	return root
 
 
@@ -424,9 +449,13 @@ static func build_ceremony_arch(mats: Dictionary) -> Node3D:
 	root.add_child(_make_mesh_instance("LOD0", _build_arch_mesh(mats, 0), false))
 	root.add_child(_make_mesh_instance("LOD1", _build_arch_mesh(mats, 1), true))
 	var crest_y := 5.05
-	_add_label(root, "Label_Crest_Front", "FIRST IN DRIGHT", Vector3(0.0, crest_y + 0.12, 0.24), Vector3.ZERO, 44, 0.0055, PALETTE["polish_highlight"])
-	_add_label(root, "Label_Crest_Front_Sub", "OFFICIAL LAUNCH CEREMONY • PROUDLY OVERPOLISHED", Vector3(0.0, crest_y - 0.18, 0.24), Vector3.ZERO, 20, 0.0032, PALETTE["mustard_bright"])
-	_add_label(root, "Label_Crest_Back", "FIRST IN DRIGHT", Vector3(0.0, crest_y + 0.12, -0.20), Vector3(0, 180, 0), 44, 0.0055, PALETTE["polish_highlight"])
+	_add_brand_art(root, "BrandArt_ArchBanner_Front", "event-banner.svg", Vector3(0.0, crest_y + 0.02, 0.228), Vector3.ZERO, Vector2(4.60, 0.78))
+	_add_brand_art(root, "BrandArt_ArchBanner_Back", "event-banner.svg", Vector3(0.0, crest_y + 0.02, -0.188), Vector3(0, 180, 0), Vector2(4.60, 0.78))
+	_add_brand_art(root, "BrandArt_PillarLogo_L", "logo.svg", Vector3(-3.65, 1.52, 0.372), Vector3.ZERO, Vector2(0.56, 0.56))
+	_add_brand_art(root, "BrandArt_PillarLogo_R", "logo.svg", Vector3(3.65, 1.52, 0.372), Vector3.ZERO, Vector2(0.56, 0.56))
+	_add_label(root, "Label_Crest_Front", "EARL'S MUSTARD", Vector3(0.0, crest_y + 0.10, 0.242), Vector3.ZERO, 40, 0.0052, PALETTE["ink"])
+	_add_label(root, "Label_Crest_Front_Sub", "OFFICIAL SPONSOR — FIRST IN DRIGHT • CONDIMENTS OF RECORD", Vector3(0.0, crest_y - 0.16, 0.242), Vector3.ZERO, 18, 0.0028, PALETTE["ink"])
+	_add_label(root, "Label_Crest_Back", "EARL'S MUSTARD", Vector3(0.0, crest_y + 0.10, -0.202), Vector3(0, 180, 0), 40, 0.0052, PALETTE["ink"])
 	return root
 
 
@@ -507,9 +536,10 @@ static func build_sponsor_banner(mats: Dictionary) -> Node3D:
 	_stamp_prop_meta(root, "sponsor_banner", "Earl's Mustard Sponsor Banner", Vector3(1.12, 2.30, 0.52), "batched")
 	root.add_child(_make_mesh_instance("LOD0", _build_banner_mesh(mats, 0), false))
 	root.add_child(_make_mesh_instance("LOD1", _build_banner_mesh(mats, 1), true))
-	_add_label(root, "Label_Top", "OFFICIAL\nSPONSOR*", Vector3(0.0, 2.06, 0.03), Vector3.ZERO, 24, 0.0032, PALETTE["mustard_bright"])
-	_add_label(root, "Label_Brand", "EARL'S\nMUSTARD", Vector3(0.0, 1.28, 0.042), Vector3.ZERO, 28, 0.0034, PALETTE["mustard_bright"])
-	_add_label(root, "Label_Bottom", "GOLD STANDARD", Vector3(0.0, 0.27, 0.03), Vector3.ZERO, 18, 0.0028, PALETTE["chrome_white"])
+	_add_brand_art(root, "BrandArt_Poster", "promotional-poster.svg", Vector3(0.0, 1.19, 0.028), Vector3.ZERO, Vector2(0.92, 1.38))
+	_add_label(root, "Label_Top", "FIRST IN\nDRIGHT", Vector3(0.0, 2.06, 0.034), Vector3.ZERO, 22, 0.0030, PALETTE["mustard_bright"])
+	_add_label(root, "Label_Brand", "EARL'S\nMUSTARD", Vector3(0.0, 1.22, 0.044), Vector3.ZERO, 24, 0.0030, PALETTE["ink"])
+	_add_label(root, "Label_Bottom", "MISSION APPROVED", Vector3(0.0, 0.27, 0.034), Vector3.ZERO, 16, 0.0024, PALETTE["chrome_white"])
 	return root
 
 
@@ -634,7 +664,8 @@ static func build_solar_demo_stand(mats: Dictionary) -> Node3D:
 	_stamp_prop_meta(root, "solar_demo_stand", "Solar Technology Demonstration Stand", Vector3(1.42, 1.76, 0.84), "batched")
 	root.add_child(_make_mesh_instance("LOD0", _build_solar_demo_mesh(mats, 0), false))
 	root.add_child(_make_mesh_instance("LOD1", _build_solar_demo_mesh(mats, 1), true))
-	_add_label(root, "Label_Spec", "100% SOLAR*\nDEMO UNIT", Vector3(0.0, 0.33, 0.29), Vector3.ZERO, 18, 0.0024, PALETTE["civic_navy"])
+	_add_brand_art(root, "BrandArt_CampusSign", "innovation-campus-sign.svg", Vector3(0.0, 0.33, 0.285), Vector3.ZERO, Vector2(0.64, 0.16))
+	_add_label(root, "Label_Spec", "EARL'S MUSTARD\nRESULTS PENDING", Vector3(0.0, 0.33, 0.296), Vector3.ZERO, 16, 0.0022, PALETTE["ink"])
 	return root
 
 
@@ -681,9 +712,10 @@ static func build_ceremonial_mustard_bottle(mats: Dictionary) -> Node3D:
 	_stamp_prop_meta(root, "ceremonial_mustard_bottle", "Oversized Ceremonial Mustard Bottle", Vector3(2.10, 3.44, 2.10), "hero")
 	root.add_child(_make_mesh_instance("LOD0", _build_mustard_bottle_mesh(mats, 0), false))
 	root.add_child(_make_mesh_instance("LOD1", _build_mustard_bottle_mesh(mats, 1), true))
-	_add_label(root, "Label_Bottle_Title", "EARL'S", Vector3(0.0, 1.44, 0.72), Vector3.ZERO, 40, 0.0044, PALETTE["civic_navy"])
-	_add_label(root, "Label_Bottle_Sub", "YELLOW\nMUSTARD", Vector3(0.0, 1.16, 0.72), Vector3.ZERO, 28, 0.0034, PALETTE["mustard_dark"])
-	_add_label(root, "Label_Bottle_Tag", "OFFICIAL LAUNCH FUEL*", Vector3(0.0, 0.83, 0.726), Vector3.ZERO, 16, 0.0024, PALETTE["mustard_bright"])
+	_add_brand_art(root, "BrandArt_Logo", "logo.svg", Vector3(0.0, 1.26, 0.712), Vector3.ZERO, Vector2(0.76, 0.76))
+	_add_label(root, "Label_Bottle_Title", "EARL'S MUSTARD", Vector3(0.0, 1.56, 0.726), Vector3.ZERO, 26, 0.0032, PALETTE["ink"])
+	_add_label(root, "Label_Bottle_Sub", "CONDIMENTS OF RECORD", Vector3(0.0, 0.96, 0.726), Vector3.ZERO, 18, 0.0023, PALETTE["mustard_dark"])
+	_add_label(root, "Label_Bottle_Tag", "MISSION APPROVED", Vector3(0.0, 0.83, 0.728), Vector3.ZERO, 16, 0.0022, PALETTE["mustard_bright"])
 	return root
 
 
@@ -826,13 +858,16 @@ static func build_event_set() -> Node3D:
 		holder.name = "BannerLabel_%02d" % i
 		holder.transform = banner_tfs[i]
 		labels.add_child(holder)
-		_add_label(holder, "Brand", "EARL'S\nMUSTARD*", Vector3(0.0, 1.28, 0.042), Vector3.ZERO, 24, 0.0032, PALETTE["mustard_bright"])
+		_add_brand_art(holder, "BrandArt_Poster", "promotional-poster.svg", Vector3(0.0, 1.19, 0.028), Vector3.ZERO, Vector2(0.92, 1.38))
+		_add_label(holder, "Brand", "EARL'S\nMUSTARD", Vector3(0.0, 1.22, 0.044), Vector3.ZERO, 22, 0.0028, PALETTE["ink"])
+		_add_label(holder, "Tag", "MISSION APPROVED", Vector3(0.0, 0.27, 0.034), Vector3.ZERO, 14, 0.0022, PALETTE["chrome_white"])
 	for i in solar_tfs.size():
 		var holder := Node3D.new()
 		holder.name = "SolarLabel_%02d" % i
 		holder.transform = solar_tfs[i]
 		labels.add_child(holder)
-		_add_label(holder, "Spec", "100% SOLAR*\nDEMO", Vector3(0.0, 0.33, 0.29), Vector3.ZERO, 18, 0.0024, PALETTE["civic_navy"])
+		_add_brand_art(holder, "BrandArt_CampusSign", "innovation-campus-sign.svg", Vector3(0.0, 0.33, 0.285), Vector3.ZERO, Vector2(0.64, 0.16))
+		_add_label(holder, "Spec", "EARL'S MUSTARD\nRESULTS PENDING", Vector3(0.0, 0.33, 0.296), Vector3.ZERO, 16, 0.0022, PALETTE["ink"])
 
 	# Record batch metadata for audits & teardown inspection
 	root.set_meta("batched_counts", {
@@ -843,6 +878,7 @@ static func build_event_set() -> Node3D:
 		"solar_demo_stands": solar_tfs.size(),
 	})
 	root.set_meta("hero_count", 3)
+	root.set_meta("brand_kit_commit", BRAND_KIT_COMMIT)
 	return root
 
 

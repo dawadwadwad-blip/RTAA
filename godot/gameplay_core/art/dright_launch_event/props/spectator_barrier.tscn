@@ -1,36 +1,36 @@
 [gd_scene format=4]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_if4xg"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tamv1"]
 resource_name = "earl_mustard"
 shading_mode = 0
-albedo_color = Color(0.86, 0.62, 0.12, 1)
+albedo_color = Color(0.831, 0.627, 0.09, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kshbt"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kw1mc"]
 resource_name = "mustard_bright"
 shading_mode = 0
-albedo_color = Color(0.95, 0.78, 0.24, 1)
+albedo_color = Color(0.902, 0.725, 0.22, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sgbmq"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jvb31"]
 resource_name = "mustard_dark"
 shading_mode = 0
-albedo_color = Color(0.63, 0.44, 0.08, 1)
+albedo_color = Color(0.545, 0.412, 0.078, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y2r4h"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v8c7w"]
 resource_name = "chrome_silver"
 shading_mode = 0
 albedo_color = Color(0.76, 0.8, 0.85, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x5uwo"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5v5bl"]
 resource_name = "civic_navy"
 shading_mode = 0
-albedo_color = Color(0.14, 0.2, 0.3, 1)
+albedo_color = Color(0.169, 0.169, 0.169, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pejsv"]
 resource_name = "steel_mid"
 shading_mode = 0
 albedo_color = Color(0.48, 0.52, 0.56, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x8l7q"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_twv8c"]
 resource_name = "steel_dark"
 shading_mode = 0
 albedo_color = Color(0.26, 0.29, 0.33, 1)
@@ -42,7 +42,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 84,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMA"),
-"material": SubResource("StandardMaterial3D_if4xg"),
+"material": SubResource("StandardMaterial3D_tamv1"),
 "name": "earl_mustard",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -53,7 +53,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 6,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
-"material": SubResource("StandardMaterial3D_kshbt"),
+"material": SubResource("StandardMaterial3D_kw1mc"),
 "name": "mustard_bright",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -64,7 +64,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 18,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEA"),
-"material": SubResource("StandardMaterial3D_sgbmq"),
+"material": SubResource("StandardMaterial3D_jvb31"),
 "name": "mustard_dark",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -75,7 +75,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 36,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMA"),
-"material": SubResource("StandardMaterial3D_y2r4h"),
+"material": SubResource("StandardMaterial3D_v8c7w"),
 "name": "chrome_silver",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -86,7 +86,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 36,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMA"),
-"material": SubResource("StandardMaterial3D_x5uwo"),
+"material": SubResource("StandardMaterial3D_5v5bl"),
 "name": "civic_navy",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -108,7 +108,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 72,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcA"),
-"material": SubResource("StandardMaterial3D_x8l7q"),
+"material": SubResource("StandardMaterial3D_twv8c"),
 "name": "steel_dark",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -123,7 +123,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 12,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsA"),
-"material": SubResource("StandardMaterial3D_if4xg"),
+"material": SubResource("StandardMaterial3D_tamv1"),
 "name": "earl_mustard",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -134,7 +134,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 6,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
-"material": SubResource("StandardMaterial3D_kshbt"),
+"material": SubResource("StandardMaterial3D_kw1mc"),
 "name": "mustard_bright",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -145,7 +145,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 18,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEA"),
-"material": SubResource("StandardMaterial3D_sgbmq"),
+"material": SubResource("StandardMaterial3D_jvb31"),
 "name": "mustard_dark",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -156,7 +156,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 36,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMA"),
-"material": SubResource("StandardMaterial3D_y2r4h"),
+"material": SubResource("StandardMaterial3D_v8c7w"),
 "name": "chrome_silver",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -167,7 +167,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 36,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMA"),
-"material": SubResource("StandardMaterial3D_x5uwo"),
+"material": SubResource("StandardMaterial3D_5v5bl"),
 "name": "civic_navy",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -189,7 +189,7 @@ _surfaces = [{
 "format": 34359742471,
 "index_count": 72,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcA"),
-"material": SubResource("StandardMaterial3D_x8l7q"),
+"material": SubResource("StandardMaterial3D_twv8c"),
 "name": "steel_dark",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -197,11 +197,12 @@ _surfaces = [{
 "vertex_data": PackedByteArray("AACAvwAAAAB7FK4+H4VrvwAAAAB7FK4+H4VrvwrXIz17FK4+AACAvwAAAAB7FK4+H4VrvwrXIz17FK4+AACAvwrXIz17FK4+H4VrvwAAAAB7FK6+AACAvwAAAAB7FK6+AACAvwrXIz17FK6+H4VrvwAAAAB7FK6+AACAvwrXIz17FK6+H4VrvwrXIz17FK6+H4VrvwAAAAB7FK4+H4VrvwAAAAB7FK6+H4VrvwrXIz17FK6+H4VrvwAAAAB7FK4+H4VrvwrXIz17FK6+H4VrvwrXIz17FK4+AACAvwAAAAB7FK6+AACAvwAAAAB7FK4+AACAvwrXIz17FK4+AACAvwAAAAB7FK6+AACAvwrXIz17FK4+AACAvwrXIz17FK6+AACAvwrXIz17FK4+H4VrvwrXIz17FK4+H4VrvwrXIz17FK6+AACAvwrXIz17FK4+H4VrvwrXIz17FK6+AACAvwrXIz17FK6+AACAvwAAAAB7FK6+H4VrvwAAAAB7FK6+H4VrvwAAAAB7FK4+AACAvwAAAAB7FK6+H4VrvwAAAAB7FK4+AACAvwAAAAB7FK4+H4VrPwAAAAB7FK4+AACAPwAAAAB7FK4+AACAPwrXIz17FK4+H4VrPwAAAAB7FK4+AACAPwrXIz17FK4+H4VrPwrXIz17FK4+AACAPwAAAAB7FK6+H4VrPwAAAAB7FK6+H4VrPwrXIz17FK6+AACAPwAAAAB7FK6+H4VrPwrXIz17FK6+AACAPwrXIz17FK6+AACAPwAAAAB7FK4+AACAPwAAAAB7FK6+AACAPwrXIz17FK6+AACAPwAAAAB7FK4+AACAPwrXIz17FK6+AACAPwrXIz17FK4+H4VrPwAAAAB7FK6+H4VrPwAAAAB7FK4+H4VrPwrXIz17FK4+H4VrPwAAAAB7FK6+H4VrPwrXIz17FK4+H4VrPwrXIz17FK6+H4VrPwrXIz17FK4+AACAPwrXIz17FK4+AACAPwrXIz17FK6+H4VrPwrXIz17FK4+AACAPwrXIz17FK6+H4VrPwrXIz17FK6+H4VrPwAAAAB7FK6+AACAPwAAAAB7FK6+AACAPwAAAAB7FK4+H4VrPwAAAAB7FK6+AACAPwAAAAB7FK4+H4VrPwAAAAB7FK4+//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
 }]
 
-[node name="SpectatorBarrier" type="Node3D" unique_id=559722136]
+[node name="SpectatorBarrier" type="Node3D" unique_id=437493835]
 metadata/asset_id = "spectator_barrier"
 metadata/title = "Temporary Spectator Barrier"
 metadata/category = "batched"
-metadata/branding_status = "provisional_earls_mustard"
+metadata/branding_status = "official_earls_mustard_brand_kit"
+metadata/brand_kit_commit = "87d0987"
 metadata/units = "meters"
 metadata/origin = "ground_center"
 metadata/forward_axis = "+Z"
@@ -209,12 +210,12 @@ metadata/lod_switch_distance = 40.0
 metadata/declared_dimensions = Vector3(2.23, 1.09, 0.68)
 metadata/temporary_event_prop = true
 
-[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1253002307]
+[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1517823457]
 cast_shadow = 0
 visibility_range_end = 40.0
 mesh = SubResource("ArrayMesh_7wvyp")
 
-[node name="LOD1" type="MeshInstance3D" parent="." unique_id=1728570719]
+[node name="LOD1" type="MeshInstance3D" parent="." unique_id=1876933635]
 cast_shadow = 0
 visibility_range_begin = 40.0
 mesh = SubResource("ArrayMesh_q0vuf")
