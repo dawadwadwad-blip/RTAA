@@ -71,6 +71,15 @@ var total_reservation_waits := 0
 var total_active_crossing_yields := 0
 var _box_reservations: Dictionary = {}
 var _sim_time := 0.0
+const SPATIAL_CELL_M := 24.0
+var _tick_cache_valid := false
+var _veh_by_slot: Dictionary = {}
+var _veh_grid: Dictionary = {}
+var _route_visible_vehicles: Dictionary = {}
+var _tick_crossing_positions: Array[Vector3] = []
+var _ped_grid: Dictionary = {}
+var _tick_box_player_or_ped: Dictionary = {}
+var _tick_box_moving_slots: Dictionary = {}
 var _shared_mats: Dictionary = {}
 var _frame_counter := 0
 var _physics_queries_last_frame := 0
@@ -732,8 +741,55 @@ func _reset_opp() -> void:
 			_reset_vehicle(v, 2.5)
 
 
+func _begin_tick_cache(driver: Node) -> void:
+	_veh_by_slot.clear()
+	_veh_grid.clear()
+	_route_visible_vehicles.clear()
+	_tick_crossing_positions.clear()
+	_ped_grid.clear()
+	_tick_box_player_or_ped.clear()
+	_tick_box_moving_slots.clear()
+
+	for v: Dictionary in vehicles:
+		_veh_by_slot[int(v.slot)] = v
+		var n: Node3D = v.node
+		if not n.visible:
+			continue
+		var p: Vector3 = n.global_position
+		var key := Vector2i(int(floor(p.x / SPATIAL_CELL_M)), int(floor(p.z / SPATIAL_CELL_M)))
+		var bucket: Variant = _veh_grid.get(key, null)
+		if bucket == null:
+			_veh_grid[key] = [v]
+		else:
+			(bucket as Array).append(v)
+		var rid: String = String(v.route_id)
+		var rlist: Variant = _route_visible_vehicles.get(rid, null)
+		if rlist == null:
+			_route_visible_vehicles[rid] = [v]
+		else:
+			(rlist as Array).append(v)
+
+	if driver != null and driver.ambient != null and driver.ambient.has_method(&"crossing_positions"):
+		var raw_cps: Array = driver.ambient.crossing_positions()
+		for cp: Vector3 in raw_cps:
+			_tick_crossing_positions.append(cp)
+			var pkey := Vector2i(int(floor(cp.x / SPATIAL_CELL_M)), int(floor(cp.z / SPATIAL_CELL_M)))
+			var pbucket: Variant = _ped_grid.get(pkey, null)
+			if pbucket == null:
+				_ped_grid[pkey] = [cp]
+			else:
+				(pbucket as Array).append(cp)
+
+	_tick_cache_valid = true
+
+
+func _end_tick_cache() -> void:
+	_tick_cache_valid = false
+
+
 func update_traffic(delta: float, driver: Node, focus: Vector3) -> void:
 	_sim_time += maxf(0.0, delta)
+	_begin_tick_cache(driver)
 	_prune_reservations()
 	_frame_counter += 1
 	_physics_queries_last_frame = 0
@@ -753,6 +809,7 @@ func update_traffic(delta: float, driver: Node, focus: Vector3) -> void:
 			_tier_mid_count += 1
 		else:
 			_tier_far_count += 1
+	_end_tick_cache()
 	_sync_compat_aliases()
 
 
@@ -926,10 +983,16 @@ func _step_vehicle(v: Dictionary, delta: float, driver: Node, lod: int, camera: 
 		allowed = 0.0 if overlaps else maxf(0.0, clearance[0] * lookahead - 0.08)
 	else:
 		# Tier 1 (Mid): Zero physics sweeps! Lightweight same-route headway spacing only.
-		for other: Dictionary in vehicles:
+		var route_list: Array
+		if _tick_cache_valid:
+			var r_bucket: Variant = _route_visible_vehicles.get(String(v.route_id), null)
+			route_list = (r_bucket as Array) if r_bucket != null else []
+		else:
+			route_list = vehicles
+		for other: Dictionary in route_list:
 			if other == v or not (other.node as Node3D).visible:
 				continue
-			if String(other.route_id) != String(v.route_id):
+			if not _tick_cache_valid and String(other.route_id) != String(v.route_id):
 				continue
 			var gap := float(other.travel) - lane_travel
 			if gap > 0.0 and gap < 8.5:
@@ -959,7 +1022,7 @@ func _step_vehicle(v: Dictionary, delta: float, driver: Node, lod: int, camera: 
 		var control: String = String(inter.control)
 		var need_wait: float = float(inter.stop_seconds)
 		var clear_r: float = float(inter.clearance_radius)
-		var occupied := _intersection_occupied(driver, inter.center, clear_r, int(v.slot))
+		var occupied := _intersection_occupied(driver, inter.center, clear_r, int(v.slot), inter_id)
 		var reserved_by_other := _is_reserved_by_other(inter_id, int(v.slot))
 
 		if control == "yield" and not occupied and not reserved_by_other and lane_travel >= stop_at - 10.0:
@@ -972,7 +1035,7 @@ func _step_vehicle(v: Dictionary, delta: float, driver: Node, lod: int, camera: 
 			if lane_travel >= stop_at - 0.05:
 				lane_speed = 0.0
 				wait_secs += delta
-				var player_or_ped_in_box := _player_or_ped_in_box(driver, inter.center, clear_r)
+				var player_or_ped_in_box := _player_or_ped_in_box(driver, inter.center, clear_r, inter_id)
 				var box_busy := occupied or reserved_by_other
 				if reserved_by_other:
 					total_reservation_waits += 1
@@ -1141,40 +1204,105 @@ func outside_view_node(node: Node3D, camera: Camera3D, offset := Vector3.ZERO) -
 	return true
 
 
-func _player_or_ped_in_box(driver: Node, center: Vector3, radius: float) -> bool:
+func _player_or_ped_in_box(driver: Node, center: Vector3, radius: float, inter_id: String = "") -> bool:
+	if _tick_cache_valid and not inter_id.is_empty() and _tick_box_player_or_ped.has(inter_id):
+		return bool(_tick_box_player_or_ped[inter_id])
+	var result := false
 	var c2 := Vector2(center.x, center.z)
 	if driver.body != null:
 		var t: Vector3 = driver.body.global_position
 		if Vector2(t.x - c2.x, t.z - c2.y).length() <= radius:
-			return true
-	if bool(driver.get("on_foot")) and driver.walker != null:
+			result = true
+	if not result and bool(driver.get("on_foot")) and driver.walker != null:
 		var w: Vector3 = driver.walker.global_position
 		if Vector2(w.x - c2.x, w.z - c2.y).length() <= radius:
-			return true
-	if driver.ambient != null and driver.ambient.has_method(&"crossing_positions"):
-		for cp: Vector3 in driver.ambient.crossing_positions():
-			if Vector2(cp.x - c2.x, cp.z - c2.y).length() <= radius + 2.0:
-				return true
-	return false
+			result = true
+	if not result:
+		var ped_r := radius + 2.0
+		var ped_r2 := ped_r * ped_r
+		if _tick_cache_valid:
+			if not _tick_crossing_positions.is_empty():
+				var min_cx := int(floor((c2.x - ped_r) / SPATIAL_CELL_M))
+				var max_cx := int(floor((c2.x + ped_r) / SPATIAL_CELL_M))
+				var min_cz := int(floor((c2.y - ped_r) / SPATIAL_CELL_M))
+				var max_cz := int(floor((c2.y + ped_r) / SPATIAL_CELL_M))
+				for cx in range(min_cx, max_cx + 1):
+					for cz in range(min_cz, max_cz + 1):
+						var bucket: Variant = _ped_grid.get(Vector2i(cx, cz), null)
+						if bucket == null:
+							continue
+						for cp: Vector3 in (bucket as Array):
+							var dx := cp.x - c2.x
+							var dz := cp.z - c2.y
+							if dx * dx + dz * dz <= ped_r2:
+								result = true
+								break
+						if result:
+							break
+					if result:
+						break
+		elif driver.ambient != null and driver.ambient.has_method(&"crossing_positions"):
+			for cp: Vector3 in driver.ambient.crossing_positions():
+				var dx := cp.x - c2.x
+				var dz := cp.z - c2.y
+				if dx * dx + dz * dz <= ped_r2:
+					result = true
+					break
+	if _tick_cache_valid and not inter_id.is_empty():
+		_tick_box_player_or_ped[inter_id] = result
+	return result
 
 
-func _intersection_occupied(driver: Node, center: Vector3, radius: float, my_slot: int) -> bool:
-	if _player_or_ped_in_box(driver, center, radius):
+func _intersection_occupied(driver: Node, center: Vector3, radius: float, my_slot: int, inter_id: String = "") -> bool:
+	if _player_or_ped_in_box(driver, center, radius, inter_id):
 		return true
 	var c2 := Vector2(center.x, center.z)
-	# Yield to any other visible vehicle already moving inside the intersection box.
+	var occ_r := radius * 0.72
+	var occ_r2 := occ_r * occ_r
+	if _tick_cache_valid and not inter_id.is_empty():
+		var moving_slots: Array
+		if _tick_box_moving_slots.has(inter_id):
+			moving_slots = _tick_box_moving_slots[inter_id]
+		else:
+			moving_slots = []
+			var min_cx := int(floor((c2.x - occ_r) / SPATIAL_CELL_M))
+			var max_cx := int(floor((c2.x + occ_r) / SPATIAL_CELL_M))
+			var min_cz := int(floor((c2.y - occ_r) / SPATIAL_CELL_M))
+			var max_cz := int(floor((c2.y + occ_r) / SPATIAL_CELL_M))
+			for cx in range(min_cx, max_cx + 1):
+				for cz in range(min_cz, max_cz + 1):
+					var bucket: Variant = _veh_grid.get(Vector2i(cx, cz), null)
+					if bucket == null:
+						continue
+					for other: Dictionary in (bucket as Array):
+						if float(other.speed) <= 0.3:
+							continue
+						var op: Vector3 = (other.node as Node3D).global_position
+						var dx := op.x - c2.x
+						var dz := op.z - c2.y
+						if dx * dx + dz * dz <= occ_r2:
+							moving_slots.append(int(other.slot))
+			_tick_box_moving_slots[inter_id] = moving_slots
+		for slot_i: int in moving_slots:
+			if slot_i != my_slot:
+				return true
+		return false
+	# Fallback for direct unit-test calls outside update_traffic().
 	for other: Dictionary in vehicles:
 		var onode: Node3D = other.node
 		if not onode.visible or int(other.slot) == my_slot:
 			continue
-		if Vector2(onode.global_position.x - c2.x, onode.global_position.z - c2.y).length() <= radius * 0.72:
-			if float(other.speed) > 0.3:
-				return true
+		var dx := onode.global_position.x - c2.x
+		var dz := onode.global_position.z - c2.y
+		if dx * dx + dz * dz <= occ_r2 and float(other.speed) > 0.3:
+			return true
 	return false
 
 
 func _active_crossing_clearance(driver: Node, pos: Vector3, dir: Vector3, lookahead_m: float) -> float:
-	if driver.ambient == null or not driver.ambient.has_method(&"crossing_positions"):
+	if _tick_cache_valid and _tick_crossing_positions.is_empty():
+		return -1.0
+	if not _tick_cache_valid and (driver.ambient == null or not driver.ambient.has_method(&"crossing_positions")):
 		return -1.0
 	var fwd := Vector2(dir.x, dir.z)
 	if fwd.length_squared() < 0.0001:
@@ -1182,6 +1310,28 @@ func _active_crossing_clearance(driver: Node, pos: Vector3, dir: Vector3, lookah
 	fwd = fwd.normalized()
 	var right := Vector2(-fwd.y, fwd.x)
 	var best_allowed := -1.0
+	if _tick_cache_valid:
+		var reach := maxf(lookahead_m, 1.5) + 3.5
+		var min_cx := int(floor((pos.x - reach) / SPATIAL_CELL_M))
+		var max_cx := int(floor((pos.x + reach) / SPATIAL_CELL_M))
+		var min_cz := int(floor((pos.z - reach) / SPATIAL_CELL_M))
+		var max_cz := int(floor((pos.z + reach) / SPATIAL_CELL_M))
+		for cx in range(min_cx, max_cx + 1):
+			for cz in range(min_cz, max_cz + 1):
+				var bucket: Variant = _ped_grid.get(Vector2i(cx, cz), null)
+				if bucket == null:
+					continue
+				for cp: Vector3 in (bucket as Array):
+					if absf(cp.y - pos.y) > 2.4:
+						continue
+					var rel := Vector2(cp.x - pos.x, cp.z - pos.z)
+					var along := rel.dot(fwd)
+					var lat := absf(rel.dot(right))
+					if along >= -1.5 and along <= lookahead_m and lat <= 3.4:
+						var hold := maxf(0.0, along - 3.8)
+						if best_allowed < 0.0 or hold < best_allowed:
+							best_allowed = hold
+		return best_allowed
 	for cp: Vector3 in driver.ambient.crossing_positions():
 		if absf(cp.y - pos.y) > 2.4:
 			continue
@@ -1227,6 +1377,8 @@ func _release_vehicle_reservations(slot: int) -> void:
 
 
 func _prune_reservations() -> void:
+	if _box_reservations.is_empty():
+		return
 	var to_erase: Array[String] = []
 	for k in _box_reservations.keys():
 		var rec: Dictionary = _box_reservations[k]
@@ -1235,17 +1387,24 @@ func _prune_reservations() -> void:
 			continue
 		var owner_slot: int = int(rec.get("slot", -1))
 		var owner_valid := false
-		for v: Dictionary in vehicles:
-			if int(v.slot) == owner_slot:
-				var onode: Node3D = v.node
-				if onode.visible and not bool(v.completed):
-					var c: Vector3 = rec.get("center", Vector3.ZERO)
-					var cr: float = float(rec.get("clear_r", 10.0))
-					var d_xz := Vector2(onode.global_position.x - c.x, onode.global_position.z - c.z).length()
-					var past_stop := float(v.travel) > float(rec.get("stop_at", 0.0)) + cr * 0.45
-					if not (d_xz > cr * 0.95 and past_stop):
-						owner_valid = true
-				break
+		var owner_v: Variant = null
+		if _tick_cache_valid:
+			owner_v = _veh_by_slot.get(owner_slot, null)
+		else:
+			for v: Dictionary in vehicles:
+				if int(v.slot) == owner_slot:
+					owner_v = v
+					break
+		if owner_v is Dictionary:
+			var ov: Dictionary = owner_v
+			var onode: Node3D = ov.node
+			if onode.visible and not bool(ov.completed):
+				var c: Vector3 = rec.get("center", Vector3.ZERO)
+				var cr: float = float(rec.get("clear_r", 10.0))
+				var d_xz := Vector2(onode.global_position.x - c.x, onode.global_position.z - c.z).length()
+				var past_stop := float(ov.travel) > float(rec.get("stop_at", 0.0)) + cr * 0.45
+				if not (d_xz > cr * 0.95 and past_stop):
+					owner_valid = true
 		if not owner_valid:
 			to_erase.append(String(k))
 	for k: String in to_erase:
