@@ -440,6 +440,21 @@ func _occupied(p: Vector3, own: int, support := false, lamp := false) -> bool:
 	return false
 
 
+# Preserve open bays at cross streets, including both sides of the median.
+# Other modest fills tie into the terrain mesh, with retained outside edges.
+const SOUTH_SPANS := [-4730., -4415., -4251., -4135., -4068., -3594., -3435., -3075., -3010.,
+	-2617., -2420., -2230., -1844., -1384., -1270., -1110., -820.]
+
+func _south_span(x: float) -> bool:
+	# West 29th, New Kent, Stonewall, West 27th and Springhill cross in close succession.
+	if x > -3940.0 and x < -3535.0:
+		return true
+	for center: float in SOUTH_SPANS:
+		if absf(x-center) < 26.0:
+			return true
+	return false
+
+
 func _build_way(w: Dictionary) -> void:
 	var osm_id: int = int(w.get("osm_id", 0))
 	var highway: String = str(w.get("highway", "motorway"))
@@ -556,7 +571,19 @@ func _build_way(w: Dictionary) -> void:
 		_collision_faces.append(a_l)
 		_collision_faces.append(b_l)
 		_collision_faces.append(b_r)
-		var elevated := bool(w.get("bridge",false)) or mid.y-(ga+gb)*.5 > 2.0
+		var bank := ring and not bool(w.get("bridge",false))
+		var height := mid.y-(ga+gb)*.5
+		var elevated := bool(w.get("bridge",false)) or height > 2.0
+		if bank:
+			elevated = height > 6.5 or (osm_id == -65000 and mid.x > -3940.0)
+			if is_mainline:
+				elevated = height > 10.5 or _south_span(mid.x)
+		if bank and not elevated:
+			# Retained approach fill meets the survey, including the median side.
+			var da_fill := Vector3.DOWN * maxf(0.6, a.y-ga+1.2)
+			var db_fill := Vector3.DOWN * maxf(0.6, b.y-gb+1.2)
+			_add_quad(_st_concrete_deck,a_l,b_l,b_l+db_fill,a_l+da_fill,-right)
+			_add_quad(_st_concrete_deck,b_r,a_r,a_r+da_fill,b_r+db_fill,right)
 		if elevated:
 			# Overhanging concrete bridge deck slab (drip edges + soffit between steel girders)
 			var over_w := half_w + barrier_w + 0.14
@@ -606,6 +633,11 @@ func _build_way(w: Dictionary) -> void:
 			# Leave the side facing through traffic open at the Broad merge.
 			if osm_id == 601103321 and total_len - da < 26.0 and side < 0.0:
 				continue
+			# Leave room to swing through the low-speed ramp terminals.
+			if osm_id in [-65000,-65002] and total_len-da < 13.0:
+				continue
+			if osm_id in [-65001,-65003] and da < 13.0:
+				continue
 			if _occupied(mid+offset,osm_id):
 				continue
 			var total_rail_h := barrier_h + (rail_h if elevated else 0.0)
@@ -613,6 +645,15 @@ func _build_way(w: Dictionary) -> void:
 				# Continuous parapets use one two-sided collision mesh on the perimeter.
 				var u := a_r if side > 0 else a_l
 				var v := b_r if side > 0 else b_l
+				var screen := bank and side > 0 and highway == "motorway" and not elevated
+				if screen:
+					total_rail_h = 3.6
+					var shift := right * 0.29
+					var low := Vector3.UP * 0.94 + shift
+					var high := Vector3.UP * total_rail_h + shift
+					_add_quad(_st_concrete_deck,u+low,v+low,v+high,u+high,-right)
+					_add_quad(_st_concrete_deck,v+low,u+low,u+high,v+high,right)
+					_push_box("screen_post",Transform3D(basis.scaled_local(Vector3(.22,2.76,.24)),u+shift+Vector3.UP*2.3),_mat_concrete_dark)
 				var rise := Vector3.UP * total_rail_h
 				_ring_walls.append_array(PackedVector3Array([u,v,v+rise,u,v+rise,u+rise]))
 				_add_jersey_barrier(u,v,right*side,barrier_w,barrier_h)
@@ -857,7 +898,9 @@ func _build_gantries() -> void:
 	_building_ring = false
 	# Lane-aligned advance signs, positioned from the fitted road rather than the DEM.
 	# Each split has its own through panel and an amber exit tab on the right.
-	for spec in [[31839711,.07,["I-95 SOUTH","DOWNTOWN","I-64 EAST","STONY RUN"]],
+	for spec in [[-64024,.16,["I-64 WEST","POWHITE","W 30TH ST","RIVERSIDE"]],
+			[-64062,.27,["I-64 EAST","I-95","RIVERSIDE","DRIVE"]],
+			[31839711,.07,["I-95 SOUTH","DOWNTOWN","I-64 EAST","STONY RUN"]],
 			[38232904,.39,["I-95 NORTH","I-64 WEST","I-64 EAST","STONY RUN"]],
 			[-64049,.85,["I-64 WEST","I-95 NORTH","I-95 SOUTH","DOWNTOWN"]],
 			[1042229492,.55,["I-64 NORTH","I-95","POWHITE SOUTH","SOUTHSIDE"]],
@@ -880,7 +923,7 @@ func _build_gantries() -> void:
 		var b := Vector3(pts[i+1][0],pts[i+1][1],pts[i+1][2])
 		var axis := Vector3(b.x-a.x,0,b.z-a.z).normalized()
 		var frame := Basis.looking_at(axis,Vector3.UP)
-		var split := int(spec[0]) in [31839711,38232904,-64049,1042229492,-64033,-64077,-64014,-64069,601107592]
+		var split := int(spec[0]) in [-64024,-64062,31839711,38232904,-64049,1042229492,-64033,-64077,-64014,-64069,601107592]
 		var side := frame.x * (4.46 if spec[0] in [175298361,693393547,693393550] else 5.91)
 		var span := 11.9 if split else 9.5
 		_push_box("guide_post",Transform3D(frame.scaled_local(Vector3(.22,8,.22)),a+side+Vector3.UP*4),_mat_galv_steel)
@@ -1245,7 +1288,7 @@ func _replace_preview(path: String, layer: Node3D) -> void:
 const WEST_CUT := Rect2(-5570,-2580,1360,785)
 const EAST_CUT := Rect2(-1240,-2130,940,1210)
 const NORTH_CUT := Rect2(-2880,-3900,320,770)
-const SOUTH_CUT := Rect2(-660,860,520,1020)
+const SOUTH_CUT := Rect2(-5220,410,5080,1470)
 const CUT_BOUNDS := Rect2(-730, -757, 95, 287)
 const GUARD_PATH := "res://data/i95_ground_streets.json"
 
@@ -1289,6 +1332,8 @@ func _fit_freeway_cut(layer: Node3D) -> void:
 		if not south and not broad and not Rect2(-730,-552,68,82).has_point(at):
 			continue
 		var key := Vector2i(floori(p.x/32),floori(p.z/32))
+		if not _road_cells.has(key):
+			continue
 		var on_street := false
 		for segment in _protect_cells.get(key,[]):
 			var sa: Vector2 = segment[0]
@@ -1300,7 +1345,9 @@ func _fit_freeway_cut(layer: Node3D) -> void:
 				break
 		if on_street:
 			continue
-		var ceiling := p.y
+		var ceiling := INF
+		var fill := p.y
+		var mainline := false
 		for segment in _road_cells.get(key,[]):
 			if south:
 				if segment[0] > -64000 and segment[0] not in [31839711,601102866,601102862,601102863,45103253,45103262,45103264,38335240,38335244,1042229492,1494289339,123061026,123061030,253547090,90276740,90276702,600023669,601107592,1539455038,1539455039,1539455040,1539455041,102209726,500733483,500733484]:
@@ -1315,9 +1362,19 @@ func _fit_freeway_cut(layer: Node3D) -> void:
 			var lateral := at.distance_to(Vector2(near.x,near.z))
 			var edge := float(segment[3])+1.6
 			if lateral <= edge+3.0:
+				# Taper low fills only under the two through carriageways.
+				# A lower ramp or connector always takes priority.
+				var id := int(segment[0])
+				if (id >= -64028 and id <= -64015) or (id >= -64071 and id <= -64061):
+					if near.y-p.y < 10.5 and near.x < -150 and near.x > -5200:
+						mainline = true
+						fill = maxf(fill,near.y-.36-maxf(lateral-edge+1.0,0.0)*2.5)
 				ceiling = minf(ceiling,near.y-.28+maxf(0,lateral-edge)*2.0)
-		if ceiling < p.y:
-			p.y = ceiling
+		if not mainline or _south_span(at.x):
+			fill = p.y
+		var target := minf(ceiling,fill)
+		if absf(target-p.y) > .001:
+			p.y = target
 			vertices[i] = ground.to_local(p)
 			changed += 1
 	if changed == 0:

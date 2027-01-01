@@ -31,6 +31,11 @@ const TRUCK_MASK := SUPPORT_MASK | GUARDRAIL_LAYER
 const GUARDRAIL_BREAK_SPEED := 15.6 # ~35 mph breaks through immediately
 const GUARDRAIL_HITS := 3
 const GUARDRAIL_HIT_COOLDOWN_MS := 350
+const WALL_STEP_HEIGHT := 0.30
+# Sidewalk collision tops sit about 0.27 m over terrain, and the rounded hull can
+# report the curb edge at 0.30-0.33 m. Give walkable steps a small margin so a
+# return from grass does not read as a wall; buildings and other props keep 0.30.
+const WALKABLE_STEP_HEIGHT := 0.36
 const TRUCK_LAYER := 4
 const DOOR_FORWARD := 0.65
 const EXIT_DISTANCE := 1.58
@@ -580,6 +585,15 @@ func _interaction_claimed(action: StringName) -> bool:
 	return world_interactions.was_consumed(action) or world_interactions.owns_input(action)
 
 
+func _is_walkable_step_collider(col: KinematicCollision3D) -> bool:
+	var collider := col.get_collider() as CollisionObject3D
+	if collider == null:
+		return false
+	if collider.collision_layer & (BASE_ROAD | SIDEWALK_LAYER | METRO_ROAD):
+		return true
+	return collider.name == &"TerrainCollision"
+
+
 func _physics_process(delta: float) -> void:
 	if world_interactions != null:
 		world_interactions.step(delta)
@@ -748,7 +762,8 @@ func _physics_process(delta: float) -> void:
 		if n.y >= 0.7:
 			continue
 		# Skip low street curbs so the truck rolls smoothly onto sidewalks.
-		if col.get_position().y - body.position.y <= 0.30:
+		var step_limit := WALKABLE_STEP_HEIGHT if _is_walkable_step_collider(col) else WALL_STEP_HEIGHT
+		if col.get_position().y - body.position.y <= step_limit:
 			continue
 		var collider := col.get_collider() as Node
 		var wall_n := Vector3(n.x, 0.0, n.z)
@@ -1506,12 +1521,19 @@ func update_drive_camera(weight: float) -> void:
 	var pivot := body.position + Vector3.UP * 1.65
 	var target := body.position - cam_forward * 8.0 + Vector3.UP * 4.4
 	if get_world_3d() != null:
-		var cam_ray := PhysicsRayQueryParameters3D.create(pivot, target, SUPPORT_MASK, [body.get_rid()])
+		var cam_ray := PhysicsRayQueryParameters3D.create(pivot, target, SUPPORT_MASK | GUARDRAIL_LAYER, [body.get_rid()])
+		cam_ray.hit_back_faces = true
 		var hit := get_world_3d().direct_space_state.intersect_ray(cam_ray)
 		if not hit.is_empty():
 			target = hit.position.move_toward(pivot, 0.35)
 	var pos_weight := 1.0 if weight >= 1.0 else minf(weight * 1.4, 1.0)
 	camera.position = camera.position.lerp(target, pos_weight)
+	# A delayed chase camera can still be across a parapet after a tight turn.
+	if get_world_3d() != null:
+		var wall_ray := PhysicsRayQueryParameters3D.create(pivot, camera.position, GUARDRAIL_LAYER)
+		var wall_hit := get_world_3d().direct_space_state.intersect_ray(wall_ray)
+		if not wall_hit.is_empty():
+			camera.position = wall_hit.position.move_toward(pivot, 0.45)
 	var look_dir := cam_forward.lerp(heading(), 0.35).normalized()
 	camera.look_at(body.position + look_dir * 9.0 + Vector3.UP * 2.0)
 	if camera_shake > 0.001 and weight < 1.0:

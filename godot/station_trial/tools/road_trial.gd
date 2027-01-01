@@ -82,7 +82,9 @@ func drive(label: String, path: Array) -> void:
 	for frame in range(int(length*13)+360):
 		var at := body.position
 		peak = maxf(peak,absf(at.y-previous.y))
-		if not body.is_on_floor(): air += 1
+		if not body.is_on_floor():
+			if air<12: print("AIR ",body.position," speed=",driver.speed)
+			air += 1
 		for j in body.get_slide_collision_count():
 			var hit := body.get_slide_collision(j)
 			if absf(hit.get_normal().y)<0.45:
@@ -96,7 +98,11 @@ func drive(label: String, path: Array) -> void:
 		if progress >= length-2: break
 		if frame%120==119:
 			print("PROGRESS ",progress," ",body.position," ",driver.speed)
-			if progress-last < 1: break
+			if progress-last < 1:
+				for index in body.get_slide_collision_count():
+					var h := body.get_slide_collision(index)
+					print("HELD ",h.get_collider().name," ",h.get_position()," ",h.get_normal())
+				break
 			last = progress
 		if gap>8 or not driver.boundary_message.is_empty(): break
 		var ahead := clampf(driver.speed*0.55,3.5,10)
