@@ -1,0 +1,683 @@
+{
+  "road": {
+    "VA-195 EB (beneath caps)": {
+      "frames": 1321,
+      "ms": [
+        6.98,
+        29.74,
+        42.61,
+        3899.09
+      ],
+      "over50": 11,
+      "over100": 5,
+      "static_MiB_start_peak_end": [
+        759.4,
+        760.4,
+        760.4
+      ],
+      "median_calls": 733.0,
+      "median_primitives": 4194748.0,
+      "mean_fps": 65.8
+    },
+    "VA-195 WB (beneath caps)": {
+      "frames": 1566,
+      "ms": [
+        6.02,
+        25.42,
+        38.01,
+        87.58
+      ],
+      "over50": 8,
+      "over100": 0,
+      "static_MiB_start_peak_end": [
+        748.1,
+        759.1,
+        759.1
+      ],
+      "median_calls": 683.0,
+      "median_primitives": 4004900.0,
+      "mean_fps": 113.1
+    },
+    "I-95 SB under Broad St (US-250)": {
+      "frames": 890,
+      "ms": [
+        8.46,
+        32.06,
+        49.07,
+        1102.2
+      ],
+      "over50": 8,
+      "over100": 2,
+      "static_MiB_start_peak_end": [
+        790.7,
+        790.7,
+        789.8
+      ],
+      "median_calls": 587.0,
+      "median_primitives": 2237450.0,
+      "mean_fps": 79.3
+    }
+  },
+  "frames": {
+    "True": {
+      "frames": 944,
+      "ms": [
+        15.02,
+        51.95,
+        84.26,
+        1419.18
+      ],
+      "over50": 55,
+      "over100": 6,
+      "static_MiB_start_peak_end": [
+        891.2,
+        944.0,
+        905.3
+      ],
+      "median_calls": 840.0,
+      "median_primitives": 4361096.0,
+      "mean_fps": 39.8
+    },
+    "False": {
+      "frames": 79,
+      "ms": [
+        21.93,
+        680.69,
+        9390.73,
+        9390.73
+      ],
+      "over50": 19,
+      "over100": 8,
+      "static_MiB_start_peak_end": [
+        878.2,
+        905.3,
+        905.3
+      ],
+      "median_calls": 1189.0,
+      "median_primitives": 5895061.0,
+      "mean_fps": 4.0
+    }
+  },
+  "walk": {
+    "Monumental": {
+      "frames": 553,
+      "ms": [
+        15.12,
+        65.61,
+        170.07,
+        1536.05
+      ],
+      "over50": 62,
+      "over100": 11,
+      "static_MiB_start_peak_end": [
+        958.0,
+        1037.8,
+        910.4
+      ],
+      "median_calls": 1070.0,
+      "median_primitives": 4635377.0,
+      "mean_fps": 38.5
+    },
+    "Wickham": {
+      "frames": 460,
+      "ms": [
+        11.68,
+        49.25,
+        72.63,
+        913.42
+      ],
+      "over50": 23,
+      "over100": 1,
+      "static_MiB_start_peak_end": [
+        939.0,
+        939.0,
+        905.9
+      ],
+      "median_calls": 853.0,
+      "median_primitives": 2131767.0,
+      "mean_fps": 52.4
+    }
+  },
+  "sweeps": {
+    "ch_sb_broad_wb": {
+      "frames": 6683,
+      "ms": [
+        10.54,
+        40.11,
+        67.69,
+        9672.95
+      ],
+      "over50": 152,
+      "over100": 28,
+      "static_MiB_start_peak_end": [
+        954.5,
+        955.8,
+        888.9
+      ],
+      "median_calls": 1001.0,
+      "median_primitives": 4688989.0,
+      "mean_fps": 56.0,
+      "traffic_us_p50_p95_p99": [
+        892,
+        1268,
+        1531
+      ],
+      "peak_queue": 21
+    },
+    "sb_main_wb": {
+      "frames": 981,
+      "ms": [
+        14.32,
+        42.97,
+        66.91,
+        177.37
+      ],
+      "over50": 28,
+      "over100": 3,
+      "static_MiB_start_peak_end": [
+        905.9,
+        913.4,
+        878.0
+      ],
+      "median_calls": 1669.0,
+      "median_primitives": 6862001.0,
+      "mean_fps": 50.2,
+      "traffic_us_p50_p95_p99": [
+        1242,
+        1756,
+        2214
+      ],
+      "peak_queue": 0
+    },
+    "dt_broad_wb": {
+      "frames": 1455,
+      "ms": [
+        10.02,
+        39.99,
+        75.86,
+        200.54
+      ],
+      "over50": 38,
+      "over100": 8,
+      "static_MiB_start_peak_end": [
+        828.7,
+        898.6,
+        898.6
+      ],
+      "median_calls": 1061.0,
+      "median_primitives": 5511757.0,
+      "mean_fps": 64.8,
+      "traffic_us_p50_p95_p99": [
+        787,
+        1026,
+        1428
+      ],
+      "peak_queue": 0
+    },
+    "James": {
+      "frames": 526,
+      "ms": [
+        15.94,
+        53.52,
+        81.8,
+        1451.13
+      ],
+      "over50": 47,
+      "over100": 4,
+      "static_MiB_start_peak_end": [
+        818.8,
+        839.2,
+        838.3
+      ],
+      "median_calls": 941.0,
+      "median_primitives": 5592019.0,
+      "mean_fps": 43.3,
+      "peak_queue": 0
+    },
+    "Belle": {
+      "frames": 848,
+      "ms": [
+        8.33,
+        33.57,
+        48.48,
+        191.02
+      ],
+      "over50": 6,
+      "over100": 1,
+      "static_MiB_start_peak_end": [
+        738.6,
+        756.9,
+        743.3
+      ],
+      "median_calls": 438.0,
+      "median_primitives": 5288487.0,
+      "mean_fps": 82.5,
+      "peak_queue": 0
+    }
+  },
+  "scope": "Arc 140V GL. Concurrent workloads. road and frames source 1080p, walk UA2 720p, sweeps UA2 scripted 1080p. frames True=foot, False=vehicle.",
+  "ms_order": [
+    "median",
+    "p95",
+    "p99",
+    "worst"
+  ],
+  "landmarks": [
+    {
+      "group": "city",
+      "msg": "Loaded cooked richmond_free_drive.tscn",
+      "pass": true
+    },
+    {
+      "group": "city",
+      "msg": "Production FreeDrive & GISLayers active",
+      "pass": true
+    },
+    {
+      "group": "city",
+      "msg": "Production Wilson White walker exists inside FreeDrive",
+      "pass": true
+    },
+    {
+      "group": "city",
+      "msg": "Production on_foot.gd + ren.glb present",
+      "pass": true
+    },
+    {
+      "group": "city",
+      "msg": "VCUHealthCampus auto-mounted exactly once (count=1)",
+      "pass": true
+    },
+    {
+      "group": "city",
+      "msg": "VCUHealthCampus mount is idempotent after duplicate call (count=1)",
+      "pass": true
+    },
+    {
+      "group": "neighbors",
+      "msg": "EgyptianBuilding (224530980) intact under VCUHealthCampus",
+      "pass": true
+    },
+    {
+      "group": "neighbors",
+      "msg": "PatrickHenry, CivicLandmarks & CapitolPassage intact under VCUHealthCampus",
+      "pass": true
+    },
+    {
+      "group": "city",
+      "msg": "City ready before scripted positioning",
+      "pass": true
+    },
+    {
+      "group": "campus",
+      "msg": "VCUAdultOutpatientPavilion count=1",
+      "pass": true
+    },
+    {
+      "group": "campus",
+      "msg": "VCUChildrensCampus count=1",
+      "pass": true
+    },
+    {
+      "group": "campus",
+      "msg": "VCUMainHospitalCampus count=1",
+      "pass": true
+    },
+    {
+      "group": "campus",
+      "msg": "AOPCollision count=1",
+      "pass": true
+    },
+    {
+      "group": "campus",
+      "msg": "ChildrensCampusCollision count=1",
+      "pass": true
+    },
+    {
+      "group": "campus",
+      "msg": "MainHospitalCampusCollision count=1",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "MonumentalChurchStreamer_224530979 auto-mounted exactly once (count=1)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Experimental interior culling disabled (interior_visibility_enabled=false)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "VisibilityController inactive (enabled=false, hidden_roots=0)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental GIS transform right-handed det=1.0000",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental cold attach loaded with collision ready",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental cold attach built fresh batched meshes",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental warm attach reused cache (4.83 ms vs 495.69 ms)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental live East Broad St sidewalk hit (local y=-0.268, collider=TerrainCollision)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental portico podium solid (local y=0.450)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental sanctuary floor solid (local y=0.450)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental pulpit platform solid (local y=1.650)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental gallery balcony unobstructed (local y=4.650, collider=MonumentalChurchCollision)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Wilson grounded on Broad St sidewalk (y=38.82, floor=true)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Wilson walked up steps onto portico podium (min_dist=0.69 m, y=39.50, grounded=1.00)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Wilson walked continuously into sanctuary (min_dist=0.69 m, y=39.50, grounded=1.00)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Wilson walked continuously back out to Broad St sidewalk (min_dist=0.71 m, y=38.84, grounded=0.89)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Zero fall-through / recovery events during Monumental walkthrough (count=0)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental NW/SE exits clear",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Saved capture monumental_01_broad_st_approach.png",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Saved capture monumental_02_portico_entrance.png",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Saved capture monumental_03_sanctuary_apse.png",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Saved capture monumental_04_gallery_balcony.png",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental night mode has 0 shadowed omnis (6 total)",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Saved capture monumental_05_night_portico.png",
+      "pass": true
+    },
+    {
+      "group": "neighbors",
+      "msg": "Saved capture monumental_06_egyptian_neighbors.png",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Pause disables Monumental Church interior",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Resume restores Monumental Church interior",
+      "pass": true
+    },
+    {
+      "group": "monumental",
+      "msg": "Monumental 3x unload/reload cycles keep collision ready",
+      "pass": true
+    },
+    {
+      "group": "city",
+      "msg": "City ready before scripted positioning",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "WickhamHouseStreamer_224601769 auto-mounted exactly once (count=1)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Experimental interior culling disabled (enable_visibility_culling=false)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "VisibilityController inactive (enabled=false, hidden_roots=0)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Wickham mounted at 1015 E Clay St GIS 224601769",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Wickham cold attach loaded with collision ready",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Wickham warm attach reused cache (8.35 ms vs 9.55 ms, mesh_cached=true, mats_cached=true)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Wickham CitySidewalkApron bridges flush to cooked sidewalk (sw_y=51.33, drop=0.23 m <= 0.29 m)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Wilson grounded on East Clay St sidewalk (y=51.33, floor=true)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Wilson walked across apron onto Wickham portico (min_dist=0.69 m, y=53.33, grounded=1.00)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Wilson walked continuously into Wickham entry stair hall (min_dist=0.74 m, y=53.37, grounded=1.00)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Wilson walked continuously into Wickham Oval Saloon (min_dist=0.74 m, y=53.37, grounded=1.00)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Wilson walked continuously back out to East Clay St sidewalk (min_dist=0.71 m, y=51.77, grounded=0.84)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Zero fall-through / recovery events during Wickham walkthrough (count=0)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Saved capture wickham_01_sidewalk_approach.png",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Saved capture wickham_02_portico_entrance.png",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Saved capture wickham_03_curved_staircase.png",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Saved capture wickham_04_upper_gallery.png",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Saved capture wickham_05_oval_saloon.png",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Wickham night mode has 0 shadowed omnis (7 total)",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Saved capture wickham_06_night_exterior.png",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Pause disables Wickham House interior",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Resume restores Wickham House interior",
+      "pass": true
+    },
+    {
+      "group": "wickham",
+      "msg": "Wickham 3x unload/reload cycles keep collision ready",
+      "pass": true
+    }
+  ],
+  "highway": {
+    "auto_cap_node_present": true,
+    "auto_caps_built": [
+      "KanawhaPlazaCap",
+      "NinthToTenthCap"
+    ],
+    "auto_caps_pass": true,
+    "auto_overpass_pilot_present": true,
+    "auto_overpasses_built": [
+      "osm_way_374729954_1",
+      "osm_way_38231001_1",
+      "osm_way_6038562_4",
+      "osm_way_266493115_2"
+    ],
+    "auto_overpasses_pass": true,
+    "day_night_present": true,
+    "generation": "free_drive_f79f3ddfd1a21456",
+    "generation_preserved": true,
+    "gps_graph_present": true,
+    "i95_under_broad_drive": {
+      "direction": "I-95 SB under Broad St (US-250)",
+      "min_overhead_clear_m": 7.65,
+      "on_floor_ratio": 1.0,
+      "overhead_hits": 5,
+      "pass": true,
+      "peak_mph": 60.0,
+      "reached_end": true,
+      "ticks": 615,
+      "wall_hits": 0
+    },
+    "overall_pass": true,
+    "scene_path": "res://assets/rva_gis/pilot/richmond_free_drive.tscn",
+    "scene_sha256": "bc336324462624a36d434e28d7f4a85fdc6a82d2b88905c74ff23c5bcb61ca2f",
+    "streaming_present": true,
+    "surface_9th_10th": {
+      "hits": 15,
+      "pass": true,
+      "surface": "9th-10th St Cap Surface",
+      "total": 15
+    },
+    "surface_kanawha": {
+      "hits": 9,
+      "pass": true,
+      "surface": "Kanawha Plaza Cap Surface",
+      "total": 9
+    },
+    "va195_eb_drive": {
+      "direction": "VA-195 EB (beneath caps)",
+      "min_overhead_clear_m": 5.87,
+      "on_floor_ratio": 0.991,
+      "overhead_hits": 496,
+      "pass": true,
+      "peak_mph": 60.0,
+      "reached_end": true,
+      "ticks": 843,
+      "wall_hits": 0
+    },
+    "va195_wb_drive": {
+      "direction": "VA-195 WB (beneath caps)",
+      "min_overhead_clear_m": 5.87,
+      "on_floor_ratio": 1.0,
+      "overhead_hits": 491,
+      "pass": true,
+      "peak_mph": 60.0,
+      "reached_end": true,
+      "ticks": 833,
+      "wall_hits": 0
+    }
+  },
+  "district_checks": [
+    "LOAD ch_sb_broad_wb 1358.202",
+    "SWEEP ch_sb_broad_wb (1920, 1080) m=2673.20000000033 misses=0 failed=0",
+    "LOAD sb_main_wb 2144.875",
+    "SWEEP sb_main_wb (1920, 1080) m=392.399999999995 misses=0 failed=0",
+    "LOAD dt_broad_wb 2244.38",
+    "SWEEP dt_broad_wb (1920, 1080) m=581.999999999984 misses=0 failed=0",
+    "LOAD James 2684.787",
+    "SWEEP James (1920, 1080) m=210.400000000002 misses=0 failed=0",
+    "LOAD Belle 1287.401",
+    "SWEEP Belle (1920, 1080) m=339.199999999998 misses=0 failed=0"
+  ]
+}
