@@ -1,46 +1,55 @@
 # Dright Inventor NPC (`art/dright-inventor-npc`)
 
-An original eccentric clean-energy entrepreneur NPC (*Gordon Dright*) for *The Pilot*, built in an isolated worktree (`art/dright-inventor-npc`) using pure GDScript smooth-shaded procedural geometry and embedded procedural `ImageTexture`s targeting Godot 4.7 GL Compatibility.
+An original eccentric clean-energy entrepreneur NPC (*Gordon Dright*) for *The Pilot*, built in an isolated worktree (`art/dright-inventor-npc`) targeting Godot 4.7 GL Compatibility.
 
 ## Scope & Isolation
 - Added/updated files live solely under `godot/gameplay_core/art/dright_inventor_npc/` and this doc (`docs/Dright_Inventor_NPC.md`).
-- No modifications were made to Wilson (`ren.glb` / `wilson_motion.gd`), campaign logic, the flight prototype, or existing city assets.
+- No modifications were made to Wilson (`Day-One-Alpha/godot/station_trial/assets/ren/ren.glb`), campaign logic, the flight prototype, or existing city assets.
+- Not yet integrated into the mission pending visual approval.
 
-## v3 Rebuild — Approved Full-Length Flannel Whitecoat Reference Sheet
-Built directly from the approved production reference sheet (`FRONT`, `SIDE`, `BACK`, `3/4 VIEW`, and `CLOSE-UP`), fixing all four geometry defects found in the `v2` close-up screenshot:
+## v4 Rebuild — Wilson-Pipeline Turnaround-Projection GLB
+Blender is not installed on this workstation, so rather than assembling disconnected primitive shapes in GDScript, **v4 adopts Wilson White's actual production pipeline** (`Day-One-Alpha/tools/ren/build.py` → `.glb` turnaround projection).
 
-- **Fixed half-beard wrap**: Removed the floating `BeardJaw` shell and integrated a natural short scruffy salt-and-pepper beard, mustache, and lopsided confident grin directly onto the continuous sculpted head mesh via a `512×512` procedural face texture (zero floating beard geometry, zero clipping).
-- **Fixed reversed open-coat shell**: Corrected shell angular orientation (`px = sin(rad)*rx, pz = cos(rad)*rz`, `0° = +Z` front) so `WhitecoatUpper` (`+34°` to `+326°`) and `WhitecoatSkirt` (`+28°` to `+332°`) wrap cleanly around the back and sides, leaving the front wide open over the graphic tee and mustard lanyard.
-- **Fixed floating hair ribbons**: Replaced detached flat ribbon strips with a cohesive solid crown/back/side hair volume (`HairMassBack` + `HairCrownCap`) and sculpted salt-and-pepper tufts seated directly into the skull.
-- **Natural mid-40s proportions & expression**: Slightly wider ordinary face, forehead creases, under-eye sleep-deprivation bags, slightly larger eccentric nose, restrained almond eyes (not cartoon), and round tortoiseshell glasses sitting faintly askew (`1.6°`).
+- **Generator**: `godot/gameplay_core/art/dright_inventor_npc/build_inventor_glb.py` (Python + NumPy + Pillow derivative of Wilson's `build.py`).
+- **Source Reference**: Approved production turnaround sheet (`godot/gameplay_core/art/dright_inventor_npc/turnaround.jpg`, `1344×756`), projected directly onto smooth welded front/rear lofted meshes with 21 horizontal columns per limb/torso/head segment.
+- **Output Asset**: `godot/gameplay_core/art/dright_inventor_npc/dright_inventor_npc.glb` (`849,468` bytes, 14 single-per-joint multi-primitive meshes, 11 materials, `11,376` triangles, `7,254` vertices).
+- **Scene Wrapper**: `tool_build_dright_inventor_npc.gd` unwraps the imported GLB root so `Pelvis` sits directly under `DrightInventorRig` and strips the redundant `DrightInventorRig/` prefix from `AnimationPlayer` tracks so all animations resolve with zero warnings.
 
-### Wardrobe & Props (Matches Approved Concept Art)
-- **Full-length white-on-white flannel plaid lab coat**: Below-knee length (`y ≈ 0.41 m`, rear center vent, hip patch pockets, small front placket buttons) using a procedural `256×256` tone-on-tone ivory/cream/chalk-white/dove-gray flannel plaid texture, rolled-up mid-forearm sleeves, and a left chest pocket ("frocket") holding a pocket protector and dark fountain pen with brass clip.
-- **Graphic T-shirt & sponsor lanyard**: Washed charcoal-slate crew-neck tee with a distressed retro sunburst & arched river-bridge emblem under a bright mustard-yellow woven lanyard with an askew founder ID badge and green LED.
-- **Forearm tattoos, hands, jeans & boots**: Original slate-ink forearm tattoos (right: arched Richmond bridge; left: sun/gear motif), articulated 5-finger hands (`PrototypeClicker` held in left hand), dark indigo cuffed jeans with lighter weft turn-ups, worn brown leather belt, and laced brown work boots with chunky rubber lug soles (`min_y = 0.0000 m`).
+### Approved Character Design Preserved
+- Mid-40s eccentric, sleep-deprived Richmond maker-space hipster; slightly receding messy brown hair with salt-and-pepper grey temples, scruffy beard & mustache, forehead creases, tired under-eye bags, slightly larger nose, round tortoiseshell glasses, lopsided grin.
+- Full-length (below-knee) open **white-on-white flannel plaid lab coat** with rear vent, rolled mid-forearm sleeves, hip patch pockets, and chest "frocket" with pocket protector and dark fountain pen with brass clip.
+- Faded charcoal-slate crew-neck graphic tee, bright mustard-yellow sponsor lanyard with askew ID badge, forearm tattoos, dark indigo cuffed jeans, and worn brown lace-up work boots.
 
 ## Wilson Rig Compatibility
 Preserves exact `wilson_compatible_v1` (`+Z` forward) hierarchical `Node3D` joint names and animation tracks (`Idle`, `Present`, `Talk`):
-- `Pelvis` → `Pelvis/Shirt` → `Pelvis/Shirt/Head` (with `Glasses` child)
+- `Pelvis` → `Pelvis/Shirt` → `Pelvis/Shirt/Head`
 - `Pelvis/Shirt/SleeveR` → `Pelvis/Shirt/SleeveR/ForearmR`
 - `Pelvis/Shirt/SleeveL` → `Pelvis/Shirt/SleeveL/ForearmL` → `Pelvis/Shirt/SleeveL/ForearmL/PrototypeClicker`
 - `Pelvis/ThighR` → `Pelvis/ThighR/ShinR` → `Pelvis/ThighR/ShinR/ShoeR`
 - `Pelvis/ThighL` → `Pelvis/ThighL/ShinL` → `Pelvis/ThighL/ShinL/ShoeL`
 
-## Metrics (`rig_audit.json` & GL Compatibility Capture)
-| Metric | Before (`b3ec43e`) | v3 (Approved Whitecoat) |
-| --- | --- | --- |
-| Renderer | `gl_compatibility` | `gl_compatibility` |
-| Meshes | 80 | 123 |
-| Triangles | 2,116 | 12,134 (budget ≤ 18,000; Wilson = 12,640) |
-| Vertices | 5,616 | 7,909 (smooth indexed normals) |
-| Bounds W × D × H | 0.643 × 0.567 × 1.855 m | 0.645 × 0.627 × 1.833 m |
-| Ground contact (`min_y`) | 0.0000 m | 0.0000 m |
-| Avg frame time (GL Compat) | 16.61 ms | 16.91 ms |
-| Visible primitives / draw calls | 4,036 / 16 | 5,668 / 30 |
-| Automated verification | 37 checks, 0 failures | 37 checks, 0 failures |
+## Metrics: Wilson Benchmark vs. v3 vs. v4
+| Metric | Wilson White (`ren.glb`) | v3 (`3e9408e`, GDScript) | v4 (Wilson-pipeline GLB) |
+| --- | --- | --- | --- |
+| Pipeline | Python + NumPy GLB | Procedural GDScript | Python + NumPy GLB |
+| File size | 431,016 B | — (procedural) | 849,468 B |
+| Nodes / Meshes | 15 / 14 | 123 meshes | 15 / 14 |
+| Materials | 11 | — | 11 |
+| Triangles | 12,640 | 12,134 | **11,376 (-10.0% vs. Wilson)** |
+| Vertices | 8,230 | 7,909 | 7,254 |
+| Height / Ground (`min_y`) | 1.717 m / 0.0029 m | 1.833 m / 0.0000 m | **1.780 m / 0.0000 m** |
+| Renderer | `gl_compatibility` | `gl_compatibility` | `gl_compatibility` |
+| Avg frame time (GL Compat) | — | 16.91 ms | **8.47 ms** |
+| Visible primitives / draw calls | — | 5,668 / 30 | **9,264 / 17** |
+| Automated verification | — | 37 checks, 0 failures | **37 checks, 0 failures** |
 
 ## Verification & Captures
-- **Automated suite**: `37 checks, 0 failures` (`tool_verify_dright_inventor_npc.gd`).
-- **Updated captures**: `godot/gameplay_core/art/dright_inventor_npc/screenshots/after/` (`face_closeup_front.png`, `face_closeup_three_quarter.png`, `hand_closeup.png`, `full_front_idle.png`, `full_side_idle.png`, `full_three_quarter_idle.png`, `full_three_quarter_present.png`, `full_back_idle.png`, `dialogue_preview.png`).
-- **Dialogue animation clip**: `godot/gameplay_core/art/dright_inventor_npc/screenshots/preview_dialogue_clip.mp4` (`448,092` bytes, 90 frames @ 20 fps, 4.5 s, H.264 `yuv420p`, `1280×800`).
+- **Automated suite**: `37 checks, 0 failures`, zero warnings (`tool_verify_dright_inventor_npc.gd`). `Present` pose verified via physical arm vector (`-basis.y.y = 0.62`, well above horizontal) to avoid Euler gimbal-wrap artifacts.
+- **Side-by-side Wilson comparisons** (`tool_compare_wilson_and_inventor.gd`, identical 3-point GL Compatibility lighting):
+  - `godot/gameplay_core/art/dright_inventor_npc/screenshots/compare/compare_closeup.png`
+  - `godot/gameplay_core/art/dright_inventor_npc/screenshots/compare/compare_dialogue.png`
+  - `godot/gameplay_core/art/dright_inventor_npc/screenshots/compare/compare_gameplay.png`
+  - `godot/gameplay_core/art/dright_inventor_npc/screenshots/compare/compare_back.png`
+- **Solo captures & animation clip**:
+  - `godot/gameplay_core/art/dright_inventor_npc/screenshots/after/` (90 frames saved in `screenshots/_frames/`)
+  - `godot/gameplay_core/art/dright_inventor_npc/screenshots/preview_dialogue_clip.mp4` (`291,597` bytes, 90 frames @ 20 fps, 4.5 s, H.264 `yuv420p`, `1280×800`).

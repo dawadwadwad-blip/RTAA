@@ -87,9 +87,9 @@ func _run() -> void:
 			max_y = maxf(max_y, box.position.y + box.size.y)
 
 	var height := max_y - min_y
-	check(mesh_count >= 25, "Mesh count covers flannel, graphic tee, glasses, beard, lanyard, limbs (%d)" % mesh_count)
+	check(mesh_count == 14, "Mesh count matches Wilson 1-mesh-per-joint topology (%d == 14)" % mesh_count)
 	check(bad_mats == 0, "All meshes have assigned materials (missing: %d)" % bad_mats)
-	check(tri_count > 1000 and tri_count <= 18000, "Early-PS3 NPC triangle budget (%d tris <= 18000)" % tri_count)
+	check(tri_count >= 10112 and tri_count <= 15168, "Triangle budget within +/-20%% of Wilson (12640): %d tris" % tri_count)
 	check(absf(min_y) < 0.01, "Feet grounded at y=0 (min_y=%.4fm)" % min_y)
 	check(height >= 1.70 and height <= 1.90, "Human NPC height scale valid (%.3fm)" % height)
 
@@ -111,7 +111,8 @@ func _run() -> void:
 		ap.play("Present")
 		ap.seek(0.55, true)
 		var arm_present: Node3D = npc.get_node("Pelvis/Shirt/SleeveR")
-		check(arm_present.rotation_degrees.x < -60.0, "Present pose raises right arm enthusiastically (%.1f deg)" % arm_present.rotation_degrees.x)
+		var arm_dir: Vector3 = (-arm_present.global_transform.basis.y).normalized()
+		check(arm_dir.y > 0.05, "Present pose raises right arm enthusiastically (dir.y=%.2f, euler=%s)" % [arm_dir.y, str(arm_present.rotation_degrees)])
 
 	npc.queue_free()
 	await process_frame
