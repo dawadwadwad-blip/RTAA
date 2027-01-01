@@ -9,6 +9,10 @@ extends SceneTree
 ## Records frame-time (p50/p95/p99/max, >100/>250ms), memory, generation hashes and route evidence.
 
 const SCENE_PATH := "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
+
+func _scene_path() -> String:
+	var override := OS.get_environment("RVA_FREE_DRIVE_TEST_SCENE")
+	return override if not override.is_empty() else SCENE_PATH
 const CONFIG_PATH := "res://data/richmond_expanded_traffic.json"
 const GPS_GRAPH_PATH := "res://assets/rva_gis/pilot/rva_gps_graph.json"
 const EXPECTED_GENERATION := "free_drive_f79f3ddfd1a21456"
@@ -170,8 +174,9 @@ func _run() -> void:
 	DisplayServer.window_set_size(Vector2i(1280, 720))
 	OS.set_environment("RVA_TRAFFIC_CONFIG", CONFIG_PATH)
 
-	var packed := load(SCENE_PATH) as PackedScene
-	_check("scene_loads", packed != null, SCENE_PATH)
+	var scene_path := _scene_path()
+	var packed := load(scene_path) as PackedScene
+	_check("scene_loads", packed != null, scene_path)
 	if packed == null:
 		quit(1)
 		return
@@ -188,7 +193,7 @@ func _run() -> void:
 
 	var scene_generation := str(scene.get_meta("free_drive_generation", ""))
 	var scene_manifest := str(scene.get_meta("source_manifest_sha256", ""))
-	var scene_sha256 := FileAccess.get_sha256(SCENE_PATH)
+	var scene_sha256 := FileAccess.get_sha256(scene_path)
 	_check("active_map_generation",
 		scene_generation == EXPECTED_GENERATION and scene_manifest == EXPECTED_MANIFEST and scene_sha256 == EXPECTED_SCENE_SHA256,
 		"generation=%s expected=%s manifest=%s scene_sha256=%s" % [scene_generation, EXPECTED_GENERATION, scene_manifest, scene_sha256])
@@ -561,7 +566,7 @@ func _run() -> void:
 		"rc_branch": "rc/the-pilot-20261230",
 		"base_commit": "91e0fa2",
 		"generated_at": Time.get_datetime_string_from_system(),
-		"scene_path": SCENE_PATH,
+		"scene_path": scene_path,
 		"scene_sha256": scene_sha256,
 		"scene_generation": scene_generation,
 		"scene_manifest_sha256": scene_manifest,
@@ -619,9 +624,13 @@ func _run() -> void:
 		"total": checks.size(),
 		"checks": checks,
 	}
-	var out_dir := ProjectSettings.globalize_path("res://outputs/rc_verification")
+	var report_path := OS.get_environment("RVA_RC_REPORT")
+	if report_path.is_empty():
+		report_path = "user://rc_verification/pilot_rc_report.json"
+	var out_dir := ProjectSettings.globalize_path(report_path.get_base_dir())
 	DirAccess.make_dir_recursive_absolute(out_dir)
-	var f := FileAccess.open("res://outputs/rc_verification/pilot_rc_report.json", FileAccess.WRITE)
+	print("RC_REPORT ", report_path)
+	var f := FileAccess.open(report_path, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(report, "  "))
 		f.close()

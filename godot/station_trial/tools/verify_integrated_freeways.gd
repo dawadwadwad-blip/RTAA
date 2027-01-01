@@ -172,7 +172,8 @@ func _check_surface(label: String, way_id: int) -> Dictionary:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var scene_path := args[0] if args.size() >= 1 else "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
+	var env_scene := OS.get_environment("RVA_FREE_DRIVE_TEST_SCENE")
+	var scene_path := args[0] if args.size() >= 1 else (env_scene if not env_scene.is_empty() else "res://assets/rva_gis/pilot/richmond_free_drive.tscn")
 	print("INTEGRATED_SCENE_LOAD ", scene_path)
 	world = load(scene_path).instantiate()
 	root.add_child(world)
@@ -232,6 +233,8 @@ func run() -> void:
 	var i95_res := await _drive_gladys("I-95 SB under Broad St (US-250)", I95_SB_WAYS, -700.0, -520.0, 950)
 
 	var report := {
+		"scene_path": scene_path,
+		"scene_sha256": FileAccess.get_sha256(scene_path),
 		"generation": gen_id,
 		"generation_preserved": gen_id == "free_drive_f79f3ddfd1a21456",
 		"gps_graph_present": gps_ok,
@@ -256,11 +259,14 @@ func run() -> void:
 		and surf_kanawha.pass and surf_east.pass
 	)
 	print("INTEGRATED_SUMMARY ", JSON.stringify(report))
-	var out_path := "C:\\Users\\dan-w\\OneDrive\\Documents\\ChatGPT\\Game\\Day-One-Freeways\\reports\\integrated_freeways_verification.json"
-	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
+	var out_path := OS.get_environment("RVA_INTEGRATED_FREEWAYS_REPORT")
+	if out_path.is_empty():
+		out_path = "user://integrated_freeways_verification.json"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_path.get_base_dir()))
 	var f := FileAccess.open(out_path, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(report, "  "))
 		f.close()
+	print("INTEGRATED_REPORT ", out_path)
 	print("INTEGRATED_VERIFY_DONE")
 	quit(0 if report.overall_pass else 1)

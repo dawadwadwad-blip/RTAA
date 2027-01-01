@@ -95,7 +95,10 @@ func run() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 
-	var w: Node = load("res://assets/rva_gis/pilot/richmond_free_drive.tscn").instantiate()
+	var scene_path := OS.get_environment("RVA_FREE_DRIVE_TEST_SCENE")
+	if scene_path.is_empty():
+		scene_path = "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
+	var w: Node = load(scene_path).instantiate()
 	var d: Node = w.get_node("FreeDrive")
 	d.campaign_path = "user://unified_river_deep_verify.json"
 	root.add_child(w)

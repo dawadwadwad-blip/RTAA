@@ -6,6 +6,10 @@ extends SceneTree
 const GPS_ROUTER := preload("res://gps_router.gd")
 const SCENE := "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
 
+func _scene_path() -> String:
+	var override := OS.get_environment("RVA_FREE_DRIVE_TEST_SCENE")
+	return override if not override.is_empty() else SCENE
+
 var _failures: PackedStringArray = []
 var _passed := 0
 
@@ -238,7 +242,7 @@ func _run_actual_map_tests() -> void:
 	r.reopen_all()
 
 	# Live scene integration test (off-thread WorkerThreadPool + HUD + PilotMap)
-	var world := (load(SCENE) as PackedScene).instantiate()
+	var world := (load(_scene_path()) as PackedScene).instantiate()
 	root.add_child(world)
 	for _i: int in range(10):
 		await physics_frame

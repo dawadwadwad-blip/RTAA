@@ -46,17 +46,30 @@ SCENE_REL = "godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn"
 GPS_BUILDER_REL = "tools/build_gps_graph.py"
 FEATURE_CONFIG_REL = "data/richmond_free_drive.json"
 COOKED_CHUNK_DIR_REL = "godot/station_trial/assets/rva_gis/pilot/cooked_chunks"
+PROJECT_REL = "godot/station_trial"
+INTEGRATION_REL = "integration.json"
+
+# Six build fingerprint pins kept in integration.json (project-relative paths).
+PINNED_ASSET_KEYS = (
+    "assets/rva_gis/pilot/richmond_free_drive.tscn",
+    "assets/rva_gis/pilot/rva_gps_graph.json",
+    "data/richmond_expanded_traffic.json",
+    "assets/ch_photo/manifest.json",
+    "assets/rva_gis/hill_cache/manifest.json",
+    "assets/rva_gis/terrain_cache/manifest.json",
+)
 
 # Paths that are committed source/tooling and therefore required to be present
 # in the indexed build tree, not simply on disk.
 COMMITTED_REQUIRED = {
+    INTEGRATION_REL,
     GPS_BUILDER_REL,
     FEATURE_CONFIG_REL,
     "tools/quality_gate.py",
     "tools/run_task.py",
     "tools/godot_project_check.py",
     "tools/road_network_validate.py",
-    "tools/export_road_chunk_collisions.gd",
+    "godot/station_trial/tools/export_road_chunk_collisions.gd",
     "tests/test_quality_gate.py",
 }
 
@@ -79,8 +92,7 @@ RELEVANT_GATE_REPORT_RELS = [
 # A minimal launcher inventory for the active project. The preflight records what
 # it found, and validates that the launchers point at the same checked-in build.
 LAUNCHER_RELS = [
-    "Play-Current-Richmond.cmd",
-    "Play-Richmond-Free-Drive.cmd",
+    "Play-The-Pilot-Alpha.cmd",
     "Play-The-Pilot-RC.cmd",
     "Run Richmond Development.cmd",
     "Run RVA Codex.cmd",
@@ -213,6 +225,37 @@ def parse_gps_graph(path: Path) -> Dict[str, Any]:
         "destination_count": len(raw.get("destinations", [])),
         "street_count": len(raw.get("streets", [])),
     }
+
+
+def load_integration_pins(root: Path) -> Dict[str, Any]:
+    path = root / INTEGRATION_REL
+    if not path.is_file():
+        return {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {"parse_error": True}
+    pins = raw.get("sha256") if isinstance(raw.get("sha256"), dict) else {}
+    return {
+        "generation": raw.get("generation"),
+        "gps_generation_hash": raw.get("gps_generation_hash"),
+        "source_manifest_sha256": raw.get("source_manifest_sha256"),
+        "unwired_scene_sha256": raw.get("unwired_scene_sha256"),
+        "sha256": {key: pins.get(key) for key in PINNED_ASSET_KEYS} | {
+            key: value for key, value in pins.items() if key not in PINNED_ASSET_KEYS
+        },
+    }
+
+
+def scene_generation(path: Path) -> Optional[str]:
+    if not path.is_file():
+        return None
+    with path.open(encoding="utf-8", errors="replace") as source:
+        for line in source:
+            match = re.fullmatch(r'metadata/free_drive_generation = "(free_drive_[0-9a-f]{16})"', line.strip())
+            if match:
+                return match.group(1)
+    return None
 
 
 def feature_config(path: Path) -> Dict[str, Any]:
@@ -351,6 +394,7 @@ def build_release_manifest(inv: Dict[str, Any], out_dir: Path) -> Dict[str, Any]
     chunks = cook_chunk_hashes(chunk_dir)
     scene_path = root / SCENE_REL
     scene_hash = sha256_file(scene_path) if scene_path.is_file() else None
+    integration_pins = load_integration_pins(root)
 
     now = datetime.now(timezone.utc).isoformat()
 
@@ -384,6 +428,7 @@ def build_release_manifest(inv: Dict[str, Any], out_dir: Path) -> Dict[str, Any]
         "gps_graph": gps,
         "gps_parse_error": isinstance(gps, dict) and gps.get("parse_error"),
         "scene_sha256": scene_hash,
+        "integration_pins": integration_pins,
         "cooked_chunks": chunks,
         "quality_gates": {
             "dir_present": inv["quality_gate_dir_on_disk"],
@@ -425,6 +470,7 @@ def build_release_manifest(inv: Dict[str, Any], out_dir: Path) -> Dict[str, Any]
         },
         "feature_config_sha256": sha256_file(feature_path) if feature_path.is_file() else None,
         "scene_sha256": scene_hash,
+        "integration_pins": integration_pins,
         "cooked_chunk_dir_sha256": chunks_dir_digest(chunk_dir),
         "cooked_chunk_hashes": chunks,
         "committed_required": inv["committed_required"],
@@ -474,15 +520,46 @@ def validate(inv: Dict[str, Any], manifest: Dict[str, Any]) -> Tuple[bool, List[
                 f"differs from HEAD tree ({tree_sha[:12]})."
             )
 
-    # 3. If the GPS graph is on disk, its embedded identity must be readable and
-    #    internally consistent. If it is also committed, its tree SHA must match the
-    #    disk SHA. If it is only on disk, we still record it, but we do not treat
-    #    a disk-only generated graph as a release anchor by itself.
+    # 3. Generated local assets stay outside Git. Validate every local copy of a
+    #    pinned asset against integration.json (SHA-256), and validate the local GPS
+    #    graph against the pinned generation, generation hash and manifest hash.
+    pins = manifest.get("integration_pins") or {}
+    if not (root / INTEGRATION_REL).is_file():
+        issues.append(f"Missing integration pin file: {INTEGRATION_REL}.")
+    elif pins.get("parse_error"):
+        issues.append("integration.json could not be parsed for build fingerprint pins.")
+    else:
+        pinned_hashes = pins.get("sha256") or {}
+        for key in PINNED_ASSET_KEYS:
+            if not pinned_hashes.get(key):
+                issues.append(f"integration.json is missing build fingerprint pin: {key}.")
+        for key in PINNED_ASSET_KEYS:
+            expected = pinned_hashes.get(key)
+            if not expected:
+                continue
+            asset = root / PROJECT_REL / key
+            if asset.is_file():
+                actual = sha256_file(asset)
+                if actual != expected:
+                    issues.append(
+                        f"Pinned asset SHA-256 mismatch for {key}: disk={actual[:12] if actual else 'unreadable'}, "
+                        f"integration.json={expected[:12]}."
+                    )
+
+    scene_path = root / SCENE_REL
+    pinned_generation = pins.get("generation") if isinstance(pins, dict) else None
+    if scene_path.is_file() and pinned_generation:
+        actual_generation = scene_generation(scene_path)
+        if actual_generation != pinned_generation:
+            issues.append(
+                f"Local cooked scene generation {actual_generation or 'missing'} does not match "
+                f"integration.json generation {pinned_generation}."
+            )
+
     gps_path = root / MANIFEST_REL
     gps_on_disk = gps_path.is_file()
-    gps_in_tree = inv["local_generated_tree"].get(MANIFEST_REL)
     if gps_on_disk:
-        if not manifest.get("gps_graph"):
+        if not manifest.get("gps_graph") or manifest.get("gps_parse_error"):
             issues.append("GPS graph on disk could not be parsed for release manifest.")
         else:
             gp = manifest["gps_graph"]
@@ -490,24 +567,28 @@ def validate(inv: Dict[str, Any], manifest: Dict[str, Any]) -> Tuple[bool, List[
                 issues.append("GPS graph on disk is missing generation_hash.")
             if not gp.get("schema"):
                 issues.append("GPS graph on disk is missing schema.")
-            if gps_in_tree:
-                disk_sha = disk_blob_sha(MANIFEST_REL, root)
-                if disk_sha is None or disk_sha != gps_in_tree:
-                    shown = disk_sha[:12] if disk_sha else "unreadable"
+            elif gp.get("schema") != "rva-gps-graph/1":
+                issues.append(f"GPS graph on disk has unexpected schema: {gp.get('schema')}.")
+            if isinstance(pins, dict) and not pins.get("parse_error"):
+                if pinned_generation and gp.get("scene_generation") != pinned_generation:
                     issues.append(
-                        f"GPS graph disk hash does not match HEAD tree hash: "
-                        f"disk={shown}, tree={gps_in_tree[:12]}."
+                        f"GPS graph scene_generation {gp.get('scene_generation') or 'missing'} does not match "
+                        f"integration.json generation {pinned_generation}."
                     )
-            else:
-                issues.append(
-                    "GPS graph is present on disk but not in HEAD tree. This is a "
-                    "local generated asset; it is recorded but is not a release anchor. "
-                    "A release manifest built from disk only would be non-reproducible "
-                    "from the commit."
-                )
+                pinned_graph_hash = pins.get("gps_generation_hash")
+                if pinned_graph_hash and gp.get("generation_hash") != pinned_graph_hash:
+                    issues.append(
+                        f"GPS graph generation_hash {gp.get('generation_hash') or 'missing'} does not match "
+                        f"integration.json gps_generation_hash {pinned_graph_hash}."
+                    )
+                pinned_manifest = pins.get("source_manifest_sha256")
+                if pinned_manifest and gp.get("scene_manifest_sha256") != pinned_manifest:
+                    issues.append(
+                        f"GPS graph scene_manifest_sha256 {gp.get('scene_manifest_sha256') or 'missing'} does not match "
+                        f"integration.json source_manifest_sha256 {pinned_manifest}."
+                    )
     else:
-        if not gps_in_tree:
-            issues.append("GPS graph is neither on disk nor in HEAD tree.")
+        issues.append(f"Local generated GPS graph is missing from disk: {MANIFEST_REL}.")
 
     # 4. If the live scene is present, validate the scene-to-graph link the game
     #    relies on: the active generated GPS graph should carry the scene manifest
@@ -551,13 +632,6 @@ def validate(inv: Dict[str, Any], manifest: Dict[str, Any]) -> Tuple[bool, List[
     #    but we also explicitly flag any RC-side mismatch when the RC checkout is
     #    usable.
     if inv["rc_is_checkout"]:
-        rc_gps = inv["rc_tree"].get(MANIFEST_REL)
-        head_gps = gps_in_tree
-        if rc_gps and head_gps and rc_gps != head_gps:
-            issues.append(
-                "RC GPS graph differs from active commit GPS graph. Do not launch from a "
-                "mismatched RC without re-deriving the release manifest for that RC."
-            )
         rc_feature = inv["rc_tree"].get(FEATURE_CONFIG_REL)
         head_feature = inv["committed_required"].get(FEATURE_CONFIG_REL)
         if rc_feature and head_feature and rc_feature != head_feature:

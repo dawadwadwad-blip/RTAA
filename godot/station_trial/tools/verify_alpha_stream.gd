@@ -4,7 +4,10 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var scene := (load("res://assets/rva_gis/pilot/richmond_free_drive.tscn") as PackedScene).instantiate()
+	var scene_path := OS.get_environment("RVA_FREE_DRIVE_TEST_SCENE")
+	if scene_path.is_empty():
+		scene_path = "res://assets/rva_gis/pilot/richmond_free_drive.tscn"
+	var scene := (load(scene_path) as PackedScene).instantiate()
 	root.add_child(scene)
 	var driver := scene.find_child("Driver", true, false)
 	if driver == null:
