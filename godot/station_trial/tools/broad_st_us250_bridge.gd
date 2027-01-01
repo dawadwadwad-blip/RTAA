@@ -439,6 +439,18 @@ func _build_way(w: Dictionary) -> void:
 		var open_edges := edge_sides
 		if osm_id == 120374942 and da < 17.0:
 			open_edges = []
+		# The raised sidewalk crossed the incoming lanes at Madison and
+		# Foushee. Taper the deck edge into the lower cooked cross streets.
+		if (osm_id in [697573572, 692873597] and da < 5.0) or (
+				osm_id in [751220462, 708552397] and total_len - db < 5.0):
+			open_edges = []
+			var drop := 0.55 if osm_id in [692873597, 708552397] else 0.35
+			var apron := right * 5.0 + Vector3.DOWN * drop
+			_add_uv_quad(_st_asphalt, a_r, b_r, b_r + apron, a_r + apron, Vector3.UP,
+				Vector2(1.0, da * 0.08), Vector2(1.0, db * 0.08),
+				Vector2(1.6, db * 0.08), Vector2(1.6, da * 0.08))
+			_collision_faces.append_array(PackedVector3Array([
+				a_r, b_r, b_r + apron, a_r, b_r + apron, a_r + apron]))
 		# Raised curbs and sidewalks
 		for side: float in open_edges:
 			var out := right * side

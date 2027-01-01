@@ -28,6 +28,22 @@ _WORKSPACE_TEMP = Path(tempfile.mkdtemp(prefix="preflight-workspace-"))
 assert _WORKSPACE_TEMP.is_dir(), f"temp root missing: {_WORKSPACE_TEMP}"
 
 
+class ExpandedCookTest(unittest.TestCase):
+    def test_scene_selects_binary_generation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            scene = root / preflight.SCENE_REL
+            generation = "free_drive_f79f3ddfd1a21456"
+            folder = scene.parent / generation
+            folder.mkdir(parents=True)
+            scene.write_text(f'metadata/free_drive_generation = "{generation}"\n')
+            chunk = folder / "road.scn"
+            chunk.write_bytes(b"road")
+            self.assertEqual(preflight.cooked_directory(root), folder)
+            self.assertEqual(preflight.cook_chunk_hashes(folder),
+                             {"road.scn": preflight.sha256_file(chunk)})
+
+
 class _TempGitTree:
     def __init__(self, root: Path, *, clone_from: Optional[Path] = None):
         self.root = Path(root)

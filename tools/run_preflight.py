@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -263,10 +264,25 @@ def recent_run_reports() -> List[Dict[str, Any]]:
     return out
 
 
+def cooked_directory(root: Path) -> Path:
+    """Use the generation pinned by the active scene, including expanded cooks."""
+    scene = root / SCENE_REL
+    if scene.is_file():
+        with scene.open(encoding="utf-8", errors="replace") as source:
+            for line in source:
+                match = re.fullmatch(r'metadata/free_drive_generation = "(free_drive_[0-9a-f]{16})"', line.strip())
+                if match:
+                    return scene.parent / match.group(1)
+    return root / COOKED_CHUNK_DIR_REL
+
+
 def cook_chunk_hashes(chunk_dir: Path) -> Dict[str, str]:
     out: Dict[str, str] = {}
     if not chunk_dir.is_dir():
         return out
+    for p in sorted(chunk_dir.rglob("*.scn")):
+        if p.is_file():
+            out[p.relative_to(chunk_dir).as_posix()] = sha256_file(p)
     for p in sorted(chunk_dir.rglob("*.tscn")):
         if p.is_file():
             out[p.relative_to(chunk_dir).as_posix()] = sha256_file(p)
@@ -309,7 +325,7 @@ def inventory(cwd: Optional[Path] = None) -> Dict[str, Any]:
         "launchers_on_disk": {
             rel: (effective_root() / rel).is_file() for rel in LAUNCHER_RELS
         },
-        "cooked_chunk_dir_on_disk": (effective_root() / COOKED_CHUNK_DIR_REL).is_dir(),
+        "cooked_chunk_dir_on_disk": cooked_directory(root_cwd).is_dir(),
         "feature_config_on_disk": (effective_root() / FEATURE_CONFIG_REL).is_file(),
         "quality_gate_dir_on_disk": (effective_root() / "outputs" / "quality-gates").is_dir(),
         "latest_run_summary": latest_run_summary(),
@@ -331,7 +347,10 @@ def build_release_manifest(inv: Dict[str, Any], out_dir: Path) -> Dict[str, Any]
     if feature_path.is_file():
         feature = feature_config(feature_path)
 
-    chunks = cook_chunk_hashes(root / COOKED_CHUNK_DIR_REL) if (root / COOKED_CHUNK_DIR_REL).is_dir() else {}
+    chunk_dir = cooked_directory(root)
+    chunks = cook_chunk_hashes(chunk_dir)
+    scene_path = root / SCENE_REL
+    scene_hash = sha256_file(scene_path) if scene_path.is_file() else None
 
     now = datetime.now(timezone.utc).isoformat()
 
@@ -364,6 +383,7 @@ def build_release_manifest(inv: Dict[str, Any], out_dir: Path) -> Dict[str, Any]
         "feature_config": feature,
         "gps_graph": gps,
         "gps_parse_error": isinstance(gps, dict) and gps.get("parse_error"),
+        "scene_sha256": scene_hash,
         "cooked_chunks": chunks,
         "quality_gates": {
             "dir_present": inv["quality_gate_dir_on_disk"],
@@ -404,7 +424,8 @@ def build_release_manifest(inv: Dict[str, Any], out_dir: Path) -> Dict[str, Any]
             "street_count": gps.get("street_count") if gps else None,
         },
         "feature_config_sha256": sha256_file(feature_path) if feature_path.is_file() else None,
-        "cooked_chunk_dir_sha256": chunks_dir_digest(root / COOKED_CHUNK_DIR_REL),
+        "scene_sha256": scene_hash,
+        "cooked_chunk_dir_sha256": chunks_dir_digest(chunk_dir),
         "cooked_chunk_hashes": chunks,
         "committed_required": inv["committed_required"],
         "local_generated_on_disk": inv["local_generated_on_disk"],

@@ -8525,7 +8525,7 @@
     "metro_drive_status": "skipped: expanded scene network is authoritative",
     "raw_roads_sha256": "ee8b55bebcf4a4f388decbfe17317a5e60435f5c16f61cc2fa90d9bc6095b658",
     "raw_roads_status": "available",
-    "scene_file_sha256": "9b887e09bb38dcc368ba8f887c97059ca118a32fd98c559e7ab21470ba3e6810",
+    "scene_file_sha256": "bc336324462624a36d434e28d7f4a85fdc6a82d2b88905c74ff23c5bcb61ca2f",
     "scene_generation_from_file": "free_drive_f79f3ddfd1a21456",
     "scene_manifest_sha256_from_file": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d"
   },
