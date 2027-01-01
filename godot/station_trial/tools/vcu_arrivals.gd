@@ -24,9 +24,12 @@ func build(sites: Dictionary) -> Node3D:
 		var width := _edge(loop,i,west.y_avg)
 		_wing(width,west.h,i)
 	_crown(Vector3(-783.9,west.y_avg+west.h,-897.45))
-	_gateway(_edge(sites["Gateway Building"].pts,10,46.89))
-	_critical(_edge(sites["Critical Care Hospital"].pts,0,47.18))
-	_main_signs(sites["Main Hospital"])
+	# Facades for Gateway, Critical Care & Main Hospital signage are replaced by
+	# vcu_main_hospital_campus.gd; preserve forecourt/sidewalk collision only.
+	_edge(sites["Gateway Building"].pts,10,46.89)
+	_gateway_walk()
+	_edge(sites["Critical Care Hospital"].pts,0,47.18)
+	_clay_walk()
 	if sites.has("White House of the Confederacy"):
 		_clay_neighbor(sites["White House of the Confederacy"])
 	var body := StaticBody3D.new()
