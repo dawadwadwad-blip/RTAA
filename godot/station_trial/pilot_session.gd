@@ -5,6 +5,7 @@ const PROFILES := preload("res://pilot_profiles.gd")
 const CAMPAIGN := preload("res://pilot_campaign.gd")
 const WORLD := preload("res://assets/rva_gis/pilot/richmond_free_drive.tscn")
 const HUD_STYLE := preload("res://hud_style.gd")
+const STARTUP_SCREEN := preload("res://startup_screen.gd")
 const PAUSE_CONTROLLER := preload("res://pause_controller.gd")
 const INPUT_SETTINGS := preload("res://input_settings.gd")
 const INPUT_MENU := preload("res://input_settings_menu.gd")
@@ -39,6 +40,10 @@ var input_settings: RefCounted
 var input_menu: INPUT_MENU
 var audio_settings: AUDIO_SETTINGS
 var audio_menu: CanvasLayer
+var startup_screen
+var resume_fade_layer: CanvasLayer
+var resume_fade_rect: ColorRect
+var _resume_fade_tween: Tween
 
 
 func _ready() -> void:
@@ -69,7 +74,78 @@ func _ready() -> void:
 	add_child(audio_menu)
 	audio_menu.setup(audio_settings)
 	build_menu()
+	_build_startup_layers()
 	main_menu()
+
+
+func _build_startup_layers() -> void:
+	startup_screen = STARTUP_SCREEN.new()
+	startup_screen.name = "StartupScreen"
+	add_child(startup_screen)
+	startup_screen.hide_immediately()
+	resume_fade_layer = CanvasLayer.new()
+	resume_fade_layer.name = "ResumeFade"
+	resume_fade_layer.layer = 35
+	add_child(resume_fade_layer)
+	resume_fade_rect = ColorRect.new()
+	resume_fade_rect.name = "Fade"
+	resume_fade_rect.color = Color("102126")
+	resume_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	resume_fade_layer.add_child(resume_fade_rect)
+	resume_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	resume_fade_layer.visible = false
+
+
+func _show_loading_screen(title: String, body: String) -> void:
+	if is_instance_valid(world):
+		world.process_mode = Node.PROCESS_MODE_DISABLED
+	canvas.hide()
+	for button in buttons:
+		button.queue_free()
+	buttons.clear()
+	focus_assigned = false
+	_clear_resume_fade()
+	startup_screen.show_screen(title, body, 0.12,
+		{"streets": "active", "position": "pending", "support": "pending", "nearby": "pending"})
+
+
+func _hide_startup_screen() -> void:
+	if startup_screen != null:
+		startup_screen.hide_immediately()
+
+
+func _on_startup_progress(heading: String, detail: String, progress: float,
+		steps: Dictionary) -> void:
+	if startup_screen != null:
+		startup_screen.set_state(heading, detail, progress, steps)
+
+
+func _clear_resume_fade() -> void:
+	if _resume_fade_tween != null and _resume_fade_tween.is_valid():
+		_resume_fade_tween.kill()
+	_resume_fade_tween = null
+	if resume_fade_layer != null:
+		resume_fade_layer.visible = false
+
+
+func _play_resume_fade() -> void:
+	if resume_fade_layer == null or resume_fade_rect == null:
+		return
+	_clear_resume_fade()
+	resume_fade_rect.modulate.a = 1.0
+	resume_fade_layer.visible = true
+	resume_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_resume_fade_tween = create_tween()
+	_resume_fade_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_resume_fade_tween.tween_property(resume_fade_rect, "modulate:a", 0.0, 0.22) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_resume_fade_tween.tween_callback(_finish_resume_fade)
+
+
+func _finish_resume_fade() -> void:
+	_resume_fade_tween = null
+	if resume_fade_layer != null:
+		resume_fade_layer.visible = false
 
 
 func build_menu() -> void:
@@ -159,6 +235,8 @@ func pause_menu() -> void:
 		graphics_menu.close(false)
 	if input_menu != null and input_menu.is_open():
 		input_menu.close(false)
+	if startup_screen != null and startup_screen.visible:
+		startup_screen.hide_immediately()
 	_release_gameplay_inputs()
 	if pause_controller != null:
 		pause_controller.pause("menu", "pause")
@@ -262,11 +340,13 @@ func load_profile(path: String) -> bool:
 	record.free()
 	loading = true
 	mode = "loading"
-	display("Loading local streets", "Restoring the saved mission checkpoint…")
+	_show_loading_screen("Loading local streets",
+		"Reading the city and checking your starting position.")
 	if world != null:
 		var previous: Node = world.get_node("FreeDrive").campaign
 		if not previous.persist(previous.data.duplicate(true)):
 			loading = false
+			_hide_startup_screen()
 			show_error(previous.error, load_profile.bind(path))
 			return false
 		var old_driver: Node = world.get_node("FreeDrive")
@@ -282,17 +362,24 @@ func load_profile(path: String) -> bool:
 	driver.session_mode = true
 	driver.session_locked = true
 	driver.audio_settings = audio_settings
+	if driver.has_signal("startup_progress"):
+		driver.startup_progress.connect(_on_startup_progress)
 	add_child(world)
 	await driver.session_ready
 	driver.get_node("DevTimeControl").requested.connect(open_lighting)
 	loading = false
-	if not driver.initialized:
+	if not driver.initialized or not driver.deferred_ready:
 		world.process_mode = Node.PROCESS_MODE_DISABLED
-		show_error("The checkpoint could not load. Your local record is retained.", load_profile.bind(path))
+		_hide_startup_screen()
+		var failure := "The checkpoint could not load. Your local record is retained."
+		if not str(driver.startup_error).is_empty():
+			failure += "\n" + str(driver.startup_error)
+		show_error(failure, load_profile.bind(path))
 		return false
 	active_path = path
 	if not driver.campaign.persist(driver.campaign.data.duplicate(true)):
 		world.process_mode = Node.PROCESS_MODE_DISABLED
+		_hide_startup_screen()
 		show_error(driver.campaign.error, load_profile.bind(path))
 		return false
 	resume()
@@ -314,6 +401,10 @@ func resume() -> void:
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 	get_viewport().gui_release_focus()
 	canvas.hide()
+	if startup_screen != null and startup_screen.visible:
+		startup_screen.fade_out(0.30)
+	else:
+		_play_resume_fade()
 	mode = "playing"
 
 
@@ -325,10 +416,12 @@ func _physics_process(_delta: float) -> void:
 
 
 func back() -> void:
-	if is_instance_valid(world) and world.get_node("FreeDrive").initialized:
-		resume()
-	else:
-		main_menu()
+	if is_instance_valid(world):
+		var driver: Node = world.get_node("FreeDrive")
+		if driver.initialized and driver.deferred_ready:
+			resume()
+			return
+	main_menu()
 
 
 func save_and_quit() -> void:
