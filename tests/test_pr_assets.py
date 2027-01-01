@@ -114,6 +114,33 @@ class PrAssetsTests(unittest.TestCase):
         self.assertIn("First in Dright", all_text,
             "Mission slogan 'First in Dright' must be present in the pack")
 
+    def test_spelling_regressions(self):
+        """Regression check: the event name is always spelled 'First in Dright'."""
+        import re
+        with PACK.open("r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        def collect_strings(obj):
+            out = []
+            if isinstance(obj, str):
+                out.append(obj)
+            elif isinstance(obj, dict):
+                for v in obj.values():
+                    out.extend(collect_strings(v))
+            elif isinstance(obj, list):
+                for v in obj:
+                    out.extend(collect_strings(v))
+            return out
+        all_text = " ".join(collect_strings(data))
+        self.assertNotIn("dight", all_text.lower().replace("dright", ""),
+            "Found a misspelling of Dright in the pack")
+        for variant in re.findall(r"first in ([A-Za-z]+)", all_text, flags=re.IGNORECASE):
+            self.assertEqual(variant.lower(), "dright",
+                f"Unexpected spelling: 'First in {variant}'")
+        for group, items in data["content"]["headlines"].items():
+            for item in items:
+                self.assertEqual(item["text"], item["text"].upper(),
+                    f"Headline {item.get('id')} in {group} must be all capitals")
+
     def test_headline_variants_have_unique_ids(self):
         """Verify success, failure, and building-damage headline variants have unique IDs."""
         with PACK.open("r", encoding="utf-8") as fh:

@@ -263,7 +263,7 @@ func evaluate_touchdown(vertical_speed: float) -> Dictionary:
 		reasons.append("too_fast")
 	if speed < LANDING_MIN_SPEED:
 		reasons.append("too_slow")
-	return {
+	var report := {
 		"landed": reasons.is_empty(),
 		"on_runway": on_runway,
 		"alignment": alignment,
@@ -271,8 +271,93 @@ func evaluate_touchdown(vertical_speed: float) -> Dictionary:
 		"speed": speed,
 		"pitch": pitch,
 		"position": position,
+		"runway_offset": position.x - 0.0,
 		"reasons": reasons,
 	}
+	report["grade"] = "" if not reasons.is_empty() else _landing_grade(-vertical_speed, position.x, alignment)
+	return report
+
+
+func _landing_grade(descent_rate: float, runway_offset: float, alignment: float) -> String:
+	if descent_rate <= 2.0 and absf(runway_offset) <= 4.0 and alignment <= 0.08:
+		return "BUTTER"
+	if descent_rate <= 3.5 and absf(runway_offset) <= 8.0:
+		return "SMOOTH"
+	return "FIRM"
+
+
+## Landing guidance for the compact flight HUD while airborne. Pure read of
+## the current pose and speed. Returns "" hint outside flight.
+func landing_guidance() -> Dictionary:
+	var guidance := {
+		"active": state == STATE_FLIGHT,
+		"hint": "",
+		"aligned": false,
+		"over_runway": false,
+		"on_centre": false,
+		"descent_rate": 0.0,
+		"sink_ok": true,
+		"speed_ok": true,
+		"distance": 0.0,
+		"lateral": 0.0,
+		"yaw_error": 0.0,
+	}
+	if state != STATE_FLIGHT:
+		return guidance
+	var yaw_error := wrapf(yaw - RUNWAY_YAW, -PI, PI)
+	var lateral := position.x
+	# Positive descent matches the rules vertical speed sign (downward).
+	var descent := SINK_RATE - speed * sin(pitch)
+	var over_runway := position.z >= RUNWAY_Z_START and position.z <= RUNWAY_Z_END
+	var aligned := absf(yaw_error) <= LANDING_MAX_YAW
+	var on_centre := absf(lateral) <= 3.0
+	var speed_ok := speed <= LANDING_MAX_SPEED and speed >= LANDING_MIN_SPEED
+	var sink_ok := descent <= LANDING_MAX_SINK - 0.5
+	var distance := 0.0
+	if position.z < RUNWAY_Z_START:
+		distance = RUNWAY_Z_START - position.z
+	elif position.z > RUNWAY_Z_END:
+		distance = position.z - RUNWAY_Z_END
+	var hint := "HOLD STEADY"
+	if not aligned:
+		hint = "TURN RIGHT" if yaw_error > 0.0 else "TURN LEFT"
+	elif position.z > RUNWAY_Z_END:
+		hint = "OVERSHOOT – TURN BACK"
+	elif not over_runway:
+		if absf(lateral) > RUNWAY_HALF_WIDTH:
+			hint = "EASE RIGHT" if lateral > 0.0 else "EASE LEFT"
+		elif position.y < 5.0:
+			hint = "CLIMB – TOO LOW"
+		elif position.z > RUNWAY_Z_START - 60.0 and position.y > 9.0:
+			hint = "DESCEND"
+		elif descent < 0.5 and position.y > 6.0:
+			hint = "DESCEND"
+	else:
+		if absf(lateral) > RUNWAY_HALF_WIDTH:
+			hint = "OFF RUNWAY – EASE BACK"
+		elif not on_centre:
+			hint = "EASE RIGHT" if lateral > 0.0 else "EASE LEFT"
+		elif descent > LANDING_MAX_SINK - 1.0:
+			hint = "PULL UP – SINK RATE"
+		elif position.y > 3.0:
+			hint = "DESCEND" if descent < 2.0 else "FLARE – EASE UP"
+		elif descent > 3.5:
+			hint = "FLARE – EASE UP"
+		elif not speed_ok:
+			hint = "SLOW DOWN" if speed > LANDING_MAX_SPEED else "SPEED UP"
+		else:
+			hint = "LAND NOW"
+	guidance.hint = hint
+	guidance.aligned = aligned
+	guidance.over_runway = over_runway
+	guidance.on_centre = on_centre
+	guidance.descent_rate = descent
+	guidance.sink_ok = sink_ok
+	guidance.speed_ok = speed_ok
+	guidance.distance = distance
+	guidance.lateral = lateral
+	guidance.yaw_error = yaw_error
+	return guidance
 
 
 func snapshot() -> Dictionary:

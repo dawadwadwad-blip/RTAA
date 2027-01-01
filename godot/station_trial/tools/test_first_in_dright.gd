@@ -9,7 +9,9 @@ extends SceneTree
 ## retries, and scene-level reset without campaign save writes.
 
 const RULES := preload("res://first_in_dright/first_in_dright_rules.gd")
+const FLIGHT_INPUT := preload("res://first_in_dright/first_in_dright_input.gd")
 const DIALOGUE_PATH := "res://first_in_dright/data/first_in_dright_dialogue.json"
+const PR_ASSETS_PATH := "res://first_in_dright/data/pr_assets.json"
 const SCENE_PATH := "res://first_in_dright/first_in_dright.tscn"
 const VEHICLE_PATH := "res://first_in_dright/assets/dright_sunchaser/dright_solar_car.tscn"
 const SOURCE_VEHICLE_RELATIVE := "../gameplay_core/art/dright/dright_solar_car.tscn"
@@ -34,7 +36,7 @@ func _initialize() -> void:
 
 
 func _watchdog() -> void:
-	await create_timer(120.0).timeout
+	await create_timer(240.0).timeout
 	if not finished:
 		push_error("FAIL: First in Dright fixtures hung before completion")
 		quit(1)
@@ -95,6 +97,12 @@ func run() -> void:
 	test_no_campaign_save_references()
 	await test_scene_integration()
 	await test_animation_and_reset_cycles()
+	test_pr_content_pack()
+	test_flight_input_shaping()
+	test_landing_guidance_and_feedback()
+	await test_pr_screens_and_flight_hud()
+	await test_camera_stability()
+	await test_real_player_input_flight()
 	finish()
 
 
@@ -858,6 +866,572 @@ func test_animation_and_reset_cycles() -> void:
 	check("cycles_mission_has_no_crash_effects_left", scene.effects_root.get_child_count() == 0)
 	check("cycles_environment_unchanged", environment_fingerprint(scene) == env_before and scene.environment_root.get_child_count() == env_count)
 	check("cycles_campaign_save_untouched", save_fingerprint() == save_before, save_before)
+	scene.queue_free()
+	await process_frame
+	await physics_frame
+
+
+func _collect_json_strings(value: Variant, out: Array[String]) -> void:
+	if value is String:
+		out.append(String(value))
+	elif value is Dictionary:
+		for entry: Variant in (value as Dictionary).values():
+			_collect_json_strings(entry, out)
+	elif value is Array:
+		for entry: Variant in value:
+			_collect_json_strings(entry, out)
+
+
+func _pr_list(group: String) -> Array:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PR_ASSETS_PATH))
+	if not parsed is Dictionary:
+		return []
+	var headlines: Dictionary = parsed.get("content", {}).get("headlines", {})
+	var items: Variant = headlines.get(group, [])
+	return items if items is Array else []
+
+
+func _pr_group_texts(group: String) -> Array[String]:
+	var texts: Array[String] = []
+	for item: Variant in _pr_list(group):
+		if item is Dictionary:
+			texts.append(String(item.get("text", "")))
+	return texts
+
+
+func _pr_slogan_texts() -> Array[String]:
+	var texts: Array[String] = []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PR_ASSETS_PATH))
+	if parsed is Dictionary:
+		for item: Variant in parsed.get("content", {}).get("slogans", []):
+			if item is Dictionary:
+				texts.append(String(item.get("text", "")))
+	return texts
+
+
+func test_pr_content_pack() -> void:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PR_ASSETS_PATH))
+	check("pr_pack_parses", parsed is Dictionary)
+	if not parsed is Dictionary:
+		return
+	var content: Dictionary = parsed.get("content", {})
+	for section in ["slogans", "event_signage", "press_releases", "countdown_announcements", "headlines"]:
+		check("pr_pack_has_section_" + section, content.has(section))
+	var headlines: Dictionary = content.get("headlines", {})
+	for group in ["success", "failure", "building_damage"]:
+		check("pr_pack_headlines_" + group, headlines.get(group, []) is Array and not headlines[group].is_empty())
+	# The prototype copy must match the repo content pack byte for byte.
+	var repo_root := ProjectSettings.globalize_path("res://").simplify_path().path_join("../..").simplify_path()
+	var repo_pack_path := repo_root.path_join("data/pr_assets.json")
+	var repo_pack := FileAccess.get_file_as_string(repo_pack_path) if FileAccess.file_exists(repo_pack_path) else ""
+	var review_pack := FileAccess.get_file_as_string(PR_ASSETS_PATH)
+	check("pr_pack_copy_matches_repo_data", not repo_pack.is_empty() and repo_pack == review_pack,
+		"repo '%s' bytes %d vs prototype %d" % [repo_pack_path, repo_pack.length(), review_pack.length()])
+	# Spelling: 'First in Dright' everywhere, no 'Dight' misspelling, all-capital headlines.
+	var strings: Array[String] = []
+	_collect_json_strings(parsed, strings)
+	var all_text := " ".join(strings)
+	check("pr_pack_spelling_no_dight_typo", not all_text.to_lower().replace("dright", "").contains("dight"))
+	var regex := RegEx.new()
+	regex.compile("(?i)first in ([a-z]+)")
+	var spelling_ok := true
+	var variants: Array[String] = []
+	for match_result in regex.search_all(all_text):
+		var variant := match_result.get_string(1)
+		variants.append(variant)
+		if variant.to_lower() != "dright":
+			spelling_ok = false
+	check("pr_pack_first_in_dright_spelling", spelling_ok and variants.size() >= 3, str(variants))
+	var headlines_upper := true
+	for group: String in headlines:
+		for item: Variant in headlines[group]:
+			if item is Dictionary and String(item.get("text", "")) != String(item.get("text", "")).to_upper():
+				headlines_upper = false
+	check("pr_pack_headlines_are_capitals", headlines_upper)
+	check("pr_pack_success_headline_spells_mission", _pr_group_texts("success").size() >= 2
+		and _pr_group_texts("success")[1].contains("EARL'S MUSTARD BRANDING INTACT AFTER LANDING"),
+		str(_pr_group_texts("success")))
+
+
+func test_flight_input_shaping() -> void:
+	var shaper := FLIGHT_INPUT.new()
+	shaper.update(DT, 0.0, 0.0, 0.0)
+	check("input_starts_centred", is_zero_approx(shaper.steer) and is_zero_approx(shaper.pitch) and is_zero_approx(shaper.throttle))
+	shaper.update(DT, 0.1, -0.1, 0.02)
+	check("input_deadzone_ignores_small_stick", is_zero_approx(shaper.steer) and is_zero_approx(shaper.pitch) and is_zero_approx(shaper.throttle),
+		"s %.3f p %.3f t %.3f" % [shaper.steer, shaper.pitch, shaper.throttle])
+	shaper.update(DT, 1.0, 0.0, 0.0)
+	check("input_keyboard_ramps_in", shaper.steer > 0.0 and shaper.steer < 0.5, str(shaper.steer))
+	for i in range(30):
+		shaper.update(DT, 1.0, 0.0, 0.0)
+	check("input_keyboard_reaches_full_steer", is_equal_approx(shaper.steer, 1.0), str(shaper.steer))
+	var steer_before := shaper.steer
+	shaper.update(DT, 0.0, 0.0, 0.0)
+	check("input_release_returns_faster_than_press", steer_before - shaper.steer > FLIGHT_INPUT.STEER_RESPONSE * DT + 0.0001,
+		"drop %.4f" % (steer_before - shaper.steer))
+	for i in range(30):
+		shaper.update(DT, 0.0, 0.0, 0.0)
+	check("input_returns_to_centre", is_zero_approx(shaper.steer), str(shaper.steer))
+	var analog_half: float = FLIGHT_INPUT._shape(0.0, 0.5, 100.0, FLIGHT_INPUT.STEER_RESPONSE,
+		FLIGHT_INPUT.STEER_RETURN, FLIGHT_INPUT.STICK_DEADZONE, FLIGHT_INPUT.STEER_EXPO)
+	var linear_half := (0.5 - FLIGHT_INPUT.STICK_DEADZONE) / (1.0 - FLIGHT_INPUT.STICK_DEADZONE)
+	check("input_stick_expo_finer_near_centre", analog_half > 0.0 and analog_half < linear_half,
+		"expo %.3f linear %.3f" % [analog_half, linear_half])
+	var full_deflection: float = FLIGHT_INPUT._shape(0.0, 1.0, 100.0, FLIGHT_INPUT.STEER_RESPONSE,
+		FLIGHT_INPUT.STEER_RETURN, FLIGHT_INPUT.STICK_DEADZONE, FLIGHT_INPUT.STEER_EXPO)
+	check("input_full_deflection_unity", is_equal_approx(full_deflection, 1.0), str(full_deflection))
+	shaper.reset()
+	shaper.update(DT, 0.0, -1.0, 1.0)
+	check("input_negative_pitch_and_throttle_ramp", shaper.pitch < 0.0 and shaper.throttle > 0.0 and is_zero_approx(shaper.steer),
+		"p %.3f t %.3f" % [shaper.pitch, shaper.throttle])
+	var controls := shaper.controls()
+	check("input_controls_has_three_axes", controls.has("throttle") and controls.has("steer") and controls.has("pitch"))
+	shaper.reset()
+	check("input_reset_zeroes_all", is_zero_approx(shaper.steer) and is_zero_approx(shaper.pitch) and is_zero_approx(shaper.throttle))
+
+
+func _guidance_at(r: RULES, at: Vector3, yaw_value: float, pitch_value: float, speed_value: float) -> Dictionary:
+	set_flight(r, at, yaw_value, pitch_value, speed_value)
+	return r.landing_guidance()
+
+
+func test_landing_guidance_and_feedback() -> void:
+	var r: RULES = RULES.new()
+	check("guidance_inactive_before_flight", not bool(r.landing_guidance().get("active", true)) and String(r.landing_guidance().get("hint", "x")).is_empty())
+	r.start()
+	check("guidance_inactive_in_countdown", not bool(r.landing_guidance().get("active", true)) and String(r.landing_guidance().get("hint", "x")).is_empty())
+	var g := _guidance_at(r, Vector3(0.0, 14.0, 100.0), 0.0, 0.0, 25.0)
+	check("guidance_approach_high_says_descend", bool(g.active) and bool(g.aligned) and not bool(g.over_runway)
+		and is_equal_approx(float(g.distance), 40.0) and String(g.hint) == "DESCEND", str(g))
+	g = _guidance_at(r, Vector3(0.0, 14.0, 100.0), 0.5, 0.0, 25.0)
+	check("guidance_yaw_left_of_axis_says_turn_right", not bool(g.aligned) and String(g.hint) == "TURN RIGHT", String(g.hint))
+	g = _guidance_at(r, Vector3(0.0, 14.0, 100.0), -0.5, 0.0, 25.0)
+	check("guidance_yaw_right_of_axis_says_turn_left", not bool(g.aligned) and String(g.hint) == "TURN LEFT", String(g.hint))
+	g = _guidance_at(r, Vector3(14.0, 12.0, 110.0), 0.0, 0.0, 25.0)
+	check("guidance_wide_left_says_ease_right", String(g.hint) == "EASE RIGHT" and float(g.lateral) > 12.0, String(g.hint))
+	g = _guidance_at(r, Vector3(-14.0, 12.0, 110.0), 0.0, 0.0, 25.0)
+	check("guidance_wide_right_says_ease_left", String(g.hint) == "EASE LEFT", String(g.hint))
+	g = _guidance_at(r, Vector3(0.0, 3.0, 95.0), 0.0, 0.0, 25.0)
+	check("guidance_low_approach_says_climb", String(g.hint) == "CLIMB – TOO LOW", String(g.hint))
+	g = _guidance_at(r, Vector3(6.0, 8.0, 180.0), 0.0, 0.0, 20.0)
+	check("guidance_over_runway_offset_says_ease", bool(g.over_runway) and String(g.hint) == "EASE RIGHT", String(g.hint))
+	g = _guidance_at(r, Vector3(0.0, 2.5, 180.0), 0.0, 0.0, 20.0)
+	check("guidance_final_centred_says_land_now", bool(g.over_runway) and bool(g.on_centre) and String(g.hint) == "LAND NOW", String(g.hint))
+	g = _guidance_at(r, Vector3(0.0, 1.0, 180.0), 0.0, -0.4, 25.0)
+	check("guidance_steep_sink_says_pull_up", String(g.hint) == "PULL UP – SINK RATE" and not bool(g.sink_ok), String(g.hint))
+	g = _guidance_at(r, Vector3(0.0, 2.0, 180.0), 0.0, 0.0, 43.0)
+	check("guidance_fast_final_says_slow_down", String(g.hint) == "SLOW DOWN" and not bool(g.speed_ok), String(g.hint))
+	g = _guidance_at(r, Vector3(0.0, 2.0, 180.0), 0.0, 0.0, 3.0)
+	check("guidance_slow_final_says_speed_up", String(g.hint) == "SPEED UP", String(g.hint))
+	g = _guidance_at(r, Vector3(0.0, 5.0, 270.0), 0.0, 0.0, 20.0)
+	check("guidance_overshoot_says_turn_back", String(g.hint) == "OVERSHOOT – TURN BACK" and is_equal_approx(float(g.distance), 10.0), String(g.hint))
+
+	# Landing grade and runway offset in the touchdown report.
+	r.position = Vector3(0.0, 0.0, 180.0)
+	r.yaw = 0.0
+	r.pitch = 0.0
+	r.speed = 20.0
+	var report := r.evaluate_touchdown(-1.5)
+	check("landing_report_grade_butter", bool(report.landed) and String(report.grade) == "BUTTER" and is_zero_approx(float(report.runway_offset)), str(report))
+	r.position = Vector3(5.0, 0.0, 180.0)
+	report = r.evaluate_touchdown(-3.0)
+	check("landing_report_grade_smooth", bool(report.landed) and String(report.grade) == "SMOOTH" and is_equal_approx(float(report.runway_offset), 5.0), str(report))
+	r.position = Vector3(10.0, 0.0, 180.0)
+	report = r.evaluate_touchdown(-4.5)
+	check("landing_report_grade_firm", bool(report.landed) and String(report.grade) == "FIRM", str(report))
+	r.position = Vector3(0.0, 0.0, 180.0)
+	r.speed = 50.0
+	report = r.evaluate_touchdown(-1.0)
+	check("landing_report_failed_has_no_grade", not bool(report.landed) and String(report.grade).is_empty(), str(report))
+
+	# Scripted autopilot flight: touchdown report carries a grade, scene shows feedback on landing.
+	var land: RULES = RULES.new()
+	land.start()
+	var steps := 0
+	while land.state != RULES.STATE_FLIGHT and steps < 1200:
+		land.step(DT, {})
+		steps += 1
+	steps = 0
+	while land.state == RULES.STATE_FLIGHT and steps < 900:
+		land.step(DT, success_controls(land))
+		steps += 1
+	check("autopilot_landing_has_grade", land.state == RULES.STATE_LANDED
+		and String(land.landing_report.get("grade", "")) in ["BUTTER", "SMOOTH", "FIRM"]
+		and land.landing_report.has("runway_offset"), str(land.landing_report))
+
+	var scene := _make_manual_scene()
+	await process_frame
+	_scene_launch_to_flight(scene)
+	_scene_fly_until(scene, success_controls, [RULES.STATE_LANDED, RULES.STATE_CRASH, RULES.STATE_BAD_PR])
+	check("scene_landing_spawns_feedback_effects", scene.rules.state == RULES.STATE_LANDED and scene.effects_root.get_child_count() > 0,
+		"%s effects %d" % [scene.rules.state, scene.effects_root.get_child_count()])
+	check("scene_landing_feedback_has_grade_word", scene.effects_root.get_child_count() > 0
+		and String(scene.rules.landing_report.get("grade", "")) + "!" in scene.effects_root.get_child(0).text,
+		str(scene.rules.landing_report))
+	check("scene_landing_shakes_camera_briefly", scene.camera_shake > 0.0, str(scene.camera_shake))
+	for i in range(110):
+		_scene_step(scene)
+	check("scene_landing_feedback_clears", scene.effects_root.get_child_count() == 0 and is_zero_approx(scene.camera_shake),
+		"effects %d shake %.3f" % [scene.effects_root.get_child_count(), scene.camera_shake])
+	scene.queue_free()
+	await process_frame
+
+
+func _panel_border(scene: Node) -> Color:
+	var style := scene.pr_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	return style.border_color if style != null else Color.BLACK
+
+
+func _panel_background(scene: Node) -> Color:
+	var style := scene.pr_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	return style.bg_color if style != null else Color.BLACK
+
+
+func test_pr_screens_and_flight_hud() -> void:
+	var scene := _make_manual_scene()
+	await process_frame
+	check("pr_assets_loaded_without_error", scene.pr_error.is_empty() and scene.pr_content.has("headlines"), scene.pr_error)
+	check("pr_screen_hidden_initially", not scene.pr_panel.visible and scene.pr_mode.is_empty())
+	check("flight_hud_hidden_initially", not scene.flight_hud.visible)
+
+	# Countdown polish: digits count 3-2-1 with a pulse, colour shift and subtitle.
+	scene.begin_mission()
+	_scene_step(scene)
+	check("countdown_first_digit_three", scene.countdown_label.text == "3", scene.countdown_label.text)
+	check("countdown_subtitle_visible", scene.countdown_sub_label.visible
+		and scene.countdown_sub_label.text.contains("PROPS SPOOLING"), scene.countdown_sub_label.text)
+	var scale_start: float = scene.countdown_label.scale.x
+	for i in range(30):
+		_scene_step(scene)
+	var scale_mid: float = scene.countdown_label.scale.x
+	check("countdown_digit_pops_then_settles_within_second", scene.countdown_label.text == "3" and scale_mid < scale_start
+		and scale_mid > 0.95, "%.3f -> %.3f" % [scale_start, scale_mid])
+	for i in range(30):
+		_scene_step(scene)
+	check("countdown_counts_down_to_two", scene.countdown_label.text == "2", scene.countdown_label.text)
+	check("countdown_pulse_repops_on_new_digit", scene.countdown_label.scale.x > scale_mid
+		and scene.countdown_label.scale.x > 1.15, "%.3f -> %.3f" % [scale_mid, scene.countdown_label.scale.x])
+	var digit_three_colour := Color(1.0, 0.92, 0.3)
+	check("countdown_digit_colour_changes", scene.countdown_label.get_theme_color("font_color") != digit_three_colour)
+	for i in range(60):
+		_scene_step(scene)
+	check("countdown_counts_down_to_one", scene.countdown_label.text == "1", scene.countdown_label.text)
+	for i in range(60):
+		_scene_step(scene)
+	check("countdown_launches_with_banner", scene.rules.state == RULES.STATE_LAUNCH
+		and scene.countdown_label.text == "LAUNCH!" and scene.countdown_sub_label.text.contains("RAMP RUN"),
+		"%s '%s' '%s'" % [scene.rules.state, scene.countdown_label.text, scene.countdown_sub_label.text])
+
+	# Compact flight HUD: visible in launch and flight, hidden elsewhere.
+	_scene_step(scene)
+	check("launch_hud_visible_and_compact", scene.flight_hud.visible
+		and scene.flight_hud.offset_right - scene.flight_hud.offset_left <= 320.0
+		and scene.flight_hud.offset_bottom - scene.flight_hud.offset_top <= 200.0)
+	check("launch_hud_wings_stowed", scene.hud_wings_label.text.contains("STOWED"), scene.hud_wings_label.text)
+	check("launch_hud_guide_hold_on", scene.hud_guide_label.text.contains("HOLD ON")
+		and scene.hud_range_label.text.contains("RAMP RUN"), scene.hud_guide_label.text + " / " + scene.hud_range_label.text)
+	_scene_launch_to_flight(scene)
+	check("flight_hud_reached_flight", scene.rules.state == RULES.STATE_FLIGHT, scene.rules.state)
+	for i in range(30):
+		_scene_step(scene)
+	check("flight_hud_visible_with_speed_altitude_wings", scene.flight_hud.visible
+		and scene.hud_speed_label.text.contains("SPEED") and scene.hud_speed_label.text.contains("km/h")
+		and scene.hud_altitude_label.text.contains("ALT") and scene.hud_altitude_label.text.contains("m")
+		and scene.hud_wings_label.text.contains("DEPLOYED") and scene.hud_guide_label.text.begins_with("GUIDE"),
+		"%s | %s | %s | %s" % [scene.hud_speed_label.text, scene.hud_altitude_label.text,
+			scene.hud_wings_label.text, scene.hud_guide_label.text])
+
+	# Autopilot approach: HUD shows runway distance then over-runway guidance.
+	var saw_runway_distance := false
+	var saw_over_runway := false
+	var guide_labels_ok := true
+	var steps := 0
+	while scene.rules.state == RULES.STATE_FLIGHT and steps < 1800:
+		_scene_step(scene, success_controls)
+		steps += 1
+		if scene.hud_range_label.text.contains("RUNWAY IN"):
+			saw_runway_distance = true
+		if scene.hud_range_label.text.contains("OVER RUNWAY"):
+			saw_over_runway = true
+		if not scene.hud_guide_label.text.begins_with("GUIDE   "):
+			guide_labels_ok = false
+	check("hud_shows_runway_distance_on_approach", saw_runway_distance and saw_over_runway and guide_labels_ok)
+	check("flight_hud_hidden_after_landing", not scene.flight_hud.visible)
+
+	# Success PR screen: distinct green front page with pack headline, grade, slogan.
+	check("success_pr_screen_visible", scene.pr_panel.visible and scene.pr_mode == "success"
+		and String(scene.pr_panel.get_meta("pr_mode", "")) == "success", scene.pr_mode)
+	check("success_pr_headline_from_pack", scene.pr_headline_label.text in _pr_group_texts("success")
+		and scene.pr_headline_label.text.contains("FIRST IN DRIGHT"), scene.pr_headline_label.text)
+	check("success_pr_kicker_and_prompt", scene.pr_kicker_label.text.contains("SUCCESS")
+		and scene.pr_prompt_label.text.contains("SUCCESS") and scene.pr_masthead_label.text.contains("DRIGHT DAILY"),
+		"%s / %s" % [scene.pr_kicker_label.text, scene.pr_prompt_label.text])
+	check("success_pr_detail_has_landing_grade", scene.pr_detail_label.text.contains("LANDING GRADE")
+		and scene.pr_detail_label.text.contains(String(scene.rules.landing_report.get("grade", ""))),
+		scene.pr_detail_label.text)
+	check("success_pr_slogan_from_pack", scene.pr_slogan_label.text in _pr_slogan_texts(), scene.pr_slogan_label.text)
+	var success_border := _panel_border(scene)
+	var success_background := _panel_background(scene)
+	check("success_pr_style_green_dominant", success_border.g > success_border.r and success_background.g > success_background.r,
+		"border %s bg %s" % [str(success_border), str(success_background)])
+
+	# Retry hides the PR screen; then dive to a failure and check the red PR screen.
+	check("pr_screen_retry_accepted", scene.request_retry())
+	_scene_step(scene)
+	check("pr_screen_hidden_on_retry", not scene.pr_panel.visible and scene.pr_mode.is_empty())
+	_scene_wait_retry_delay(scene)
+	check("pr_screen_retry_returns_to_countdown", scene.rules.state == RULES.STATE_COUNTDOWN, scene.rules.state)
+	_scene_launch_to_flight(scene)
+	_scene_fly_until(scene, dive_controls, [RULES.STATE_LANDED, RULES.STATE_CRASH, RULES.STATE_BAD_PR])
+	check("failure_pr_state_reached", scene.rules.state in [RULES.STATE_CRASH, RULES.STATE_BAD_PR],
+		"%s %s" % [scene.rules.state, scene.rules.failure_reason])
+	check("failure_pr_screen_visible", scene.pr_panel.visible
+		and ["failure", "bad_pr"].has(scene.pr_mode), scene.pr_mode)
+	check("failure_pr_headline_from_pack", scene.pr_headline_label.text in _pr_group_texts("failure")
+		and scene.pr_headline_label.text != "", scene.pr_headline_label.text)
+	check("failure_pr_kicker_and_prompt", scene.pr_kicker_label.text.contains("FAILURE")
+		and scene.pr_prompt_label.text.contains("FAILURE"),
+		"%s / %s" % [scene.pr_kicker_label.text, scene.pr_prompt_label.text])
+	check("failure_pr_detail_has_reason", scene.pr_detail_label.text.contains("CRASH")
+		and scene.pr_detail_label.text.contains(scene.rules.failure_reason), scene.pr_detail_label.text)
+	check("failure_pr_slogan_from_pack", scene.pr_slogan_label.text in _pr_slogan_texts(), scene.pr_slogan_label.text)
+	var failure_border := _panel_border(scene)
+	var failure_background := _panel_background(scene)
+	check("failure_pr_style_red_dominant", failure_border.r > failure_border.g and failure_background.r > failure_background.g,
+		"border %s bg %s" % [str(failure_border), str(failure_background)])
+	check("pr_success_and_failure_screens_distinct", success_border != failure_border
+		and success_background != failure_background
+		and scene.pr_headline_label.text != String(_pr_group_texts("success")[0]),
+		"headline %s" % scene.pr_headline_label.text)
+	check("failure_pr_headline_differs_from_success", scene.pr_headline_label.text != _pr_group_texts("success")[0])
+
+	# Bad PR attempt uses the building-damage headline variant and failure styling.
+	scene.request_retry()
+	_scene_step(scene)
+	_scene_wait_retry_delay(scene)
+	_scene_launch_to_flight(scene)
+	scene.rules.position = Vector3(20.0, 0.01, 110.0)
+	scene.rules.yaw = 0.0
+	scene.rules.pitch = 0.0
+	scene.rules.speed = 15.0
+	scene.rules.grounded = false
+	for i in range(4):
+		_scene_step(scene)
+	check("bad_pr_screen_visible", scene.rules.state == RULES.STATE_BAD_PR and scene.pr_panel.visible
+		and scene.pr_mode == "bad_pr", "%s %s" % [scene.rules.state, scene.pr_mode])
+	check("bad_pr_headline_from_building_damage", scene.pr_headline_label.text in _pr_group_texts("building_damage"),
+		scene.pr_headline_label.text)
+	check("bad_pr_detail_names_bad_pr", scene.pr_detail_label.text.contains("BAD PR")
+		and scene.pr_detail_label.text.contains(scene.rules.failure_reason), scene.pr_detail_label.text)
+	check("bad_pr_prompt_failure", scene.pr_kicker_label.text.contains("FAILURE")
+		and scene.pr_kicker_label.text.contains("BAD PR") and scene.pr_prompt_label.text.contains("FAILURE"),
+		scene.pr_kicker_label.text)
+	check("bad_pr_style_red_dominant", _panel_border(scene).r > _panel_border(scene).g)
+	scene.queue_free()
+	await process_frame
+
+
+func test_camera_stability() -> void:
+	var scene := _make_manual_scene()
+	await process_frame
+	_scene_launch_to_flight(scene)
+	check("camera_flight_started", scene.rules.state == RULES.STATE_FLIGHT, scene.rules.state)
+	var max_step := 0.0
+	var max_yaw_step := 0.0
+	var min_height := 999.0
+	var min_distance := 999.0
+	var max_distance := 0.0
+	var horizon_ok := true
+	var prev_pos: Vector3 = scene.camera.position
+	var prev_fwd: Vector3 = -scene.camera.global_transform.basis.z
+	var prev_azimuth := atan2(prev_fwd.x, prev_fwd.z)
+	for i in range(120):
+		var oscillate := 1.0 if (i / 20) % 2 == 0 else -1.0
+		var pitch_sign := 1.0 if (i / 15) % 2 == 0 else -1.0
+		_scene_step(scene, func(_r: RULES) -> Dictionary:
+			return {"throttle": 0.35, "steer": 0.5 * oscillate, "pitch": 0.22 * pitch_sign})
+		if scene.rules.state != RULES.STATE_FLIGHT:
+			break
+		var cam_pos: Vector3 = scene.camera.position
+		max_step = maxf(max_step, cam_pos.distance_to(prev_pos))
+		var fwd: Vector3 = -scene.camera.global_transform.basis.z
+		var azimuth := atan2(fwd.x, fwd.z)
+		max_yaw_step = maxf(max_yaw_step, absf(wrapf(azimuth - prev_azimuth, -PI, PI)))
+		min_height = minf(min_height, cam_pos.y)
+		var flat := Vector2(cam_pos.x - scene.rules.position.x, cam_pos.z - scene.rules.position.z).length()
+		min_distance = minf(min_distance, flat)
+		max_distance = maxf(max_distance, flat)
+		if scene.camera.global_transform.basis.y.y < 0.95:
+			horizon_ok = false
+		prev_pos = cam_pos
+		prev_azimuth = azimuth
+	check("camera_flight_survives_oscillating_input", scene.rules.state == RULES.STATE_FLIGHT, "%s %s" % [scene.rules.state, scene.rules.failure_reason])
+	check("camera_position_moves_smoothly", max_step < 1.2, "max step %.3f m" % max_step)
+	check("camera_yaw_changes_smoothly", max_yaw_step < 0.08, "max yaw step %.4f rad" % max_yaw_step)
+	check("camera_stays_above_ground", min_height > 3.0, "min height %.2f" % min_height)
+	check("camera_follow_distance_steady", min_distance > 9.0 and max_distance < 22.0, "%.2f..%.2f m" % [min_distance, max_distance])
+	check("camera_horizon_stays_level", horizon_ok)
+
+	# Finish the attempt with a dive, retry and check the camera snaps back to the chase start.
+	_scene_fly_until(scene, dive_controls, [RULES.STATE_LANDED, RULES.STATE_CRASH, RULES.STATE_BAD_PR])
+	check("camera_attempt_ended", scene.rules.state in [RULES.STATE_CRASH, RULES.STATE_BAD_PR, RULES.STATE_LANDED], scene.rules.state)
+	check("camera_retry_accepted", scene.request_retry())
+	_scene_step(scene)
+	var chase_start := Vector3(0.0, 6.2, -15.0)
+	check("camera_snaps_to_chase_start_on_retry", scene.camera.position.distance_to(chase_start) < 0.15,
+		"camera %s" % str(scene.camera.position))
+	_scene_wait_retry_delay(scene)
+	var fwd_start: Vector3 = -scene.camera.global_transform.basis.z
+	var look_dir: Vector3 = (Vector3(0.0, 2.2, 5.0) - chase_start).normalized()
+	check("camera_settled_at_start_during_countdown", scene.rules.state == RULES.STATE_COUNTDOWN
+		and scene.camera.position.distance_to(chase_start) < 0.15 and fwd_start.dot(look_dir) > 0.999
+		and is_zero_approx(scene.camera_shake), "pos %s" % str(scene.camera.position))
+	scene.queue_free()
+	await process_frame
+
+
+func _send_key(keycode: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = keycode
+	event.physical_keycode = keycode
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _send_joy_button(button: JoyButton, pressed: bool) -> void:
+	var event := InputEventJoypadButton.new()
+	event.device = 0
+	event.button_index = button
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _send_joy_axis(axis: JoyAxis, value: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.device = 0
+	event.axis = axis
+	event.axis_value = value
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _apply_key_state(held: Dictionary, desired: Dictionary) -> void:
+	for key: Variant in desired:
+		var want := bool(desired[key])
+		if bool(held.get(key, false)) != want:
+			_send_key(int(key) as Key, want)
+			held[key] = want
+
+
+func test_real_player_input_flight() -> void:
+	var save_before := save_fingerprint()
+	var scene: Node = load(SCENE_PATH).instantiate()
+	root.add_child(scene)
+	await process_frame
+	await physics_frame
+	check("real_input_scene_uses_live_input", not scene.use_input_override and scene.input_shaper != null)
+	# Enter starts the mission through the real _unhandled_input path.
+	_send_key(KEY_ENTER, true)
+	_send_key(KEY_ENTER, false)
+	await physics_frame
+	check("real_keyboard_enter_starts_mission", scene.rules.state == RULES.STATE_COUNTDOWN, scene.rules.state)
+	var frames := 0
+	while scene.rules.state != RULES.STATE_FLIGHT and frames < 900:
+		await physics_frame
+		frames += 1
+	check("real_keyboard_launch_reaches_flight", scene.rules.state == RULES.STATE_FLIGHT, "%s after %d frames" % [scene.rules.state, frames])
+
+	# Short D key tap: the shaper ramps the steering in, turns the plane, and returns to centre.
+	_send_key(KEY_D, true)
+	var peak_steer := 0.0
+	for i in range(8):
+		await physics_frame
+		peak_steer = maxf(peak_steer, float(scene.input_shaper.steer))
+	_send_key(KEY_D, false)
+	check("real_keyboard_steer_ramps_in", peak_steer > 0.2 and peak_steer < 1.0, "peak steer %.3f" % peak_steer)
+	check("real_keyboard_steer_turns_plane", scene.rules.yaw < -0.01, "yaw %.3f" % scene.rules.yaw)
+	for i in range(40):
+		await physics_frame
+	check("real_keyboard_steer_returns_to_centre", absf(scene.input_shaper.steer) < 0.02, "steer %.3f" % scene.input_shaper.steer)
+	# Tap A to turn back toward the runway centreline.
+	_send_key(KEY_A, true)
+	for i in range(8):
+		await physics_frame
+	_send_key(KEY_A, false)
+	for i in range(40):
+		await physics_frame
+	check("real_keyboard_counter_steer_realigns", absf(scene.rules.yaw) < 0.08, "yaw %.3f" % scene.rules.yaw)
+
+	# Fly to landing with real arrow key presses driven by a player-like autopilot.
+	var held := {}
+	frames = 0
+	var saw_guide := false
+	var guide_ok := true
+	while scene.rules.state == RULES.STATE_FLIGHT and frames < 1800:
+		var r: RULES = scene.rules
+		var desired_sink := -2.5 if r.position.y > 4.0 else -1.0
+		var target_pitch := asin(clampf((desired_sink + RULES.SINK_RATE) / maxf(r.speed, 0.1), -1.0, 1.0))
+		var want_pitch := clampf((target_pitch - r.pitch) * 6.0, -1.0, 1.0)
+		if want_pitch > 0.16:
+			_apply_key_state(held, {KEY_UP: true, KEY_DOWN: false})
+		elif want_pitch < 0.05:
+			_apply_key_state(held, {KEY_UP: false, KEY_DOWN: true})
+		else:
+			_apply_key_state(held, {KEY_UP: false, KEY_DOWN: false})
+		await physics_frame
+		frames += 1
+		if scene.rules.state == RULES.STATE_FLIGHT:
+			saw_guide = true
+			if not String(scene.hud_guide_label.text).begins_with("GUIDE   "):
+				guide_ok = false
+	_apply_key_state(held, {KEY_UP: false, KEY_DOWN: false})
+	check("real_keyboard_flight_reaches_terminal", scene.rules.state in [RULES.STATE_LANDED, RULES.STATE_CRASH, RULES.STATE_BAD_PR],
+		"%s after %d frames" % [scene.rules.state, frames])
+	check("real_keyboard_flight_hud_live", saw_guide and guide_ok)
+	check("real_keyboard_flight_lands", scene.rules.state == RULES.STATE_LANDED,
+		"%s %s pos %s yaw %.3f" % [scene.rules.state, scene.rules.failure_reason, str(scene.rules.position), scene.rules.yaw])
+	check("real_keyboard_success_pr_screen", scene.pr_panel.visible and scene.pr_mode == "success"
+		and scene.pr_kicker_label.text.contains("SUCCESS") and scene.pr_headline_label.text in _pr_group_texts("success"),
+		"%s | %s" % [scene.pr_mode, scene.pr_headline_label.text])
+
+	# Retry with the gamepad A button through real input, then dive with the left stick.
+	for i in range(5):
+		await physics_frame
+	_send_joy_button(JOY_BUTTON_A, true)
+	_send_joy_button(JOY_BUTTON_A, false)
+	await physics_frame
+	check("real_gamepad_a_retries", scene.rules.state == RULES.STATE_RETRY and scene.rules.attempts == 1,
+		"%s attempts %d" % [scene.rules.state, scene.rules.attempts])
+	frames = 0
+	while scene.rules.state != RULES.STATE_FLIGHT and frames < 900:
+		await physics_frame
+		frames += 1
+	check("real_gamepad_retry_reaches_flight", scene.rules.state == RULES.STATE_FLIGHT, scene.rules.state)
+	_send_joy_axis(JOY_AXIS_LEFT_Y, 1.0)
+	var pad_pitch := 0.0
+	frames = 0
+	while scene.rules.state == RULES.STATE_FLIGHT and frames < 900:
+		await physics_frame
+		frames += 1
+		pad_pitch = minf(pad_pitch, float(scene.input_shaper.pitch))
+	_send_joy_axis(JOY_AXIS_LEFT_Y, 0.0)
+	check("real_gamepad_dive_crashes", scene.rules.state in [RULES.STATE_CRASH, RULES.STATE_BAD_PR],
+		"%s after %d frames" % [scene.rules.state, frames])
+	check("real_gamepad_input_shaped_pitch", pad_pitch < -0.9, "min shaped pitch %.3f" % pad_pitch)
+	check("real_gamepad_failure_pr_screen", scene.pr_panel.visible and scene.pr_mode in ["failure", "bad_pr"]
+		and scene.pr_prompt_label.text.contains("FAILURE"), scene.pr_mode)
+
+	# Release every injected input so later sessions start neutral.
+	for key: Key in [KEY_W, KEY_S, KEY_A, KEY_D, KEY_UP, KEY_DOWN, KEY_ENTER, KEY_R]:
+		_send_key(key, false)
+	for button: JoyButton in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_START, JOY_BUTTON_BACK]:
+		_send_joy_button(button, false)
+	for axis: JoyAxis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y, JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+		_send_joy_axis(axis, 0.0)
+	check("real_input_save_untouched", save_fingerprint() == save_before, save_before)
+	check("real_input_main_scene_untouched", String(ProjectSettings.get_setting("application/run/main_scene")) == "res://pilot_start.tscn")
 	scene.queue_free()
 	await process_frame
 	await physics_frame
