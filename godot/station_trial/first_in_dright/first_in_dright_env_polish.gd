@@ -8,6 +8,7 @@ extends RefCounted
 ## kit SVGs, and rolling Virginia horizon hills with stylized tree clusters.
 
 const RULES := preload("res://first_in_dright/first_in_dright_rules.gd")
+const MESH_BATCH := preload("res://first_in_dright/first_in_dright_mesh_batch.gd")
 
 const PROP_DIR := "res://first_in_dright/assets/launch_event/props/"
 const BRAND_DIR := "res://first_in_dright/assets/brand/"
@@ -24,10 +25,34 @@ const CAMERA_SCENE := PROP_DIR + "portable_camera.tscn"
 
 static func build(environment_root: Node3D, sponsor: String, title: String) -> void:
 	_setup_lighting_and_sky(environment_root)
-	_build_ground_and_surfaces(environment_root)
-	_build_start_arch_and_staging(environment_root, sponsor, title)
+
+	var ground_group := Node3D.new()
+	ground_group.name = "StaticGroundAndRunway"
+	environment_root.add_child(ground_group)
+	_build_ground_and_surfaces(ground_group)
+	MESH_BATCH.merge_by_material(ground_group, "MergedGround", -1.0, true, false)
+	_reparent_children_and_free(ground_group, environment_root)
+
+	var arch_group := Node3D.new()
+	arch_group.name = "StartArchAndStaging"
+	environment_root.add_child(arch_group)
+	_build_start_arch_and_staging(arch_group, sponsor, title)
+
 	_build_obstacles(environment_root, sponsor)
-	_build_horizon_and_trees(environment_root)
+
+	var horizon_group := Node3D.new()
+	horizon_group.name = "StaticHorizon"
+	environment_root.add_child(horizon_group)
+	_build_horizon_and_trees(horizon_group)
+	MESH_BATCH.merge_by_material(horizon_group, "MergedHorizon", -1.0, false, false)
+	_reparent_children_and_free(horizon_group, environment_root)
+
+
+static func _reparent_children_and_free(source: Node3D, target: Node3D) -> void:
+	for child in source.get_children():
+		source.remove_child(child)
+		target.add_child(child)
+	source.free()
 
 
 static func _setup_lighting_and_sky(root: Node3D) -> void:
@@ -235,30 +260,45 @@ static func _build_start_arch_and_staging(root: Node3D, sponsor: String, title: 
 	_add_label(root, "CourseSign", "%s · TEST COURSE" % title.to_upper(), Vector3(0.0, 9.88, 21.6),
 		Color(0.96, 0.94, 0.88), PI, 0.0055)
 
-	# Instance the copied Launch-Event props (now wired to Gothic Earl's Mustard SVGs!)
-	# placed cleanly along the start pad apron and press zone (outside ramp/flight corridor).
-	_place_prop(root, ARCH_SCENE, "LaunchEventArchLeft", Vector3(-16.5, 0.0, 14.0), 65.0, 1.0)
-	_place_prop(root, BOTTLE_SCENE, "MustardBottle_L", Vector3(-11.4, 0.0, 19.5), -20.0, 1.15)
-	_place_prop(root, BOTTLE_SCENE, "MustardBottle_R", Vector3(11.4, 0.0, 19.5), 20.0, 1.15)
-	_place_prop(root, PODIUM_SCENE, "PressPodium_R", Vector3(12.2, 0.0, 10.0), -110.0, 1.05)
-	_place_prop(root, SOLAR_STAND_SCENE, "SolarDemoStand_L", Vector3(-12.6, 0.0, 7.5), 115.0, 1.05)
-	_place_prop(root, BANNER_SCENE, "SponsorBanner_L1", Vector3(-11.2, 0.0, 2.0), 90.0, 1.0)
-	_place_prop(root, BANNER_SCENE, "SponsorBanner_R1", Vector3(11.2, 0.0, 2.0), -90.0, 1.0)
-	_place_prop(root, BANNER_SCENE, "SponsorBanner_L2", Vector3(-11.2, 0.0, 14.0), 90.0, 1.0)
-	_place_prop(root, BANNER_SCENE, "SponsorBanner_R2", Vector3(11.2, 0.0, 14.0), -90.0, 1.0)
-	_place_prop(root, BANNER_SCENE, "SponsorBanner_R3", Vector3(24.0, 0.0, 90.0), -90.0, 1.2)
-	_place_prop(root, BANNER_SCENE, "SponsorBanner_R4", Vector3(24.0, 0.0, 106.0), -90.0, 1.2)
+	# Merge the steel truss arch into one MeshInstance3D per material before
+	# adding the instanced/batched launch-event props.
+	MESH_BATCH.merge_by_material(root, "MergedStartArch", -1.0, true, false)
 
-	# Spectator barrier lines flanking the launch apron.
+	# Instance the hero Launch-Event props (Gothic Earl's Mustard SVGs) with LOD culling.
+	_place_prop(root, ARCH_SCENE, "LaunchEventArchLeft", Vector3(-16.5, 0.0, 14.0), 65.0, 1.0, 190.0)
+	_place_prop(root, PODIUM_SCENE, "PressPodium_R", Vector3(12.2, 0.0, 10.0), -110.0, 1.05, 130.0)
+	_place_prop(root, SOLAR_STAND_SCENE, "SolarDemoStand_L", Vector3(-12.6, 0.0, 7.5), 115.0, 1.05, 130.0)
+
+	# Batch repeated Launch-Event decorations into MultiMeshInstance3D groups.
+	MESH_BATCH.batch_prop_scene(root, BOTTLE_SCENE, "BatchedMustardBottles", [
+		_xf(Vector3(-11.4, 0.0, 19.5), -20.0, 1.15),
+		_xf(Vector3(11.4, 0.0, 19.5), 20.0, 1.15),
+	], 190.0, false, false)
+
+	MESH_BATCH.batch_prop_scene(root, BANNER_SCENE, "BatchedSponsorBanners", [
+		_xf(Vector3(-11.2, 0.0, 2.0), 90.0, 1.0),
+		_xf(Vector3(11.2, 0.0, 2.0), -90.0, 1.0),
+		_xf(Vector3(-11.2, 0.0, 14.0), 90.0, 1.0),
+		_xf(Vector3(11.2, 0.0, 14.0), -90.0, 1.0),
+		_xf(Vector3(24.0, 0.0, 90.0), -90.0, 1.2),
+		_xf(Vector3(24.0, 0.0, 106.0), -90.0, 1.2),
+	], 190.0, true, false)
+
+	var barrier_xfs: Array[Transform3D] = []
 	for bz in [4.0, 9.0, 14.0, 24.0, 29.0]:
-		_place_prop(root, BARRIER_SCENE, "Barrier_L", Vector3(-10.2, 0.0, bz), 90.0, 1.0)
-		_place_prop(root, BARRIER_SCENE, "Barrier_R", Vector3(10.2, 0.0, bz), -90.0, 1.0)
+		barrier_xfs.append(_xf(Vector3(-10.2, 0.0, bz), 90.0, 1.0))
+		barrier_xfs.append(_xf(Vector3(10.2, 0.0, bz), -90.0, 1.0))
+	MESH_BATCH.batch_prop_scene(root, BARRIER_SCENE, "BatchedBarriers", barrier_xfs, 130.0, true, false)
 
-	# Small press camera & seating cluster on the right apron.
+	var chair_xfs: Array[Transform3D] = []
 	for cz in [6.0, 8.2, 10.4, 12.6]:
-		_place_prop(root, CHAIR_SCENE, "Chair_R", Vector3(14.8, 0.0, cz), -90.0, 1.0)
-	_place_prop(root, CAMERA_SCENE, "Camera_R1", Vector3(13.2, 0.0, 4.5), -135.0, 1.05)
-	_place_prop(root, CAMERA_SCENE, "Camera_L1", Vector3(-13.2, 0.0, 16.5), 135.0, 1.05)
+		chair_xfs.append(_xf(Vector3(14.8, 0.0, cz), -90.0, 1.0))
+	MESH_BATCH.batch_prop_scene(root, CHAIR_SCENE, "BatchedChairs", chair_xfs, 100.0, true, false)
+
+	MESH_BATCH.batch_prop_scene(root, CAMERA_SCENE, "BatchedCameras", [
+		_xf(Vector3(13.2, 0.0, 4.5), -135.0, 1.05),
+		_xf(Vector3(-13.2, 0.0, 16.5), 135.0, 1.05),
+	], 110.0, true, false)
 
 
 static func _build_obstacles(root: Node3D, sponsor: String) -> void:
@@ -282,6 +322,7 @@ static func _build_obstacles(root: Node3D, sponsor: String) -> void:
 				_build_barn(holder, half)
 			_:
 				_add_box_mat(holder, "Body", Vector3.ZERO, half * 2.0, _mat(Color(0.5, 0.5, 0.5), 0.85), true)
+		MESH_BATCH.merge_by_material(holder, "Merged_" + id, -1.0, true, false)
 
 
 ## Covered Earl's Mustard media grandstand matching half = (7, 3.5, 6).
@@ -468,8 +509,13 @@ static func _build_horizon_and_trees(root: Node3D) -> void:
 		root.add_child(crown)
 
 
+static func _xf(pos: Vector3, yaw_deg: float, scale_f: float) -> Transform3D:
+	var basis := Basis.from_euler(Vector3(0.0, deg_to_rad(yaw_deg), 0.0)).scaled(Vector3.ONE * scale_f)
+	return Transform3D(basis, pos)
+
+
 static func _place_prop(parent: Node3D, scene_path: String, node_name: String,
-		pos: Vector3, yaw_deg: float, scale_f: float) -> void:
+		pos: Vector3, yaw_deg: float, scale_f: float, vis_end := 190.0) -> void:
 	if not ResourceLoader.exists(scene_path):
 		return
 	var packed := load(scene_path) as PackedScene
@@ -483,6 +529,18 @@ static func _place_prop(parent: Node3D, scene_path: String, node_name: String,
 	inst.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
 	inst.scale = Vector3.ONE * scale_f
 	parent.add_child(inst)
+	if vis_end > 0.0:
+		_apply_vis_end(inst, vis_end)
+
+
+static func _apply_vis_end(node: Node, vis_end: float) -> void:
+	if node is GeometryInstance3D:
+		var geom := node as GeometryInstance3D
+		geom.visibility_range_end = vis_end
+		geom.visibility_range_end_margin = minf(16.0, vis_end * 0.12)
+		geom.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	for child in node.get_children():
+		_apply_vis_end(child, vis_end)
 
 
 static func _load_tex(path: String) -> Texture2D:

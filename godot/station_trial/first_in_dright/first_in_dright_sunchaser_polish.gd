@@ -10,6 +10,7 @@ extends RefCounted
 ## regression suite, and NONE of the 15 pivot names, transforms, metadata or
 ## gameplay collision interfaces are modified.
 
+const MESH_BATCH := preload("res://first_in_dright/first_in_dright_mesh_batch.gd")
 const WHEEL_RADIUS := 0.30
 const DECAL_TEX_PATH := "res://first_in_dright/assets/brand/sponsor-decal.svg"
 const LOGO_TEX_PATH := "res://first_in_dright/assets/brand/logo.svg"
@@ -72,6 +73,32 @@ static func apply(vehicle_root: Node3D) -> void:
 	var rudder := vehicle_root.get_node_or_null("TailControls/Rudder") as Node3D
 	if rudder != null:
 		_build_rudder(rudder, mats)
+
+	# Consolidate polished sub-meshes inside each animation pivot by material
+	# and shadow flag so the hero vehicle stays within a tight draw-call budget
+	# while preserving all 15 animation pivots, transforms and LOD1 fallback.
+	for sub_path in [
+		"Body/PolishedHatchback",
+		"Wheels/Wheel_FL/PolishedWheel",
+		"Wheels/Wheel_FR/PolishedWheel",
+		"Wheels/Wheel_RL/PolishedWheel",
+		"Wheels/Wheel_RR/PolishedWheel",
+		"Wings/Wing_L/PolishedWing",
+		"Wings/Wing_R/PolishedWing",
+		"Wings/Wing_L/Aileron_L/PolishedAileron",
+		"Wings/Wing_R/Aileron_R/PolishedAileron",
+		"Wings/Wing_L/Prop_Wing_L/PolishedProp",
+		"Wings/Wing_R/Prop_Wing_R/PolishedProp",
+		"Propellers/Prop_Rear_L/PolishedProp",
+		"Propellers/Prop_Rear_R/PolishedProp",
+		"TailControls/Elevator_L/PolishedElevator",
+		"TailControls/Elevator_R/PolishedElevator",
+		"TailControls/Rudder/PolishedRudder",
+	]:
+		var holder := vehicle_root.get_node_or_null(sub_path) as Node3D
+		if holder != null:
+			var is_major: bool = sub_path.ends_with("PolishedHatchback") or sub_path.ends_with("PolishedWing") or sub_path.ends_with("PolishedWheel")
+			MESH_BATCH.merge_by_material(holder, "Merged", 44.0, is_major, true)
 
 
 static func _hide_legacy_lod0(root: Node3D) -> void:
@@ -228,7 +255,8 @@ static func _make_solar_texture() -> ImageTexture:
 
 
 static func _add_part(parent: Node3D, node_name: String, mesh: Mesh, mat: Material,
-		pos := Vector3.ZERO, rot_deg := Vector3.ZERO, scale_val := Vector3.ONE) -> MeshInstance3D:
+		pos := Vector3.ZERO, rot_deg := Vector3.ZERO, scale_val := Vector3.ONE,
+		cast_shadow := true) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
 	mi.mesh = mesh
@@ -237,7 +265,7 @@ static func _add_part(parent: Node3D, node_name: String, mesh: Mesh, mat: Materi
 	mi.rotation_degrees = rot_deg
 	mi.scale = scale_val
 	mi.visibility_range_end = 44.0
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 	return mi
 
