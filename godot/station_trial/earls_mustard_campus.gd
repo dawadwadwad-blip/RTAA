@@ -2,6 +2,11 @@ extends Node3D
 class_name EarlsMustardCampus
 
 # Earl's Mustard Innovation Campus — modular architectural reimagining of Mayo Island.
+# Branding status: PROVISIONAL. The original brand kit (87d0987) is superseded and NOT imported.
+# Named replaceable signage mounts are registered under `SignageMounts` (and exposed via
+# `get_signage_mounts()`) so the revised medieval royal Gothic identity can be dropped directly
+# onto the existing ultra-modern glass architecture and yellow runway without geometry rework.
+#
 # Fits strictly within the existing Mayo Island terrace footprint:
 #   Center: (-1040, 8.52, 223), Size: (58, 0.99, 56) -> X: [-1069, -1011], Z: [195, 251], Top Y: 9.015
 # Preserves takeout ramp (-1003,8.29,203)->(-1012,8.93,203), warehouse approach
@@ -20,7 +25,13 @@ const COLLISION_LAYER := 8
 const LOD_DETAIL_END := 120.0
 const LOD_PROXY_BEGIN := 112.0
 
-# Verbatim Earl's Mustard branding copy from First-in-Dright/data/pr_assets.json
+# Provisional campus surface colors (awaiting revised medieval royal Gothic brand kit)
+const PROV_GOLD := "dca30e"
+const PROV_CREAM := "f2eee4"
+const PROV_INK := "23282e"
+const PROV_DEEP := "b57f08"
+
+# Verbatim provisional event copy from First-in-Dright/data/pr_assets.json
 const SLOGANS := [
 	"Earl's Mustard: The safe, tested condiment for the modern urban landscape.",
 	"Earl's Mustard: Approved for public consumption where regulations permit.",
@@ -29,19 +40,25 @@ const SLOGANS := [
 	"Earl's Mustard: In every tube, a sealed promise.",
 ]
 
-# Shared material palette (low draw calls, GL Compatibility safe)
 var _mats := {}
 var _meshes := {}
 var _colliders: Array[StaticBody3D] = []
+var _signage_root: Node3D
+var _signage_mounts: Array[Dictionary] = []
 var _multimesh_count := 0
 var _multimesh_instances := 0
 var _lod_detail_nodes := 0
 var _lod_proxy_nodes := 0
+var _accent_lights := 0
 var _tri_estimate := 0
 var _plaque_positions: Array[Vector3] = []
 
 func build(host_world: Node = null) -> void:
 	name = "EarlsMustardCampus"
+	_signage_root = Node3D.new()
+	_signage_root.name = "SignageMounts"
+	add_child(_signage_root)
+
 	_init_palette()
 	_init_meshes()
 
@@ -59,8 +76,7 @@ func build(host_world: Node = null) -> void:
 	_build_campus_trees()
 	_build_flush_runway_plaques()
 
-	# If mounted inside james_open_world.gd, also preserve the two paved approach beams
-	# when mayo_play_park.gd delegates to us.
+	# If mounted inside james_open_world.gd, preserve the two paved approach beams
 	if host_world != null and host_world.get("crossing") != null:
 		var b = host_world.crossing
 		b.beam(Vector3(-1003, 8.29, 203), Vector3(-1012, 8.93, 203), 6.0, 0.18, "c8ae7c", true)
@@ -68,6 +84,52 @@ func build(host_world: Node = null) -> void:
 
 func get_plaque_positions() -> Array[Vector3]:
 	return _plaque_positions
+
+## Metadata registry of replaceable signage quad surfaces prepared for the upcoming
+## medieval royal Gothic brand kit. Apply textures directly to `SignageMounts/<slot_id>`.
+func get_signage_mounts() -> Array[Dictionary]:
+	return _signage_mounts
+
+## Apply a future brand texture cleanly to a named replaceable signage mount slot.
+func apply_signage_texture(slot_id: String, tex: Texture2D, emission_energy := 0.34, alpha_scissor := false) -> bool:
+	var node := _signage_root.get_node_or_null(slot_id) as MeshInstance3D
+	if node == null or tex == null:
+		return false
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = tex
+	mat.roughness = 0.52
+	mat.metallic = 0.06
+	mat.emission_enabled = true
+	mat.emission_texture = tex
+	mat.emission_energy_multiplier = emission_energy
+	if alpha_scissor:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mat.alpha_scissor_threshold = 0.25
+	node.material_override = mat
+	return true
+
+## Exact game-space runway bounds for the First in Dright mission team.
+func get_runway_bounds() -> Dictionary:
+	return {
+		"name": "EarlsMustard_FirstInDright_Runway_09_27",
+		"surface_y": RUNWAY_Y + 0.03,
+		"ground_collider_y": GROUND_Y,
+		"center": [CENTER.x, RUNWAY_Y + 0.03, RUNWAY_Z],
+		"length_m": RUNWAY_LEN,
+		"width_m": RUNWAY_W,
+		"heading_deg_rwy09": 90.0,
+		"heading_deg_rwy27": 270.0,
+		"x_min": CENTER.x - RUNWAY_LEN * 0.5,
+		"x_max": CENTER.x + RUNWAY_LEN * 0.5,
+		"z_min": RUNWAY_Z - RUNWAY_W * 0.5,
+		"z_max": RUNWAY_Z + RUNWAY_W * 0.5,
+		"threshold_09_west": [CENTER.x - RUNWAY_LEN * 0.5 + 1.3, RUNWAY_Y + 0.03, RUNWAY_Z],
+		"threshold_27_east": [CENTER.x + RUNWAY_LEN * 0.5 - 1.3, RUNWAY_Y + 0.03, RUNWAY_Z],
+		"safety_shoulder_width_m": 0.96,
+		"clear_corridor_z_min": 200.3,
+		"clear_corridor_z_max": 211.5,
+		"notes": "No overhead obstacles inside z in [200.3, 211.5], x in [-1067.5, -1012.5]. Dright Control sits north at z=198.3 (height 4.4m, mast 8.0m)."
+	}
 
 func get_stats() -> Dictionary:
 	var mesh_nodes := 0
@@ -89,6 +151,9 @@ func get_stats() -> Dictionary:
 		"multimesh_groups": _multimesh_count,
 		"multimesh_instances": _multimesh_instances,
 		"label3d_nodes": label_nodes,
+		"replaceable_signage_mounts": _signage_mounts.size(),
+		"branding_status": "provisional_awaiting_gothic_kit",
+		"accent_omni_lights": _accent_lights,
 		"collider_bodies": _colliders.size(),
 		"lod_detail_nodes": _lod_detail_nodes,
 		"lod_proxy_nodes": _lod_proxy_nodes,
@@ -122,43 +187,52 @@ func _mat(key: String, color_hex: String, rough := 0.72, metal := 0.0, alpha := 
 func _init_palette() -> void:
 	_mat("turf", "5a8a43", 0.92)
 	_mat("turf_dark", "457234", 0.94)
-	_mat("plaza", "d6d2c7", 0.84)
-	_mat("plaza_slate", "3c434a", 0.68)
-	_mat("curb", "b8b2a6", 0.80)
-	_mat("runway_yellow", "dca30e", 0.54)
-	_mat("runway_shoulder", "2b3138", 0.84)
-	_mat("runway_stripe", "f7f5eb", 0.50)
-	_mat("mustard_gold", "d49c0c", 0.34, 0.25)
+	_mat("plaza", PROV_CREAM, 0.86)
+	_mat("plaza_slate", "363b40", 0.70)
+	_mat("curb", "d4cec0", 0.82)
+	# Iconic bold yellow First in Dright runway preserved
+	_mat("runway_yellow", PROV_GOLD, 0.54)
+	_mat("runway_shoulder", "282e34", 0.84)
+	_mat("runway_stripe", "f7f4eb", 0.50)
+	# Ultra-modern campus accents (provisional palette awaiting Gothic kit)
+	_mat("mustard_gold", "d49c0c", 0.34, 0.24)
 	_mat("mustard_bright", "ebb412", 0.28, 0.18)
-	_mat("mustard_deep", "b57f08", 0.36, 0.30)
+	_mat("mustard_deep", PROV_DEEP, 0.38, 0.28)
+	_mat("brand_cream", PROV_CREAM, 0.74)
 	_mat("solar_yellow", "dca310", 0.24, 0.38)
 	_mat("solar_cell", "263547", 0.18, 0.55)
-	_mat("steel_dark", "2b3238", 0.42, 0.65)
+	_mat("steel_dark", PROV_INK, 0.42, 0.65)
 	_mat("steel_brushed", "a8b0b8", 0.30, 0.78)
 	_mat("brass", "c99c38", 0.26, 0.82)
 	_mat("glass_curtain", "6ea8bc", 0.08, 0.18, 0.56)
 	_mat("glass_pavilion", "8bc0cc", 0.07, 0.14, 0.44)
 	_mat("glass_skylight", "9bcad6", 0.10, 0.12, 0.52)
-	_mat("interior_core", "ede0ba", 0.78, 0.0, 1.0, "f5d273", 0.42)
-	_mat("interior_slab", "d8d0bc", 0.82)
+	_mat("interior_core", "ede0ba", 0.78, 0.0, 1.0, "f5d273", 0.60)
+	_mat("interior_slab", "dcd5c4", 0.82)
 	_mat("soffit", "f0ece2", 0.76)
 	_mat("timber", "9e6d3e", 0.70)
 	_mat("timber_dark", "6d4928", 0.78)
 	_mat("pool_water", "2a87a0", 0.06, 0.10, 0.86)
 	_mat("foliage_a", "4a7c38", 0.88)
 	_mat("foliage_b", "629440", 0.86)
-	_mat("pollinator_gold", "f4cb3c", 0.74)
+	_mat("pollinator_gold", "e9b92c", 0.74)
 	_mat("trunk", "5d4531", 0.90)
-	_mat("lamp_glow", "ffe999", 0.25, 0.0, 1.0, "ffdf6b", 1.8)
-	_mat("runway_light_amber", "ffc838", 0.20, 0.0, 1.0, "ffbe24", 2.2)
-	_mat("runway_light_green", "4cd97a", 0.20, 0.0, 1.0, "34d96a", 2.0)
-	_mat("sign_bg", "22282d", 0.50, 0.20)
+	_mat("lamp_glow", "fff0b8", 0.22, 0.0, 1.0, "ffdf6b", 2.6)
+	_mat("fascia_glow", "ffe89e", 0.25, 0.0, 1.0, "f0c13a", 1.55)
+	_mat("runway_light_amber", "ffc838", 0.20, 0.0, 1.0, "ffbe24", 2.8)
+	_mat("runway_light_green", "4cd97a", 0.20, 0.0, 1.0, "34d96a", 2.5)
+	_mat("sign_bg", "22272d", 0.52, 0.20)
+	_mat("sign_mount_surface", "2b3036", 0.58, 0.12, 1.0, "3b3526", 0.22)
 	_mat("plaque_brass", "cfa43a", 0.30, 0.75)
 
 func _init_meshes() -> void:
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE
 	_meshes["box"] = box
+
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	_meshes["quad"] = quad
 
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.5
@@ -205,6 +279,7 @@ func _init_meshes() -> void:
 func _mesh_tris(mesh_key: String) -> int:
 	match mesh_key:
 		"box": return 12
+		"quad": return 2
 		"cyl": return 40
 		"cyl8": return 32
 		"cyl12": return 48
@@ -234,6 +309,37 @@ func _add_part(mesh_key: String, pos: Vector3, scale_v: Vector3, mat_key: String
 		_lod_proxy_nodes += 1
 	add_child(mi)
 	_tri_estimate += _mesh_tris(mesh_key)
+	return mi
+
+## Creates a clean UV-mapped replaceable signage quad prepared for the upcoming Gothic brand kit.
+func _add_signage_mount(slot_id: String, role: String, pos: Vector3, size_xy: Vector2, rot := Vector3.ZERO, max_dist := LOD_DETAIL_END, parent: Node = null) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = slot_id
+	mi.mesh = _meshes["quad"]
+	mi.material_override = _mats["sign_mount_surface"]
+	mi.position = pos
+	mi.scale = Vector3(size_xy.x, size_xy.y, 1.0)
+	mi.rotation = rot
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = max_dist
+	mi.visibility_range_end_margin = 5.0
+	var aspect := snappedf(size_xy.x / maxf(size_xy.y, 0.001), 0.01)
+	mi.set_meta("signage_role", role)
+	mi.set_meta("aspect_ratio", aspect)
+	mi.set_meta("status", "provisional_awaiting_gothic_kit")
+	if parent != null:
+		parent.add_child(mi)
+	else:
+		_signage_root.add_child(mi)
+	_signage_mounts.append({
+		"slot_id": slot_id,
+		"role": role,
+		"size_m": [size_xy.x, size_xy.y],
+		"aspect_ratio": aspect,
+		"position": [snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01)],
+	})
+	_lod_detail_nodes += 1
+	_tri_estimate += 2
 	return mi
 
 func _add_solid_box(center: Vector3, size: Vector3, label: String, rot_y := 0.0) -> StaticBody3D:
@@ -292,26 +398,32 @@ func _add_label(pos: Vector3, text: String, pixel_size: float, color := Color.WH
 	add_child(l)
 	return l
 
+func _add_night_accent_light(pos: Vector3, energy := 1.9, range_m := 22.0, col := "ffe49b") -> void:
+	var omni := OmniLight3D.new()
+	omni.position = pos
+	omni.light_color = Color(col)
+	omni.light_energy = energy
+	omni.omni_range = range_m
+	omni.omni_attenuation = 1.2
+	omni.shadow_enabled = false
+	add_child(omni)
+	_accent_lights += 1
+
 # ── 1. Ground Terrace & Architectural Plazas ─────────────────────────────────
 
 func _build_ground_and_plazas() -> void:
-	# Exact Mayo Island turf base matching original mayo_play_park.gd
 	_add_part("box", Vector3(-1040.0, 8.52, 223.0), Vector3(58.0, 0.99, 56.0), "turf", Vector3.ZERO, false)
 	_add_solid_box(Vector3(-1040.0, 8.52, 223.0), Vector3(58.0, 0.99, 56.0), "CampusGround")
 
-	# Perimeter architectural low trim lip (strictly flush with island edge)
 	_add_part("box", Vector3(-1040.0, GROUND_Y + 0.02, 250.7), Vector3(58.0, 0.08, 0.6), "curb", Vector3.ZERO, false)
 	_add_part("box", Vector3(-1040.0, GROUND_Y + 0.02, 195.3), Vector3(58.0, 0.08, 0.6), "curb", Vector3.ZERO, false)
 	_add_part("box", Vector3(-1068.7, GROUND_Y + 0.02, 223.0), Vector3(0.6, 0.08, 56.0), "curb", Vector3.ZERO, false)
-	# East trim leaves generous gap at z=200..208 for the takeout arrival ramp!
+	# East trim leaves generous gap at z=200..208 for the takeout arrival ramp
 	_add_part("box", Vector3(-1011.3, GROUND_Y + 0.02, 229.5), Vector3(0.6, 0.08, 43.0), "curb", Vector3.ZERO, false)
 
-	# Central limestone courtyard plaza spanning from arrival apron to Lab 01 & Tasting Pavilion
 	_add_part("box", Vector3(-1038.0, GROUND_Y + 0.015, 221.5), Vector3(44.0, 0.03, 21.0), "plaza", Vector3.ZERO, false)
-	# Arrival promenade apron directly connecting to the takeout ramp at (-1012, 9.02, 203)
 	_add_part("box", Vector3(-1016.5, GROUND_Y + 0.016, 208.5), Vector3(11.0, 0.032, 14.0), "plaza", Vector3.ZERO, false)
 
-	# Dark slate architectural runner inlays guiding foot traffic
 	_add_part("box", Vector3(-1034.0, GROUND_Y + 0.024, 217.5), Vector3(36.0, 0.02, 1.3), "plaza_slate", Vector3.ZERO, false)
 	_add_part("box", Vector3(-1024.0, GROUND_Y + 0.024, 222.5), Vector3(1.4, 0.02, 22.0), "plaza_slate", Vector3.ZERO, false)
 	_add_part("box", Vector3(-1053.0, GROUND_Y + 0.024, 222.5), Vector3(1.4, 0.02, 22.0), "plaza_slate", Vector3.ZERO, false)
@@ -320,38 +432,29 @@ func _build_ground_and_plazas() -> void:
 # ── 2. Yellow Runway for First in Dright ─────────────────────────────────────
 
 func _build_yellow_runway() -> void:
-	# Primary runway deck (unobstructed East-West corridor, z in [201.25, 209.75])
 	_add_part("box", Vector3(CENTER.x, RUNWAY_Y, RUNWAY_Z), Vector3(RUNWAY_LEN, 0.06, RUNWAY_W), "runway_yellow", Vector3.ZERO, false)
 
-	# Dark slate safety shoulders along north and south edges
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		_add_part("box", Vector3(CENTER.x, RUNWAY_Y - 0.004, RUNWAY_Z + s * (RUNWAY_W * 0.5 + 0.48)), Vector3(RUNWAY_LEN + 0.8, 0.052, 0.96), "runway_shoulder", Vector3.ZERO, false)
-		# Solid crisp white runway edge lines
 		_add_part("box", Vector3(CENTER.x, RUNWAY_Y + 0.034, RUNWAY_Z + s * (RUNWAY_W * 0.5 - 0.28)), Vector3(RUNWAY_LEN - 0.6, 0.008, 0.16), "runway_stripe", Vector3.ZERO, false)
 
-	# Centerline dashes + threshold piano keys batched into MultiMesh
 	var stripe_xf: Array[Transform3D] = []
-	# Dashed centerline
 	for i in 11:
 		var x := -1061.5 + i * 4.3
 		stripe_xf.append(Transform3D(Basis.from_scale(Vector3(2.4, 0.008, 0.22)), Vector3(x, RUNWAY_Y + 0.035, RUNWAY_Z)))
-	# Threshold piano keys at both ends
-	for end_x in [-1066.2, -1013.8]:
+	for end_x: float in [-1066.2, -1013.8]:
 		for k in 6:
 			var z_off := -3.1 + k * 1.24
 			stripe_xf.append(Transform3D(Basis.from_scale(Vector3(2.1, 0.009, 0.52)), Vector3(end_x, RUNWAY_Y + 0.035, RUNWAY_Z + z_off)))
-	# Aiming point bars (two pairs)
-	for ax in [-1058.5, -1021.5]:
-		for s in [-1.0, 1.0]:
+	for ax: float in [-1058.5, -1021.5]:
+		for s: float in [-1.0, 1.0]:
 			stripe_xf.append(Transform3D(Basis.from_scale(Vector3(3.2, 0.009, 0.75)), Vector3(ax, RUNWAY_Y + 0.035, RUNWAY_Z + s * 2.1)))
 	_add_multimesh("box", "runway_stripe", stripe_xf, false, false)
 
-	# Painted flat runway stencil labels (clearly readable from aerial approaches)
-	_add_label(Vector3(-1062.8, RUNWAY_Y + 0.055, RUNWAY_Z), "09", 0.038, Color("f7f5eb"), Vector3(-PI * 0.5, PI * 0.5, 0.0), false, 240.0, 64)
-	_add_label(Vector3(-1017.2, RUNWAY_Y + 0.055, RUNWAY_Z), "27", 0.038, Color("f7f5eb"), Vector3(-PI * 0.5, -PI * 0.5, 0.0), false, 240.0, 64)
-	_add_label(Vector3(-1040.0, RUNWAY_Y + 0.055, RUNWAY_Z), "FIRST IN DRIGHT", 0.032, Color("22282d"), Vector3(-PI * 0.5, 0.0, 0.0), false, 260.0, 56)
+	_add_label(Vector3(-1062.8, RUNWAY_Y + 0.055, RUNWAY_Z), "09", 0.038, Color(PROV_CREAM), Vector3(-PI * 0.5, PI * 0.5, 0.0), false, 240.0, 64)
+	_add_label(Vector3(-1017.2, RUNWAY_Y + 0.055, RUNWAY_Z), "27", 0.038, Color(PROV_CREAM), Vector3(-PI * 0.5, -PI * 0.5, 0.0), false, 240.0, 64)
+	_add_label(Vector3(-1040.0, RUNWAY_Y + 0.055, RUNWAY_Z), "FIRST IN DRIGHT", 0.032, Color(PROV_INK), Vector3(-PI * 0.5, 0.0, 0.0), false, 260.0, 56)
 
-	# Low-profile runway edge lights & threshold markers (MultiMesh)
 	var amber_xf: Array[Transform3D] = []
 	var housing_xf: Array[Transform3D] = []
 	var green_xf: Array[Transform3D] = []
@@ -361,10 +464,9 @@ func _build_yellow_runway() -> void:
 			var lz: float = RUNWAY_Z + s * (RUNWAY_W * 0.5 + 0.48)
 			housing_xf.append(Transform3D(Basis.from_scale(Vector3(0.28, 0.16, 0.28)), Vector3(x, RUNWAY_Y + 0.08, lz)))
 			amber_xf.append(Transform3D(Basis.from_scale(Vector3(0.20, 0.12, 0.20)), Vector3(x, RUNWAY_Y + 0.20, lz)))
-	# Green threshold light bars at west/east ends
-	for end_x in [-1067.6, -1012.4]:
+	for end_x: float in [-1067.6, -1012.4]:
 		for k in 5:
-			var lz := RUNWAY_Z - 3.2 + k * 1.6
+			var lz: float = RUNWAY_Z - 3.2 + k * 1.6
 			housing_xf.append(Transform3D(Basis.from_scale(Vector3(0.26, 0.16, 0.26)), Vector3(end_x, RUNWAY_Y + 0.08, lz)))
 			green_xf.append(Transform3D(Basis.from_scale(Vector3(0.22, 0.12, 0.22)), Vector3(end_x, RUNWAY_Y + 0.20, lz)))
 	_add_multimesh("box", "steel_dark", housing_xf, false, true)
@@ -379,28 +481,20 @@ func _build_glass_building(pos: Vector3, size: Vector3, floors: int, overhang: f
 	var cz := pos.z
 	var y0 := GROUND_Y
 
-	# Collision matches main building footprint (solid)
 	_add_solid_box(Vector3(cx, y0 + h * 0.5, cz), Vector3(size.x, h, size.z), bname, rot_y)
 
-	# Distant opaque LOD massing shell (ultra-cheap from across the river)
 	_add_part("box", Vector3(cx, y0 + h * 0.5, cz), Vector3(size.x * 0.99, h * 0.98, size.z * 0.99), "glass_curtain", Vector3(0.0, rot_y, 0.0), false, false, true)
 	_add_part("box", Vector3(cx, y0 + h + 0.25, cz), Vector3(size.x + overhang * 2.0, 0.55, size.z + overhang * 2.0), "mustard_gold", Vector3(0.0, rot_y, 0.0), false, false, true)
 
-	# Dark steel base plinth
 	_add_part("box", Vector3(cx, y0 + 0.35, cz), Vector3(size.x + 0.3, 0.7, size.z + 0.3), "steel_dark")
-
-	# Warm glowing recessed interior core
 	_add_part("box", Vector3(cx, y0 + h * 0.5, cz), Vector3(size.x - 2.6, h - 1.1, size.z - 2.6), "interior_core", Vector3.ZERO, false, true)
 
-	# Intermediate concrete floor slabs visible through curtain wall
 	for f in range(1, floors):
 		var fy := y0 + h * (float(f) / float(floors))
 		_add_part("box", Vector3(cx, fy, cz), Vector3(size.x - 0.15, 0.28, size.z - 0.15), "interior_slab", Vector3.ZERO, false, true)
 
-	# Translucent glass curtain wall shell
 	_add_part("box", Vector3(cx, y0 + 0.7 + (h - 0.7) * 0.5, cz), Vector3(size.x, h - 0.7, size.z), "glass_curtain", Vector3.ZERO, true)
 
-	# Modular vertical anodized steel mullions + horizontal transoms (MultiMesh!)
 	var mul_xf: Array[Transform3D] = []
 	var step_x := 2.4
 	var nx := maxi(2, int(size.x / step_x))
@@ -416,51 +510,50 @@ func _build_glass_building(pos: Vector3, size: Vector3, floors: int, overhang: f
 		for s: float in [-1.0, 1.0]:
 			var mx: float = cx + s * (size.x * 0.5 + 0.06)
 			mul_xf.append(Transform3D(Basis.from_scale(Vector3(0.20, h - 0.6, 0.14)), Vector3(mx, y0 + 0.35 + (h - 0.6) * 0.5, mz)))
-	# Horizontal floor-line spandrel mullions
 	for f in range(1, floors):
 		var fy := y0 + h * (float(f) / float(floors))
-		for s in [-1.0, 1.0]:
+		for s: float in [-1.0, 1.0]:
 			mul_xf.append(Transform3D(Basis.from_scale(Vector3(size.x + 0.22, 0.22, 0.18)), Vector3(cx, fy, cz + s * (size.z * 0.5 + 0.08))))
 			mul_xf.append(Transform3D(Basis.from_scale(Vector3(0.18, 0.22, size.z + 0.22)), Vector3(cx + s * (size.x * 0.5 + 0.08), fy, cz)))
 	_add_multimesh("box", "steel_dark", mul_xf, false, true)
 
-	# Cantilevered mustard-gold architectural roof overhang + bright soffit underside
 	_add_part("box", Vector3(cx, y0 + h + 0.04, cz), Vector3(size.x + overhang * 2.0, 0.14, size.z + overhang * 2.0), "soffit")
 	_add_part("box", Vector3(cx, y0 + h + 0.36, cz), Vector3(size.x + overhang * 2.0 + 0.12, 0.56, size.z + overhang * 2.0 + 0.12), "mustard_gold")
+	_add_part("box", Vector3(cx, y0 + h + 0.08, cz - size.z * 0.5 - overhang + 0.08), Vector3(size.x + overhang * 1.8, 0.08, 0.12), "fascia_glow", Vector3.ZERO, false, true)
 
-	# Rooftop skylight atrium monitor
 	_add_part("box", Vector3(cx, y0 + h + 1.05, cz), Vector3(size.x * 0.52, 0.85, size.z * 0.44), "glass_skylight", Vector3.ZERO, false, true)
 	_add_part("box", Vector3(cx, y0 + h + 1.50, cz), Vector3(size.x * 0.56, 0.16, size.z * 0.48), "steel_dark", Vector3.ZERO, false, true)
 
 func _build_research_building_a() -> void:
-	# Earl's Lab 01: Rheology & Emulsion (South-West Wing)
 	_build_glass_building(Vector3(-1055.0, GROUND_Y, 238.5), Vector3(19.0, 9.6, 12.0), 2, 1.8, "Lab01_Rheology")
-	# Vertical mustard-gold architectural sun-fin accents along north facade
 	var fins: Array[Transform3D] = []
 	for i in 6:
 		var fx := -1062.0 + i * 2.8
 		fins.append(Transform3D(Basis.from_scale(Vector3(0.24, 8.2, 0.95)), Vector3(fx, GROUND_Y + 4.9, 232.1)))
 	_add_multimesh("box", "mustard_bright", fins, false, true)
-	# Facade signage
-	_add_label(Vector3(-1055.0, GROUND_Y + 10.0, 230.6), "LAB 01  /  RHEOLOGY & EMULSION", 0.015, Color("1a1f24"), Vector3(0.0, PI, 0.0), false, 110.0, 48)
+	# Replaceable main facade crest / Gothic banner mount on Lab 01 north roof fascia
+	_add_part("box", Vector3(-1055.0, GROUND_Y + 10.65, 231.0), Vector3(8.6, 2.25, 0.24), "sign_bg", Vector3.ZERO, false, true)
+	_add_signage_mount("lab01_roof_crest", "campus_primary_sign", Vector3(-1055.0, GROUND_Y + 10.65, 230.86), Vector2(8.3, 2.08), Vector3(0.0, PI, 0.0), 160.0)
+	_add_label(Vector3(-1055.0, GROUND_Y + 10.65, 230.80), "EARL'S MUSTARD INNOVATION CAMPUS\n[PROVISIONAL — GOTHIC KIT PENDING]", 0.0082, Color(PROV_CREAM), Vector3(0.0, PI, 0.0), false, 140.0, 44)
+	_add_label(Vector3(-1055.0, GROUND_Y + 9.18, 230.6), "LAB 01  /  RHEOLOGY & EMULSION", 0.011, Color(PROV_INK), Vector3(0.0, PI, 0.0), false, 100.0, 44)
 
 func _build_research_building_b() -> void:
-	# Viscosity Foundry & Test Kitchen (South-East Wing)
 	_build_glass_building(Vector3(-1024.0, GROUND_Y, 239.0), Vector3(16.0, 7.6, 10.5), 2, 1.5, "Lab02_ViscosityFoundry")
-	# Rooftop stainless mustard-clarification tanks (satirical Silicon Valley touch)
 	for i in 3:
 		var tx := -1028.5 + i * 2.6
 		_add_part("cyl12", Vector3(tx, GROUND_Y + 9.25, 242.0), Vector3(1.6, 2.2, 1.6), "steel_brushed", Vector3.ZERO, false, true)
-		_add_part("cyl12", Vector3(tx, GROUND_Y + 10.42, 242.0), Vector3(1.75, 0.22, 1.75), "brass", Vector3.ZERO, false, true)
-	_add_label(Vector3(-1024.0, GROUND_Y + 8.0, 232.1), "VISCOSITY FOUNDRY", 0.016, Color("1a1f24"), Vector3(0.0, PI, 0.0), false, 110.0, 48)
+		_add_part("cyl12", Vector3(tx, GROUND_Y + 10.42, 242.0), Vector3(1.75, 0.22, 1.75), "mustard_deep", Vector3.ZERO, false, true)
+	# Replaceable coat-of-arms / sponsor decal mount above Lab 02 north entry
+	_add_signage_mount("lab02_entry_decal", "sponsor_crest_decal", Vector3(-1024.0, GROUND_Y + 7.98, 232.15), Vector2(4.2, 2.1), Vector3(0.0, PI, 0.0), 130.0)
+	_add_label(Vector3(-1024.0, GROUND_Y + 7.98, 232.08), "VISCOSITY FOUNDRY", 0.012, Color(PROV_CREAM), Vector3(0.0, PI, 0.0), false, 100.0, 44)
 
 func _build_control_pavilion() -> void:
-	# Miniature glass telemetry / Dright Control office north of the runway
 	_build_glass_building(Vector3(-1062.0, GROUND_Y, 198.3), Vector3(7.4, 4.4, 3.8), 1, 0.9, "DrightControl")
-	# Rooftop minimalist antenna mast
 	_add_part("cyl8", Vector3(-1064.5, GROUND_Y + 6.3, 198.3), Vector3(0.14, 3.2, 0.14), "steel_brushed", Vector3.ZERO, false, true)
 	_add_part("sphere_lo", Vector3(-1064.5, GROUND_Y + 8.0, 198.3), Vector3(0.32, 0.32, 0.32), "runway_light_amber", Vector3.ZERO, false, true)
-	_add_label(Vector3(-1062.0, GROUND_Y + 4.78, 201.18), "DRIGHT CONTROL", 0.010, Color("1a1f24"), Vector3.ZERO, false, 80.0, 42)
+	# Replaceable royal seal medallion mount beside Dright Control header
+	_add_signage_mount("control_seal_medallion", "royal_seal_logo", Vector3(-1059.0, GROUND_Y + 4.78, 201.18), Vector2(1.25, 1.25), Vector3.ZERO, 120.0)
+	_add_label(Vector3(-1062.6, GROUND_Y + 4.78, 201.18), "DRIGHT CONTROL", 0.0095, Color(PROV_INK), Vector3.ZERO, false, 80.0, 42)
 
 # ── 4. Yellow Solar Canopies ─────────────────────────────────────────────────
 
@@ -472,14 +565,11 @@ func _add_solar_canopy_row(start_pos: Vector3, count: int, spacing: Vector3, win
 
 	for i in count:
 		var p := start_pos + spacing * float(i)
-		# Two slim V-angled charcoal steel columns
-		for side in [-1.0, 1.0]:
+		for side: float in [-1.0, 1.0]:
 			var b := Basis.from_euler(Vector3(0.0, 0.0, side * 0.14)).scaled(Vector3(0.22, 3.7, 0.22))
 			post_xf.append(Transform3D(b, Vector3(p.x + side * 0.25, GROUND_Y + 1.82, p.z)))
-		# Yellow photovoltaic outer frame wing
 		var top_p := Vector3(p.x, GROUND_Y + 3.85, p.z)
 		frame_xf.append(Transform3D(wing_basis.scaled(wing_size), top_p))
-		# Recessed dark solar cell strips across the top surface
 		for r in 3:
 			var local_z := -wing_size.z * 0.28 + r * (wing_size.z * 0.28)
 			var cell_pos := top_p + wing_basis * Vector3(0.0, wing_size.y * 0.55, local_z)
@@ -490,12 +580,14 @@ func _add_solar_canopy_row(start_pos: Vector3, count: int, spacing: Vector3, win
 	_add_multimesh("box", "solar_cell", cell_xf, false, true)
 
 func _build_solar_canopies() -> void:
-	# Arrival Promenade canopy (east side, south of runway)
 	_add_solar_canopy_row(Vector3(-1019.0, GROUND_Y, 214.5), 3, Vector3(0.0, 0.0, 4.6), Vector3(5.6, 0.20, 3.4), -0.16)
-	# West Innovation Solar Arcade (between Lab 01 and runway, south of z=211.5)
 	_add_solar_canopy_row(Vector3(-1059.5, GROUND_Y, 216.0), 3, Vector3(0.0, 0.0, 4.8), Vector3(6.2, 0.20, 3.6), -0.18)
-	# Twin courtyard canopy wings flanking the reflecting pool south side
 	_add_solar_canopy_row(Vector3(-1044.5, GROUND_Y, 229.0), 2, Vector3(11.0, 0.0, 0.0), Vector3(5.2, 0.18, 3.2), -0.15)
+	# Replaceable suspended event-banner mounts overlooking the yellow runway
+	_add_part("box", Vector3(-1019.0, GROUND_Y + 3.15, 212.75), Vector3(5.0, 1.32, 0.10), "sign_bg", Vector3.ZERO, false, true)
+	_add_signage_mount("canopy_banner_north", "event_banner", Vector3(-1019.0, GROUND_Y + 3.15, 212.69), Vector2(4.8, 1.2), Vector3(0.0, PI, 0.0), 140.0)
+	_add_signage_mount("canopy_banner_south", "event_banner", Vector3(-1019.0, GROUND_Y + 3.15, 212.81), Vector2(4.8, 1.2), Vector3.ZERO, 120.0)
+	_add_label(Vector3(-1019.0, GROUND_Y + 3.15, 212.63), "FIRST IN DRIGHT  ·  EARL'S MUSTARD", 0.008, Color("f2c629"), Vector3(0.0, PI, 0.0), false, 110.0, 44)
 
 # ── 5. Tasting Pavilion (Octagonal Glass, Timber & Brass Rotunda) ────────────
 
@@ -504,11 +596,9 @@ func _build_tasting_pavilion() -> void:
 	var r := 4.15
 	var h := 3.85
 
-	# Stepped circular stone plinth (walkable top)
 	_add_part("cyl12", c + Vector3(0.0, 0.12, 0.0), Vector3(r * 2.25, 0.24, r * 2.25), "plaza_slate")
 	_add_part("cyl12", c + Vector3(0.0, 0.26, 0.0), Vector3(r * 2.08, 0.12, r * 2.08), "curb")
 
-	# 8 slender brushed-brass perimeter columns
 	var col_xf: Array[Transform3D] = []
 	for i in 8:
 		var a := i * TAU / 8.0 + PI / 8.0
@@ -516,25 +606,25 @@ func _build_tasting_pavilion() -> void:
 		col_xf.append(Transform3D(Basis.from_scale(Vector3(0.22, h, 0.22)), cp))
 	_add_multimesh("cyl8", "brass", col_xf, true, false)
 
-	# Curved open-air glass windbreak panels around south/west quadrant
 	for i: int in [2, 3, 4, 5]:
 		var a: float = i * TAU / 8.0
 		var gp := c + Vector3(cos(a) * (r - 0.28), 1.55, sin(a) * (r - 0.28))
 		_add_part("box", gp, Vector3(2.65, 2.35, 0.10), "glass_pavilion", Vector3(0.0, -a + PI * 0.5, 0.0), false, true)
 
-	# Warm timber tasting counter (central island ring proxy + solid)
 	_add_part("cyl12", c + Vector3(0.0, 0.80, 0.0), Vector3(3.15, 1.02, 3.15), "timber")
 	_add_part("cyl12", c + Vector3(0.0, 1.35, 0.0), Vector3(3.45, 0.12, 3.45), "soffit")
 	_add_solid_box(c + Vector3(0.0, 0.85, 0.0), Vector3(3.0, 1.15, 3.0), "TastingBarCounter")
 
-	# Brass triple-tap mustard dispenser silhouettes on counter
+	# Replaceable emblem & decal mounts on tasting counter
+	_add_signage_mount("pavilion_bar_seal", "royal_seal_logo", c + Vector3(0.0, 0.84, -1.60), Vector2(0.82, 0.82), Vector3(0.0, PI, 0.0), 80.0)
+	_add_signage_mount("pavilion_bar_decal", "sponsor_crest_decal", c + Vector3(0.0, 0.84, 1.60), Vector2(1.24, 0.62), Vector3.ZERO, 80.0)
+
 	for k in 3:
 		var a := k * TAU / 3.0
 		var tp := c + Vector3(cos(a) * 0.72, 1.72, sin(a) * 0.72)
 		_add_part("cyl8", tp, Vector3(0.20, 0.68, 0.20), "brass", Vector3.ZERO, false, true)
 		_add_part("sphere_lo", tp + Vector3(0.0, 0.40, 0.0), Vector3(0.32, 0.32, 0.32), "mustard_bright", Vector3.ZERO, false, true)
 
-	# 6 minimalist bar stools around tasting counter (MultiMesh)
 	var stool_post: Array[Transform3D] = []
 	var stool_top: Array[Transform3D] = []
 	for i in 6:
@@ -545,29 +635,28 @@ func _build_tasting_pavilion() -> void:
 	_add_multimesh("cyl8", "steel_dark", stool_post, false, true)
 	_add_multimesh("cyl8", "timber_dark", stool_top, false, true)
 
-	# Cantilevered mustard-gold circular roof + warm soffit + glass oculus skylight
 	_add_part("cyl12", c + Vector3(0.0, h + 0.18, 0.0), Vector3(r * 2.48, 0.16, r * 2.48), "soffit")
 	_add_part("cyl12", c + Vector3(0.0, h + 0.48, 0.0), Vector3(r * 2.55, 0.46, r * 2.55), "mustard_gold")
 	_add_part("cyl12", c + Vector3(0.0, h + 0.80, 0.0), Vector3(2.8, 0.24, 2.8), "glass_skylight", Vector3.ZERO, false, true)
 
-	# Crisp fascia title overlooking the runway
-	_add_label(c + Vector3(0.0, h + 0.52, -r * 1.29), "EARL'S TASTING PAVILION", 0.011, Color("1a1f24"), Vector3(0.0, PI, 0.0), false, 85.0, 44)
-	_add_label(c + Vector3(0.0, h + 0.52, r * 1.29), SLOGANS[2], 0.008, Color("1a1f24"), Vector3.ZERO, false, 70.0, 40)
+	# Replaceable fascia banner mount overlooking the yellow runway
+	_add_part("box", c + Vector3(0.0, h + 0.54, -r * 1.32), Vector3(4.2, 1.12, 0.12), "sign_bg", Vector3.ZERO, false, true)
+	_add_signage_mount("pavilion_fascia_banner", "event_banner", c + Vector3(0.0, h + 0.54, -r * 1.32 - 0.07), Vector2(4.0, 1.0), Vector3(0.0, PI, 0.0), 140.0)
+	_add_label(c + Vector3(0.0, h + 0.54, -r * 1.32 - 0.12), "EARL'S TASTING PAVILION", 0.009, Color("f2c629"), Vector3(0.0, PI, 0.0), false, 110.0, 44)
+	_add_label(c + Vector3(0.0, h + 0.52, r * 1.29), SLOGANS[2], 0.008, Color(PROV_INK), Vector3.ZERO, false, 70.0, 40)
+
+	_add_night_accent_light(c + Vector3(0.0, h - 0.4, 0.0), 2.1, 20.0, "ffe6a0")
 
 # ── 6. Landscaped Courtyard: Reflecting Pool & Planters ──────────────────────
 
 func _build_courtyard_water_and_planters() -> void:
 	var pool_c := Vector3(-1039.0, GROUND_Y, 226.0)
-	# Stone coping border
 	_add_part("box", pool_c + Vector3(0.0, 0.16, 0.0), Vector3(7.4, 0.32, 4.4), "curb")
-	# Reflective teal-blue water sheet
 	_add_part("box", pool_c + Vector3(0.0, 0.27, 0.0), Vector3(6.6, 0.14, 3.6), "pool_water", Vector3.ZERO, false)
-	# Minimal brass fountain jet centerpiece
 	_add_part("cyl8", pool_c + Vector3(0.0, 0.65, 0.0), Vector3(0.32, 0.72, 0.32), "brass", Vector3.ZERO, false, true)
 	_add_part("sphere_lo", pool_c + Vector3(0.0, 1.15, 0.0), Vector3(0.55, 0.68, 0.55), "glass_skylight", Vector3.ZERO, false, true)
 	_add_solid_box(pool_c + Vector3(0.0, 0.22, 0.0), Vector3(7.4, 0.44, 4.4), "ReflectingPoolCurb")
 
-	# Terraced planter beds with rounded shrubs & mustard-gold pollinator tufts (MultiMesh)
 	var bed_centers := [
 		Vector3(-1051.5, GROUND_Y, 226.0),
 		Vector3(-1026.5, GROUND_Y, 226.0),
@@ -591,13 +680,15 @@ func _build_courtyard_water_and_planters() -> void:
 # ── 7. Mustard-Themed Public Art ─────────────────────────────────────────────
 
 func _build_public_art() -> void:
-	# Hero Sculpture: "THE GOLDEN SQUEEZE" — monumental tilted golden squeeze bottle
 	var art_c := Vector3(-1044.5, GROUND_Y, 217.5)
 	_add_part("box", art_c + Vector3(0.0, 0.28, 0.0), Vector3(3.6, 0.56, 3.6), "curb")
 	_add_part("box", art_c + Vector3(0.0, 0.78, 0.0), Vector3(2.6, 0.46, 2.6), "plaza_slate")
 	_add_solid_box(art_c + Vector3(0.0, 0.60, 0.0), Vector3(3.6, 1.2, 3.6), "HeroSculpturePlinth")
 
-	# Tilted bottle pivot (dramatic upward dynamic pose)
+	# Replaceable crest medallion mounts on plinth
+	_add_signage_mount("hero_plinth_seal_north", "royal_seal_logo", art_c + Vector3(0.0, 0.78, -1.32), Vector2(0.86, 0.86), Vector3(0.0, PI, 0.0), 90.0)
+	_add_signage_mount("hero_plinth_seal_south", "royal_seal_logo", art_c + Vector3(0.0, 0.78, 1.32), Vector2(0.86, 0.86), Vector3.ZERO, 90.0)
+
 	var bottle_pivot := Node3D.new()
 	bottle_pivot.position = art_c + Vector3(0.0, 1.05, 0.0)
 	bottle_pivot.rotation = Vector3(-0.22, 0.42, 0.14)
@@ -627,7 +718,6 @@ func _build_public_art() -> void:
 	bottle_pivot.add_child(tip)
 	_tri_estimate += _mesh_tris("nozzle")
 
-	# Label band wrapping the hero squeeze bottle
 	var band := MeshInstance3D.new()
 	band.mesh = _meshes["cyl12"]
 	band.material_override = _mats["sign_bg"]
@@ -636,7 +726,10 @@ func _build_public_art() -> void:
 	bottle_pivot.add_child(band)
 	_tri_estimate += _mesh_tris("cyl12")
 
-	# Dynamic floating mustard-drip arc rising out of the nozzle
+	# Replaceable wrap-band label mounts for the Gothic crest decal
+	_add_signage_mount("hero_bottle_label_front", "sponsor_crest_decal", Vector3(0.0, 2.20, -0.66), Vector2(1.42, 0.72), Vector3(0.0, PI, 0.0), 120.0, bottle_pivot)
+	_add_signage_mount("hero_bottle_label_back", "sponsor_crest_decal", Vector3(0.0, 2.20, 0.66), Vector2(1.42, 0.72), Vector3.ZERO, 120.0, bottle_pivot)
+
 	var drip_xf: Array[Transform3D] = []
 	for i in 7:
 		var t := float(i) / 6.0
@@ -645,9 +738,9 @@ func _build_public_art() -> void:
 		drip_xf.append(Transform3D(Basis.from_scale(Vector3(ds, ds * 1.15, ds)), dp))
 	_add_multimesh("sphere", "mustard_bright", drip_xf, true, false)
 
-	_add_label(art_c + Vector3(0.0, 1.02, -1.35), "THE GOLDEN SQUEEZE\nEST. 1923", 0.008, Color("f2c629"), Vector3(0.0, PI, 0.0), false, 60.0, 40)
+	_add_label(art_c + Vector3(0.0, 0.36, -1.85), "THE GOLDEN SQUEEZE  ·  EST. 1923", 0.006, Color(PROV_CREAM), Vector3(0.0, PI, 0.0), false, 60.0, 40)
+	_add_night_accent_light(art_c + Vector3(0.8, 3.8, -1.6), 2.0, 22.0, "ffe292")
 
-	# Secondary Public Art: "SEED HELIX" kinetic sculpture east of reflecting pool
 	var hx_c := Vector3(-1031.0, GROUND_Y, 226.0)
 	_add_part("cyl12", hx_c + Vector3(0.0, 0.22, 0.0), Vector3(2.2, 0.44, 2.2), "plaza_slate")
 	_add_solid_box(hx_c + Vector3(0.0, 0.30, 0.0), Vector3(2.0, 0.60, 2.0), "SeedHelixPlinth")
@@ -663,18 +756,34 @@ func _build_public_art() -> void:
 	_add_multimesh("sphere_lo", "mustard_bright", helix_gold, true, true)
 	_add_multimesh("sphere_lo", "steel_brushed", helix_steel, false, true)
 
-# ── 8. Campus Monument & Slogan Signage ──────────────────────────────────────
+# ── 8. Provisional Monument, Poster Kiosk Mounts & Slogan Plaques ────────────
 
 func _build_signage() -> void:
-	# Monument entrance sign near the east takeout ramp (north of runway entrance, clear of paths)
 	var m_pos := Vector3(-1013.8, GROUND_Y, 198.2)
 	_add_part("box", m_pos + Vector3(0.0, 1.15, 0.0), Vector3(0.48, 2.3, 4.8), "sign_bg")
 	_add_part("box", m_pos + Vector3(0.0, 2.38, 0.0), Vector3(0.56, 0.24, 5.0), "mustard_gold")
 	_add_solid_box(m_pos + Vector3(0.0, 1.15, 0.0), Vector3(0.6, 2.3, 4.9), "EntranceMonument")
-	_add_label(m_pos + Vector3(0.28, 1.25, 0.0), "EARL'S MUSTARD\nINNOVATION CAMPUS", 0.011, Color("f2c629"), Vector3(0.0, PI * 0.5, 0.0), false, 90.0, 48)
-	_add_label(m_pos + Vector3(-0.28, 1.25, 0.0), "WELCOME TO FIRST IN DRIGHT\nEARL'S MUSTARD SPONSORED EVENT", 0.008, Color("f7f5eb"), Vector3(0.0, -PI * 0.5, 0.0), false, 80.0, 42)
+	_add_signage_mount("monument_east_main", "campus_primary_sign", m_pos + Vector3(0.26, 1.25, 0.0), Vector2(4.4, 1.12), Vector3(0.0, PI * 0.5, 0.0), 120.0)
+	_add_signage_mount("monument_west_banner", "event_banner", m_pos + Vector3(-0.26, 1.25, 0.0), Vector2(4.4, 1.12), Vector3(0.0, -PI * 0.5, 0.0), 120.0)
+	_add_label(m_pos + Vector3(0.30, 1.25, 0.0), "EARL'S MUSTARD\nINNOVATION CAMPUS", 0.010, Color("f2c629"), Vector3(0.0, PI * 0.5, 0.0), false, 90.0, 46)
+	_add_label(m_pos + Vector3(-0.30, 1.25, 0.0), "WELCOME TO FIRST IN DRIGHT\nEARL'S MUSTARD SPONSORED EVENT", 0.0075, Color(PROV_CREAM), Vector3(0.0, -PI * 0.5, 0.0), false, 80.0, 42)
 
-	# Courtyard corporate-satire slogan plaques (verbatim from pr_assets.json)
+	# Double-sided replaceable poster kiosk frames (2:3 vertical aspect ratio)
+	var kiosk_spots := [
+		[Vector3(-1017.2, GROUND_Y, 211.5), 0.0, "kiosk_arrival"],
+		[Vector3(-1028.4, GROUND_Y, 219.5), PI * 0.5, "kiosk_courtyard"],
+	]
+	for ks in kiosk_spots:
+		var kp: Vector3 = ks[0]
+		var ky: float = ks[1]
+		var kid: String = ks[2]
+		var basis_r := Basis.from_euler(Vector3(0.0, ky, 0.0))
+		_add_part("box", kp + Vector3(0.0, 1.25, 0.0), Vector3(1.18, 1.72, 0.16), "sign_bg", Vector3(0.0, ky, 0.0), false, true)
+		_add_part("box", kp + Vector3(0.0, 0.22, 0.0), Vector3(0.20, 0.48, 0.20), "steel_dark", Vector3.ZERO, false, true)
+		_add_part("box", kp + Vector3(0.0, 2.15, 0.0), Vector3(1.26, 0.10, 0.22), "mustard_gold", Vector3(0.0, ky, 0.0), false, true)
+		_add_signage_mount(kid + "_front", "promotional_poster", kp + basis_r * Vector3(0.0, 1.25, 0.09), Vector2(1.06, 1.58), Vector3(0.0, ky, 0.0), 75.0)
+		_add_signage_mount(kid + "_back", "promotional_poster", kp + basis_r * Vector3(0.0, 1.25, -0.09), Vector2(1.06, 1.58), Vector3(0.0, ky + PI, 0.0), 75.0)
+
 	var plaque_defs := [
 		[Vector3(-1021.0, GROUND_Y, 211.9), SLOGANS[0], 0.0],
 		[Vector3(-1049.5, GROUND_Y, 211.9), SLOGANS[1], 0.0],
@@ -683,15 +792,15 @@ func _build_signage() -> void:
 	for pd in plaque_defs:
 		var pp: Vector3 = pd[0]
 		_add_part("box", pp + Vector3(0.0, 0.78, 0.0), Vector3(2.8, 1.1, 0.16), "sign_bg", Vector3(0.0, pd[2], 0.0), false, true)
+		_add_part("box", pp + Vector3(0.0, 1.36, 0.0), Vector3(2.86, 0.08, 0.20), "mustard_gold", Vector3(0.0, pd[2], 0.0), false, true)
 		_add_part("box", pp + Vector3(0.0, 0.22, 0.0), Vector3(0.22, 0.48, 0.22), "steel_dark", Vector3.ZERO, false, true)
 		var facing := Vector3(0.0, pd[2], 0.0)
 		var z_off := 0.10 if pd[2] == 0.0 else -0.10
-		_add_label(pp + Vector3(0.0, 0.80, z_off), pd[1], 0.0046, Color("f7f5eb"), facing, false, 48.0, 40)
+		_add_label(pp + Vector3(0.0, 0.80, z_off), pd[1], 0.0046, Color(PROV_CREAM), facing, false, 48.0, 40)
 
 # ── 9. Benches & Bollard Pathway Lights ──────────────────────────────────────
 
 func _build_street_furniture_and_lights() -> void:
-	# Modern timber-and-steel courtyard benches (MultiMesh)
 	var bench_top: Array[Transform3D] = []
 	var bench_leg: Array[Transform3D] = []
 	var bench_spots := [
@@ -705,16 +814,15 @@ func _build_street_furniture_and_lights() -> void:
 		var p: Vector3 = bs[0]
 		var rot := Basis.from_euler(Vector3(0.0, bs[1], 0.0))
 		bench_top.append(Transform3D(rot.scaled(Vector3(2.1, 0.10, 0.56)), p + Vector3(0.0, 0.48, 0.0)))
-		for s in [-0.78, 0.78]:
+		for s: float in [-0.78, 0.78]:
 			bench_leg.append(Transform3D(rot.scaled(Vector3(0.14, 0.46, 0.46)), p + rot * Vector3(s, 0.23, 0.0)))
 	_add_multimesh("box", "timber", bench_top, false, true)
 	_add_multimesh("box", "steel_dark", bench_leg, false, true)
 
-	# Low architectural bollard lights lining courtyard walkways (MultiMesh)
 	var bol_post: Array[Transform3D] = []
 	var bol_cap: Array[Transform3D] = []
-	for x in [-1051.5, -1042.5, -1034.5, -1025.5, -1017.5]:
-		for z in [211.8, 229.8]:
+	for x: float in [-1051.5, -1042.5, -1034.5, -1025.5, -1017.5]:
+		for z: float in [211.8, 229.8]:
 			bol_post.append(Transform3D(Basis.from_scale(Vector3(0.16, 0.85, 0.16)), Vector3(x, GROUND_Y + 0.425, z)))
 			bol_cap.append(Transform3D(Basis.from_scale(Vector3(0.19, 0.16, 0.19)), Vector3(x, GROUND_Y + 0.90, z)))
 	_add_multimesh("cyl8", "steel_dark", bol_post, false, true)
@@ -723,7 +831,6 @@ func _build_street_furniture_and_lights() -> void:
 # ── 10. Modular Low-Poly Perimeter Trees ─────────────────────────────────────
 
 func _build_campus_trees() -> void:
-	# Carefully placed strictly on outer campus corners/edges (zero runway/sightline clipping)
 	var spots := [
 		Vector3(-1066.0, GROUND_Y, 246.5),
 		Vector3(-1066.0, GROUND_Y, 232.0),
@@ -749,11 +856,9 @@ func _build_campus_trees() -> void:
 	_add_multimesh("sphere_lo", "foliage_a", crowns_a, true, false)
 	_add_multimesh("sphere_lo", "foliage_b", crowns_b, false, true)
 
-# ── 11. Flush Courtyard Plaques (Compatible with verify_mayo_park.gd) ────────
+# ── 11. Flush Courtyard Plaques (Legacy Coordinate Compatibility) ────────────
 
 func _build_flush_runway_plaques() -> void:
-	# Keeps the 13-pad ring API alive as sleek flush architectural brass inlays
-	# along the east arrival / tasting courtyard / runway edge loop.
 	_plaque_positions = [
 		Vector3(-1016.5, GROUND_Y + 0.04, 205.5),
 		Vector3(-1022.0, GROUND_Y + 0.04, 205.5),
@@ -771,5 +876,5 @@ func _build_flush_runway_plaques() -> void:
 	]
 	var xf: Array[Transform3D] = []
 	for p in _plaque_positions:
-		xf.append(Transform3D(Basis.from_scale(Vector3(1.15, 0.025, 1.15)), p - Vector3(0.0, 0.012, 0.0)))
+		xf.append(Transform3D(Basis.from_scale(Vector3(0.95, 0.02, 0.95)), p - Vector3(0.0, 0.012, 0.0)))
 	_add_multimesh("cyl8", "plaque_brass", xf, false, true)
