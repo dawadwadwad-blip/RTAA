@@ -358,7 +358,8 @@ func _herm_post(x: float, z: float) -> void:
 
 
 func _obelisk_pier(x: float, z: float) -> void:
-	_b(ASH, x, 0.36, z, 0.88, 0.72, 0.88)
+	# Deep granite skirt (-2.4 m) seats pier cleanly onto sloped East court terrain
+	_b(ASH, x, -0.84, z, 0.88, 3.12, 0.88)
 	_b(SAND, x, 0.76, z, 0.76, 0.10, 0.76)
 	_batter_box(ASH, x, 0.81, 2.48, 0.66, 0.66, 0.16, 0.16, z)
 	# Pyramidion cap
@@ -399,7 +400,8 @@ func _fence_east_court(base: Transform3D) -> void:
 	for s: float in [-1, 1]:
 		var z_inner := s * 2.85
 		var z_outer := s * 9.40
-		_b(ASH, fx, 0.22, (z_inner + z_outer) * 0.5, 0.36, 0.44, absf(z_outer - z_inner))
+		# Deep granite curb skirt seats flush into the sloped East court ground (y ~ 36.48 vs 38.55)
+		_b(ASH, fx, -0.98, (z_inner + z_outer) * 0.5, 0.36, 2.84, absf(z_outer - z_inner))
 		_obelisk_pier(fx, z_inner)
 		_fence_panel(fx, z_inner + s * 0.44, fx, z_outer)
 		for k in [0.45, 0.72, 1.0]:
@@ -410,7 +412,8 @@ func _fence_east_court(base: Transform3D) -> void:
 func _fence_north_margin(base: Transform3D) -> void:
 	frame = base
 	var fz := -11.35
-	_b(ASH, 0.0, 0.22, fz, 31.2, 0.44, 0.36)
+	# Extended curb skirt (-0.8 m) seats cleanly into sloped E Marshall St margin (y ~ 38.28 vs 38.55)
+	_b(ASH, 0.0, -0.18, fz, 31.2, 1.24, 0.36)
 	var posts := 9
 	for i in posts:
 		var px := lerpf(-15.4, 15.4, float(i) / float(posts - 1))

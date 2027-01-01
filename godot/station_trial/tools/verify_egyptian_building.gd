@@ -247,8 +247,18 @@ func _run() -> void:
 		root.add_child(city)
 		current_scene = city
 		_world = city as Node3D
-		await _wait_frames(30)
+		await _wait_frames(20)
 		await _wait_physics(10)
+		# Move player vehicle near Egyptian Building so TerrainCollision streams in
+		var truck := city.find_child("Truck", true, false) as Node3D
+		if truck != null:
+			truck.global_position = Vector3(-698.0, 40.5, -854.0)
+			if truck is RigidBody3D:
+				var rb := truck as RigidBody3D
+				rb.linear_velocity = Vector3.ZERO
+				rb.angular_velocity = Vector3.ZERO
+		await _wait_physics(90)
+		await _wait_frames(30)
 		load_ms = (Time.get_ticks_usec() - t0) / 1000.0
 		var vcu := city.get_node_or_null("VCUHealthCampus")
 		_egypt = vcu.get_node_or_null("EgyptianBuilding") if vcu != null else null
