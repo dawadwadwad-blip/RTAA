@@ -16,7 +16,11 @@ func _initialize() -> void:
 		tracks[int(w.id)] = w.pts
 	var failures := 0
 	for spec in [[-64024,18,561373262,2,-65000],[294874987,17,-64026,40,-65001],
-			[-64062,24,294874987,16,-65002],[294874987,16,-64064,19,-65003]]:
+			[-64062,24,294874987,16,-65002],[294874987,16,-64064,19,-65003],
+			[-64036,36,502782285,2,-65100],[502782285,2,-64038,38,-65101],
+			[-64078,7,502782285,2,-65102],[502782285,2,-64080,10,-65103],
+			[123061030,28,-64036,44,-64125],[-64034,31,253547090,10,-64127],
+			[123061030,28,-64082,42,-64129],[-64079,36,253547090,51,-64134]]:
 		var a := point(spec[0],spec[1])
 		var b := point(spec[2],spec[3])
 		var nav := gps.compute_route(a,b)
@@ -31,10 +35,10 @@ func _initialize() -> void:
 	var edges := 0
 	for i in gps.edge_count:
 		var id: int = gps._edges_way[i]
-		if id in [-65000,-65001,-65002,-65003]:
+		if id in [-65000,-65001,-65002,-65003,-65100,-65101,-65102,-65103,-64125,-64127,-64129,-64134]:
 			edges += 1
 			if gps._edges_flags[i] != 17: failures += 1
-		elif id == -65004 and gps._edges_flags[i] != 3:
+		elif id in [-65004,-65104] and gps._edges_flags[i] != 3:
 			failures += 1
 	print("Ramp edges ",edges," graph ",gps.generation_hash," failures ",failures)
 	quit(1 if failures or edges == 0 else 0)

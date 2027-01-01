@@ -19,7 +19,7 @@ extra = {"ways":active+ring+result}
 payload = json.dumps(extra,separators=(",",":")).encode()
 graph = gps.build_graph_from_sources(base,sha,payload,extra,raw,generation,"expanded_ring")
 graph["base_hash"] = base_graph["generation_hash"]
-for name,x,z in [("Veterans Memorial Bridge",330,1588),("Powhite Parkway",-5376,273),
+for name,x,z in [("Grove Avenue at Powhite",-5590,-3194),("Veterans Memorial Bridge",330,1588),("Powhite Parkway",-5376,273),
                  ("Stony Run",1790,-700),("Downtown Expressway",-4700,-1956)]:
     graph["destinations"].append(dict(id=name.lower().replace(" ","_"),name=name,neighborhood="Southern Ring",xz=[x,z]))
 out = data/"ring_gps.json"

@@ -12,12 +12,20 @@ assert overlay['base_hash'] == base['generation_hash']
 for key in ('scene_generation','scene_manifest_sha256'):
     assert overlay[key] == base[key]
 ways = {w['id']:w for w in json.loads((root/'data/southern_ring.json').read_bytes())}
-for key in range(-65004,-64999):
+junctions = {}
+for row in overlay['edges']:
+    for node in row[:2]:
+        junctions.setdefault(node,set()).add(row[-1])
+for key in [*range(-65004,-64999),*range(-65104,-65099),-64125,-64127,-64129,-64134]:
     rows = [row for row in overlay['edges'] if row[-1]==key]
     pts = ways[key]['pts']
     assert len(rows)==len(pts)-1
+    if key in (-64125,-64127,-64129,-64134) or -65104<=key<=-65100:
+        # Reject false turns where a flyover crosses a lower road.
+        assert all(junctions[row[0]] == {key} for row in rows[1:]), key
+        assert all(len(junctions[node])>1 for node in (rows[0][0],rows[-1][1])), key
     for row,a,b in zip(rows,pts,pts[1:]):
-        assert row[3] == (3 if key==-65004 else 17)
+        assert row[3] == (3 if key in (-65004,-65104) else 17)
         for i,p in zip(row[:2],(a,b)):
             assert all(abs(v-w)<0.006 for v,w in zip(overlay['nodes'][i],p[::2]))
 assert (project/'data/metro_drive.json').read_bytes()==(root/'data/metro_drive.json').read_bytes()

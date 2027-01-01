@@ -97,7 +97,7 @@ static func load_network() -> void:
 				p[1] -= 3.6*(1.-smoothstep(18.,152.,radius))
 		# The westbound truck roof clipped the sloping sidewalk just before
 		# the Powhite split. Carry the cut through both branches of the fork.
-		if id in [1042229492,1494289339,-64129]:
+		if id in [1042229492,1494289339]:
 			for p in way.pts:
 				var distance := Vector2(p[0]+4690.6,p[2]+1973.6).length()
 				p[1] -= 1.4*(1.0-smoothstep(9.0,86.0,distance))
@@ -142,6 +142,10 @@ static func load_network() -> void:
 			for i in way.pts.size():
 				points.append([way.pts[i][0],way.ground[i],way.pts[i][2]])
 			terrain[int(way.id)] = points
+
+	# Use the final runtime VA-195 height at the exact shared vertex.
+	by_id[-64129][0][1] = by_id[123061030][44][1]
+	by_id[-64134][-1][1] = by_id[253547090][39][1]
 
 static func elevation(id: int, p: Vector3, fallback: float) -> float:
 	load_network()

@@ -634,9 +634,9 @@ func _build_way(w: Dictionary) -> void:
 			if osm_id == 601103321 and total_len - da < 26.0 and side < 0.0:
 				continue
 			# Leave room to swing through the low-speed ramp terminals.
-			if osm_id in [-65000,-65002] and total_len-da < 13.0:
+			if osm_id in [-65000,-65002,-65100,-65102] and total_len-da < 13.0:
 				continue
-			if osm_id in [-65001,-65003] and da < 13.0:
+			if osm_id in [-65001,-65003,-65101,-65103] and da < 13.0:
 				continue
 			if _occupied(mid+offset,osm_id):
 				continue
@@ -905,7 +905,9 @@ func _build_gantries() -> void:
 			[-64049,.85,["I-64 WEST","I-95 NORTH","I-95 SOUTH","DOWNTOWN"]],
 			[1042229492,.55,["I-64 NORTH","I-95","POWHITE SOUTH","SOUTHSIDE"]],
 			[-64033,.79,["I-64 NORTH","I-95","VA 195 EAST","DOWNTOWN"]],
-			[-64077,.65,["POWHITE SOUTH","SOUTHSIDE","VA 195 EAST","DOWNTOWN"]],
+			[-64036,.68,["I-64 NORTH","I-95","GROVE AVE","LOCAL"]],
+			[-64077,.88,["POWHITE SOUTH","VA 195","GROVE AVE","LOCAL"]],
+			[-64079,.78,["POWHITE SOUTH","SOUTHSIDE","VA 195 EAST","DOWNTOWN"]],
 			[-64014,.05,["I-64 WEST","POWHITE","I-95 NORTH","DOWNTOWN"]],
 			[-64069,.82,["I-64 EAST","STONY RUN","I-95 NORTH","DOWNTOWN"]],
 			[601107592,.02,["I-64 EAST","VETERANS BR","I-64 WEST","POWHITE"]],
@@ -923,7 +925,7 @@ func _build_gantries() -> void:
 		var b := Vector3(pts[i+1][0],pts[i+1][1],pts[i+1][2])
 		var axis := Vector3(b.x-a.x,0,b.z-a.z).normalized()
 		var frame := Basis.looking_at(axis,Vector3.UP)
-		var split := int(spec[0]) in [-64024,-64062,31839711,38232904,-64049,1042229492,-64033,-64077,-64014,-64069,601107592]
+		var split := int(spec[0]) in [-64024,-64062,31839711,38232904,-64049,1042229492,-64033,-64036,-64077,-64079,-64014,-64069,601107592]
 		var side := frame.x * (4.46 if spec[0] in [175298361,693393547,693393550] else 5.91)
 		var span := 11.9 if split else 9.5
 		_push_box("guide_post",Transform3D(frame.scaled_local(Vector3(.22,8,.22)),a+side+Vector3.UP*4),_mat_galv_steel)
@@ -1263,7 +1265,7 @@ func _replace_preview(path: String, layer: Node3D) -> void:
 		var ground := layer.get_node("Ground") as MeshInstance3D
 		var bounds := ground.global_transform * ground.get_aabb()
 		var tile := Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
-		if tile.intersects(SOUTH_CUT) or tile.intersects(WEST_CUT) or tile.intersects(NORTH_CUT) or tile.intersects(EAST_CUT):
+		if tile.intersects(SOUTH_CUT) or tile.intersects(WEST_CUT) or tile.intersects(GROVE_CUT) or tile.intersects(NORTH_CUT) or tile.intersects(EAST_CUT):
 			_fit_freeway_cut(layer)
 		return
 	if path.get_file() != "station_viaducts.scn":
@@ -1285,6 +1287,7 @@ func _replace_preview(path: String, layer: Node3D) -> void:
 ## Each segment is [a: Vector2(x,z), b: Vector2(x,z), radius_m].
 # Keep the two runtime freeway cuts identical to the baked terrain, even
 # when the optional terrain cache is absent or invalidated.
+const GROVE_CUT := Rect2(-5700,-3570,160,700)
 const WEST_CUT := Rect2(-5570,-2580,1360,785)
 const EAST_CUT := Rect2(-1240,-2130,940,1210)
 const NORTH_CUT := Rect2(-2880,-3900,320,770)
@@ -1328,7 +1331,7 @@ func _fit_freeway_cut(layer: Node3D) -> void:
 		var p := ground.to_global(vertices[i])
 		var at := Vector2(p.x,p.z)
 		var broad := Rect2(-683,-757,48,46).has_point(at)
-		var south := SOUTH_CUT.has_point(at) or WEST_CUT.has_point(at) or NORTH_CUT.has_point(at) or EAST_CUT.has_point(at)
+		var south := SOUTH_CUT.has_point(at) or WEST_CUT.has_point(at) or GROVE_CUT.has_point(at) or NORTH_CUT.has_point(at) or EAST_CUT.has_point(at)
 		if not south and not broad and not Rect2(-730,-552,68,82).has_point(at):
 			continue
 		var key := Vector2i(floori(p.x/32),floori(p.z/32))
