@@ -196,6 +196,45 @@ func _run() -> void:
 	car.global_position = box_c + Vector3(80.0, 0.9, 0.0)
 	_check("slot0_yields_to_moving_higher_slot_in_box", bool(traffic._intersection_occupied(driver, box_c, 12.0, int(v0.slot))), "preserved from f466830")
 
+	# --- 4. Same-tick per-tick cache reservation exclusivity ---
+	if not inter_id.is_empty():
+		traffic._box_reservations.clear()
+		var stop_at_a2 := float(stop_a.stop_at)
+		var stop_at_b2 := float(stop_b.stop_at)
+		_place_on_route(traffic, va, stop_at_a2, 0.0, traffic.LOD_NEAR)
+		_place_on_route(traffic, vb, stop_at_b2, 0.0, traffic.LOD_NEAR)
+		# Disable all other vehicles so only va and vb contest inter_id inside update_traffic()
+		var saved_enabled: Array[bool] = []
+		for vv: Dictionary in traffic.vehicles:
+			saved_enabled.append(bool(vv.density_enabled))
+			vv.density_enabled = (int(vv.slot) == int(va.slot) or int(vv.slot) == int(vb.slot))
+		# Make both ready to enter immediately on this exact tick
+		va.wait_secs = float(stop_a.stop_seconds) + 0.5
+		vb.wait_secs = float(stop_b.stop_seconds) + 0.5
+		# Keep player far enough that neither is despawned/recycled, but inside near radius
+		var box_mid: Vector3 = stop_a.center
+		car.global_position = box_mid + Vector3(40.0, 0.9, 40.0)
+		var waits_before_tick := int(traffic.total_reservation_waits)
+		var stops_before_tick := int(traffic.total_intersection_stops)
+		# Execute ONE real update_traffic() tick (activates _tick_cache_valid = true)
+		traffic.update_traffic(DT, driver, car.global_position)
+		var owner_slot := int((traffic._box_reservations.get(inter_id, {}) as Dictionary).get("slot", -1))
+		var first_entered := (int(traffic.total_intersection_stops) == stops_before_tick + 1)
+		var second_blocked := (int(traffic.total_reservation_waits) >= waits_before_tick + 1 and owner_slot == int(va.slot))
+		var b_still_stopped := (float(vb.speed) == 0.0)
+		# Restore density flags
+		for idx in range(traffic.vehicles.size()):
+			traffic.vehicles[idx].density_enabled = saved_enabled[idx]
+		_check(
+			"same_tick_cache_blocks_second_vehicle",
+			first_entered and second_blocked and b_still_stopped,
+			"stops_delta=%d waits_delta=%d owner=%d va=%d vb=%d vb_speed=%.2f" % [
+				int(traffic.total_intersection_stops) - stops_before_tick,
+				int(traffic.total_reservation_waits) - waits_before_tick,
+				owner_slot, int(va.slot), int(vb.slot), float(vb.speed)
+			]
+		)
+
 	var passed := results.size() - failed
 	print("RESERVATION_CROSSING_SUMMARY passed=%d failed=%d total=%d" % [passed, failed, results.size()])
 	quit(0 if failed == 0 else 1)

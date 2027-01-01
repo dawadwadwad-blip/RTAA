@@ -86,4 +86,29 @@
 
 - **Total soak wall time:** `527.5 s` (`ff0994f`) → **`243.5 s`** (**2.17× faster**, -53.8%; `f466830` was `111.1 s`).
 - **Memory delta:** `+53.50 MB` (flat vs `+51.56 MB` on `ff0994f` and `+51.58 MB` on `f466830`).
-- **Regression suites:** `test_traffic_reservations_and_crossings.gd` **`13/13 PASS`**, `test_traffic_production_soak.gd` **`15/15 PASS`**.
+- **Regression suites:** `test_traffic_reservations_and_crossings.gd` **`14/14 PASS`**, `test_traffic_production_soak.gd` **`15/15 PASS`**.
+
+## Integration Readiness Verification (`e121ee9` → READY FOR INTEGRATION)
+
+### 1. Same-Tick Occupancy Cache Exclusivity
+- Added **`same_tick_cache_blocks_second_vehicle`** to `test_traffic_reservations_and_crossings.gd`, contesting a shared intersection between two eligible cross-route vehicles **inside a single `update_traffic()` tick** (with `_tick_cache_valid = true`).
+- Result: **`PASS`** (`stops_delta=1 waits_delta=1 owner=0 va=0 vb=2 vb_speed=0.00`). Because `_is_reserved_by_other()` reads `_box_reservations` directly (never cached), vehicle B sees vehicle A's newly acquired reservation immediately in the same tick and cannot enter.
+
+### 2. Two Additional Deterministic Seeds (`richmond_free_drive.tscn`, 27,000 ticks each)
+
+| Seed | Phase | p50 / p95 / p99 (ms) | `box_ovl` | `ped_ovl` (2.6 m radius) | `ped_obb` (actual body) | `stall` | Comp / Resp | One-Way / Heading | `mem_delta_mb` |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `104729` | Low (`0.40`) | 2.468 / 16.170 / 26.068 | **0** | **0** | **0** | 4 | 11 / 87 | 0 / 0 | +51.58 |
+| `104729` | Balanced (`0.75`) | 2.384 / 11.624 / 15.766 | **0** | **0** | **0** | 8 | 12 / 162 | 0 / 0 | — |
+| `104729` | High (`1.00`) | 2.073 / 10.169 / 14.848 | **0** | **0** | **0** | 9 | 15 / 174 | 0 / 0 | — |
+| `202701` | Low (`0.40`) | 3.121 / 21.076 / 58.041 | **0** | **0** | **0** | 4 | 10 / 87 | 0 / 0 | +51.57 |
+| `202701` | Balanced (`0.75`) | 1.527 / 19.571 / 47.680 | **0** | **0** | **0** | 8 | 11 / 160 | 0 / 0 | — |
+| `202701` | High (`1.00`) | 2.622 / 33.308 / 64.570 | **0** | **0** | **0** | 5 | 14 / 173 | 0 / 0 | — |
+
+### 3. Low-Density Pedestrian Overlap Investigation (`68092`)
+- Instrumented `run_combined_traffic_soak.gd` to distinguish actual oriented bounding-box overlaps (`|along| <= 2.35 m`, `|lat| <= 1.05 m`, `dy < 2.2 m`) from the naive 2.6 m radius proximity counter, and added optional forensic logging (`RVA_SOAK_LOG_PED_OVERLAPS=1`).
+- Isolated rerun of `68092` Low produced `ped_ovl=1`, **`ped_obb=0`**: `f=1011 slot=2 route=sb_n21 lod=1 spd=0.00 dist=2.51 dy=0.07 along=2.17 lat=-1.27 in_obb=false` — vehicle completely stopped and pedestrian outside its width.
+- Both additional deterministic seeds (`104729` and `202701`) recorded **`0` proximity events and `0` OBB conflicts** across all 6 phases (54,000 ticks). No confirmed defect in `ambient_traffic.gd`; production code unchanged since `e121ee9`.
+
+### Verdict
+**READY FOR INTEGRATION** (`ambient_traffic.gd` at `e121ee9`, plus this test/telemetry verification commit). Zero moving-box overlaps, zero OBB pedestrian conflicts, zero one-way/heading violations, stable flat memory (`+51.57` to `+53.50 MB`), and **14/14** reservation/crossing checks passing across 3 deterministic seeds.
