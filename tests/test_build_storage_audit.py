@@ -19,6 +19,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict, List, Tuple
 
 if os.name == "nt":
@@ -266,6 +267,7 @@ class BuildStorageAuditFixture(unittest.TestCase):
             json.dumps(
                 {
                     "launcher": "Play-The-Pilot-RC.cmd",
+                    "branch": "dirty-test",
                     "generation": GEN_CLEAN,
                     "project": "godot/station_trial",
                     "entry": "res://pilot_start.tscn",
@@ -281,10 +283,27 @@ class BuildStorageAuditFixture(unittest.TestCase):
 
         # Dirty worktree with uncommitted local notes and a hardlink back to main's old payload.
         _git("worktree", "add", "-b", "dirty-test", cls.dirty, cwd=cls.main)
+        os.remove(os.path.join(cls.dirty, "integration.json"))
         dirty_old = os.path.join(cls.dirty, "godot", "station_trial", "assets", "rva_gis", "pilot", GEN_OLD, "shared_old.bin")
         os.remove(dirty_old)
         os.link(cls.main_shared, dirty_old)
         _write(os.path.join(cls.dirty, "local_notes.txt"), "uncommitted local edits\n")
+        _write(os.path.join(cls.dirty, "unresolved_source.gd"), "extends Node\n")
+        _write(os.path.join(cls.dirty, "README.md"), "synthetic repository\nunstaged local edit\n")
+        _write(os.path.join(cls.dirty, "staged_source.gd"), "extends Node\n# staged source\n")
+        _git("add", "staged_source.gd", cwd=cls.dirty)
+        # Untracked regenerable generated files, evidence, and unrelated source work.
+        _write(
+            os.path.join(
+                cls.dirty, "godot", "station_trial", "assets", "rva_gis", "pilot",
+                "free_drive_ffffffffffffffff", "untracked.scn",
+            ),
+            b"generated" * 32,
+        )
+        _write(os.path.join(cls.dirty, "godot", "station_trial", "local_script.gd.uid"), "uid://synthetic\n")
+        _write(os.path.join(cls.dirty, "godot", "station_trial", "local_asset.import"), "[remap]\n")
+        _write(os.path.join(cls.dirty, "godot", "station_trial", ".godot", "untracked_cache.bin"), b"cache")
+        _write(os.path.join(cls.dirty, "reports", "review_evidence.json"), "{}\n")
 
         # Record file state before running the audit to prove it is read-only.
         cls.before = _snapshot_tree(cls.ws)
@@ -529,6 +548,158 @@ class BuildStorageAuditFixture(unittest.TestCase):
             + os.path.getsize(os.path.join(self.old_export, "The-Pilot.exe"))
         )
         self.assertEqual(old["usage"]["logical_bytes"], expected_export_logical)
+
+    def test_dirty_reconciliation_and_advisory_cleanup_plan(self) -> None:
+        rec = self.report["dirty_reconciliation"]
+        self.assertTrue(rec["advisory"])
+        self.assertEqual(rec["cleanup_plan_status"], "advisory_blocked_until_unified_build_approved")
+        self.assertEqual(rec["summary"]["dirty_worktree_count"], 1)
+        self.assertEqual(rec["summary"]["dirty_with_unresolved_source"], 1)
+        entry = next(e for e in rec["worktrees"] if e["name"] == "dirty-wt")
+        self.assertEqual(entry["branch"], "dirty-test")
+        self.assertEqual(entry["head"], self._worktree("dirty-wt")["head"])
+        self.assertEqual(entry["upstream_status"], "no_upstream")
+        self.assertIsNone(entry["upstream"])
+        self.assertEqual(entry["unpushed_basis"], "any_remote")
+        self.assertIsNotNone(entry["unpushed_commits"])
+        self.assertEqual(entry["counts"]["staged"], 1)
+        self.assertEqual(entry["counts"]["unstaged"], 2)
+        self.assertGreaterEqual(entry["counts"]["untracked"], 7)
+        self.assertGreaterEqual(entry["counts"]["unique_files"], 10)
+        self.assertTrue(entry["active_launcher_referenced"])
+        self.assertFalse(entry["integration_candidate"])
+        self.assertTrue(entry["referenced_by_integration_candidate"])
+        self.assertIn("clean-wt", entry["integration_candidate_referenced_by"])
+        self.assertTrue(entry["referenced"])
+        self.assertIn("dirty-wt", entry["active_launcher_referenced_by"])
+        triage = entry["triage"]
+        self.assertEqual(triage["bucket"], "unresolved_source")
+        self.assertGreaterEqual(triage["redundant_generated"]["count"], 4)
+        self.assertGreaterEqual(triage["generated_evidence"]["count"], 1)
+        self.assertGreaterEqual(triage["unresolved_source"]["count"], 4)
+        self.assertIn("cooked_generation", triage["redundant_generated"]["categories"])
+        self.assertIn("uid_metadata", triage["redundant_generated"]["categories"])
+        self.assertIn("import_metadata", triage["redundant_generated"]["categories"])
+        self.assertIn("cache", triage["redundant_generated"]["categories"])
+        self.assertEqual(entry["priority"], "P0-blocking")
+        self.assertEqual(entry["rank"], 1)
+        self.assertEqual(rec["astra_review"][0]["name"], "dirty-wt")
+        self.assertEqual(rec["summary"]["priority_counts"].get("P0-blocking"), 1)
+        plan = rec["cleanup_plan"]
+        self.assertEqual(plan["status"], "advisory_blocked_until_unified_build_approved")
+        self.assertEqual(plan["performed_actions"], [])
+        self.assertTrue(all(p["status"] != "performed" for p in plan["phases"]))
+        self.assertIn("dirty-wt", plan["phases"][1]["items"])
+        self.assertIn("dirty-wt", plan["phases"][3]["items"])
+        self.assertIn("## Dirty Worktree Reconciliation", self.md)
+        self.assertIn("### Astra Prioritized Review List", self.md)
+        self.assertIn("### Advisory Cleanup Plan", self.md)
+        self.assertIn("P0-blocking", self.md)
+        self.assertIn("advisory_blocked_until_unified_build_approved", self.md)
+        self.assertIn("redundant generated", self.md.lower())
+
+    def test_dirty_path_triage_rules(self) -> None:
+        entries = [
+            ("??", "godot/station_trial/.godot/imported/x.bin"),
+            ("??", ".godot/imported/top_level.bin"),
+            ("??", f"godot/station_trial/assets/rva_gis/pilot/{GEN_CLEAN}/a.scn"),
+            ("??", "godot/station_trial/assets/rva_gis/pilot/cells_10_20/a.scn"),
+            ("??", "scripts/new.gd.uid"),
+            ("??", "assets/tex.import"),
+            ("??", "reports/review.json"),
+            ("??", "outputs/frame.png"),
+            ("??", "review/hud/a.png"),
+            ("??", "scripts/new.gd"),
+            (" M", "scripts/existing.gd"),
+            ("A ", "docs/new.md"),
+            ("MM", "both.gd"),
+            ("??", f"src/{GEN_CLEAN}/not_cooked.txt"),
+        ]
+        summary = audit_mod.summarize_dirty_triage(entries)
+        self.assertEqual(summary["unique_files"], 14)
+        self.assertEqual(summary["staged"], 2)
+        self.assertEqual(summary["unstaged"], 2)
+        self.assertEqual(summary["untracked"], 11)
+        self.assertEqual(summary["redundant_generated"]["count"], 6)
+        self.assertEqual(summary["redundant_generated"]["categories"].get("cache"), 2)
+        self.assertEqual(summary["generated_evidence"]["count"], 3)
+        self.assertEqual(summary["unresolved_source"]["count"], 5)
+        self.assertEqual(summary["bucket"], "unresolved_source")
+        self.assertEqual(
+            set(summary["redundant_generated"]["categories"]),
+            {"cache", "cooked_generation", "uid_metadata", "import_metadata"},
+        )
+        self.assertEqual(summary["unresolved_source"]["categories"].get("tracked_or_staged"), 3)
+        self.assertEqual(summary["unresolved_source"]["categories"].get("untracked_source"), 2)
+        evidence_only = audit_mod.summarize_dirty_triage([("??", "reports/x.json"), ("??", "x.gd.uid")])
+        self.assertEqual(evidence_only["bucket"], "generated_evidence_only")
+        generated_only = audit_mod.summarize_dirty_triage(
+            [("??", "x.gd.uid"), ("??", f"godot/station_trial/assets/rva_gis/pilot/{GEN_CLEAN}/a.scn")]
+        )
+        self.assertEqual(generated_only["bucket"], "redundant_generated_only")
+        candidate = audit_mod.StorageAuditor._is_integration_candidate
+        self.assertTrue(candidate(None, SimpleNamespace(integration={"branch": "x"}, branch="feature", has_playable_scene=False)))
+        self.assertTrue(candidate(None, SimpleNamespace(integration=None, branch="integration/x", has_playable_scene=False)))
+        self.assertTrue(candidate(None, SimpleNamespace(integration=None, branch="rc/x", has_playable_scene=False)))
+        self.assertFalse(candidate(None, SimpleNamespace(integration=None, branch="feature/x", has_playable_scene=True)))
+
+    def test_upstream_status_ahead_behind_gone_and_no_upstream(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pilot-upstream-test-") as tmp:
+            remote = os.path.join(tmp, "remote.git")
+            seed = os.path.join(tmp, "seed")
+            other = os.path.join(tmp, "other")
+            _git("init", "--bare", remote, cwd=tmp)
+            os.makedirs(seed)
+            _git("init", "-b", "main", cwd=seed)
+            _write(os.path.join(seed, "a.txt"), "one\n")
+            _git("add", "-A", cwd=seed)
+            _git("commit", "-m", "one", cwd=seed)
+            _git("remote", "add", "origin", remote, cwd=seed)
+            _git("push", "-u", "origin", "main", cwd=seed)
+            head = _git("rev-parse", "HEAD", cwd=seed).strip()
+            up = audit_mod.probe_git_upstream(seed, "main", head, False)
+            self.assertEqual(up["upstream"], "origin/main")
+            self.assertEqual(up["upstream_status"], "up_to_date")
+            self.assertEqual(up["unpushed_commits"], 0)
+            self.assertEqual(up["upstream_ahead"], 0)
+            self.assertEqual(up["upstream_behind"], 0)
+
+            _write(os.path.join(seed, "a.txt"), "two\n")
+            _git("add", "-A", cwd=seed)
+            _git("commit", "-m", "two", cwd=seed)
+            head = _git("rev-parse", "HEAD", cwd=seed).strip()
+            up = audit_mod.probe_git_upstream(seed, "main", head, False)
+            self.assertEqual(up["upstream_status"], "ahead")
+            self.assertEqual(up["unpushed_commits"], 1)
+            self.assertEqual(up["upstream_ahead"], 1)
+            self.assertEqual(up["upstream_behind"], 0)
+
+            _git("clone", remote, other, cwd=tmp)
+            _git("checkout", "-B", "main", "origin/main", cwd=other)
+            _write(os.path.join(other, "b.txt"), "three\n")
+            _git("add", "-A", cwd=other)
+            _git("commit", "-m", "three", cwd=other)
+            _git("push", "origin", "main", cwd=other)
+            _git("fetch", "origin", cwd=seed)
+            up = audit_mod.probe_git_upstream(seed, "main", head, False)
+            self.assertEqual(up["upstream_status"], "diverged")
+            self.assertEqual(up["unpushed_commits"], 1)
+            self.assertEqual(up["upstream_ahead"], 1)
+            self.assertEqual(up["upstream_behind"], 1)
+
+            _git("checkout", "-b", "local-only", cwd=seed)
+            up = audit_mod.probe_git_upstream(seed, "local-only", head, False)
+            self.assertEqual(up["upstream_status"], "no_upstream")
+            self.assertIsNone(up["upstream"])
+            self.assertEqual(up["unpushed_basis"], "any_remote")
+            self.assertEqual(up["unpushed_commits"], 1)
+
+            _git("checkout", "main", cwd=seed)
+            _git("update-ref", "-d", "refs/remotes/origin/main", cwd=seed)
+            up = audit_mod.probe_git_upstream(seed, "main", head, False)
+            self.assertEqual(up["upstream_status"], "gone")
+            self.assertEqual(up["upstream"], "origin/main")
+            self.assertIsNone(up["unpushed_commits"])
 
     def test_cleanup_and_review_lists_are_populated(self) -> None:
         cleanup = self.report["cleanup_candidates"]

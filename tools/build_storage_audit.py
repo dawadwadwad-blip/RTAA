@@ -281,12 +281,13 @@ def parse_worktree_porcelain(text: str) -> List[Dict[str, Any]]:
 
 
 def parse_status_porcelain_z(data: bytes) -> Dict[str, Any]:
-    entries = data.split(b"\0")
-    modified = staged = untracked = 0
+    tokens = data.split(b"\0")
+    unstaged = staged = untracked = 0
+    entries: List[Tuple[str, str]] = []
     sample: List[str] = []
     i = 0
-    while i < len(entries):
-        raw = entries[i]
+    while i < len(tokens):
+        raw = tokens[i]
         i += 1
         if not raw:
             continue
@@ -300,21 +301,182 @@ def parse_status_porcelain_z(data: bytes) -> Dict[str, Any]:
             if xy[0] not in (" ", "?"):
                 staged += 1
             if xy[1] not in (" ", "?"):
-                modified += 1
+                unstaged += 1
             if xy[0] == "?" and xy[1] != "?":
-                modified += 1
+                unstaged += 1
+        entries.append((xy, path))
         if len(sample) < 10:
             sample.append(f"{xy} {path}")
-        if (xy[0] in ("R", "C") or xy[1] in ("R", "C")) and i < len(entries):
+        if (xy[0] in ("R", "C") or xy[1] in ("R", "C")) and i < len(tokens):
             i += 1  # rename/copy source path token
-    total = modified + staged + untracked
     return {
-        "modified": modified,
+        "modified": unstaged,  # retained for report compatibility
+        "unstaged": unstaged,
         "staged": staged,
         "untracked": untracked,
-        "total": total,
+        "total": unstaged + staged + untracked,
+        "unique_files": len(entries),
         "sample": sample,
+        "entries": entries,
     }
+
+
+def _classify_dirty_path(xy: str, path: str) -> Tuple[str, str]:
+    """Classify one porcelain status entry into a reconciliation bucket.
+
+    Only untracked regenerable metadata/caches are treated as genuinely
+    redundant generated files. Any tracked, staged, unstaged or unknown
+    change remains unresolved source/index work. Untracked report/output
+    trees are generated evidence, kept separate until reviewed.
+    """
+    if xy != "??":
+        return "unresolved_source", "tracked_or_staged"
+    low = path.replace("\\", "/").lower()
+    while low.startswith("./"):
+        low = low[2:]
+    padded = "/" + low
+    name = low.rsplit("/", 1)[-1]
+    if (
+        padded.startswith("/.godot/")
+        or "/.godot/" in padded
+        or padded.startswith("/__pycache__/")
+        or "/__pycache__/" in padded
+        or name.endswith((".pyc", ".pyo", ".tmp", ".log"))
+    ):
+        return "redundant_generated", "cache"
+    if re.search(r"(?:^|/)assets/rva_gis/pilot/(?:free_drive_[0-9a-f]{16}|cells_\d+_\d+)(?:/|$)", low):
+        return "redundant_generated", "cooked_generation"
+    if name.endswith(".uid"):
+        return "redundant_generated", "uid_metadata"
+    if name.endswith(".import"):
+        return "redundant_generated", "import_metadata"
+    if (
+        low.startswith(("reports/", "outputs/", "review/"))
+        or "/reports/" in padded
+        or "/outputs/" in padded
+        or "/review/" in padded
+    ):
+        return "generated_evidence", "report_output"
+    return "unresolved_source", "untracked_source"
+
+
+def _empty_triage_bucket() -> Dict[str, Any]:
+    return {"count": 0, "statuses": {}, "categories": {}, "sample": []}
+
+
+def summarize_dirty_triage(entries: List[Tuple[str, str]], sample_limit: int = 12) -> Dict[str, Any]:
+    buckets = {
+        "redundant_generated": _empty_triage_bucket(),
+        "generated_evidence": _empty_triage_bucket(),
+        "unresolved_source": _empty_triage_bucket(),
+    }
+    staged = unstaged = untracked = 0
+    for xy, path in entries:
+        is_staged = xy != "??" and xy[0] not in (" ", "?")
+        is_unstaged = xy != "??" and xy[1] not in (" ", "?")
+        is_untracked = xy == "??"
+        if is_staged:
+            staged += 1
+        if is_unstaged:
+            unstaged += 1
+        if is_untracked:
+            untracked += 1
+        bucket, category = _classify_dirty_path(xy, path)
+        info = buckets[bucket]
+        info["count"] += 1
+        info["categories"][category] = info["categories"].get(category, 0) + 1
+        for flag, present in (("staged", is_staged), ("unstaged", is_unstaged), ("untracked", is_untracked)):
+            if present:
+                info["statuses"][flag] = info["statuses"].get(flag, 0) + 1
+        if len(info["sample"]) < sample_limit:
+            info["sample"].append(f"{xy} {path}")
+    if buckets["unresolved_source"]["count"]:
+        bucket = "unresolved_source"
+    elif buckets["generated_evidence"]["count"]:
+        bucket = "generated_evidence_only"
+    elif buckets["redundant_generated"]["count"]:
+        bucket = "redundant_generated_only"
+    else:
+        bucket = "unknown"
+    return {
+        "bucket": bucket,
+        "staged": staged,
+        "unstaged": unstaged,
+        "untracked": untracked,
+        "unique_files": len(entries),
+        "redundant_generated": buckets["redundant_generated"],
+        "generated_evidence": buckets["generated_evidence"],
+        "unresolved_source": buckets["unresolved_source"],
+    }
+
+
+def probe_git_upstream(path: str, branch: Optional[str], head: Optional[str], detached: bool) -> Dict[str, Any]:
+    """Inspect upstream tracking and unpushed commits using read-only Git commands."""
+    result: Dict[str, Any] = {
+        "upstream": None,
+        "upstream_status": "no_upstream",
+        "upstream_ahead": None,
+        "upstream_behind": None,
+        "unpushed_commits": None,
+        "unpushed_basis": None,
+        "upstream_error": None,
+    }
+    if not head:
+        result["upstream_status"] = "error"
+        result["upstream_error"] = "HEAD is unavailable"
+        return result
+    if branch and not detached:
+        code, out, err = run_git(
+            ["for-each-ref", "--format=%(upstream:short)%09%(upstream:track)", f"refs/heads/{branch}"],
+            path,
+        )
+        if code == 0 and out.strip():
+            line = out.splitlines()[0]
+            upstream, _, track = line.partition("\t")
+            upstream = upstream.strip()
+            track = track.strip()
+            if upstream:
+                result["upstream"] = upstream
+                if "gone" in track.lower():
+                    result["upstream_status"] = "gone"
+                    return result
+                code, counts, err = run_git(
+                    ["rev-list", "--left-right", "--count", "HEAD...@{u}"], path
+                )
+                if code == 0:
+                    parts = counts.strip().split()
+                    if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+                        ahead, behind = int(parts[0]), int(parts[1])
+                        result["upstream_ahead"] = ahead
+                        result["upstream_behind"] = behind
+                        result["unpushed_commits"] = ahead
+                        result["unpushed_basis"] = "upstream"
+                        if ahead and behind:
+                            result["upstream_status"] = "diverged"
+                        elif ahead:
+                            result["upstream_status"] = "ahead"
+                        elif behind:
+                            result["upstream_status"] = "behind"
+                        else:
+                            result["upstream_status"] = "up_to_date"
+                        return result
+                result["upstream_status"] = "error"
+                result["upstream_error"] = (err or counts or "git rev-list failed").strip()
+                return result
+        elif code != 0:
+            result["upstream_status"] = "error"
+            result["upstream_error"] = err.strip() or "git for-each-ref failed"
+            return result
+    # No upstream configured (or detached): count commits not reachable from any remote-tracking ref.
+    code, out, err = run_git(["rev-list", "--count", "HEAD", "--not", "--remotes"], path)
+    if code == 0 and out.strip().isdigit():
+        result["unpushed_commits"] = int(out.strip())
+        result["unpushed_basis"] = "any_remote"
+        result["upstream_status"] = "no_upstream"
+    else:
+        result["upstream_status"] = "no_upstream"
+        result["upstream_error"] = err.strip() or "git rev-list --not --remotes failed"
+    return result
 
 
 @dataclass
@@ -335,6 +497,15 @@ class Worktree:
     dirty: bool = False
     status_error: Optional[str] = None
     uncommitted: Dict[str, Any] = field(default_factory=dict)
+    changed_entries: List[Tuple[str, str]] = field(default_factory=list)
+    dirty_triage: Optional[Dict[str, Any]] = None
+    upstream: Optional[str] = None
+    upstream_status: str = "unknown"
+    upstream_ahead: Optional[int] = None
+    upstream_behind: Optional[int] = None
+    unpushed_commits: Optional[int] = None
+    unpushed_basis: Optional[str] = None
+    upstream_error: Optional[str] = None
     head_commit_time: Optional[int] = None
     project_dir: Optional[str] = None
     pilot_dir: Optional[str] = None
@@ -576,7 +747,7 @@ def _git_status_bytes(cwd: str, timeout: int = 60) -> Tuple[int, bytes, str]:
     env.setdefault("LC_ALL", "C")
     try:
         proc = subprocess.run(
-            ["git", "status", "--porcelain=v1", "-z", "--untracked-files=normal", "--ignore-submodules=none"],
+            ["git", "status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=none"],
             cwd=cwd,
             env=env,
             capture_output=True,
@@ -736,15 +907,18 @@ class StorageAuditor:
     def _probe_worktree(self, wt: Worktree) -> None:
         if not wt.exists:
             return
-        if wt.kind == "unregistered_clone":
-            code, out, _ = run_git(["rev-parse", "HEAD"], wt.path)
-            if code == 0:
-                wt.head = out.strip()
-            code, br, _ = run_git(["symbolic-ref", "--quiet", "--short", "HEAD"], wt.path)
-            if code == 0:
-                wt.branch = br.strip()
-            else:
-                wt.detached = True
+        # Refresh branch/HEAD from the worktree itself: porcelain discovery can be
+        # stale if a checkout switches branch or detaches during the long scan.
+        code, out, _ = run_git(["rev-parse", "HEAD"], wt.path)
+        if code == 0 and out.strip():
+            wt.head = out.strip()
+        code, br, _ = run_git(["symbolic-ref", "--quiet", "--short", "HEAD"], wt.path)
+        if code == 0 and br.strip():
+            wt.branch = br.strip()
+            wt.detached = False
+        else:
+            wt.branch = None
+            wt.detached = True
         if wt.head:
             code, out, _ = run_git(["show", "-s", "--format=%ct", wt.head], wt.path)
             if code == 0:
@@ -756,10 +930,33 @@ class StorageAuditor:
         if code != 0:
             wt.status_error = status_err.strip() or "git status failed"
             wt.dirty = True
-            wt.uncommitted = {"modified": 0, "staged": 0, "untracked": 0, "total": 0, "sample": [], "error": wt.status_error}
+            wt.changed_entries = []
+            wt.uncommitted = {
+                "modified": 0, "unstaged": 0, "staged": 0, "untracked": 0,
+                "total": 0, "unique_files": 0, "sample": [], "error": wt.status_error,
+            }
+            wt.dirty_triage = {
+                "bucket": "status_error",
+                "staged": 0, "unstaged": 0, "untracked": 0, "unique_files": 0,
+                "redundant_generated": _empty_triage_bucket(),
+                "generated_evidence": _empty_triage_bucket(),
+                "unresolved_source": _empty_triage_bucket(),
+            }
         else:
-            wt.uncommitted = parse_status_porcelain_z(status_bytes)
-            wt.dirty = wt.uncommitted["total"] > 0
+            parsed = parse_status_porcelain_z(status_bytes)
+            wt.changed_entries = parsed.pop("entries", [])
+            wt.uncommitted = parsed
+            wt.dirty = wt.uncommitted["unique_files"] > 0
+            wt.dirty_triage = summarize_dirty_triage(wt.changed_entries) if wt.dirty else None
+        if not wt.bare:
+            upstream = probe_git_upstream(wt.path, wt.branch, wt.head, wt.detached)
+            wt.upstream = upstream["upstream"]
+            wt.upstream_status = upstream["upstream_status"]
+            wt.upstream_ahead = upstream["upstream_ahead"]
+            wt.upstream_behind = upstream["upstream_behind"]
+            wt.unpushed_commits = upstream["unpushed_commits"]
+            wt.unpushed_basis = upstream["unpushed_basis"]
+            wt.upstream_error = upstream["upstream_error"]
 
         project_dir = os.path.join(wt.path, "godot", "station_trial")
         wt.project_dir = _display(project_dir) if os.path.isdir(project_dir) else None
@@ -1362,6 +1559,14 @@ class StorageAuditor:
             "dirty": wt.dirty,
             "status_error": wt.status_error,
             "uncommitted": wt.uncommitted,
+            "dirty_triage": wt.dirty_triage,
+            "upstream": wt.upstream,
+            "upstream_status": wt.upstream_status,
+            "upstream_ahead": wt.upstream_ahead,
+            "upstream_behind": wt.upstream_behind,
+            "unpushed_commits": wt.unpushed_commits,
+            "unpushed_basis": wt.unpushed_basis,
+            "upstream_error": wt.upstream_error,
             "has_playable_scene": wt.has_playable_scene,
             "active_launcher": wt.active_launcher,
             "active_generation_ids": sorted(wt.active_generation_ids),
@@ -1387,7 +1592,400 @@ class StorageAuditor:
             "usage": self._usage_dict(item.usage) if item else None,
         }
 
+    def _is_integration_candidate(self, wt: Worktree) -> bool:
+        if wt.integration:
+            return True
+        branch = (wt.branch or "").lower()
+        return branch.startswith(("integration/", "rc/"))
+
+    def _reference_maps(self) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]]]:
+        """Map target worktree id -> source worktree names referencing it."""
+        active_by: Dict[str, Set[str]] = {wt.id: set() for wt in self.worktrees}
+        integration_by: Dict[str, Set[str]] = {wt.id: set() for wt in self.worktrees}
+        candidate_ids = {wt.id for wt in self.worktrees if self._is_integration_candidate(wt)}
+
+        def target_ids_for_path(path: str) -> List[str]:
+            matches = [
+                wt for wt in self.worktrees
+                if wt.exists and self._is_inside(path, wt.path)
+            ]
+            if not matches:
+                return []
+            matches.sort(key=lambda w: len(_norm(w.path)), reverse=True)
+            return [matches[0].id]
+
+        for src in self.worktrees:
+            if not src.exists:
+                continue
+            if src.active_launcher:
+                active_by[src.id].add(src.name)  # the launcher lives in and targets its own checkout
+                for dep in src.active_dependencies:
+                    for target_id in target_ids_for_path(dep["path"]):
+                        if target_id != src.id:
+                            active_by[target_id].add(src.name)
+            if src.id in candidate_ids:
+                for dep in src.active_dependencies:
+                    for target_id in target_ids_for_path(dep["path"]):
+                        if target_id != src.id:
+                            integration_by[target_id].add(src.name)
+                referenced_branches = []
+                if src.branch:
+                    referenced_branches.append(src.branch)
+                if src.integration and isinstance(src.integration.get("branch"), str):
+                    referenced_branches.append(src.integration["branch"])
+                for other in self.worktrees:
+                    if other.id == src.id or not other.branch:
+                        continue
+                    if other.branch in referenced_branches:
+                        integration_by[other.id].add(src.name)
+        return active_by, integration_by
+
+    def _dirty_reconciliation(self) -> Dict[str, Any]:
+        active_by, integration_by = self._reference_maps()
+        entries: List[Dict[str, Any]] = []
+        for wt in self.worktrees:
+            if not wt.dirty:
+                continue
+            triage = wt.dirty_triage or summarize_dirty_triage(wt.changed_entries)
+            if wt.status_error:
+                triage = dict(triage)
+                triage["bucket"] = "status_error"
+            red = triage["redundant_generated"]["count"]
+            evid = triage["generated_evidence"]["count"]
+            source = triage["unresolved_source"]["count"]
+            staged = triage["staged"]
+            unstaged = triage["unstaged"]
+            untracked = triage["untracked"]
+            active_refs = sorted(active_by.get(wt.id, set()))
+            integ_refs = sorted(integration_by.get(wt.id, set()))
+            candidate = self._is_integration_candidate(wt)
+            active_referenced = bool(active_refs)
+            referenced_by_integration = bool(integ_refs)
+            referenced = active_referenced or candidate or referenced_by_integration
+            unpushed = wt.unpushed_commits
+            ahead = wt.upstream_ahead
+            behind = wt.upstream_behind
+            upstream_status = wt.upstream_status
+
+            why_bits: List[str] = []
+            reasons: List[str] = []
+            if wt.status_error:
+                why_bits.append("git status error")
+                reasons.append(f"Git status unavailable: {wt.status_error}; inspect manually")
+            if wt.active_launcher:
+                why_bits.append(f"active launcher {wt.active_launcher}")
+                reasons.append(f"has active launcher {wt.active_launcher}")
+            other_active = [n for n in active_refs if n != wt.name]
+            if other_active:
+                why_bits.append("referenced by active launcher")
+                reasons.append("referenced by active launcher/chain in: " + ", ".join(other_active))
+            if candidate:
+                bits = []
+                if wt.integration:
+                    bits.append("integration.json")
+                branch_low = (wt.branch or "").lower()
+                if branch_low.startswith(("integration/", "rc/")):
+                    bits.append(f"branch {wt.branch}")
+                why_bits.append("integration candidate")
+                reasons.append("integration candidate (" + ", ".join(bits) + ")")
+            if referenced_by_integration:
+                why_bits.append("referenced by integration candidate")
+                reasons.append("referenced by integration candidate(s): " + ", ".join(integ_refs))
+            if staged:
+                why_bits.append(f"{staged} staged")
+            if unstaged:
+                why_bits.append(f"{unstaged} unstaged")
+            if untracked:
+                why_bits.append(f"{untracked} untracked")
+            if staged or unstaged or untracked:
+                reasons.append(f"working tree: {staged} staged, {unstaged} unstaged, {untracked} untracked")
+            if source:
+                why_bits.append(f"{source} unresolved source")
+                reasons.append(f"{source} unresolved source/index path(s) require review; preserve until resolved")
+            if evid:
+                why_bits.append(f"{evid} generated evidence")
+                reasons.append(f"{evid} untracked generated evidence path(s) (reports/outputs/review); preserve until reviewed")
+            if red:
+                why_bits.append(f"{red} redundant generated")
+                reasons.append(f"{red} untracked regenerable generated path(s); advisory cleanup only after unified build approval")
+            if upstream_status == "no_upstream":
+                reasons.append(
+                    f"no upstream configured; {unpushed if unpushed is not None else 'unknown'} unpushed commit(s) "
+                    "not reachable from any remote-tracking ref"
+                )
+            elif upstream_status == "gone":
+                reasons.append(f"upstream {wt.upstream} is gone")
+            elif upstream_status == "error":
+                reasons.append(f"upstream check unavailable: {wt.upstream_error or 'git error'}")
+            else:
+                reasons.append(
+                    f"upstream {wt.upstream}: {upstream_status} (ahead {ahead or 0}, behind {behind or 0})"
+                )
+
+            score = 0
+            if wt.status_error:
+                score += 1000
+            if active_referenced:
+                score += 300
+            if candidate:
+                score += 200
+            if referenced_by_integration:
+                score += 180
+            if source:
+                score += 250 + min(source, 50)
+            if staged:
+                score += 150 + min(staged, 50)
+            if unpushed:
+                score += 100 + min(unpushed, 20) * 5
+            if upstream_status in ("behind", "diverged", "gone"):
+                score += 60
+            if evid:
+                score += 20
+            if red:
+                score += 5
+
+            if wt.status_error:
+                priority = "P0-blocking"
+            elif source and referenced:
+                priority = "P0-blocking"
+            elif source and (staged or (unpushed or 0) > 0 or upstream_status in ("behind", "diverged", "gone")):
+                priority = "P1-high"
+            elif source:
+                priority = "P2-medium"
+            elif triage["bucket"] == "redundant_generated_only":
+                priority = "P4-generated-only"
+            else:
+                priority = "P3-low"
+
+            if priority == "P0-blocking":
+                action = (
+                    "Review and preserve local edits now; resolve or explicitly hand off before unified build "
+                    "approval. Do not stash, reset, clean, or remove."
+                )
+            elif priority == "P1-high":
+                action = (
+                    "Inspect staged index / unpushed commits and unresolved source; assign owner or decision. "
+                    "Keep untouched until the unified build is approved."
+                )
+            elif priority == "P2-medium":
+                action = (
+                    "Triage unresolved source changes in the owning worktree; commit or delegate deliberately. "
+                    "Keep protected; no cleanup now."
+                )
+            elif priority == "P4-generated-only":
+                action = (
+                    "No unresolved source detected; after unified build approval only, regenerate or discard "
+                    "untracked generated files. Advisory only; not performed."
+                )
+            else:
+                action = (
+                    "Review generated evidence or status detail; preserve until reproducibility is confirmed. "
+                    "Advisory only; not performed."
+                )
+
+            entries.append({
+                "id": wt.id,
+                "name": wt.name,
+                "path": wt.path,
+                "branch": wt.branch,
+                "head": wt.head,
+                "detached": wt.detached,
+                "upstream": wt.upstream,
+                "upstream_status": upstream_status,
+                "upstream_ahead": ahead,
+                "upstream_behind": behind,
+                "unpushed_commits": unpushed,
+                "unpushed_basis": wt.unpushed_basis,
+                "upstream_error": wt.upstream_error,
+                "counts": {
+                    "staged": staged,
+                    "unstaged": unstaged,
+                    "untracked": untracked,
+                    "unique_files": triage["unique_files"],
+                },
+                "active_launcher_referenced": active_referenced,
+                "active_launcher_referenced_by": active_refs,
+                "integration_candidate": candidate,
+                "referenced_by_integration_candidate": referenced_by_integration,
+                "integration_candidate_referenced_by": integ_refs,
+                "referenced": referenced,
+                "bucket": triage["bucket"],
+                "triage": triage,
+                "priority": priority,
+                "score": score,
+                "why": "; ".join(why_bits) if why_bits else "dirty working tree",
+                "reasons": reasons,
+                "recommended_action": action,
+            })
+
+        priority_order = {
+            "P0-blocking": 0,
+            "P1-high": 1,
+            "P2-medium": 2,
+            "P3-low": 3,
+            "P4-generated-only": 4,
+        }
+        entries.sort(key=lambda e: (priority_order.get(e["priority"], 9), -e["score"], e["name"].lower()))
+        for rank, entry in enumerate(entries, start=1):
+            entry["rank"] = rank
+
+        priority_counts: Dict[str, int] = {}
+        for e in entries:
+            priority_counts[e["priority"]] = priority_counts.get(e["priority"], 0) + 1
+
+        def names_with(predicate: Any) -> List[str]:
+            return [e["name"] for e in entries if predicate(e)]
+
+        source_names = names_with(lambda e: e["triage"]["unresolved_source"]["count"] > 0)
+        evidence_names = names_with(lambda e: e["triage"]["generated_evidence"]["count"] > 0)
+        red_names = names_with(lambda e: e["triage"]["redundant_generated"]["count"] > 0)
+        staged_or_unpushed = names_with(
+            lambda e: e["counts"]["staged"] > 0 or (e["unpushed_commits"] or 0) > 0
+        )
+        status_error_names = names_with(lambda e: e["bucket"] == "status_error")
+        active_or_candidate = names_with(lambda e: e["referenced"])
+
+        summary = {
+            "dirty_worktree_count": len(entries),
+            "referenced_dirty_worktree_count": len(active_or_candidate),
+            "active_launcher_referenced_count": sum(1 for e in entries if e["active_launcher_referenced"]),
+            "integration_candidate_count": sum(1 for e in entries if e["integration_candidate"]),
+            "referenced_by_integration_candidate_count": sum(
+                1 for e in entries if e["referenced_by_integration_candidate"]
+            ),
+            "dirty_with_unresolved_source": len(source_names),
+            "dirty_with_generated_evidence": len(evidence_names),
+            "dirty_with_redundant_generated": len(red_names),
+            "dirty_redundant_generated_only": sum(
+                1 for e in entries if e["triage"]["bucket"] == "redundant_generated_only"
+            ),
+            "staged_paths_total": sum(e["counts"]["staged"] for e in entries),
+            "unstaged_paths_total": sum(e["counts"]["unstaged"] for e in entries),
+            "untracked_paths_total": sum(e["counts"]["untracked"] for e in entries),
+            "unresolved_source_paths_total": sum(
+                e["triage"]["unresolved_source"]["count"] for e in entries
+            ),
+            "redundant_generated_paths_total": sum(
+                e["triage"]["redundant_generated"]["count"] for e in entries
+            ),
+            "generated_evidence_paths_total": sum(
+                e["triage"]["generated_evidence"]["count"] for e in entries
+            ),
+            "worktrees_with_unpushed_commits": sum(1 for e in entries if (e["unpushed_commits"] or 0) > 0),
+            "total_unpushed_commits": sum(e["unpushed_commits"] or 0 for e in entries),
+            "no_upstream_count": sum(1 for e in entries if e["upstream_status"] == "no_upstream"),
+            "upstream_status_counts": {
+                status: sum(1 for e in entries if e["upstream_status"] == status)
+                for status in sorted({e["upstream_status"] for e in entries})
+            },
+            "priority_counts": priority_counts,
+            "status_error_count": len(status_error_names),
+        }
+        astra_review = [
+            {
+                "rank": e["rank"],
+                "id": e["id"],
+                "name": e["name"],
+                "priority": e["priority"],
+                "score": e["score"],
+                "why": e["why"],
+                "recommended_action": e["recommended_action"],
+                "counts": e["counts"],
+                "unresolved_source_paths": e["triage"]["unresolved_source"]["count"],
+                "redundant_generated_paths": e["triage"]["redundant_generated"]["count"],
+                "generated_evidence_paths": e["triage"]["generated_evidence"]["count"],
+                "referenced": e["referenced"],
+                "unpushed_commits": e["unpushed_commits"],
+                "upstream_status": e["upstream_status"],
+            }
+            for e in entries
+        ]
+        cleanup_plan = {
+            "status": "advisory_blocked_until_unified_build_approved",
+            "advisory": True,
+            "performed_actions": [],
+            "safety": (
+                "Read-only audit: nothing was modified, stashed, reset, removed or deleted. "
+                "Every phase below is advisory and blocked until the owner/Astra approves the unified build."
+            ),
+            "gates": [
+                "Owner/Astra review of the prioritized dirty-worktree list",
+                "Unified build candidate approved and checkpointed",
+                "Explicit approval for any later cleanup action (not performed by this tool)",
+            ],
+            "phases": [
+                {
+                    "phase": 0,
+                    "name": "Freeze and preserve all dirty worktrees",
+                    "status": "blocked_pending_unified_build_approval",
+                    "action": (
+                        "Treat all dirty worktrees as protected; no stash, reset, checkout, remove, clean or "
+                        "delete while the unified build is unapproved."
+                    ),
+                    "items": [e["name"] for e in entries],
+                },
+                {
+                    "phase": 1,
+                    "name": "Resolve unresolved source/index work",
+                    "status": "advisory_pending_astra_review",
+                    "action": (
+                        "Review linked/dirty work in priority order. Commit, hand off, or explicitly defer "
+                        "source work; keep staged and unpushed work intact. Do not discard local edits."
+                    ),
+                    "items": source_names,
+                },
+                {
+                    "phase": 2,
+                    "name": "Review generated evidence",
+                    "status": "advisory_pending_astra_review",
+                    "action": (
+                        "Confirm untracked reports/outputs/review artifacts are reproducible evidence before "
+                        "they are ever treated as disposable; preserve until reviewed."
+                    ),
+                    "items": evidence_names,
+                },
+                {
+                    "phase": 3,
+                    "name": "Post-approval regeneration of redundant generated files",
+                    "status": "blocked_pending_unified_build_approval",
+                    "action": (
+                        "Only after unified build approval: regenerate or discard untracked caches, cooked GIS "
+                        "generations, .uid/.import metadata listed in triage. Never touch tracked/staged files "
+                        "or generated evidence. This audit performs no cleanup."
+                    ),
+                    "items": red_names,
+                },
+                {
+                    "phase": 4,
+                    "name": "Post-approval storage cleanup candidates",
+                    "status": "blocked_pending_unified_build_approval",
+                    "action": (
+                        "The existing cleanup_candidates list (inactive generations, caches, archived exports) "
+                        "remains advisory until approval, backup/verification, and review of external hardlink "
+                        "accounting. No removal is performed by this tool."
+                    ),
+                    "items": names_with(lambda e: False),
+                },
+            ],
+            "notes": [
+                "Redundant generated = untracked caches, cooked GIS generation files, .uid/.import metadata; regenerable.",
+                "Generated evidence = untracked reports/outputs/review artifacts; preserve until reviewed.",
+                "Unresolved source = tracked/staged/unstaged changes and untracked authored files; never disposable.",
+                "Staged index changes and unpushed commits are always unresolved until explicitly reviewed.",
+            ],
+        }
+        return {
+            "advisory": True,
+            "cleanup_plan_status": cleanup_plan["status"],
+            "safety": cleanup_plan["safety"],
+            "summary": summary,
+            "worktrees": entries,
+            "astra_review": astra_review,
+            "cleanup_plan": cleanup_plan,
+        }
+
     def to_dict(self) -> Dict[str, Any]:
+        reconciliation = self._dirty_reconciliation()
         classification_counts: Dict[str, int] = {"protected": 0, "review": 0, "cleanup_candidate": 0}
         category_summary: Dict[str, Dict[str, Any]] = {}
         for item in self.items.values():
@@ -1452,6 +2050,7 @@ class StorageAuditor:
                 "error_count": len(self.errors),
                 "categories": category_summary,
             },
+            "dirty_reconciliation": reconciliation,
             "active_worktrees": [
                 self._worktree_dict(wt) for wt in self.worktrees if wt.has_playable_scene
             ],
@@ -1475,7 +2074,23 @@ def _md_cell(value: Any) -> str:
     return text.replace("<", "&lt;").replace(">", "&gt;")
 
 
-def render_markdown(report: Dict[str, Any], top_cleanup: int = 20, top_review: int = 10) -> str:
+def _md_upstream_text(entry: Dict[str, Any]) -> str:
+    status = entry.get("upstream_status") or "unknown"
+    if status == "no_upstream":
+        return "none"
+    if status == "gone":
+        return f"{entry.get('upstream') or 'upstream'} (gone)"
+    if status == "error":
+        return "error"
+    return (
+        f"{entry.get('upstream') or 'upstream'} "
+        f"({status.replace('_', ' ')} +{entry.get('upstream_ahead') or 0}/-{entry.get('upstream_behind') or 0})"
+    )
+
+
+def render_markdown(
+    report: Dict[str, Any], top_cleanup: int = 20, top_review: int = 10, top_astra: int = 12
+) -> str:
     s = report["summary"]
     lines: List[str] = []
     add = lines.append
@@ -1521,6 +2136,106 @@ def render_markdown(report: Dict[str, Any], top_cleanup: int = 20, top_review: i
     add("")
     add("_The `worktree` category includes nested generation and cache items, so category rows are not additive; use the Summary totals for unique actual bytes._")
     add("")
+    add("## Dirty Worktree Reconciliation")
+    add("")
+    rec = report.get("dirty_reconciliation") or {}
+    rs = rec.get("summary") or {}
+    dirty_entries = rec.get("worktrees") or []
+    if not dirty_entries:
+        add("No dirty worktrees were found.")
+        add("")
+    else:
+        add(
+            f"{rs.get('dirty_worktree_count', len(dirty_entries))} dirty worktrees. "
+            f"Referenced by active launcher or integration candidate: {rs.get('referenced_dirty_worktree_count', 0)}; "
+            f"unresolved source work: {rs.get('dirty_with_unresolved_source', 0)}; "
+            f"redundant-generated-only: {rs.get('dirty_redundant_generated_only', 0)}; "
+            f"unpushed worktrees: {rs.get('worktrees_with_unpushed_commits', 0)} "
+            f"({rs.get('total_unpushed_commits', 0)} commits); status errors: {rs.get('status_error_count', 0)}."
+        )
+        add("")
+        add(
+            "Triage path counts: "
+            f"{rs.get('redundant_generated_paths_total', 0)} redundant generated (R) / "
+            f"{rs.get('generated_evidence_paths_total', 0)} generated evidence (E) / "
+            f"{rs.get('unresolved_source_paths_total', 0)} unresolved source-index (S). "
+            f"Priority mix: {', '.join(f'{k}={v}' for k, v in sorted(rs.get('priority_counts', {}).items())) or 'none'}."
+        )
+        add("")
+        add(
+            "Refs: `L`=referenced by an active launcher, `I`=integration candidate, "
+            "`i`=referenced by another integration candidate, `-`=none. "
+            "S/U/N = staged / unstaged / untracked paths. Triage `R/E/S` = redundant generated (regenerable, "
+            "untracked only) / generated evidence (reports, outputs, review) / unresolved source-index paths. "
+            "`*` = no upstream; unpushed count is commits not reachable from any remote-tracking ref."
+        )
+        add("")
+        add("| Pri | ID | Worktree | Branch | HEAD | Upstream | S/U/N | Unpushed | Refs | R/E/S |")
+        add("| --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |")
+        for e in dirty_entries:
+            refs = []
+            if e.get("active_launcher_referenced"):
+                refs.append("L")
+            if e.get("integration_candidate"):
+                refs.append("I")
+            if e.get("referenced_by_integration_candidate"):
+                refs.append("i")
+            unpushed = e.get("unpushed_commits")
+            if unpushed is None:
+                unpushed_text = "?"
+            else:
+                unpushed_text = str(unpushed) + ("*" if e.get("unpushed_basis") == "any_remote" else "")
+            triage = e.get("triage") or {}
+            counts = e.get("counts") or {}
+            tri = (
+                f"{triage.get('redundant_generated', {}).get('count', 0)}/"
+                f"{triage.get('generated_evidence', {}).get('count', 0)}/"
+                f"{triage.get('unresolved_source', {}).get('count', 0)}"
+            )
+            add(
+                f"| {_md_cell(e.get('priority'))} | {_md_cell(e.get('id'))} | {_md_cell(e.get('name'))} | "
+                f"{_md_cell(e.get('branch') or 'detached')} | `{(e.get('head') or '?')[:12]}` | "
+                f"{_md_cell(_md_upstream_text(e))} | "
+                f"{counts.get('staged', 0)}/{counts.get('unstaged', 0)}/{counts.get('untracked', 0)} | "
+                f"{unpushed_text} | {''.join(refs) or '-'} | {tri} |"
+            )
+        add("")
+        add("### Astra Prioritized Review List")
+        add("")
+        astra = rec.get("astra_review") or []
+        if not astra:
+            add("No dirty worktrees require review.")
+            add("")
+        else:
+            add(f"Showing {min(top_astra, len(astra))} of {len(astra)} in priority order (full ordered list in JSON).")
+            add("")
+            add("| Rank | Priority | Worktree | Why | Recommended review |")
+            add("| ---: | --- | --- | --- | --- |")
+            for item in astra[:top_astra]:
+                add(
+                    f"| {item['rank']} | {_md_cell(item['priority'])} | {_md_cell(item['name'])} | "
+                    f"{_md_cell(item['why'])} | {_md_cell(item['recommended_action'])} |"
+                )
+            add("")
+        add("### Advisory Cleanup Plan")
+        add("")
+        plan = rec.get("cleanup_plan") or {}
+        add(f"- Status: **{plan.get('status', 'advisory')}** - advisory only; no actions performed.")
+        if plan.get("safety"):
+            add(f"- Safety: {plan['safety']}")
+        for phase in plan.get("phases", []):
+            items = phase.get("items") or []
+            item_text = ""
+            if items:
+                shown = ", ".join(items[:5])
+                if len(items) > 5:
+                    shown += f" (+{len(items) - 5} more)"
+                item_text = f" Worktrees ({len(items)}): {shown}."
+            add(
+                f"{phase['phase']}. **{phase['name']}** - _{phase['status']}_ - "
+                f"{phase['action']}{item_text}"
+            )
+        add("")
     add("## Active Playable Dependency Chains (protected)")
     add("")
     active = report.get("active_worktrees", [])
@@ -1732,6 +2447,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--markdown", dest="markdown_path", help="Path for the concise Markdown report")
     parser.add_argument("--top-cleanup", type=int, default=20, help="Cleanup rows shown in Markdown (default 20)")
     parser.add_argument("--top-review", type=int, default=10, help="Review rows shown in Markdown (default 10)")
+    parser.add_argument("--top-astra", type=int, default=12, help="Astra priority rows shown in Markdown (default 12)")
     parser.add_argument("--fail-on-errors", action="store_true", help="Exit 1 if scan errors were recorded")
     args = parser.parse_args(argv)
 
@@ -1745,7 +2461,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.json_path:
         _write_text(args.json_path, json.dumps(report, indent=2, sort_keys=False) + "\n")
     if args.markdown_path:
-        _write_text(args.markdown_path, render_markdown(report, args.top_cleanup, args.top_review))
+        _write_text(
+            args.markdown_path,
+            render_markdown(report, args.top_cleanup, args.top_review, args.top_astra),
+        )
 
     s = report["summary"]
     print(

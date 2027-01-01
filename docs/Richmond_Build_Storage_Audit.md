@@ -4,7 +4,8 @@
 
 ## What it inventories
 
-- **Git worktrees and unregistered clones** discovered from `git worktree list --porcelain` plus top-level workspace checkouts. For each it records branch/HEAD, dirty state, uncommitted counts, active launcher, active scene, and `integration.json` pins. Registered worktrees may live outside the workspace; they are reported at their actual paths.
+- **Git worktrees and unregistered clones** discovered from `git worktree list --porcelain` plus top-level workspace checkouts. For each it records branch/HEAD, dirty state, staged/unstaged/untracked file counts, upstream tracking (`@{u}`), ahead/behind and unpushed commits, active launcher, active scene, and `integration.json` pins. Registered worktrees may live outside the workspace; they are reported at their actual paths.
+- **Dirty worktree reconciliation** for every dirty worktree: branch, HEAD, upstream status, file counts, unpushed commits, active-launcher/integration-candidate references, file-level triage, an Astra prioritized review list, and an advisory cleanup plan. Only existing tracked refs are inspected; nothing is fetched, modified, stashed, reset, removed or deleted. Git read commands run with `GIT_OPTIONAL_LOCKS=0`.
 - **Cooked GIS generations** (`free_drive_<16 hex>` and legacy `cells_<n>_<n>`) under `godot/station_trial/assets/rva_gis/pilot`.
 - **Godot import/shader caches** under `godot/station_trial/.godot`.
 - **Old exports** (top-level workspace directories containing `.pck`/`.exe` files).
@@ -31,6 +32,19 @@ A clean playable worktree itself is `protected`; only its superseded generations
 
 Classifications are advisory only: the audit performs no deletion or cache purge. Repository policy still requires preserving local edits and previous verified Windows packages until the owner explicitly approves removal, even when an archived export is listed as a cleanup candidate.
 
+## Dirty worktree reconciliation and Astra review
+
+The `dirty_reconciliation` JSON block and Markdown section cover every dirty worktree without touching it:
+
+- **Git state:** branch, HEAD, upstream name and status (`up_to_date`, `ahead`, `behind`, `diverged`, `gone`, `no_upstream`, `error`), staged/unstaged/untracked file counts (Git `-uall`, so nested untracked files are counted individually), and unpushed commits. With an upstream, unpushed equals commits ahead of it. With no upstream, unpushed counts commits not reachable from any remote-tracking ref (`unpushed_basis: any_remote`); this is read-only and does not contact a remote.
+- **References:** `L` means referenced by an active launcher (its own launcher or an active dependency chain), `I` means this worktree is itself an integration candidate (`integration.json` or an `integration/*`/`rc/*` branch), and `i` means referenced by another integration candidate via dependency path or `integration.json#branch`. `referenced` combines these.
+- **Path triage:** each status entry is assigned once to one of three buckets:
+  - `redundant_generated` (R): untracked regenerable files only - `.godot`/Python caches, cooked GIS generation directories, `.uid` and `.import` metadata. Nothing tracked, staged or unstaged is treated as redundant.
+  - `generated_evidence` (E): untracked `reports/`, `outputs/` and `review/` artifacts. These are generated but preserved until reviewed because they may be visual or validation evidence.
+  - `unresolved_source` (S): all staged/unstaged tracked changes (including modified `.import`/`.uid` and deletions) plus untracked authored source, data, assets and unknown files. Staged index state and unpushed commits are always unresolved until explicitly reviewed.
+- **Astra prioritized review:** dirty worktrees are ranked deterministically: `P0-blocking` (status error, or unresolved source work in an active/integration-referenced worktree), `P1-high` (unresolved source plus staged changes, unpushed commits or upstream behind/diverged/gone), `P2-medium` (unresolved source only), `P3-low` (generated evidence only or unknown), `P4-generated-only` (no unresolved source or evidence, only redundant generated files). Reasons, score, rank and recommended action are recorded for every dirty worktree.
+- **Advisory cleanup plan:** carries status `advisory_blocked_until_unified_build_approved`, an empty `performed_actions` list, and phases for freezing all dirty worktrees, resolving source/index work, reviewing generated evidence, and only after unified-build approval regenerating/discarding redundant generated files or considering existing cleanup candidates. This tool never executes those phases.
+
 ## Usage
 
 Run from the repository (or pass any worktree with `--repo`). Defaults derive the workspace from the parent of the main worktree and the repository from the current directory.
@@ -52,15 +66,15 @@ For the isolated worktree used to produce the committed report, run the same com
 
 Useful options:
 
-- `--top-cleanup N` / `--top-review N` - rows shown in Markdown (default 20 / 10; JSON always contains all items).
+- `--top-cleanup N` / `--top-review N` / `--top-astra N` - rows shown in Markdown (default 20 / 10 / 12; JSON always contains all items, including every dirty worktree reconciliation entry).
 - `--fail-on-errors` - exit 1 if scan errors were recorded (default report still succeeds with errors listed).
 
 Exit codes: `0` success, `1` only with `--fail-on-errors` and recorded scan errors, `2` fatal CLI/discovery error.
 
 ## Outputs
 
-- JSON (`schema: pilot-build-storage-audit/1`): summary, active dependency chains for every playable worktree, all worktrees, all items with usage and reasons, cleanup candidates, review items, hardlink samples, skipped links, and scan errors.
-- Markdown: concise human summary with category table, compact overview of active playable worktrees plus representative dependency tables (one per launcher/generation pair), export table, top cleanup candidates, review samples, hardlink/link notes, and errors. Full per-worktree dependency detail always remains in the JSON report.
+- JSON (`schema: pilot-build-storage-audit/1`): summary, `dirty_reconciliation` (reconciliation summary, all dirty worktrees with upstream/reference/triage fields, full ordered `astra_review` list, and `cleanup_plan`), active dependency chains for every playable worktree, all worktrees, all items with usage and reasons, cleanup candidates, review items, hardlink samples, skipped links, and scan errors.
+- Markdown: concise human summary with category table, dirty worktree reconciliation table, top Astra prioritized review rows, advisory cleanup plan, compact overview of active playable worktrees plus representative dependency tables (one per launcher/generation pair), export table, top cleanup candidates, review samples, hardlink/link notes, and errors. Full per-worktree dependency and reconciliation detail always remains in the JSON report.
 
 The generated workspace reports live at `reports/build-storage-audit/storage-audit.json` and `reports/build-storage-audit/storage-audit.md`.
 
@@ -68,7 +82,7 @@ Reports are generated on demand and are not a substitute for a backup. This tool
 
 ## Tests
 
-`tests/test_build_storage_audit.py` builds a synthetic workspace with real Git worktrees, shared hardlinks (including one held outside the workspace), a Windows junction to an external directory, an active launcher/scene/generation chain (including a `findstr /C:"...%EXPECTED_GEN%..."` pin), a clean worktree with a newer generation, a dirty worktree with uncommitted work, import caches, and referenced/archived exports. It verifies classification, dependency pins, hardlink deduplication/reclaimable accounting, junction skipping, report generation, and that the audit is read-only.
+`tests/test_build_storage_audit.py` builds a synthetic workspace with real Git worktrees, shared hardlinks (including one held outside the workspace), a Windows junction to an external directory, an active launcher/scene/generation chain (including a `findstr /C:"...%EXPECTED_GEN%..."` pin), a clean worktree with a newer generation, a dirty active worktree with staged/unstaged/untracked source plus untracked generated/evidence files, import caches, and referenced/archived exports. It verifies classification, dependency pins, hardlink deduplication/reclaimable accounting, junction skipping, dirty triage buckets, upstream ahead/behind/diverged/gone/no-upstream states, Astra priority/cleanup-plan advisory output, report generation, and that the audit is read-only.
 
 ```bat
 python -m unittest tests.test_build_storage_audit -v
