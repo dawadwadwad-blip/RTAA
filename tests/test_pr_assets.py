@@ -89,11 +89,51 @@ class PrAssetsTests(unittest.TestCase):
             for item in content.get(section, []):
                 if "id" in item:
                     ids.append(item["id"])
-        for group in ("success", "failure"):
+        for group in ("success", "failure", "building_damage"):
             for item in content.get("headlines", {}).get(group, []):
                 if "id" in item:
                     ids.append(item["id"])
         self.assertEqual(len(ids), len(set(ids)), f"Duplicate content ids found: {[i for i in ids if ids.count(i) > 1]}")
+
+    def test_mission_slogan_present(self):
+        """Regression check: the exact mission slogan 'First in Dright' must appear."""
+        with PACK.open("r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        def collect_strings(obj):
+            out = []
+            if isinstance(obj, str):
+                out.append(obj)
+            elif isinstance(obj, dict):
+                for v in obj.values():
+                    out.extend(collect_strings(v))
+            elif isinstance(obj, list):
+                for v in obj:
+                    out.extend(collect_strings(v))
+            return out
+        all_text = " ".join(collect_strings(data))
+        self.assertIn("First in Dright", all_text,
+            "Mission slogan 'First in Dright' must be present in the pack")
+
+    def test_headline_variants_have_unique_ids(self):
+        """Verify success, failure, and building-damage headline variants have unique IDs."""
+        with PACK.open("r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        content = data.get("content", {})
+        headlines = content.get("headlines", {})
+        for group in ("success", "failure", "building_damage"):
+            ids = [item.get("id") for item in headlines.get(group, []) if "id" in item]
+            with self.subTest(group=group):
+                self.assertEqual(len(ids), len(set(ids)),
+                    f"Duplicate ids in headlines.{group}: {[i for i in ids if ids.count(i) > 1]}")
+
+    def test_headlines_building_damage_have_required_fields(self):
+        with PACK.open("r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        content = data.get("content", {})
+        for idx, item in enumerate(content.get("headlines", {}).get("building_damage", [])):
+            for field in ["id", "text"]:
+                with self.subTest(section="headlines.building_damage", idx=idx, field=field):
+                    self.assertIn(field, item, f"headlines.building_damage[{idx}] missing {field}")
 
     def test_validator_passes(self):
         import subprocess

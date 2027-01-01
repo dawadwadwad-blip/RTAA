@@ -35,11 +35,13 @@ def collect_items(data: dict):
     # countdown
     for item in content.get("countdown_announcements", []):
         items.append(("countdown_announcements", item))
-    # headlines
+    # headlines (all groups)
     headlines = content.get("headlines", {})
-    for group in ("success", "failure"):
-        for item in headlines.get(group, []):
-            items.append((f"headlines.{group}", item))
+    if isinstance(headlines, dict):
+        for group, group_items in headlines.items():
+            if isinstance(group_items, list):
+                for item in group_items:
+                    items.append((f"headlines.{group}", item))
     return items
 
 
@@ -55,6 +57,11 @@ def validate(data: dict) -> list[str]:
             errors.append(f"Missing section: {section}")
     if "headlines" not in content:
         errors.append("Missing section: headlines")
+    else:
+        headlines = content.get("headlines", {})
+        for required_group in ("success", "failure"):
+            if required_group not in headlines:
+                errors.append(f"Missing headlines group: {required_group}")
 
     # check each section's required fields
     for section, fields in REQUIRED_FIELDS.items():
@@ -65,15 +72,20 @@ def validate(data: dict) -> list[str]:
                 elif item.get(field) is None or (isinstance(item.get(field), str) and not item[field].strip()):
                     errors.append(f"{section}[{idx}] empty field: {field}")
 
-    # headlines: success and failure
+    # headlines: all groups (success, failure, building_damage, ...)
     headlines = content.get("headlines", {})
-    for group in ("success", "failure"):
-        if group not in headlines:
-            errors.append(f"Missing headlines group: {group}")
+    if not isinstance(headlines, dict):
+        errors.append("'headlines' must be an object")
+        headlines = {}
+    for group, items in headlines.items():
+        if not isinstance(items, list):
+            errors.append(f"headlines.{group} must be a list")
             continue
-        for idx, item in enumerate(headlines.get(group, [])):
+        for idx, item in enumerate(items):
             if "id" not in item:
                 errors.append(f"headlines.{group}[{idx}] missing field: id")
+            elif item.get("id") is None or (isinstance(item.get("id"), str) and not item["id"].strip()):
+                errors.append(f"headlines.{group}[{idx}] empty field: id")
             if "text" not in item:
                 errors.append(f"headlines.{group}[{idx}] missing field: text")
             elif not str(item.get("text", "")).strip():

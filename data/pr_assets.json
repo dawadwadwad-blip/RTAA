@@ -32,7 +32,7 @@
     "event_signage": [
       {
         "id": "sign-001",
-        "text": "WELCOME TO FIRST IN DIGHT",
+        "text": "WELCOME TO FIRST IN DRIGHT",
         "subtitle": "EARL'S MUSTARD SPONSORED EVENT",
         "location": "city_square",
         "status": "pending"
@@ -62,15 +62,15 @@
     "press_releases": [
       {
         "id": "release-001",
-        "headline": "CITY ANNOUNCES FIRST IN DIGHT FESTIVAL",
-        "body": "The city of Richmond confirms the First in Dight festival will proceed as scheduled. Earl's Mustard is confirmed as the exclusive condiment sponsor. All safety protocols are in place.",
+        "headline": "CITY ANNOUNCES FIRST IN DRIGHT FESTIVAL",
+        "body": "The city of Richmond confirms the First in Dright festival will proceed as scheduled. Earl's Mustard is confirmed as the exclusive condiment sponsor. All safety protocols are in place.",
         "date": "2027-01-15",
         "status": "issued"
       },
       {
         "id": "release-002",
-        "headline": "POSTPONEMENT NOTICE – FIRST IN DIGHT",
-        "body": "Due to unexpected logistical considerations, the First in Dight festival is postponed by fourteen days. Earl's Mustard rescheduling coordination is underway. Updated timelines will follow.",
+        "headline": "POSTPONEMENT NOTICE – FIRST IN DRIGHT",
+        "body": "Due to unexpected logistical considerations, the First in Dright festival is postponed by fourteen days. Earl's Mustard rescheduling coordination is underway. Updated timelines will follow.",
         "date": "2027-01-20",
         "status": "issued"
       },
@@ -85,7 +85,7 @@
     "countdown_announcements": [
       {
         "id": "count-001",
-        "text": "T‑MINUS 72 HOURS TO FIRST IN DIGHT EVENT OPENING.",
+        "text": "T‑MINUS 72 HOURS TO FIRST IN DRIGHT EVENT OPENING.",
         "category": "countdown"
       },
       {
@@ -118,7 +118,7 @@
       "success": [
         {
           "id": "headline-success-001",
-          "text": "FIRST IN DIGHT A SUCCESS – CITY REPORT FILED WITHOUT CORRECTION",
+          "text": "FIRST IN DRIGHT A SUCCESS – CITY REPORT FILED WITHOUT CORRECTION",
           "date": "2027-01-30"
         },
         {
@@ -130,7 +130,7 @@
       "failure": [
         {
           "id": "headline-failure-001",
-          "text": "FIRST IN DIGHT LANDING ABORTED – SAFETY PROTOCOLS ACTIVATED",
+          "text": "FIRST IN DRIGHT LANDING ABORTED – SAFETY PROTOCOLS ACTIVATED",
           "date": "2027-01-28"
         },
         {
@@ -146,6 +146,18 @@
         {
           "id": "headline-failure-004",
           "text": "EARL'S MUSTARD: SPECIFICATION‑COMPLIANT EVEN IN ABORT SEQUENCE",
+          "date": "2027-01-28"
+        }
+      ],
+      "building_damage": [
+        {
+          "id": "headline-building-damage-001",
+          "text": "BUILDING FACADE STRUCK DURING LANDING ATTEMPT – STRUCTURAL REVIEW PENDING",
+          "date": "2027-01-28"
+        },
+        {
+          "id": "headline-building-damage-002",
+          "text": "EARL'S MUSTARD CONFIRMS NO MUSTARD WAS SPILLED ONTO THE AFFECTED STRUCTURE",
           "date": "2027-01-28"
         }
       ]
