@@ -23,7 +23,12 @@
     "freeway corridors": [
       "OverpassStructurePilot",
       "DowntownExpresswayCap"
-    ]
+    ],
+    "landmarks": {
+      "source": "d6511ca88beb911e18d2c0edee1f433b8db72b94",
+      "integrated_as": "ac495177ff4e91e066fccc58ffdfd349ddcc196f",
+      "experimental_interior_culling": false
+    }
   },
   "engine": "4.7.2.stable.official.ed1daf0bf",
   "renderer": "gl_compatibility",
