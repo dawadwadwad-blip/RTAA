@@ -126,6 +126,10 @@ func _build_campus() -> void:
 			add_child(wickham)
 			built_count += 1
 			continue
+		if survey_id == 783435525:
+			add_child(preload("res://tools/vcu_adult_outpatient_pavilion.gd").new().build(b))
+			built_count += 1
+			continue
 		if survey_id in [751167421,751167422]:
 			broad.shelter(b)
 			built_count += 1
