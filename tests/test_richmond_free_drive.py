@@ -106,11 +106,21 @@ class FreeDriveNetworkTest(unittest.TestCase):
         nodes, edges, corners, circuit, report = free.extend_network(
             features, self.config, original, ({"Test": extent}, terrain, extent))
         self.assertEqual((corners, circuit), original[2:4])
-        self.assertEqual(edges[:-1], original[1])
-        self.assertEqual(set(nodes) - set(original[0]), {"7"})
-        self.assertEqual(report["added_centerline_m"], 100)
-        self.assertEqual([row["reason"] for row in report["skipped"]],
-                         ["no_round_trip_from_spawn", "terrain_edge"])
+        base_count = len(original[1])
+        self.assertEqual(edges[:base_count], original[1])
+        added = edges[base_count:]
+        self.assertEqual([edge["id"] for edge in added],
+                         ["osm/way/10/0", "osm/way/11/0"])
+        self.assertEqual(set(nodes) - set(original[0]), {"7", "8"})
+        self.assertEqual(report["added_centerline_m"], 120)
+        self.assertEqual([(row["id"], row["reason"]) for row in report["skipped"]],
+                         [("osm/way/13/0", "terrain_edge")])
+        # Membership uses the undirected road component, but the one-way edge
+        # keeps its direction: node 8 is reachable and has no permitted return.
+        one_way = next(edge for edge in added if edge["id"] == "osm/way/11/0")
+        self.assertEqual((one_way["forward"], one_way["backward"]), (True, False))
+        self.assertIn("8", free.reachable("5", edges))
+        self.assertNotIn("8", free.reachable("5", edges, reverse=True))
 
 
 if __name__ == "__main__":
