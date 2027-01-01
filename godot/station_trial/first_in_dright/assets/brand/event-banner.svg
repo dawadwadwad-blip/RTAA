@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200">
+  <!-- parchment background -->
+  <rect width="800" height="200" fill="#F5F1E6"/>
+  <!-- banner body -->
+  <rect x="0" y="20" width="800" height="160" fill="#D4A017" stroke="#1A1A1A" stroke-width="6"/>
+  <!-- tassels -->
+  <polygon points="0,20 40,0 0,0" fill="#8B6914"/>
+  <polygon points="800,20 760,0 800,0" fill="#8B6914"/>
+  <!-- shield on left -->
+  <polygon points="60,40 110,65 110,145 60,185 10,145 10,65" fill="#F5F1E6" stroke="#1A1A1A" stroke-width="4"/>
+  <!-- crown on shield -->
+  <polygon points="45,40 50,25 60,40 70,25 75,40 75,50 45,50" fill="#D4A017" stroke="#1A1A1A" stroke-width="2"/>
+  <!-- crossed spoons -->
+  <line x1="35" y1="75" x2="85" y2="125" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/>
+  <line x1="85" y1="75" x2="35" y2="125" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="35" cy="75" r="4" fill="#1A1A1A"/>
+  <circle cx="85" cy="125" r="4" fill="#1A1A1A"/>
+  <circle cx="85" cy="75" r="4" fill="#1A1A1A"/>
+  <circle cx="35" cy="125" r="4" fill="#1A1A1A"/>
+  <!-- burgundy accent -->
+  <polygon points="60,90 70,105 60,120 50,105" fill="#800020"/>
+  <!-- text -->
+  <text x="400" y="90" text-anchor="middle" font-family="Times New Roman, serif" font-size="40" font-weight="bold" fill="#1A1A1A">EARL'S MUSTARD</text>
+  <text x="400" y="130" text-anchor="middle" font-family="Times New Roman, serif" font-size="24" fill="#1A1A1A">Official Sponsor — First in Dright</text>
+  <text x="400" y="160" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" fill="#1A1A1A">Condiments of Record</text>
+</svg>

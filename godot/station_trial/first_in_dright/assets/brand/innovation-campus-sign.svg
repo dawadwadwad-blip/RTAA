@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="128" viewBox="0 0 512 128">
+  <!-- parchment background -->
+  <rect width="512" height="128" fill="#F5F1E6" rx="8"/>
+  <!-- wooden frame -->
+  <rect x="8" y="8" width="496" height="112" fill="#8B6914" stroke="#1A1A1A" stroke-width="6" rx="6"/>
+  <!-- inner panel -->
+  <rect x="16" y="16" width="480" height="96" fill="#F5F1E6" rx="4"/>
+  <!-- heraldic banner -->
+  <polygon points="16,16 496,16 480,40 32,40" fill="#D4A017" stroke="#1A1A1A" stroke-width="2"/>
+  <!-- shield on left -->
+  <polygon points="40,20 70,35 70,75 40,95 10,75 10,35" fill="#D4A017" stroke="#1A1A1A" stroke-width="2"/>
+  <!-- crown on shield -->
+  <polygon points="30,20 35,10 45,20 55,10 60,20 60,28 30,28" fill="#D4A017" stroke="#1A1A1A" stroke-width="2"/>
+  <!-- crossed spoons inside shield -->
+  <line x1="25" y1="45" x2="55" y2="75" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
+  <line x1="55" y1="45" x2="25" y2="75" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="25" cy="45" r="3" fill="#1A1A1A"/>
+  <circle cx="55" cy="75" r="3" fill="#1A1A1A"/>
+  <circle cx="55" cy="45" r="3" fill="#1A1A1A"/>
+  <circle cx="25" cy="75" r="3" fill="#1A1A1A"/>
+  <!-- text -->
+  <text x="256" y="60" text-anchor="middle" font-family="Times New Roman, serif" font-size="24" font-weight="bold" fill="#1A1A1A">EARL'S MUSTARD INNOVATION CAMPUS</text>
+  <text x="256" y="90" text-anchor="middle" font-family="Times New Roman, serif" font-size="14" fill="#1A1A1A">Testing Division — Results Pending</text>
+</svg>

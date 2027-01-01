@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#F5F1E6"/>
+  <text x="400" y="40" text-anchor="middle" font-family="Times New Roman, serif" font-size="28" font-weight="bold" fill="#1A1A1A">EARL'S MUSTARD — BRAND KIT PREVIEW</text>
+
+  <!-- logo full-size (left) -->
+  <g transform="translate(40, 70)">
+    <use href="logo.svg" width="256" height="256"/>
+  </g>
+  <text x="168" y="310" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" fill="#1A1A1A">logo (256×256)</text>
+
+  <!-- innovation-campus-sign full-size -->
+  <g transform="translate(320, 70)">
+    <use href="innovation-campus-sign.svg" width="512" height="128"/>
+  </g>
+  <text x="512" y="310" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" fill="#1A1A1A">campus sign (512×128)</text>
+
+  <!-- event-banner full-size -->
+  <g transform="translate(40, 220)">
+    <use href="event-banner.svg" width="800" height="200"/>
+  </g>
+  <text x="440" y="430" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" fill="#1A1A1A">event banner (800×200)</text>
+
+  <!-- sponsor-decal full-size -->
+  <g transform="translate(320, 220)">
+    <use href="sponsor-decal.svg" width="256" height="128"/>
+  </g>
+  <text x="440" y="430" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" fill="#1A1A1A">sponsor decal (256×128)</text>
+
+  <!-- promotional-poster full-size -->
+  <g transform="translate(40, 440)">
+    <use href="promotional-poster.svg" width="600" height="900"/>
+  </g>
+  <text x="340" y="650" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" fill="#1A1A1A">poster (600×900)</text>
+
+  <!-- thumbnails (right column) -->
+  <g transform="translate(560, 70)">
+    <use href="logo.svg" width="96" height="96"/>
+  </g>
+  <text x="608" y="170" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" fill="#1A1A1A">logo thumb</text>
+
+  <g transform="translate(560, 180)">
+    <use href="innovation-campus-sign.svg" width="96" height="24"/>
+  </g>
+  <text x="608" y="280" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" fill="#1A1A1A">campus thumb</text>
+
+  <g transform="translate(560, 250)">
+    <use href="event-banner.svg" width="320" height="48"/>
+  </g>
+  <text x="608" y="350" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" fill="#1A1A1A">banner thumb</text>
+
+  <g transform="translate(560, 330)">
+    <use href="sponsor-decal.svg" width="48" height="24"/>
+  </g>
+  <text x="608" y="430" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" fill="#1A1A1A">decal thumb</text>
+
+  <g transform="translate(560, 410)">
+    <use href="promotional-poster.svg" width="200" height="300"/>
+  </g>
+  <text x="608" y="710" text-anchor="middle" font-family="Times New Roman, serif" font-size="10" fill="#1A1A1A">poster thumb</text>
+</svg>

@@ -13,6 +13,8 @@ extends Node3D
 
 const RULES := preload("res://first_in_dright/first_in_dright_rules.gd")
 const FLIGHT_INPUT := preload("res://first_in_dright/first_in_dright_input.gd")
+const ENV_POLISH := preload("res://first_in_dright/first_in_dright_env_polish.gd")
+const SUNCHASER_POLISH := preload("res://first_in_dright/first_in_dright_sunchaser_polish.gd")
 const DIALOGUE_PATH := RULES.DIALOGUE_PATH
 const PR_ASSETS_PATH := "res://first_in_dright/data/pr_assets.json"
 const VEHICLE_SCENE := "res://first_in_dright/assets/dright_sunchaser/dright_solar_car.tscn"
@@ -305,121 +307,9 @@ func _build_environment() -> void:
 	environment_root = Node3D.new()
 	environment_root.name = "GenericTestEnvironment"
 	add_child(environment_root)
-
-	var world_env := WorldEnvironment.new()
-	var env := Environment.new()
-	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.24, 0.5, 0.86)
-	sky_material.sky_horizon_color = Color(0.78, 0.89, 0.97)
-	sky_material.ground_horizon_color = Color(0.72, 0.83, 0.88)
-	sky_material.ground_bottom_color = Color(0.22, 0.32, 0.2)
-	sky.sky_material = sky_material
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.65
-	world_env.environment = env
-	environment_root.add_child(world_env)
-
-	var sun := DirectionalLight3D.new()
-	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	sun.light_energy = 1.15
-	sun.shadow_enabled = true
-	environment_root.add_child(sun)
-
-	# Flat green test field.
-	_add_box(environment_root, "TestField", Vector3(0.0, -0.5, 145.0), Vector3(320.0, 1.0, 460.0),
-		Color(0.36, 0.55, 0.28), 0.95)
-	# Start pad and ramp run-up.
-	_add_box(environment_root, "StartPad", Vector3(0.0, -0.04, 12.0), Vector3(16.0, 0.08, 56.0),
-		Color(0.28, 0.3, 0.33), 0.9)
-
-	# Orange ramp with yellow side rails.
-	var ramp_angle := atan(RULES.RAMP_SLOPE)
-	var ramp_length := sqrt(pow(RULES.RAMP_END_Z - RULES.RAMP_START_Z, 2.0) + pow(RULES.RAMP_HEIGHT, 2.0))
-	var ramp := _add_box(environment_root, "LaunchRamp",
-		Vector3(0.0, RULES.RAMP_HEIGHT * 0.5 - 0.28, (RULES.RAMP_START_Z + RULES.RAMP_END_Z) * 0.5),
-		Vector3(RULES.RAMP_WIDTH, 0.6, ramp_length), Color(0.93, 0.42, 0.1), 0.8)
-	ramp.rotation.x = -ramp_angle
-	for side in [-1.0, 1.0]:
-		var rail := _add_box(environment_root, "RampRail",
-			Vector3(side * (RULES.RAMP_WIDTH * 0.5 - 0.15), RULES.RAMP_HEIGHT * 0.5 + 0.05,
-				(RULES.RAMP_START_Z + RULES.RAMP_END_Z) * 0.5),
-			Vector3(0.3, 0.35, ramp_length), Color(1.0, 0.84, 0.08), 0.6)
-		rail.rotation.x = -ramp_angle
-	_add_box(environment_root, "RampBaseStripe", Vector3(0.0, 0.1, RULES.RAMP_START_Z - 0.5),
-		Vector3(RULES.RAMP_WIDTH, 0.12, 0.9), Color(1.0, 0.84, 0.08), 0.7)
-
-	# Yellow landing runway.
-	_add_box(environment_root, "YellowRunway",
-		Vector3(0.0, 0.06, (RULES.RUNWAY_Z_START + RULES.RUNWAY_Z_END) * 0.5),
-		Vector3(RULES.RUNWAY_HALF_WIDTH * 2.0, 0.12, RULES.RUNWAY_Z_END - RULES.RUNWAY_Z_START),
-		Color(1.0, 0.84, 0.08), 0.45, 0.35)
-	# Center dashes and threshold bars make the runway easy to line up.
-	var dash_z := RULES.RUNWAY_Z_START + 8.0
-	while dash_z <= RULES.RUNWAY_Z_END - 8.0:
-		_add_box(environment_root, "RunwayDash", Vector3(0.0, 0.13, dash_z),
-			Vector3(0.6, 0.03, 4.5), Color(0.22, 0.2, 0.08), 0.9)
-		dash_z += 10.0
-	for end_z in [RULES.RUNWAY_Z_START + 2.5, RULES.RUNWAY_Z_END - 2.5]:
-		for bar in range(-2, 3):
-			_add_box(environment_root, "ThresholdBar",
-				Vector3(float(bar) * 4.0, 0.13, end_z), Vector3(2.2, 0.03, 2.2),
-				Color(0.22, 0.2, 0.08), 0.9)
-	for side in [-1.0, 1.0]:
-		var light_z := RULES.RUNWAY_Z_START
-		while light_z <= RULES.RUNWAY_Z_END:
-			_add_box(environment_root, "RunwayEdgeLight",
-				Vector3(side * (RULES.RUNWAY_HALF_WIDTH + 0.8), 0.35, light_z),
-				Vector3(0.7, 0.7, 0.7), Color(1.0, 0.95, 0.45), 0.4, 0.8)
-			light_z += 20.0
-
-	# Sponsor arch at the start line.
 	var sponsor := _mission_value("sponsor", "Earl's Mustard")
 	var title := _mission_value("title", "First in Dright")
-	# Tall enough that the chase camera passes under the arch and its labels
-	# without clipping them on the way up the ramp.
-	for side in [-1.0, 1.0]:
-		_add_box(environment_root, "StartArchPost", Vector3(side * 8.0, 4.75, 22.0),
-			Vector3(0.5, 9.5, 0.5), Color(0.86, 0.66, 0.08), 0.7)
-	_add_box(environment_root, "StartArchBeam", Vector3(0.0, 9.6, 22.0),
-		Vector3(17.0, 0.5, 0.5), Color(0.86, 0.66, 0.08), 0.7)
-	_add_label(environment_root, "SponsorBanner", sponsor.to_upper(), Vector3(0.0, 11.35, 22.0),
-		Color(1.0, 0.84, 0.08), PI, 0.011)
-	_add_label(environment_root, "CourseSign", "%s · TEST COURSE" % title.to_upper(), Vector3(0.0, 10.28, 22.0),
-		Color(0.98, 0.97, 0.9), PI, 0.006)
-
-	# Generic placeholder obstacles. Their bounds match rules.OBSTACLES.
-	var obstacle_colors := {
-		"press_stand": Color(0.62, 0.64, 0.68),
-		"workshop": Color(0.55, 0.42, 0.32),
-		"radio_mast": Color(0.7, 0.24, 0.2),
-		"barn": Color(0.66, 0.28, 0.22),
-	}
-	for obstacle: Dictionary in RULES.OBSTACLES:
-		var center: Vector3 = obstacle.center
-		var half: Vector3 = obstacle.half
-		var color: Color = obstacle_colors.get(String(obstacle.id), Color(0.5, 0.5, 0.5))
-		_add_box(environment_root, "Obstacle_" + String(obstacle.id), center, half * 2.0, color, 0.85)
-		if String(obstacle.id) == "press_stand":
-			_add_label(environment_root, "PressBanner", sponsor.to_upper(),
-				Vector3(center.x - half.x - 0.1, center.y + 2.2, center.z),
-				Color(1.0, 0.84, 0.08), -PI * 0.5, 0.009)
-			_add_label(environment_root, "PressLabel", "PRESS",
-				Vector3(center.x - half.x - 0.1, center.y + 1.0, center.z),
-				Color(0.96, 0.96, 0.96), -PI * 0.5, 0.007)
-		elif String(obstacle.id) == "radio_mast":
-			_add_box(environment_root, "MastBeacon", center + Vector3(0.0, half.y + 0.7, 0.0),
-				Vector3(1.1, 1.1, 1.1), Color(1.0, 0.25, 0.2), 0.4, 0.9)
-
-	# Distant generic backdrop blocks, outside the flight course bounds.
-	for index in range(8):
-		var angle := float(index) * TAU / 8.0
-		var at := Vector3(cos(angle) * 150.0, 9.0, 150.0 + sin(angle) * 190.0)
-		_add_box(environment_root, "BackdropBlock", at, Vector3(26.0, 18.0, 26.0),
-			Color(0.52, 0.56, 0.62), 0.9)
+	ENV_POLISH.build(environment_root, sponsor, title)
 
 
 func _build_vehicle() -> void:
@@ -448,6 +338,7 @@ func _build_vehicle() -> void:
 	for path in ELEVATOR_NODES:
 		elevators.append(_require_pivot(path))
 	rudder = _require_pivot(RUDDER_NODE)
+	SUNCHASER_POLISH.apply(vehicle_root)
 
 
 func _require_pivot(path: String) -> Node3D:
@@ -465,6 +356,27 @@ func _build_effects() -> void:
 	add_child(effects_root)
 
 
+func _editorial_serif(weight := 700) -> SystemFont:
+	var f := SystemFont.new()
+	f.font_names = PackedStringArray(["Georgia", "Times New Roman", "Palatino Linotype", "Serif"])
+	f.font_weight = weight
+	return f
+
+
+func _hud_sans(weight := 600) -> SystemFont:
+	var f := SystemFont.new()
+	f.font_names = PackedStringArray(["Bahnschrift", "Segoe UI", "Arial", "Sans-Serif"])
+	f.font_weight = weight
+	return f
+
+
+func _hairline(color: Color, height := 1.0) -> ColorRect:
+	var rule := ColorRect.new()
+	rule.color = color
+	rule.custom_minimum_size = Vector2(0.0, height)
+	return rule
+
+
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "HUD"
@@ -475,43 +387,59 @@ func _build_hud() -> void:
 	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(hud_root)
 
+	var serif_bold := _editorial_serif(700)
+	var serif_reg := _editorial_serif(400)
+	var sans_bold := _hud_sans(700)
+	var sans_med := _hud_sans(500)
+
+	# Restrained top-left mission strip (no bulky rounded card clutter).
 	var top_panel := PanelContainer.new()
 	top_panel.name = "StatusPanel"
-	top_panel.offset_left = 18.0
+	top_panel.offset_left = 20.0
 	top_panel.offset_top = 18.0
-	top_panel.offset_right = 520.0
-	top_panel.offset_bottom = 238.0
-	top_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.07, 0.11, 0.8)))
+	top_panel.offset_right = 468.0
+	top_panel.offset_bottom = 178.0
+	var top_style := _panel_style(Color(0.08, 0.08, 0.07, 0.72))
+	top_style.border_color = Color(0.84, 0.63, 0.09, 0.85)
+	top_style.border_width_left = 3
+	top_panel.add_theme_stylebox_override("panel", top_style)
 	hud_root.add_child(top_panel)
 	var top_box := VBoxContainer.new()
-	top_box.add_theme_constant_override("separation", 4)
+	top_box.add_theme_constant_override("separation", 3)
 	top_panel.add_child(top_box)
 	var title_label := Label.new()
 	title_label.text = _mission_value("title", "First in Dright").to_upper()
-	title_label.add_theme_font_size_override("font_size", 28)
-	title_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.08))
+	title_label.add_theme_font_override("font", serif_bold)
+	title_label.add_theme_font_size_override("font_size", 25)
+	title_label.add_theme_color_override("font_color", Color(0.95, 0.78, 0.24))
 	top_box.add_child(title_label)
 	var sponsor_label := Label.new()
-	sponsor_label.text = "Sponsored by %s · %s" % [
+	sponsor_label.text = "Sponsored by %s  ·  %s" % [
 		_mission_value("sponsor", "Earl's Mustard"), _mission_value("tagline", "Standalone test mission")]
 	sponsor_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sponsor_label.add_theme_font_size_override("font_size", 13)
-	sponsor_label.add_theme_color_override("font_color", Color(0.86, 0.9, 0.94))
+	sponsor_label.add_theme_font_override("font", sans_med)
+	sponsor_label.add_theme_font_size_override("font_size", 11)
+	sponsor_label.add_theme_color_override("font_color", Color(0.86, 0.84, 0.78))
 	top_box.add_child(sponsor_label)
+	top_box.add_child(_hairline(Color(0.84, 0.63, 0.09, 0.35), 1.0))
 	state_label = Label.new()
-	state_label.add_theme_font_size_override("font_size", 18)
-	state_label.add_theme_color_override("font_color", Color(0.98, 0.97, 0.9))
+	state_label.add_theme_font_override("font", sans_bold)
+	state_label.add_theme_font_size_override("font_size", 14)
+	state_label.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88))
 	top_box.add_child(state_label)
 	stats_label = Label.new()
-	stats_label.add_theme_font_size_override("font_size", 14)
-	stats_label.add_theme_color_override("font_color", Color(0.8, 0.88, 0.95))
+	stats_label.add_theme_font_override("font", sans_med)
+	stats_label.add_theme_font_size_override("font_size", 12)
+	stats_label.add_theme_color_override("font_color", Color(0.82, 0.84, 0.82))
 	top_box.add_child(stats_label)
 	objective_label = Label.new()
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	objective_label.add_theme_font_size_override("font_size", 14)
-	objective_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.62))
+	objective_label.add_theme_font_override("font", sans_med)
+	objective_label.add_theme_font_size_override("font_size", 12)
+	objective_label.add_theme_color_override("font_color", Color(0.95, 0.86, 0.56))
 	top_box.add_child(objective_label)
 
+	# Crisp arcade countdown typography with dark outline & drop shadow.
 	countdown_label = Label.new()
 	countdown_label.name = "Countdown"
 	countdown_label.anchor_left = 0.5
@@ -520,15 +448,18 @@ func _build_hud() -> void:
 	countdown_label.anchor_bottom = 0.5
 	countdown_label.offset_left = -420.0
 	countdown_label.offset_right = 420.0
-	countdown_label.offset_top = -260.0
-	countdown_label.offset_bottom = 20.0
+	countdown_label.offset_top = -250.0
+	countdown_label.offset_bottom = 16.0
 	countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	countdown_label.add_theme_font_size_override("font_size", 110)
-	countdown_label.add_theme_constant_override("outline_size", 18)
-	countdown_label.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02))
+	countdown_label.add_theme_font_override("font", serif_bold)
+	countdown_label.add_theme_font_size_override("font_size", 118)
+	countdown_label.add_theme_constant_override("outline_size", 14)
+	countdown_label.add_theme_color_override("font_outline_color", Color(0.10, 0.06, 0.03))
+	countdown_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.55))
+	countdown_label.add_theme_constant_override("shadow_offset_y", 6)
 	countdown_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.12))
-	countdown_label.pivot_offset = Vector2(420.0, 140.0)
+	countdown_label.pivot_offset = Vector2(420.0, 133.0)
 	hud_root.add_child(countdown_label)
 
 	countdown_sub_label = Label.new()
@@ -539,48 +470,56 @@ func _build_hud() -> void:
 	countdown_sub_label.anchor_bottom = 0.5
 	countdown_sub_label.offset_left = -420.0
 	countdown_sub_label.offset_right = 420.0
-	countdown_sub_label.offset_top = 22.0
-	countdown_sub_label.offset_bottom = 62.0
+	countdown_sub_label.offset_top = 20.0
+	countdown_sub_label.offset_bottom = 58.0
 	countdown_sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	countdown_sub_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	countdown_sub_label.add_theme_font_size_override("font_size", 20)
+	countdown_sub_label.add_theme_font_override("font", sans_bold)
+	countdown_sub_label.add_theme_font_size_override("font_size", 16)
 	countdown_sub_label.add_theme_constant_override("outline_size", 6)
 	countdown_sub_label.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02))
-	countdown_sub_label.add_theme_color_override("font_color", Color(0.96, 0.95, 0.9))
+	countdown_sub_label.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88))
 	hud_root.add_child(countdown_sub_label)
 
+	# Editorial lower-third dialogue bar.
 	dialogue_panel = PanelContainer.new()
 	dialogue_panel.name = "DialoguePanel"
 	dialogue_panel.anchor_left = 0.5
 	dialogue_panel.anchor_right = 0.5
 	dialogue_panel.anchor_top = 1.0
 	dialogue_panel.anchor_bottom = 1.0
-	dialogue_panel.offset_left = -520.0
-	dialogue_panel.offset_right = 520.0
-	dialogue_panel.offset_top = -176.0
+	dialogue_panel.offset_left = -490.0
+	dialogue_panel.offset_right = 490.0
+	dialogue_panel.offset_top = -156.0
 	dialogue_panel.offset_bottom = -16.0
-	dialogue_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.07, 0.11, 0.84)))
+	var d_style := _panel_style(Color(0.08, 0.08, 0.07, 0.82))
+	d_style.border_color = Color(0.84, 0.63, 0.09, 0.72)
+	d_style.border_width_top = 2
+	dialogue_panel.add_theme_stylebox_override("panel", d_style)
 	hud_root.add_child(dialogue_panel)
 	var dialogue_box := VBoxContainer.new()
-	dialogue_box.add_theme_constant_override("separation", 6)
+	dialogue_box.add_theme_constant_override("separation", 5)
 	dialogue_panel.add_child(dialogue_box)
 	dialogue_heading = Label.new()
-	dialogue_heading.add_theme_font_size_override("font_size", 20)
-	dialogue_heading.add_theme_color_override("font_color", Color(1.0, 0.84, 0.08))
+	dialogue_heading.add_theme_font_override("font", serif_bold)
+	dialogue_heading.add_theme_font_size_override("font_size", 18)
+	dialogue_heading.add_theme_color_override("font_color", Color(0.95, 0.78, 0.24))
 	dialogue_box.add_child(dialogue_heading)
 	dialogue_text = Label.new()
 	dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_text.custom_minimum_size = Vector2(1000.0, 0.0)
-	dialogue_text.add_theme_font_size_override("font_size", 15)
-	dialogue_text.add_theme_color_override("font_color", Color(0.96, 0.95, 0.9))
+	dialogue_text.custom_minimum_size = Vector2(940.0, 0.0)
+	dialogue_text.add_theme_font_override("font", serif_reg)
+	dialogue_text.add_theme_font_size_override("font_size", 14)
+	dialogue_text.add_theme_color_override("font_color", Color(0.95, 0.93, 0.86))
 	dialogue_box.add_child(dialogue_text)
 	dialogue_prompt = Label.new()
-	dialogue_prompt.add_theme_font_size_override("font_size", 13)
-	dialogue_prompt.add_theme_color_override("font_color", Color(0.72, 0.8, 0.88))
+	dialogue_prompt.add_theme_font_override("font", sans_bold)
+	dialogue_prompt.add_theme_font_size_override("font_size", 12)
+	dialogue_prompt.add_theme_color_override("font_color", Color(0.82, 0.76, 0.60))
 	dialogue_box.add_child(dialogue_prompt)
 
-	_build_flight_hud(hud_root)
-	_build_pr_panel(hud_root)
+	_build_flight_hud(hud_root, sans_bold, sans_med)
+	_build_pr_panel(hud_root, serif_bold, serif_reg, sans_bold)
 
 	camera = Camera3D.new()
 	camera.name = "ChaseCamera"
@@ -589,7 +528,7 @@ func _build_hud() -> void:
 	add_child(camera)
 
 
-func _build_flight_hud(hud_root: Control) -> void:
+func _build_flight_hud(hud_root: Control, sans_bold: Font, sans_med: Font) -> void:
 	flight_hud = PanelContainer.new()
 	flight_hud.name = "FlightHud"
 	flight_hud.visible = false
@@ -598,44 +537,47 @@ func _build_flight_hud(hud_root: Control) -> void:
 	flight_hud.anchor_right = 1.0
 	flight_hud.anchor_top = 0.0
 	flight_hud.anchor_bottom = 0.0
-	flight_hud.offset_left = -322.0
-	flight_hud.offset_right = -18.0
+	flight_hud.offset_left = -308.0
+	flight_hud.offset_right = -20.0
 	flight_hud.offset_top = 18.0
-	flight_hud.offset_bottom = 196.0
-	var style := _panel_style(Color(0.05, 0.07, 0.11, 0.82))
-	style.border_color = Color(1.0, 0.84, 0.08, 0.6)
-	style.border_width_left = 2
-	style.border_width_right = 2
+	flight_hud.offset_bottom = 176.0
+	var style := _panel_style(Color(0.08, 0.08, 0.07, 0.78))
+	style.border_color = Color(0.84, 0.63, 0.09, 0.75)
 	style.border_width_top = 2
-	style.border_width_bottom = 2
+	style.border_width_left = 1
+	style.border_width_right = 1
+	style.border_width_bottom = 1
 	flight_hud.add_theme_stylebox_override("panel", style)
 	hud_root.add_child(flight_hud)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 1)
+	box.add_theme_constant_override("separation", 2)
 	flight_hud.add_child(box)
 	var title := Label.new()
 	title.name = "FlightHudTitle"
-	title.text = "FLIGHT"
-	title.add_theme_font_size_override("font_size", 11)
-	title.add_theme_color_override("font_color", Color(1.0, 0.84, 0.08))
+	title.text = "FLIGHT TELEMETRY"
+	title.add_theme_font_override("font", sans_bold)
+	title.add_theme_font_size_override("font_size", 10)
+	title.add_theme_color_override("font_color", Color(0.95, 0.78, 0.24))
 	box.add_child(title)
-	hud_speed_label = _hud_row(box, "HudSpeed", 15, Color(0.96, 0.96, 0.92))
-	hud_altitude_label = _hud_row(box, "HudAltitude", 15, Color(0.96, 0.96, 0.92))
-	hud_wings_label = _hud_row(box, "HudWings", 13, Color(0.96, 0.96, 0.92))
-	hud_guide_label = _hud_row(box, "HudGuide", 15, Color(1.0, 0.86, 0.3))
-	hud_range_label = _hud_row(box, "HudRange", 12, Color(0.82, 0.88, 0.95))
+	box.add_child(_hairline(Color(0.84, 0.63, 0.09, 0.35), 1.0))
+	hud_speed_label = _hud_row(box, "HudSpeed", 14, Color(0.96, 0.94, 0.88), sans_bold)
+	hud_altitude_label = _hud_row(box, "HudAltitude", 14, Color(0.96, 0.94, 0.88), sans_bold)
+	hud_wings_label = _hud_row(box, "HudWings", 12, Color(0.92, 0.90, 0.82), sans_med)
+	hud_guide_label = _hud_row(box, "HudGuide", 14, Color(0.95, 0.80, 0.26), sans_bold)
+	hud_range_label = _hud_row(box, "HudRange", 11, Color(0.82, 0.80, 0.74), sans_med)
 
 
-func _hud_row(parent: Node, node_name: String, font_size: int, color: Color) -> Label:
+func _hud_row(parent: Node, node_name: String, font_size: int, color: Color, font: Font) -> Label:
 	var label := Label.new()
 	label.name = node_name
+	label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)
 	return label
 
 
-func _build_pr_panel(hud_root: Control) -> void:
+func _build_pr_panel(hud_root: Control, serif_bold: Font, serif_reg: Font, sans_bold: Font) -> void:
 	pr_panel = PanelContainer.new()
 	pr_panel.name = "PrScreen"
 	pr_panel.visible = false
@@ -644,69 +586,82 @@ func _build_pr_panel(hud_root: Control) -> void:
 	pr_panel.anchor_right = 0.5
 	pr_panel.anchor_top = 0.5
 	pr_panel.anchor_bottom = 0.5
-	pr_panel.offset_left = -340.0
-	pr_panel.offset_right = 340.0
-	pr_panel.offset_top = -114.0
-	pr_panel.offset_bottom = 148.0
+	pr_panel.offset_left = -350.0
+	pr_panel.offset_right = 350.0
+	pr_panel.offset_top = -132.0
+	pr_panel.offset_bottom = 144.0
 	pr_panel.add_theme_stylebox_override("panel", _pr_style("success"))
 	hud_root.add_child(pr_panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 3)
+	box.add_theme_constant_override("separation", 5)
 	pr_panel.add_child(box)
 	pr_masthead_label = Label.new()
 	pr_masthead_label.name = "PrMasthead"
 	pr_masthead_label.text = "THE DRIGHT DAILY  ·  FRONT PAGE"
 	pr_masthead_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pr_masthead_label.add_theme_font_size_override("font_size", 11)
-	pr_masthead_label.add_theme_color_override("font_color", Color(0.9, 0.88, 0.8))
+	pr_masthead_label.add_theme_font_override("font", serif_bold)
+	pr_masthead_label.add_theme_font_size_override("font_size", 14)
+	pr_masthead_label.add_theme_color_override("font_color", Color(0.95, 0.90, 0.76))
 	box.add_child(pr_masthead_label)
+	box.add_child(_hairline(Color(0.92, 0.86, 0.68, 0.55), 1.5))
 	pr_kicker_label = Label.new()
 	pr_kicker_label.name = "PrKicker"
 	pr_kicker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pr_kicker_label.add_theme_font_size_override("font_size", 12)
+	pr_kicker_label.add_theme_font_override("font", sans_bold)
+	pr_kicker_label.add_theme_font_size_override("font_size", 11)
 	box.add_child(pr_kicker_label)
 	pr_headline_label = Label.new()
 	pr_headline_label.name = "PrHeadline"
 	pr_headline_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pr_headline_label.custom_minimum_size = Vector2(640.0, 0.0)
+	pr_headline_label.custom_minimum_size = Vector2(656.0, 0.0)
 	pr_headline_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pr_headline_label.add_theme_font_size_override("font_size", 24)
-	pr_headline_label.add_theme_color_override("font_color", Color(0.98, 0.97, 0.9))
+	pr_headline_label.add_theme_font_override("font", serif_bold)
+	pr_headline_label.add_theme_font_size_override("font_size", 26)
+	pr_headline_label.add_theme_color_override("font_color", Color(0.97, 0.95, 0.88))
 	box.add_child(pr_headline_label)
+	box.add_child(_hairline(Color(0.92, 0.86, 0.68, 0.35), 1.0))
 	pr_detail_label = Label.new()
 	pr_detail_label.name = "PrDetail"
 	pr_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pr_detail_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pr_detail_label.add_theme_font_size_override("font_size", 13)
-	pr_detail_label.add_theme_color_override("font_color", Color(0.94, 0.93, 0.86))
+	pr_detail_label.add_theme_font_override("font", sans_bold)
+	pr_detail_label.add_theme_font_size_override("font_size", 12)
+	pr_detail_label.add_theme_color_override("font_color", Color(0.92, 0.90, 0.82))
 	box.add_child(pr_detail_label)
 	pr_slogan_label = Label.new()
 	pr_slogan_label.name = "PrSlogan"
 	pr_slogan_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pr_slogan_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pr_slogan_label.add_theme_font_size_override("font_size", 12)
+	pr_slogan_label.add_theme_font_override("font", serif_reg)
+	pr_slogan_label.add_theme_font_size_override("font_size", 13)
 	box.add_child(pr_slogan_label)
+	box.add_child(_hairline(Color(0.92, 0.86, 0.68, 0.25), 1.0))
 	pr_prompt_label = Label.new()
 	pr_prompt_label.name = "PrPrompt"
 	pr_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pr_prompt_label.add_theme_font_override("font", sans_bold)
 	pr_prompt_label.add_theme_font_size_override("font_size", 11)
-	pr_prompt_label.add_theme_color_override("font_color", Color(0.72, 0.8, 0.88))
+	pr_prompt_label.add_theme_color_override("font_color", Color(0.84, 0.79, 0.64))
 	box.add_child(pr_prompt_label)
 
 
 func _pr_style(mode: String) -> StyleBoxFlat:
-	var background := Color(0.05, 0.15, 0.09, 0.95) if mode == "success" else Color(0.2, 0.05, 0.05, 0.95)
-	var accent := Color(0.42, 0.9, 0.5) if mode == "success" else Color(1.0, 0.45, 0.38)
+	# Broadsheet editorial ink colors: restrained forest-green for clean landing,
+	# deep oxblood/burgundy for crash or bad PR. Keeps test dominance assertions.
+	var background := Color(0.06, 0.14, 0.09, 0.96) if mode == "success" else Color(0.18, 0.05, 0.06, 0.96)
+	var accent := Color(0.46, 0.78, 0.50) if mode == "success" else Color(0.86, 0.36, 0.32)
 	if mode == "bad_pr":
-		background = Color(0.22, 0.09, 0.03, 0.95)
+		background = Color(0.22, 0.07, 0.05, 0.96)
 	var style := _panel_style(background)
 	style.border_color = accent
-	style.border_width_left = 3
-	style.border_width_right = 3
-	style.border_width_top = 3
-	style.border_width_bottom = 3
-	style.content_margin_left = 18.0
-	style.content_margin_right = 18.0
+	style.border_width_left = 2
+	style.border_width_right = 2
+	style.border_width_top = 4
+	style.border_width_bottom = 2
+	style.content_margin_left = 22.0
+	style.content_margin_right = 22.0
+	style.content_margin_top = 14.0
+	style.content_margin_bottom = 12.0
 	return style
 
 
@@ -1143,10 +1098,10 @@ func _mat(color: Color, roughness := 0.85, emission := 0.0) -> StandardMaterial3
 func _panel_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.corner_radius_top_left = 8
-	style.corner_radius_top_right = 8
-	style.corner_radius_bottom_left = 8
-	style.corner_radius_bottom_right = 8
+	style.corner_radius_top_left = 2
+	style.corner_radius_top_right = 2
+	style.corner_radius_bottom_left = 2
+	style.corner_radius_bottom_right = 2
 	style.content_margin_left = 14.0
 	style.content_margin_right = 14.0
 	style.content_margin_top = 10.0
