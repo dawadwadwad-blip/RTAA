@@ -126,6 +126,5 @@ func drive(label: String, path: Array) -> void:
 	active = ""
 	for action in ["gas","brake","left","right"]: Input.action_release(action)
 	times.sort()
-	print("END ",name," ",progress,"/",length," peak=",peak," air=",air," walls=",walls," deviation=",gap," at ",body.position," reason=",driver.boundary_message," frames=",times.size()," p95=",times[int(times.size()*.95)] if times else 0," max=",times[-1] if times else 0)
+	print("END ",name," ",progress,"/",length," peak=",peak," air=",air," walls=",walls," deviation=",gap," at ",body.position," reason=",driver.boundary_message," frames=",times.size()," p50=",times[int(times.size()*.5)] if times else 0," p95=",times[int(times.size()*.95)] if times else 0," max=",times[-1] if times else 0)
 	if progress<length-2 or walls or peak>.12 or air or gap>4: failures+=1
-

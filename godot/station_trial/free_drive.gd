@@ -123,6 +123,11 @@ var bounce_velocity := Vector3.ZERO
 var bounce_cooldown := 0.0
 var boundary_message_timer := 0.0
 var camera_yaw := 0.0
+var orbit_angle := 0.0
+var orbit_pitch := 0.0
+var orbit_hold := 0.0
+var orbit_zoom := 8.0
+var orbit_distance := 8.0
 var camera_shake := 0.0
 var _shake_time := 0.0
 var _debris: Array[Dictionary] = []
@@ -858,6 +863,7 @@ func _physics_process(delta: float) -> void:
 		road_poll = 0.35
 		update_street(body.global_position)
 		update_checkpoints()
+	_orbit_tick(delta)
 	update_drive_camera(1.0 - exp(-14.0 * delta))
 	hud_poll -= delta
 	if hud_poll <= 0.0:
@@ -1190,7 +1196,54 @@ func _process(delta: float) -> void:
 		_refresh_objective_visibility()
 
 
+func _can_orbit() -> bool:
+	return initialized and not session_locked and not on_foot and not recovery_busy \
+		and not get_tree().paused and not details_open and not (story != null and story.opened) \
+		and not (tour != null and tour.map != null and tour.map.is_open) \
+		and not (command_wheel != null and command_wheel.is_open) \
+		and not (graphics_menu != null and graphics_menu.is_open())
+
+
+func _orbit_by(motion: Vector2) -> void:
+	orbit_angle = wrapf(orbit_angle - motion.x, -PI, PI)
+	orbit_pitch = clampf(orbit_pitch + motion.y, -0.29, 0.79)
+	orbit_hold = 1.35
+
+
+func _orbit_tick(dt: float) -> void:
+	if not _can_orbit():
+		return
+	if Input.is_action_just_pressed(&"station_view"):
+		orbit_angle = 0.0
+		orbit_pitch = 0.0
+		orbit_zoom = 8.0
+		orbit_hold = 0.0
+		return
+	# Read the stick directly to leave J (journal) and K (kayak) alone.
+	for pad in Input.get_connected_joypads():
+		var stick := Vector2(Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X), Input.get_joy_axis(pad, JOY_AXIS_RIGHT_Y))
+		if stick.length() > 0.18:
+			var amount := clampf((stick.length()-0.18)/0.82, 0.0, 1.0)
+			_orbit_by(stick.normalized() * Vector2(3.1,1.65) * dt * amount * amount)
+			break
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		orbit_hold = 1.35
+	orbit_hold = maxf(0.0, orbit_hold-dt)
+	if orbit_hold <= 0.0 and absf(speed) > 1.0:
+		orbit_angle = move_toward(orbit_angle,0.0,dt*maxf(0.25,absf(orbit_angle)*4.0))
+		orbit_pitch = move_toward(orbit_pitch,0.0,dt*maxf(0.15,absf(orbit_pitch)*4.0))
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouse and _can_orbit():
+		if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+			_orbit_by(event.relative * Vector2(0.006,0.004))
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			orbit_zoom = clampf(orbit_zoom + (-0.8 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8), 4.0, 13.0)
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_G, KEY_B]:
 		if not initialized or session_locked or on_foot or details_open or not games.visible:
 			return
@@ -1513,13 +1566,20 @@ func add_camera_shake(amount: float) -> void:
 
 func update_drive_camera(weight: float) -> void:
 	if weight >= 1.0:
+		orbit_angle = 0.0
+		orbit_pitch = 0.0
+		orbit_hold = 0.0
+		orbit_distance = orbit_zoom
 		camera_yaw = yaw
 		camera_shake = 0.0
 	else:
-		camera_yaw = lerp_angle(camera_yaw, yaw, weight)
+		camera_yaw = lerp_angle(camera_yaw, yaw + orbit_angle, weight)
+		orbit_distance = lerpf(orbit_distance, orbit_zoom, weight)
 	var cam_forward := Vector3(sin(camera_yaw), 0.0, cos(camera_yaw))
 	var pivot := body.position + Vector3.UP * 1.65
-	var target := body.position - cam_forward * 8.0 + Vector3.UP * 4.4
+	var elevation := atan2(2.75,8.0) + orbit_pitch
+	var radius := orbit_distance * Vector2(1.0,2.75/8.0).length()
+	var target := pivot + (Vector3.UP*sin(elevation)-cam_forward*cos(elevation))*radius
 	if get_world_3d() != null:
 		var cam_ray := PhysicsRayQueryParameters3D.create(pivot, target, SUPPORT_MASK | GUARDRAIL_LAYER, [body.get_rid()])
 		cam_ray.hit_back_faces = true
@@ -1535,7 +1595,8 @@ func update_drive_camera(weight: float) -> void:
 		if not wall_hit.is_empty():
 			camera.position = wall_hit.position.move_toward(pivot, 0.45)
 	var look_dir := cam_forward.lerp(heading(), 0.35).normalized()
-	camera.look_at(body.position + look_dir * 9.0 + Vector3.UP * 2.0)
+	var manual := smoothstep(0.0,0.65,absf(orbit_angle)+absf(orbit_pitch)*2.0)
+	camera.look_at((body.position + look_dir * 9.0 + Vector3.UP * 2.0).lerp(pivot,manual))
 	if camera_shake > 0.001 and weight < 1.0:
 		_shake_time += 0.016
 		var mag := camera_shake * camera_shake * 0.42
@@ -1899,6 +1960,8 @@ func update_hud() -> void:
 	var run_lbl := INPUT_SETTINGS.label_for(&"run")
 	controls.text = ("%s/%s  Walk    %s  Run    %s  Jump    Right drag  Look    %s  Enter truck    %s  Reset    %s  Recover    K  Kayak" % [gas_lbl, left_lbl, run_lbl, jump_lbl, interact_lbl, reset_lbl, recover_lbl] if on_foot
 		else "%s/%s  Drive    S  Brake / reverse    %s  Exit    %s  Reset    %s  Recover    F2  Shadows    F7  Graphics" % [gas_lbl, left_lbl, interact_lbl, reset_lbl, recover_lbl])
+	if not on_foot:
+		controls.text += "\nRight drag / right stick  Look    Wheel  Zoom    %s / R3  Recenter" % INPUT_SETTINGS.label_for(&"station_view")
 	controls.text += "\n%s  Journal    %s  Map    %s  GPS    F4  Sound    %s  Facades    %s  Menu" % [INPUT_SETTINGS.label_for(&"journal"), INPUT_SETTINGS.label_for(&"map_toggle"), INPUT_SETTINGS.label_for(&"gps_toggle"), INPUT_SETTINGS.label_for(&"facade_toggle"), INPUT_SETTINGS.label_for(&"menu")]
 
 	_fit_speedometer()

@@ -3,7 +3,7 @@
   "scene_manifest_sha256": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
   "base_hash": "3362718a6ab7ffe8000f0cd1b991cdc43b9f36c755b45964c0f279f3678e72f7",
   "generation_hash": "bad66c4f11766ddcf5028e0ee9e1500cd973d812183f4d344d24de0d63d2894c",
-  "roads_sha256": "79bb819526fd7863f9eed132c11a2c6543ad2e942183ad8a6e9ba490e830347b",
+  "roads_sha256": "a52122871741b50a02012040894df213a2f907f6ee3c53748150108a666f69a3",
   "files_lf_sha256": {
     "data/southern_ring.json": "9294779f9a5b39bc2af6d32137fb8fd073838fa7808dabe1f54098cd56d75c50",
     "data/ring_gps.json": "afc7b6b15543bee4865ae833abd5334269b7eb3272e36289dd285f536f5f59ea",
@@ -11,7 +11,7 @@
     "godot/station_trial/tools/metro_network.gd": "1dadba1d9e37cd647e650c5d73a1e51c232d1726f8f3b29faa3ced27dea7c484",
     "godot/station_trial/tools/i95_shockoe_viaduct.gd": "bd6ecb1590c2af8ccebe22e96bcd268bbc4dfda50b38d79863d9fca50b62dbe1",
     "godot/station_trial/tools/target_area_roads.gd": "fc4810f87c6d395eb334f91288c0b6c0014a064c0b374b0e594e11cfb877e7ee",
-    "godot/station_trial/free_drive.gd": "4a21accd7fd4acfefd1d6d950afc32a90ff9755b06a2f307e53da2eadd021f7d",
+    "godot/station_trial/free_drive.gd": "dc1a6d141f1fbce37b2c52173ff385e41e1fbf175fb00f5f2ff70d04e27f8c6d",
     "godot/station_trial/gps_router.gd": "accbf39098751b2f5df88f2a287d766ef7a5875469627b911ed1aeee4b52899a",
     "godot/station_trial/data/metro_drive.json": "e1a5cdb024b410fb8c051dd55133efb18ccfa3b1d7d6f2e3b277338d68fb2b65",
     "godot/station_trial/data/i95_corridor_extended_route.json": "74fff25469e7318d08159f3290b9f973390231855a7c4e5da9147485a9a7c4f1",
