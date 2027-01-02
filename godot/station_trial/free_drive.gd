@@ -5,6 +5,7 @@ extends "res://station_trial.gd"
 @export var network: Dictionary = {}
 signal session_ready
 signal deferred_ready_changed(ready: bool)
+signal startup_progress(heading: String, detail: String, progress: float, steps: Dictionary)
 
 var laptop_mode := false
 var cinematic := OS.get_cmdline_user_args().has("--cinematic")
@@ -86,6 +87,15 @@ var campaign_path: String = CAMPAIGN.SAVE_PATH
 var session_mode := false
 var session_locked := false
 var deferred_ready := false
+var startup_screen
+var startup_revealed := false
+var startup_settling := false
+var startup_error := ""
+var startup_ground_y := 0.0
+var _startup_stream_closed_at := Vector2.INF
+var _startup_infrastructure_ready := false
+var _last_startup_signature := ""
+var _last_startup_steps := {}
 var movement_audio := preload("res://movement_audio.gd").new()
 var environmental_ambience := preload("res://environmental_ambience.gd").new()
 const AUDIO_SETTINGS := preload("res://audio_settings.gd")
@@ -137,6 +147,7 @@ var _last_permit_text := ""
 const COMMAND_WHEEL := preload("res://command_wheel.gd")
 const GPS_NAV := preload("res://gps_navigator.gd")
 const HUD_STYLE := preload("res://hud_style.gd")
+const STARTUP_SCREEN := preload("res://startup_screen.gd")
 const WORLD_INTERACTION := preload("res://world_interaction/pilot_world_adapter.gd")
 const GFX_SETTINGS := preload("res://graphics_settings.gd")
 const GFX_MENU := preload("res://graphics_settings_menu.gd")
@@ -185,6 +196,20 @@ func _mount_vcu_health_campus() -> void:
 func _ready() -> void:
 	session_locked = true
 	deferred_ready = false
+	startup_revealed = false
+	startup_settling = false
+	startup_error = ""
+	_startup_stream_closed_at = Vector2.INF
+	_startup_infrastructure_ready = false
+	_last_startup_signature = ""
+	_last_startup_steps = {}
+	if not session_mode:
+		startup_screen = STARTUP_SCREEN.new()
+		startup_screen.name = "StartupScreen"
+		add_child(startup_screen)
+	_report_startup("Loading local streets",
+		"Reading the city and preparing your starting position.", 0.12,
+		{"streets": "active", "position": "pending", "support": "pending", "nearby": "pending"})
 	if audio_settings == null:
 		audio_settings = preload("res://audio_settings.gd").new()
 		audio_settings.load_from_disk()
@@ -321,6 +346,9 @@ func _ready() -> void:
 	campaign.save_failed.connect(show_save_message)
 	await reset_spawn()
 	if initialized:
+		_report_startup("Checking ground support",
+			"Local streets are attached. Confirming the starting position.", 0.32,
+			{"streets": "done", "position": "active", "support": "pending", "nearby": "pending"})
 		permit.place()
 	if permit.available:
 		story = STORY.new()
@@ -356,19 +384,251 @@ func _ready() -> void:
 		sync_cargo()
 		if session_mode:
 			await restore_pedestrian()
+	if initialized:
+		_report_startup("Preparing the city view",
+			"Starting position placed. Warming shared street materials.", 0.48,
+			{"streets": "done", "position": "done", "support": "pending", "nearby": "active"})
 	if not campaign.error.is_empty():
 		show_save_message(campaign.error)
 	await prewarm_compatibility_shaders()
 	day_night = DAY_NIGHT.new()
 	add_child(day_night)
 	day_night.setup(self, daylight, sun, survey_stream, gladys)
-	deferred_ready = true
-	deferred_ready_changed.emit(true)
-	session_locked = false
+	var startup_ok := false
+	if initialized:
+		startup_ok = await _await_startup_readiness()
+	elif startup_error.is_empty():
+		_fail_startup("Starting street unavailable",
+			boundary_message if not boundary_message.is_empty() else "Road support could not be confirmed at the starting position.")
+	if startup_ok:
+		_report_startup("Ready", "Starting position supported. Entering Richmond.", 1.0,
+			{"streets": "done", "position": "done", "support": "done", "nearby": "done"})
+		session_locked = false
+		startup_revealed = true
+		deferred_ready = true
+		deferred_ready_changed.emit(true)
+		if startup_screen != null:
+			startup_screen.fade_out(0.32)
+	else:
+		startup_revealed = false
 	if OS.is_debug_build():
 		add_child(preload("res://dev_teleport.gd").new())
 	add_child(preload("res://dev_time_control.gd").new())
 	session_ready.emit()
+
+
+func _report_startup(heading: String, detail: String, progress: float, steps: Dictionary) -> void:
+	var signature := "%s|%s|%.2f|%s" % [heading, detail, progress, str(steps)]
+	if signature == _last_startup_signature:
+		return
+	_last_startup_signature = signature
+	_last_startup_steps = steps.duplicate(true)
+	if startup_screen != null and is_instance_valid(startup_screen):
+		startup_screen.set_state(heading, detail, progress, steps)
+	startup_progress.emit(heading, detail, progress, steps)
+
+
+func _fail_startup(heading: String, detail: String) -> void:
+	startup_error = detail
+	startup_revealed = false
+	var steps := {}
+	for key: String in ["streets", "position", "support", "nearby"]:
+		var state := str(_last_startup_steps.get(key, "pending"))
+		if state == "done":
+			steps[key] = "done"
+		elif state == "active":
+			steps[key] = "error"
+		else:
+			steps[key] = "pending"
+	if not steps.values().has("error"):
+		steps["support"] = "error"
+	_report_startup(heading, detail, 0.0, steps)
+
+
+## Keep the curtain up until the first playable frame is genuinely ready:
+## the active pose is supported, the camera is above the ground, and the
+## streamer has finished nearby collision and visual work.
+func _await_startup_readiness() -> bool:
+	startup_settling = true
+	startup_error = ""
+	var started_msec := Time.get_ticks_msec()
+	while true:
+		if Time.get_ticks_msec() - started_msec > 180000:
+			startup_settling = false
+			_fail_startup("Starting area incomplete",
+				"Nearby streets did not finish loading. Your starting position was not revealed.")
+			return false
+		var pose_error := _startup_pose_failure()
+		if not pose_error.is_empty():
+			startup_settling = false
+			_fail_startup("Starting position unavailable", pose_error)
+			return false
+		var focus := _startup_stream_focus()
+		survey_stream.set_focus(focus)
+		var support_ok := _startup_pose_settled()
+		if support_ok:
+			_close_startup_stream(focus)
+		var infrastructure_ok := _startup_infrastructure_done()
+		var streets_ok: bool = infrastructure_ok and not bool(survey_stream.is_streaming())
+		if streets_ok and support_ok:
+			var camera_error := _startup_camera_failure()
+			if not camera_error.is_empty():
+				startup_settling = false
+				_fail_startup("Starting view unavailable", camera_error)
+				return false
+			startup_settling = false
+			return true
+		var steps := {
+			"streets": "done" if streets_ok else "active",
+			"position": "done",
+			"support": "done" if support_ok else "active",
+			"nearby": "done" if streets_ok else "active",
+		}
+		if not support_ok:
+			_report_startup("Checking ground support",
+				"Waiting for the starting vehicle or walker to settle onto the street.",
+				0.58, steps)
+		elif not infrastructure_ok:
+			_report_startup("Finishing nearby blocks",
+				"Waiting for overpass structures to finish building.",
+				0.82, steps)
+		else:
+			_report_startup("Finishing nearby blocks",
+				"Waiting for nearby collision and street detail to finish loading.",
+				0.82, steps)
+		if support_ok:
+			await get_tree().process_frame
+		else:
+			await get_tree().physics_frame
+	return false
+
+
+## The deferred overpass builder probes remote crossings through the same
+## streamer. Keep the curtain up until it has built and restored the live
+## focus, so it cannot restart streaming during the reveal fade.
+func _startup_infrastructure_done() -> bool:
+	if _startup_infrastructure_ready:
+		return true
+	var overpass := get_parent().get_node_or_null("OverpassStructurePilot")
+	if overpass == null or not overpass.has_method("is_build_complete"):
+		_startup_infrastructure_ready = true
+		return true
+	if not bool(overpass.is_build_complete()):
+		return false
+	_startup_infrastructure_ready = true
+	_startup_stream_closed_at = Vector2.INF
+	return true
+
+
+func _startup_stream_focus() -> Vector3:
+	if on_foot:
+		return walker.global_position
+	return body.global_position + heading() * minf(absf(speed) * 3.5, 95.0)
+
+
+## Re-run the existing collision-first synchronous pass until the focus
+## dependency closure stops growing. This makes the normal streamer's next
+## spatial scan a no-op, so unlocking gameplay cannot immediately restart
+## streaming over the reveal fade.
+func _close_startup_stream(focus: Vector3) -> void:
+	var xz := Vector2(focus.x, focus.z)
+	if _startup_stream_closed_at.distance_squared_to(xz) < 0.0004:
+		return
+	_startup_stream_closed_at = xz
+	var previous_resident := -1
+	for _pass: int in range(12):
+		survey_stream.set_focus(focus)
+		survey_stream.load_now(focus)
+		var resident := int(survey_stream.metrics().get("resident", 0))
+		if resident == previous_resident:
+			break
+		previous_resident = resident
+
+
+func _step_startup_settle(_delta: float) -> void:
+	if not initialized or deferred_ready:
+		return
+	if on_foot:
+		if walker == null or not walker.is_inside_tree() or walker.is_on_floor():
+			return
+		if not _startup_pose_failure().is_empty():
+			return
+		walker.velocity = Vector3(0.0, -4.0, 0.0)
+		walker.move_and_slide()
+		walker.velocity = Vector3.ZERO
+		walker.reset_physics_interpolation()
+		update_walk_camera()
+		return
+	if body == null or not body.is_inside_tree() or body.is_on_floor():
+		return
+	if not _startup_pose_failure().is_empty():
+		return
+	body.velocity = Vector3(0.0, -4.0, 0.0)
+	body.move_and_slide()
+	body.velocity = Vector3.ZERO
+	body.rotation = Vector3(0.0, yaw, 0.0)
+	body.reset_physics_interpolation()
+	update_drive_camera(1.0)
+
+
+func _startup_pose_settled() -> bool:
+	if on_foot:
+		return walker != null and walker.visible and walker.is_on_floor()
+	return body != null and body.is_on_floor()
+
+
+func _startup_pose_failure() -> String:
+	if on_foot:
+		if walker == null or not walker.visible:
+			return "Wilson is not visible at the restored walkway."
+		var feet := walker.global_position
+		if not feet.is_finite():
+			return "Wilson's starting position is invalid."
+		var query := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * 0.4,
+			feet - Vector3.UP * 1.5, WALK_MASK, [walker.get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty() or hit.normal.y < cos(walker.floor_max_angle):
+			return "Walkway support is missing at Wilson's starting position."
+		if absf(float(hit.position.y) - feet.y) > 0.65:
+			return "Wilson is not standing on the starting walkway."
+		return ""
+	if body == null:
+		return "SUAV has not been placed."
+	var at := body.global_position
+	if not at.is_finite():
+		return "SUAV's starting position is invalid."
+	if absf(at.y - (startup_ground_y + 0.04)) > 0.75:
+		return "SUAV left the supported starting street."
+	var forward := heading()
+	if not road_supports(at, forward):
+		return "Wheel support is missing at the starting position."
+	var center := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.1,
+		at - Vector3.UP * 2.2, SUPPORT_MASK, [body.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(center)
+	if hit.is_empty() or hit.normal.y < cos(body.floor_max_angle):
+		return "Ground support is missing under SUAV."
+	return ""
+
+
+func _startup_camera_failure() -> String:
+	if camera == null or not camera.current:
+		return "The starting camera is not active."
+	var at := camera.global_position
+	if not at.is_finite():
+		return "The starting camera position is invalid."
+	if on_foot:
+		var feet := walker.global_position
+		if at.y < feet.y + 0.6:
+			return "The starting camera is below the walkway."
+		if at.distance_to(feet) > 14.0 or at.distance_to(feet) < 1.0:
+			return "The starting camera is not aligned with Wilson."
+		return ""
+	var truck := body.global_position
+	if at.y < truck.y + 0.8 or at.y < startup_ground_y + 0.5:
+		return "The starting camera is below the road."
+	if at.distance_to(truck) > 22.0 or at.distance_to(truck) < 2.0:
+		return "The starting camera is not aligned with SUAV."
+	return ""
 
 
 # Only scale the 3D buffer. The dashboard and map stay at window resolution.
@@ -409,6 +669,8 @@ func open_graphics_menu() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if not startup_revealed:
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F7:
 		open_graphics_menu()
 		get_viewport().set_input_as_handled()
@@ -521,6 +783,7 @@ func reset_spawn() -> void:
 	if games != null:
 		games.cancel()
 	initialized = false
+	_startup_stream_closed_at = Vector2.INF
 	recovery_poll = 0.0
 	if recovery_system != null:
 		recovery_system.clear_history()
@@ -549,6 +812,7 @@ func reset_spawn() -> void:
 		return
 	var direction: Array = pose.direction
 	yaw = atan2(float(direction[0]), float(direction[1]))
+	startup_ground_y = ground
 	body.position = Vector3(at.x, ground + 0.04, at.z)
 	body.rotation = Vector3(0.0, yaw, 0.0)
 	body.velocity = Vector3.ZERO
@@ -597,6 +861,8 @@ func _is_walkable_step_collider(col: KinematicCollision3D) -> bool:
 func _physics_process(delta: float) -> void:
 	if world_interactions != null:
 		world_interactions.step(delta)
+	if startup_settling:
+		_step_startup_settle(delta)
 	if not initialized or session_locked or Engine.get_physics_frames() < input_resume_frame:
 		return
 	if tour != null and tour.map != null and tour.map.is_open:
@@ -1193,6 +1459,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not startup_revealed:
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_G, KEY_B]:
 		if not initialized or session_locked or on_foot or details_open or not games.visible:
 			return

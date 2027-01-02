@@ -71,8 +71,13 @@ const VERIFIED_OVERPASS_EDGES := {
 var _mat_concrete: StandardMaterial3D
 var _mat_concrete_dark: StandardMaterial3D
 var _auto_built := false
+var _build_complete := false
 var auto_build_on_ready := true
 var stats := {}
+
+
+func is_build_complete() -> bool:
+	return _build_complete
 
 
 static func edge_node_name(edge_id: String) -> String:
@@ -115,11 +120,21 @@ func _auto_build_deferred() -> void:
 	if _auto_built or not is_inside_tree():
 		return
 	var stream := parent_world.get_node_or_null("GISLayers")
-	var prev_focus: Vector3 = stream.preview_focus if stream != null and "preview_focus" in stream else Vector3.ZERO
+	var prev_focus := Vector3.ZERO
+	var restore_focus := false
+	if stream != null:
+		if stream.has_method("current_focus"):
+			prev_focus = stream.current_focus()
+			restore_focus = true
+		elif "preview_focus" in stream:
+			prev_focus = stream.preview_focus
+			restore_focus = prev_focus != Vector3.ZERO
 	_auto_built = true
 	build_all(parent_world, stream)
-	if stream != null and prev_focus != Vector3.ZERO:
+	# Restore the live player/startup focus, never the scene's preview point.
+	if stream != null and restore_focus:
 		stream.load_now(prev_focus)
+	_build_complete = true
 
 
 func _reset_stats() -> void:

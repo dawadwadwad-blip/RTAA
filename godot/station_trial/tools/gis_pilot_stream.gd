@@ -113,6 +113,10 @@ func set_focus(at: Vector3) -> void:
 	_focus = at
 
 
+func current_focus() -> Vector3:
+	return _focus
+
+
 func loaded_paths() -> Array:
 	return _resident.keys()
 
