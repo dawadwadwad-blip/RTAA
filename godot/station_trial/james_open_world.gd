@@ -19,6 +19,27 @@ var habitat: Node3D
 var heave := 0.0
 var heave_velocity := 0.0
 var helm := 0.0
+# Natural shoreline landing probes.
+const LAND_X_PROBES = [0.0, 1.2, -1.2, 2.4, -2.4, 3.6, -3.6]
+const LAND_REACH := 16.0
+const LAND_MIN_DRY := 0.22
+const LAND_MAX_RISE := 1.8
+const LAND_MIN_NORMAL := 0.74
+const LAND_STEP_SPAN := 0.75
+const LAND_OFFSET_MIN := -8.0
+const LAND_OFFSET_MAX := 12.0
+const LAND_MASK := 1 | 2 | 4 | 8 | 16 | 32
+const LAND_CAPSULE_RADIUS := 0.30
+const LAND_CAPSULE_HEIGHT := 1.72
+var beached := false
+var beach_pos := Vector3.INF
+var beach_yaw := 0.0
+var beach_land_pos := Vector3.INF
+var beach_land_yaw := 0.0
+var beach_is_north := true
+var landing_cache := {}
+var landing_cache_pos := Vector3.INF
+var landing_cache_t := 0.0
 
 func _process(delta: float) -> void:
 	if not afloat:elapsed += delta
@@ -414,6 +435,202 @@ func near_any_shore(pos: Vector3) -> bool:
 	return pos.z <= z_n + 18.0 or pos.z >= z_s - 18.0
 
 
+func _shore_ground_ray(space: PhysicsDirectSpaceState3D, x: float, z: float, water_y: float, mask: int) -> Dictionary:
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(x, water_y + 30.0, z), Vector3(x, water_y - 2.5, z), mask)
+	return space.intersect_ray(ray)
+
+
+func _landing_obstacle_at(x: float, z: float) -> bool:
+	for bar: Vector3 in obstacles:
+		if Vector2(x - bar.x, z - bar.y).length() < bar.z + 0.65:
+			return true
+	return false
+
+
+func _landing_patch_ok(space: PhysicsDirectSpaceState3D, x: float, z: float, water_y: float, mask: int, center_y: float) -> bool:
+	for offset: Vector2 in [Vector2(0.8, 0.0), Vector2(-0.8, 0.0), Vector2(0.0, 0.8), Vector2(0.0, -0.8)]:
+		var px := x + offset.x
+		var pz := z + offset.y
+		var hit := _shore_ground_ray(space, px, pz, water_y, mask)
+		if hit.is_empty():
+			return false
+		var p: Vector3 = hit.position
+		var n: Vector3 = hit.normal
+		if p.y < water_y + LAND_MIN_DRY or n.y < LAND_MIN_NORMAL or absf(p.y - center_y) > 0.6:
+			return false
+		if _landing_obstacle_at(px, pz):
+			return false
+	return true
+
+
+func landing_assessment(d: Node, pos: Vector3) -> Dictionary:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if is_inside_tree() else null
+	if space == null:
+		return {"possible": false, "reason": "Shore is not ready"}
+	if pos.x < -3030.0 or pos.x > -540.0:
+		return {"possible": false, "reason": "Outside the river route"}
+	var water_y := level(pos.x)
+	var zn := bank(NORTH, pos.x)
+	var zs := bank(SOUTH, pos.x)
+	var side_north := absf(pos.z - zn) <= absf(pos.z - zs)
+	var inland := -1.0 if side_north else 1.0
+	var mask: int = LAND_MASK
+	var exclude: Array = []
+	var probe_capsule := CapsuleShape3D.new()
+	probe_capsule.radius = LAND_CAPSULE_RADIUS
+	probe_capsule.height = LAND_CAPSULE_HEIGHT
+	var capsule: CapsuleShape3D = probe_capsule
+	if d != null:
+		var dw = d.get("walker")
+		if dw is CollisionObject3D:
+			exclude.append((dw as CollisionObject3D).get_rid())
+			var shape = (dw as Node).get("capsule")
+			if shape is CapsuleShape3D:
+				capsule = shape
+		var db = d.get("body")
+		if db is CollisionObject3D:
+			exclude.append((db as CollisionObject3D).get_rid())
+	var candidates: Array = []
+	for xo: float in LAND_X_PROBES:
+		var cx := pos.x + xo
+		if cx < -3030.0 or cx > -540.0:
+			continue
+		var bz := bank(NORTH if side_north else SOUTH, cx)
+		var off := LAND_OFFSET_MIN
+		while off <= LAND_OFFSET_MAX + 0.001:
+			var cz: float = bz + inland * off
+			var horiz := Vector2(cx - pos.x, cz - pos.z).length()
+			if horiz <= LAND_REACH:
+				candidates.append([horiz, cx, cz])
+			off += LAND_STEP_SPAN
+	candidates.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var flags := {"ground": false, "dry": false, "slope": false, "height": false, "obstacle": false, "blocked": false, "approach": false}
+	for cand: Array in candidates:
+		var cx: float = cand[1]
+		var cz: float = cand[2]
+		var hit := _shore_ground_ray(space, cx, cz, water_y, mask)
+		if hit.is_empty():
+			continue
+		flags.ground = true
+		var p: Vector3 = hit.position
+		var n: Vector3 = hit.normal
+		if p.y < water_y + LAND_MIN_DRY:
+			continue
+		flags.dry = true
+		if n.y < LAND_MIN_NORMAL:
+			flags.slope = true
+			continue
+		if p.y - water_y > LAND_MAX_RISE:
+			flags.height = true
+			continue
+		if _landing_obstacle_at(cx, cz):
+			flags.obstacle = true
+			continue
+		if not _landing_patch_ok(space, cx, cz, water_y, mask, p.y):
+			flags.blocked = true
+			continue
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = capsule
+		query.collision_mask = mask
+		query.exclude = exclude
+		query.transform = Transform3D(Basis.IDENTITY, p + Vector3.UP * (0.06 + capsule.height * 0.5))
+		if not space.intersect_shape(query, 1).is_empty():
+			flags.blocked = true
+			continue
+		var eye_from := pos + Vector3.UP * 1.15
+		var eye_to := p + Vector3.UP * 0.95
+		var sight := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye_from, eye_to, mask, exclude))
+		if not sight.is_empty() and sight.position.distance_to(eye_from) < eye_from.distance_to(eye_to) - 0.35:
+			flags.approach = true
+			continue
+		return {
+			"possible": true,
+			"reason": "",
+			"land_pos": p + Vector3.UP * 0.05,
+			"land_yaw": PI if side_north else 0.0,
+			"is_north": side_north,
+			"water_y": water_y,
+			"bank_dist": absf(cz - (zn if side_north else zs)),
+			"distance": cand[0],
+			"land_height": p.y - water_y,
+			"normal_y": n.y,
+		}
+	var reason := "No walkable ground at shore"
+	if flags.approach:
+		reason = "Cliff or pier blocks the bank"
+	elif flags.blocked:
+		reason = "Shore is blocked"
+	elif flags.obstacle:
+		reason = "Rocks or pier in the way"
+	elif flags.slope:
+		reason = "Bank too steep"
+	elif flags.height:
+		reason = "Bank too high"
+	elif flags.ground and not flags.dry:
+		reason = "No dry ground at water's edge"
+	return {"possible": false, "reason": reason, "is_north": side_north}
+
+
+func land_on_shore(d: Node, landing: Dictionary) -> void:
+	beach_pos = boat.position
+	beach_pos.y = level(beach_pos.x) + 0.06
+	beach_yaw = yaw
+	beach_land_pos = landing.land_pos
+	beach_land_yaw = float(landing.land_yaw)
+	beach_is_north = bool(landing.is_north)
+	beached = true
+	afloat = false
+	inflation = 0
+	speed = 0
+	boat_vel = Vector2.ZERO
+	heave = 0.0
+	heave_velocity = 0.0
+	helm = 0.0
+	landing_cache = {}
+	landing_cache_pos = Vector3.INF
+	if water_mat != null:
+		water_mat.set_shader_parameter("boat_speed", 0.0)
+	boat.position = beach_pos
+	boat.rotation = Vector3(0, beach_yaw, 0)
+	boat.scale = Vector3.ONE
+	boat.show()
+	ren.hide()
+	pack.show()
+	stop = 0 if beach_is_north else 1
+	return_pos = beach_land_pos
+	return_yaw = beach_land_yaw
+	d.walk_yaw = beach_land_yaw
+	d.walker.step_out(beach_land_pos, d.walk_yaw)
+	d.walker.animation.get_parent().show()
+	d.camera.fov = 67.0
+	d.survey_stream.set_focus(d.walker.position)
+	d.update_walk_camera()
+	d.update_hud()
+
+
+func resume_beached(d: Node) -> void:
+	beached = false
+	landing_cache = {}
+	landing_cache_pos = Vector3.INF
+	var pos := beach_pos
+	var yaw_saved := beach_yaw
+	inflation = 0
+	boat_vel = Vector2.ZERO
+	heave = 0.0
+	heave_velocity = 0.0
+	helm = 0.0
+	super.launch()
+	boat.position = pos
+	yaw = yaw_saved
+	boat.rotation = Vector3(0, yaw, 0)
+	boat.scale = Vector3.ONE
+	boat.show()
+	ren.show()
+	pack.show()
+	d.walker.animation.get_parent().hide()
+	d.camera.fov = 67.0
+
+
 func _ground_land_pos(d: Node, target: Vector3, is_north := true) -> Vector3:
 	var inland_z := -1.0 if is_north else 1.0
 	var water_y := level(target.x)
@@ -431,6 +648,9 @@ func _ground_land_pos(d: Node, target: Vector3, is_north := true) -> Vector3:
 
 
 func leave_water(d: Node, i: int, custom_pos := Vector3.INF, custom_yaw := 0.0, is_north := true) -> void:
+	beached = false
+	landing_cache = {}
+	landing_cache_pos = Vector3.INF
 	afloat = false
 	inflation = 0
 	speed = 0
@@ -465,6 +685,20 @@ func guide_marker(at:Vector3):
 func travel(d: Node,dt: float) -> bool:
 	var pressed := Input.is_action_just_pressed("kayak")
 	if not afloat and inflation==0:
+		if beached:
+			var near_beach := Vector2(d.walker.position.x - beach_land_pos.x, d.walker.position.z - beach_land_pos.z).length() < 3.2
+			if near_beach:
+				guiding = false
+				marker_want = true
+				marker.position = boat.position + Vector3.UP * 2.0
+				marker.pixel_size = 0.008
+				marker.text = "◆  K  REBOARD KAYAK"
+				d.show_interaction("K  Reboard kayak · James River")
+				if pressed:
+					marker_want = false
+					resume_beached(d)
+					return true
+				return false
 		var near := -1
 		for i in DOCKS.size():
 			if d.walker.position.distance_to(DOCKS[i])<4: near = i
@@ -484,6 +718,7 @@ func travel(d: Node,dt: float) -> bool:
 		d.show_interaction("K  Unpack kayak from satchel · James River")
 		if not pressed: return false
 		marker_want = false
+		beached = false
 		inflation = .01
 		if near >= 0:
 			stop = near
@@ -516,13 +751,21 @@ func travel(d: Node,dt: float) -> bool:
 		yaw = launch_yaw
 		ren.show()
 		d.walker.animation.get_parent().hide()
-	elif pressed and near_any_shore(boat.position):
+	elif pressed:
 		var dock_i := nearby()
 		if dock_i >= 0:
 			leave_water(d, dock_i)
+		elif near_any_shore(boat.position):
+			var landing := landing_assessment(d, boat.position)
+			landing_cache = landing
+			landing_cache_pos = boat.position
+			landing_cache_t = 0.15
+			if landing.get("possible", false):
+				land_on_shore(d, landing)
+			else:
+				d.show_interaction("Cannot land here · %s" % str(landing.get("reason", "Shore is blocked")))
 		else:
-			var out := shore_info(boat.position)
-			leave_water(d, stop, out.get("land_pos", return_pos), float(out.get("land_yaw", return_yaw)), bool(out.get("is_north", stop == 0)))
+			d.show_interaction("Cannot land here · no shore within reach")
 		return true
 	advance(dt,Input.get_axis("brake","gas"),Input.get_axis("right","left"))
 	d.walker.position = boat.position
@@ -538,7 +781,20 @@ func travel(d: Node,dt: float) -> bool:
 	d.controls.text = "W / S  Paddle    A / D  Steer    K  Land on shore    R  Return to launch"
 	var dock_near := nearby() >= 0
 	var shore_near := near_any_shore(boat.position)
-	d.status.text = "K  Land at dock" if dock_near else ("K  Land here (shore)" if shore_near else ("Rapids" if boat.position.x < -1100 else "East · downstream    West · upstream"))
+	if dock_near:
+		d.status.text = "K  Land at dock"
+	elif shore_near:
+		landing_cache_t -= dt
+		if landing_cache.is_empty() or landing_cache_pos.distance_to(boat.position) > 0.6 or landing_cache_t <= 0.0:
+			landing_cache = landing_assessment(d, boat.position)
+			landing_cache_pos = boat.position
+			landing_cache_t = 0.15
+		if landing_cache.get("possible", false):
+			d.status.text = "K  Land on shore"
+		else:
+			d.status.text = "No landing · %s" % str(landing_cache.get("reason", "Shore is blocked"))
+	else:
+		d.status.text = "Rapids" if boat.position.x < -1100 else "East · downstream    West · upstream"
 	if boat.position.x<=-3029 or boat.position.x>=-541: d.status.text = "End of river route · Turn around"
 	return true
 
