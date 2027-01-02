@@ -279,14 +279,10 @@ static func _patch_terrain(layer: Node3D) -> void:
 				break
 	if ground == null or not (ground.mesh is ArrayMesh):
 		return
-	# Reject tiles whose ground bounds miss the corridor or contain no corridor
-	# bucket before copying and scanning every terrain vertex.
+	# Reject tiles whose ground bounds contain no corridor bucket before
+	# copying and scanning every terrain vertex.
 	var tile_box: AABB = ground.global_transform * ground.mesh.get_aabb()
 	var tile_rect := Rect2(tile_box.position.x, tile_box.position.z, tile_box.size.x, tile_box.size.z)
-	if not _bounds_hits_corridor(tile_rect):
-		if HitchProbe.enabled:
-			HitchProbe.note("fc.terrain_skipped", 1)
-		return
 	var bucket_hit := false
 	for bx in range(floori(tile_rect.position.x / BUCKET), floori(tile_rect.end.x / BUCKET) + 1):
 		for bz in range(floori(tile_rect.position.y / BUCKET), floori(tile_rect.end.y / BUCKET) + 1):

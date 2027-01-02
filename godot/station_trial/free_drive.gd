@@ -1860,7 +1860,7 @@ func update_street(location: Vector3) -> void:
 					best = gap
 					best_road = item[2]
 					best_order = int(item[3])
-	if best > STREET_INDEX_CELL:
+	if best >= STREET_INDEX_CELL:
 		for item: Array in _street_edges:
 			var gap := at.distance_to(Geometry2D.get_closest_point_to_segment(at, item[0], item[1]))
 			if gap < best or (gap == best and int(item[3]) < best_order):

@@ -49,6 +49,8 @@ const HitchProbe := preload("res://tools/hitch_probe.gd")
 			_kind_of[entry.path] = entry.kind
 		_entry_by_path.clear()
 		_scan_index.clear()
+		_scan_seen.clear()
+		_scan_order.clear()
 		_scan_index_reach = -1.0
 @export var preview_focus := Vector3.ZERO
 @export var load_radius_m := 385.0
@@ -75,6 +77,8 @@ var _attach_ms_max := 0.0
 var _visual_jobs: Array[Dictionary] = []
 var _entry_by_path: Dictionary = {}
 var _scan_index: Dictionary = {}
+var _scan_seen: Dictionary = {}
+var _scan_order: Dictionary = {}
 var _scan_index_reach := -1.0
 var _scan_stamp := 0
 const SCAN_INDEX_CELL := 256.0
@@ -95,6 +99,8 @@ func _ready() -> void:
 	_kind_of.clear()
 	_entry_by_path.clear()
 	_scan_index.clear()
+	_scan_seen.clear()
+	_scan_order.clear()
 	_scan_index_reach = -1.0
 	for entry: Dictionary in cells:
 		_kind_of[entry.path] = entry.kind
@@ -180,7 +186,7 @@ func _run_visual_jobs(limit_ms := -1.0) -> void:
 		var owner: Variant = item["owner"]
 		if not is_instance_valid(owner) or not (owner as Node).is_inside_tree():
 			continue
-		var job_started := Time.get_ticks_usec()
+		var job_started := Time.get_ticks_usec() if HitchProbe.enabled else 0
 		(item["job"] as Callable).call()
 		if HitchProbe.enabled:
 			var job_usec := Time.get_ticks_usec() - job_started
@@ -538,12 +544,14 @@ func _ensure_scan_index() -> void:
 	if _scan_index_reach == reach and not _scan_index.is_empty() and _entry_by_path.size() == cells.size():
 		return
 	_scan_index.clear()
+	_scan_seen.clear()
+	_scan_order.clear()
 	_entry_by_path.clear()
 	_scan_index_reach = reach
 	var order := 0
 	for entry: Dictionary in cells:
 		_entry_by_path[entry.path] = entry
-		entry["_scan_index_i"] = order
+		_scan_order[entry.path] = order
 		order += 1
 		var bounds: Rect2 = entry.bounds
 		var x0 := floori(bounds.position.x / SCAN_INDEX_CELL)
@@ -574,9 +582,10 @@ func _near_entries() -> Array:
 			if bucket == null:
 				continue
 			for entry: Dictionary in bucket:
-				if int(entry.get("_scan_stamp", 0)) == stamp:
+				var path: String = entry.path
+				if int(_scan_seen.get(path, 0)) == stamp:
 					continue
-				entry["_scan_stamp"] = stamp
+				_scan_seen[path] = stamp
 				out.append(entry)
 	return out
 
@@ -588,15 +597,14 @@ func _candidate_entries(support: Dictionary) -> Array:
 		var found: Variant = _entry_by_path.get(path)
 		if found == null:
 			continue
-		var entry: Dictionary = found
-		if int(entry.get("_scan_stamp", 0)) == stamp:
+		if int(_scan_seen.get(path, 0)) == stamp:
 			continue
-		entry["_scan_stamp"] = stamp
-		out.append(entry)
+		_scan_seen[path] = stamp
+		out.append(found)
 	# Keep the original cell list order so priority ties request and sync in
 	# exactly the same order as a full scan.
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return int(a.get("_scan_index_i", 0)) < int(b.get("_scan_index_i", 0)))
+		return int(_scan_order.get(a.path, 0)) < int(_scan_order.get(b.path, 0)))
 	return out
 
 
@@ -671,9 +679,9 @@ func _add(path: String, asset: PackedScene, kind := "") -> void:
 		return
 	var start := Time.get_ticks_usec()
 	var layer := asset.instantiate()
-	var after_instantiate := Time.get_ticks_usec()
+	var after_instantiate := Time.get_ticks_usec() if HitchProbe.enabled else 0
 	add_child(layer)
-	var after_add := Time.get_ticks_usec()
+	var after_add := Time.get_ticks_usec() if HitchProbe.enabled else 0
 	_resident[path] = layer
 	_resident_since[path] = Time.get_ticks_msec()
 	if kind.is_empty():

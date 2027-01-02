@@ -51,7 +51,9 @@ func run() -> void:
 				if not stopped:
 					for n in driver.body.get_slide_collision_count():
 						var collision = driver.body.get_slide_collision(n)
-						print(collision.get_collider().get_path(), " normal=", collision.get_normal())
+						var collider = collision.get_collider()
+						if collider is Node and is_instance_valid(collider):
+							print(collider.get_path(), " normal=", collision.get_normal())
 					print(driver.boundary_message, " at ", driver.body.position, " frame=", frame)
 				stopped = true
 			at.y = 0
@@ -62,7 +64,9 @@ func run() -> void:
 				if progress-last < 2:
 					for index in driver.body.get_slide_collision_count():
 						var hit = driver.body.get_slide_collision(index)
-						print(hit.get_collider().get_path(), " normal=",hit.get_normal()," point=",hit.get_position()," speed=",driver.speed)
+						var hit_collider = hit.get_collider()
+						if hit_collider is Node and is_instance_valid(hit_collider):
+							print(hit_collider.get_path(), " normal=",hit.get_normal()," point=",hit.get_position()," speed=",driver.speed)
 					break
 				last = progress
 			var delta := curve.sample_baked(progress+7)-at
