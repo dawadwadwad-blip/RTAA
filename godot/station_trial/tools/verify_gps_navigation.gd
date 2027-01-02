@@ -205,6 +205,13 @@ func _run_actual_map_tests() -> void:
 		["shockoe_station", "libby_hill", "Shockoe Bottom -> Libby Hill"],
 	]
 	var cooked: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GPS_ROUTER.GRAPH_PATH))
+	var overlay := ProjectSettings.globalize_path("res://../../data/ring_gps.json").simplify_path()
+	if FileAccess.file_exists(overlay):
+		var extended: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(overlay))
+		_assert(extended.base_hash == cooked.generation_hash, "Overlay matches base graph")
+		_assert(extended.scene_manifest_sha256 == cooked.scene_manifest_sha256, "Overlay matches scene")
+		cooked = extended
+	_assert(cooked.generation_hash == r.generation_hash and cooked.edges.size() == r.edge_count, "Independent graph matches routed edges")
 	var one_way := 0
 	for pair: Array in pairs:
 		var res := r.compute_route(dests[pair[0]], dests[pair[1]], {"mode": "car", "destination_name": pair[2]})

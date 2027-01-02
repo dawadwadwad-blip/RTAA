@@ -47,7 +47,9 @@ var _resume_fade_tween: Tween
 
 
 func _ready() -> void:
-	DisplayServer.window_set_title("RVA | The Pilot - Integration UA2")
+	if OS.get_environment("RVA_UA3_TEST") in ["cold", "warm"] and OS.get_user_data_dir().replace("\\", "/").contains("/profiles/acceptance/"):
+		add_child(load("res://tools/ua3_launch_check.gd").new())
+	DisplayServer.window_set_title("RVA | The Pilot - Integration UA3")
 	get_tree().auto_accept_quit = false
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	var is_laptop := OS.get_cmdline_user_args().has("--laptop")

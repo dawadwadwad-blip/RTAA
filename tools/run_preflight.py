@@ -91,7 +91,7 @@ RELEVANT_GATE_REPORT_RELS = [
 
 # A minimal launcher inventory for the active project. The preflight records what
 # it found, and validates that the launchers point at the same checked-in build.
-LAUNCHER_RELS = [
+LAUNCHER_RELS = ["Play-Richmond-UA3.cmd",
     "Play-The-Pilot-Alpha.cmd",
     "Play-The-Pilot-RC.cmd",
     "Run Richmond Development.cmd",

@@ -1,6 +1,6 @@
 {
-  "branch": "integration/pilot-unified-alpha",
-  "baseline": "f5a7d0f",
+  "branch": "integration/pilot-ua3",
+  "baseline": "ec8401c",
   "merged": {
     "RC followup": "32902a3",
     "GPS": "ec42ec1",
@@ -17,7 +17,11 @@
     "acceptance": "ea28ced",
     "river_tests": "17a0738",
     "campus_report": "8b554da",
-    "traffic_tests": "6ad0fc5"
+    "traffic_tests": "6ad0fc5",
+    "suav": "c5871c5",
+    "kayak": "5d24f31",
+    "startup": "4237300",
+    "roads": "db7c46a"
   },
   "selected": {
     "day/night persistence": "9f521b8 implementation and regression included in d8c97eb",
@@ -60,7 +64,7 @@
   "renderer": "gl_compatibility",
   "project": "godot/station_trial",
   "entry": "res://pilot_start.tscn",
-  "launcher": "../Pilot-UA2/The-Pilot-UA2.exe",
+  "launcher": "Play-Richmond-UA3.cmd",
   "generation": "free_drive_f79f3ddfd1a21456",
   "source_scene_sha256": "e7351e568549e5b2c6d1df1298ac988fb27a9f9578adc8eec8c18cd7aaebe079",
   "source_manifest_sha256": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
@@ -77,10 +81,41 @@
     "data/vcu_health_campus_buildings.json": "23eed666eb2e38a89ad7b94a7073ac369617f120e8f27bffa4f425303bb4bb1a"
   },
   "archived_windows_before_streaming": "../Pilot-Alpha-Windows/The-Pilot-Alpha.exe",
-  "windows": "../Pilot-UA2/The-Pilot-UA2.exe",
+  "windows": "Play-Richmond-UA3.cmd",
   "checkpoint_base": "9a66a37",
   "unwired_scene_sha256": "9b887e09bb38dcc368ba8f887c97059ca118a32fd98c559e7ab21470ba3e6810",
   "gps_generation_hash": "3362718a6ab7ffe8000f0cd1b991cdc43b9f36c755b45964c0f279f3678e72f7",
   "cooked_chunk_dir_sha256": "2981938debb8663f03eedf1b6847cd4d1e83c630b23bd08f5ffe1dd611c9f734",
-  "candidate": "UA2"
+  "candidate": "UA3",
+  "feature_config_sha256": "d2d115bf4c67279b6fbcebb79c73d8618d3ef41fd49b975893b8aa2d8083e2d7",
+  "overlay": {
+    "scene_generation": "free_drive_f79f3ddfd1a21456",
+    "scene_manifest_sha256": "825cc3b012e88920b5641ae3a9e26bb6b584b56b0d528b40d311fdd43b251a7d",
+    "base_hash": "3362718a6ab7ffe8000f0cd1b991cdc43b9f36c755b45964c0f279f3678e72f7",
+    "generation_hash": "e07a1cfa0a8235bef99a482eaed362776d5f6cf1b18424dc2c86e6dfcb093f4b",
+    "roads_sha256": "4460807be6542360eedb4fa9f11930cdeb63a30031ac3cd154d7b650230f7fc3",
+    "files_lf_sha256": {
+      "data/southern_ring.json": "60e227bcbca37da432e8c68e0a7589d394a17c9f0287cc4c58dc0482109bf0ff",
+      "data/ring_gps.json": "0d9ed4619e91859e129199ba7056488d266f9ef31b788c0ba31af7b78c7859b9",
+      "data/ring_streets.json": "73b92a5429e43470c8418f81c945dde4771cc44cdf5287812d5b1e32d5db2f70",
+      "godot/station_trial/tools/metro_network.gd": "32e884ab76ad90df5fe95dae92b5d146f67674b795f0973a971f90a06bd1c1a4",
+      "godot/station_trial/tools/i95_shockoe_viaduct.gd": "001611fdeecf5de410455c4be5baa01cd2495e305dbf0e01ca87e3afbfa67590",
+      "godot/station_trial/tools/target_area_roads.gd": "fc4810f87c6d395eb334f91288c0b6c0014a064c0b374b0e594e11cfb877e7ee",
+      "godot/station_trial/free_drive.gd": "4c7b82af60f19e8d2943a3651da8f35ed1e5f2a89f6a8a8d649eb033dff8058e",
+      "godot/station_trial/gps_router.gd": "accbf39098751b2f5df88f2a287d766ef7a5875469627b911ed1aeee4b52899a",
+      "godot/station_trial/data/metro_drive.json": "e1a5cdb024b410fb8c051dd55133efb18ccfa3b1d7d6f2e3b277338d68fb2b65",
+      "godot/station_trial/data/i95_corridor_extended_route.json": "74fff25469e7318d08159f3290b9f973390231855a7c4e5da9147485a9a7c4f1",
+      "godot/station_trial/assets/rva_gis/pilot/richmond_free_drive.tscn": "bc336324462624a36d434e28d7f4a85fdc6a82d2b88905c74ff23c5bcb61ca2f",
+      "godot/station_trial/assets/rva_gis/pilot/rva_gps_graph.json": "5dc6e8ae6fa8b1d28bfe2aee883c08bf1579cdfdd6cbbd6c3429d11552b99394"
+    },
+    "nodes": 41264,
+    "edges": 44038
+  },
+  "ua3_files": {
+    "Play-Richmond-UA3.cmd": "72bbc04eec26e033ee9d03ce1e2f2ee7579b3cce7f4544b1b7b19f6f4a0a5a7e",
+    "runtime/Godot_v4.7.2-stable_win64.exe": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424",
+    "godot/station_trial/pilot_session.gd": "9eb955f0905b9636041f7e372546022541dc1f9c6d42ea7c4f671989f975621c",
+    "godot/station_trial/james_open_world.gd": "4c47fcbbe3eb7b4e353c091250267f81f6fafa4daade3c4ace3be4f8f7e9da10",
+    "godot/station_trial/startup_screen.gd": "9d24e6625802dfc54a78314ed18aef766ea8d8171ddd8db820be290a5a31f15a"
+  }
 }

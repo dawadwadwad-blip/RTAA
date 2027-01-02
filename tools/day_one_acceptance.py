@@ -942,7 +942,7 @@ def _quick_specs() -> List[TestSpec]:
 
 def _full_specs() -> List[TestSpec]:
     project_requires = ["godot", "godot/station_trial/project.godot", SCENE_REL]
-    preflight_requires = [
+    preflight_requires = ["Play-Richmond-UA3.cmd",
         "tools/run_preflight.py", "tools/quality_gate.py", "tools/run_task.py",
         "tools/godot_project_check.py", "tools/road_network_validate.py",
         "godot/station_trial/tools/export_road_chunk_collisions.gd",
@@ -966,7 +966,7 @@ def _full_specs() -> List[TestSpec]:
             reports=lambda ctx: [_report(ctx, "preflight", "preflight-validate.json")],
             build=lambda ctx: [Command(
                 args=[ctx.python, str(ROOT / "tools" / "run_preflight.py"),
-                      "--root", str(ctx.root), "--out", str(ctx.out / "preflight")],
+                      "--root", str(ctx.root), "--out", str(_report(ctx, "preflight"))],
                 cwd=ctx.root,
                 expect=["PREF LIGHT: ok"],
                 forbid_regex=None,
