@@ -125,6 +125,14 @@ func crossing():
 	var side=up.cross(END-START).normalized()
 	var truss="593c32"
 	site.beam(START-up*.14,END-up*.14,3.7,.28,"937756",true)
+	# Flush approach aprons at north island trail join and south bank.
+	var fwd=(END-START)
+	fwd.y=0
+	fwd=fwd.normalized()
+	for end_pt in [[START,-fwd],[END,fwd]]:
+		var p:Vector3=end_pt[0]
+		var out:Vector3=end_pt[1]
+		site.beam(p-out*.15-up*.09,p+out*1.1-up*.18,3.7,.18,"8e7d63",true)
 	for s in [-1,1]:
 		var a=START+side*s*1.79
 		var b=END+side*s*1.79

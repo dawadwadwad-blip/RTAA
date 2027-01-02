@@ -20,21 +20,25 @@ func build(site):
 	var leaf=StandardMaterial3D.new()
 	leaf.cull_mode=BaseMaterial3D.CULL_DISABLED
 	leaf.vertex_color_use_as_albedo=true
-	leaf.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	leaf.roughness=.92
 	leaves.set_material(leaf)
 	var rock=ShaderMaterial.new()
 	rock.shader=Shader.new()
 	rock.shader.code="""shader_type spatial;
-render_mode cull_disabled,unshaded;
+render_mode cull_disabled;
 varying vec3 world;
 """+ROCK_NOISE+"""
 void vertex(){world=VERTEX;}
 void fragment(){
 	vec2 p=vec2(world.z+world.x*.43,world.y*2.+world.z*.17);
 	float n=grain(p*.23)*.39+grain(p*1.8)*.28+grain(p*5.)*.16+grain(p*20.)*.17;
-	vec3 stone=mix(vec3(.145,.172,.16),vec3(.67,.59,.45),smoothstep(.23,.83,n));
-	float moss=smoothstep(.55,.68,grain(p*.38)+n*.23);
-	ALBEDO=mix(stone,vec3(.26,.46,.125)*n*1.7,moss)*COLOR.r*mix(.52,1.,smoothstep(15.,19.,world.y));
+	float strata=sin(world.y*2.4+grain(p*.4)*3.1)*.5+.5;
+	vec3 dark_granite=vec3(.24,.235,.205);
+	vec3 ochre_granite=vec3(.66,.55,.41);
+	vec3 stone=mix(dark_granite,ochre_granite,smoothstep(.20,.82,n*.78+strata*.22));
+	float moss=smoothstep(.58,.72,grain(p*.38)+n*.21);
+	ALBEDO=mix(stone,vec3(.27,.44,.14)*n*1.55,moss)*COLOR.r*mix(.58,1.,smoothstep(15.,19.,world.y));
+	ROUGHNESS=.89;
 }"""
 	cliff.set_material(rock)
 	for i in range(5,10):

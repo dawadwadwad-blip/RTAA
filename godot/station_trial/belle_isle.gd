@@ -3,7 +3,7 @@ extends Node3D
 const Profile=preload("res://belle_profile.gd")
 const WIDTH=377
 const DEPTH=233
-const HEIGHTS=[15.16,17.86,18.19,20.17,20.75,20.84,20.76,20.46,20.12,19.44,19.13,19.11,19.36,17.87,16.19,15.77,13.12]
+const HEIGHTS=[15.02,17.86,18.19,20.17,20.75,20.84,20.76,20.46,20.12,19.44,19.13,19.11,19.36,17.87,16.19,15.77,12.93]
 var stands={}
 var canopy=SphereMesh.new()
 var dry_rocks
@@ -172,6 +172,10 @@ func walkway(a:Vector3,b:Vector3,idx:int):
 			upright(p-up*4.7,.46,4.3,"817866")
 	if idx in [1,2,3,13,14,15]:
 		r.solid(r.piece(r,b-up*.16,Vector3(3.26,.3,3.26),"bbb7a8"))
+	if idx==1:
+		beam(a-axis*1.1-up*.15,a+axis*.25-up*.095,3.25,.19,"afa998",true,.05)
+	if idx==16:
+		beam(b-axis*.25-up*.095,b+axis*1.1-up*.15,3.25,.19,"afa998",true,.05)
 	# Dark deck joints and edge nosings.
 	for j in range(1,bays):
 		var p=a.lerp(b,float(j)/bays)+up*.006

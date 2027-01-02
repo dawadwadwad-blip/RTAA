@@ -36,6 +36,30 @@ func deck(x,z,width,length,along_x):
 		var beam=Vector3(width,.24,.15) if along_x else Vector3(.15,.24,length)
 		timber(at+side*sign_side-Vector3.UP*.19,beam,"775537")
 
+func apron(x:float,z_start:float,z_end:float,width:float,y_end:float):
+	var mid_z=(z_start+z_end)*.5
+	var run=absf(z_end-z_start)
+	var dy=0.-y_end
+	var slope=atan2(dy,run)*(1. if z_end>z_start else -1.)
+	var length=sqrt(run*run+dy*dy)
+	var at=Vector3(x,(y_end)*.5-.08,mid_z)
+	var basis=Basis(Vector3.RIGHT,-slope)
+	var shape=CollisionShape3D.new()
+	shape.shape=BoxShape3D.new()
+	shape.shape.size=Vector3(width,.18,length+.16)
+	shape.transform=Transform3D(basis,at)
+	body.add_child(shape)
+	var count=maxi(6,roundi(run/.22))
+	var dz=(z_end-z_start)/count
+	for i in count:
+		var t=(i+.5)/count
+		var pz=lerpf(z_start,z_end,t)
+		var py=lerpf(y_end,0.,t)-.045
+		pieces.append([Transform3D(basis.scaled_local(Vector3(width,.09,absf(dz)-.008)),Vector3(x,py,pz)),Color("937d63")*rng.randf_range(.90,1.03)])
+	for sign_side in [-1,1]:
+		var px=x+sign_side*(width*.5-.07)
+		pieces.append([Transform3D(basis.scaled_local(Vector3(.12,.095,length+.1)),Vector3(px,y_end*.5+.025,mid_z)),Color("6e553b")])
+
 func edge(a:Vector3,b:Vector3):
 	var mid=(a+b)*.5
 	var run=(b-a).abs()
@@ -43,14 +67,17 @@ func edge(a:Vector3,b:Vector3):
 	solid(mid+Vector3.UP*.52,run+Vector3(.096,1.04,.096))
 	for i in bays+1:
 		var pos=a.lerp(b,float(i)/bays)
-		timber(pos+Vector3.UP*.42,Vector3(.14,1.43,.14),"8b6948")
-		timber(pos+Vector3.UP*1.15,Vector3(.164,.041,.164),"424944")
-		if pos.z>9.:
-			timber(pos-Vector3.UP*2.47,Vector3(.22,4.58,.22),"604837")
-			timber(pos-Vector3.UP*2.49,Vector3(.227,.38,.227),"394635")
+		timber(pos+Vector3.UP*.42,Vector3(.14,1.43,.14),"8c6a4a")
+		timber(pos+Vector3.UP*1.15,Vector3(.164,.041,.164),"454c47")
+		if pos.z>4.5:
+			var pile_len=5.8 if pos.z>9. else 3.2
+			var pile_top=pos.y-.16
+			timber(Vector3(pos.x,pile_top-pile_len*.5,pos.z),Vector3(.22,pile_len,.22),"604837")
+			if pos.z>9.:
+				timber(pos-Vector3.UP*2.49,Vector3(.227,.38,.227),"394635")
 	for y in [.23,.47,.71]:
-		timber(mid+Vector3.UP*y,run+Vector3(.018,.018,.018),"5c6661")
-	timber(mid+Vector3.UP*1.02,run+Vector3(.137,.085,.137),"ae8458")
+		timber(mid+Vector3.UP*y,run+Vector3(.02,.02,.02),"7d8682")
+	timber(mid+Vector3.UP*1.02,run+Vector3(.14,.085,.14),"b3895d")
 	timber(mid+Vector3.UP*.058,run+Vector3(.096,.116,.096),"795a3d")
 
 func seat(x):
@@ -73,9 +100,12 @@ func build():
 	add_child(body)
 	for x in [0.,44.]:
 		deck(x,8.,2.4,11.6,false)
+		# Tapered entry aprons close the z=0..2.2 deck gap and flush west (-0.18m) & east (+0.20m) lips to terrain.
+		var y_entry=0.04 if x==0. else -0.22
+		apron(x,0.,2.25,2.4,y_entry)
 		var side=1. if x==0. else -1.
-		edge(Vector3(x-side*1.13,0,5.),Vector3(x-side*1.13,0,16.13))
-		edge(Vector3(x+side*1.13,0,5.),Vector3(x+side*1.13,0,13.87))
+		edge(Vector3(x-side*1.13,0,2.4),Vector3(x-side*1.13,0,16.13))
+		edge(Vector3(x+side*1.13,0,2.4),Vector3(x+side*1.13,0,13.87))
 	deck(22.,15.,46.4,2.4,true)
 	deck(22.,18.2,8.,4.,true)
 	edge(Vector3(1.13,0,13.87),Vector3(42.87,0,13.87))
