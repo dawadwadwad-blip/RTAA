@@ -73,6 +73,10 @@ static func load_network() -> void:
 		push_error("Missing metro drive cook: " + path)
 		return
 	ways = data.ways
+	var ring_path := ProjectSettings.globalize_path("res://../../data/southern_ring.json").simplify_path()
+	ways.append_array(JSON.parse_string(FileAccess.get_file_as_string(ring_path)))
+	var streets := ring_path.get_base_dir().path_join("ring_streets.json")
+	ways.append_array(JSON.parse_string(FileAccess.get_file_as_string(streets)))
 	for way in ways:
 		var id := int(way.id)
 		# The bare-earth raster dips down to river level. Preserve the
@@ -82,6 +86,39 @@ static func load_network() -> void:
 				var z := float(point[2])
 				if z > -455. and z < 426.:
 					point[1] = maxf(float(point[1]),32.-maxf(0.,z-80.)*.032)
+		# Raise both VA 195 carriageways together to the western ring.
+		if id in [90276740,90276702,600023669,123061030,253547090,123061026]:
+			for p in way.pts:
+				p[1] = lerpf(p[1],79.0,clampf((-p[0]-5020.)/525.,0.,1.))
+		# Keep the eastbound merge below the sloping sidewalk at Arthur Ashe.
+		if id in [253547090,123061026,38335244,38335240]:
+			for p in way.pts:
+				var radius := Vector2(p[0]+4933,p[2]+2050).length()
+				p[1] -= 3.6*(1.-smoothstep(18.,152.,radius))
+		# The westbound truck roof clipped the sloping sidewalk just before
+		# the Powhite split. Carry the cut through both branches of the fork.
+		if id in [1042229492,1494289339]:
+			for p in way.pts:
+				var distance := Vector2(p[0]+4690.6,p[2]+1973.6).length()
+				p[1] -= 1.4*(1.0-smoothstep(9.0,86.0,distance))
+		# Keep both old Ancarrow's slip roads above the new Powhite ramps.
+		# A common profile also keeps the joints across the I-95 median level.
+		if id in [38232563,38232568]:
+			for p in way.pts:
+				p[1] = 20.8
+		elif id in [38232562,38232564,38232566,38232567]:
+			# Measure along the slip road. The far end of the loop comes
+			# back underneath the bridge and must retain its original level.
+			var approach: Array = way.pts.duplicate()
+			if id in [38232562,38232566]:
+				approach.reverse()
+			var station := 0.0
+			var last := Vector2(approach[0][0],approach[0][2])
+			for p in approach:
+				var at := Vector2(p[0],p[2])
+				station += last.distance_to(at)
+				p[1] = maxf(p[1],20.8 - .074 * station)
+				last = at
 		_grade_broad(id, way.pts)
 		var grade: Array = []
 		var first := 0
@@ -105,6 +142,10 @@ static func load_network() -> void:
 			for i in way.pts.size():
 				points.append([way.pts[i][0],way.ground[i],way.pts[i][2]])
 			terrain[int(way.id)] = points
+
+	# Use the final runtime VA-195 height at the exact shared vertex.
+	by_id[-64129][0][1] = by_id[123061030][44][1]
+	by_id[-64134][-1][1] = by_id[253547090][39][1]
 
 static func elevation(id: int, p: Vector3, fallback: float) -> float:
 	load_network()

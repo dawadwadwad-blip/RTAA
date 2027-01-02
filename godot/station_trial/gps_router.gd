@@ -58,6 +58,13 @@ var _async_request_id := 0
 
 
 func load_default_graph() -> bool:
+	# Fall back to the scene graph whenever a new street cook supersedes this one.
+	var path := ProjectSettings.globalize_path("res://../../data/ring_gps.json").simplify_path()
+	if FileAccess.file_exists(path) and FileAccess.file_exists(GRAPH_PATH):
+		var base = JSON.parse_string(FileAccess.get_file_as_string(GRAPH_PATH))
+		var extended = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if base is Dictionary and extended is Dictionary and extended.has("base_hash") and extended.base_hash == base.get("generation_hash") and load_from_dictionary(extended):
+			return true
 	return load_from_file(GRAPH_PATH)
 
 

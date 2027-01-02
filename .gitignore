@@ -78,3 +78,7 @@ Microsoft/
 
 /logs/
 
+
+# Private Riverside launch profile and raw review frames
+/profiles/
+/evidence/

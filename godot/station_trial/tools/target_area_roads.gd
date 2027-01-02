@@ -18,6 +18,7 @@ var _st_yellow: SurfaceTool
 var _st_white: SurfaceTool
 
 var _pier_xforms: Array[Transform3D] = []
+var _walk_faces := PackedVector3Array()
 var _collision_faces := PackedVector3Array()
 
 var _stat_ways := 0
@@ -44,7 +45,8 @@ func _ready() -> void:
 			cooked[int(way_id)] = true
 	for w in NETWORK.ways:
 		_index_street(w)
-		if NETWORK.by_id.has(int(w.id)) or cooked.has(int(w.id)):
+		# Infill contains only missing segments, including clipped way ends.
+		if not w.get("infill",false) and (NETWORK.by_id.has(int(w.id)) or cooked.has(int(w.id))):
 			continue
 		_build_way(w)
 
@@ -140,7 +142,7 @@ func _build_way(w: Dictionary) -> void:
 	if raw_pts.size() < 2:
 		return
 
-	var rw := _width_for(hw, lanes)
+	var rw := 3.8 if hw == "service" else _width_for(hw, lanes)
 	var half_w := rw * 0.5
 	var is_arterial := hw in ["motorway", "trunk", "primary", "secondary", "tertiary"]
 	var has_sidewalk := hw in ["primary", "secondary", "tertiary", "residential"]
@@ -190,9 +192,16 @@ func _build_way(w: Dictionary) -> void:
 
 		# Sidewalks on urban streets outside base scene
 		if has_sidewalk and not is_br:
-			var sw_lift := Vector3(0.0, 0.14, 0.0)
-			_add_quad(_st_sidewalk, ar + sw_lift, ar + right * sw_w + sw_lift, br + right * sw_w + sw_lift, br + sw_lift, Vector3.UP)
-			_add_quad(_st_sidewalk, al - right * sw_w + sw_lift, al + sw_lift, bl + sw_lift, bl - right * sw_w + sw_lift, Vector3.UP)
+			if int(w.id) == 6032732:
+				# North 33rd, south of E Broad. Taper to existing junctions.
+				var ha := 0.0 if i == 0 else 0.14
+				var hb := 0.0 if i == raw_pts.size()-2 else 0.14
+				_walk_strip(ar, br, start / half_w, end / half_w, ha, hb, sw_w)
+				_walk_strip(bl, al, -end / half_w, -start / half_w, hb, ha, sw_w)
+			else:
+				var sw_lift := Vector3(0.0, 0.14, 0.0)
+				_add_quad(_st_sidewalk, ar + sw_lift, ar + right * sw_w + sw_lift, br + right * sw_w + sw_lift, br + sw_lift, Vector3.UP)
+				_add_quad(_st_sidewalk, al - right * sw_w + sw_lift, al + sw_lift, bl + sw_lift, bl - right * sw_w + sw_lift, Vector3.UP)
 
 		# Markings on arterials & highways
 		if is_arterial:
@@ -212,6 +221,10 @@ func _build_way(w: Dictionary) -> void:
 			if dist_acc >= next_pier_d and str(w.get("name","")) != "Robert E. Lee Memorial Bridge":
 				next_pier_d += 28.0
 				var gy := (ay + by) * 0.5
+				if w.has("bed"):
+					gy = (w.bed[i]+w.bed[i+1])*.5
+					if mx < -400 or mx > -30:
+						continue
 				var top_y := (a.y + b.y) * 0.5 - 1.35
 				var ph := maxf(top_y - (gy - 2.0), 1.0)
 				var basis := Basis(right, Vector3.UP, -dir).orthonormalized()
@@ -226,6 +239,22 @@ func _build_way(w: Dictionary) -> void:
 		_stat_ways += 1
 		if is_br:
 			_stat_bridges += 1
+
+
+# Use the road miter at each end so consecutive slabs share their edges.
+# The sloped curb and verge share vertices with the actual contact triangles.
+func _walk_strip(a: Vector3, b: Vector3, na: Vector3, nb: Vector3,
+		ha: float, hb: float, width: float) -> void:
+	var left := a
+	var right := b
+	for profile: Vector2 in [Vector2(0.32, 1.0), Vector2(width, 1.0), Vector2(width + 1.45, -3.2)]:
+		var outer_a := a + na * profile.x + Vector3.UP * ha * profile.y
+		var outer_b := b + nb * profile.x + Vector3.UP * hb * profile.y
+		var normal := (outer_b - left).cross(outer_a - left).normalized()
+		_add_quad(_st_sidewalk, left, outer_a, outer_b, right, normal)
+		_walk_faces.append_array(PackedVector3Array([left, outer_b, outer_a, left, right, outer_b]))
+		left = outer_a
+		right = outer_b
 
 
 func _add_stripe(st: SurfaceTool, a: Vector3, b: Vector3, right: Vector3, w: float) -> void:
@@ -273,14 +302,19 @@ func _flush_piers() -> void:
 
 
 func _commit_collision() -> void:
-	if _collision_faces.is_empty():
+	_mount_contacts(_collision_faces, 16, "TargetAreaRoadsCollision")
+	_mount_contacts(_walk_faces, 8, "TargetWalkCollision")
+
+
+func _mount_contacts(faces: PackedVector3Array, layer: int, label: String) -> void:
+	if faces.is_empty():
 		return
 	var body := StaticBody3D.new()
-	body.name = "TargetAreaRoadsCollision"
-	body.collision_layer = 16
+	body.name = label
+	body.collision_layer = layer
 	body.collision_mask = 0
 	var shape := ConcavePolygonShape3D.new()
-	shape.set_faces(_collision_faces)
+	shape.set_faces(faces)
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
 	body.add_child(cs)

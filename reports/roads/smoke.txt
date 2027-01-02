@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.8626 - Compatibility - Using Device: Intel - Intel(R) Arc(TM) 140V GPU (16GB)
+
+Franklin trestle triangles removed 64
+East Franklin roof vertices 59
+I95_VIADUCT_BUILT ways=262 segs=16118 piers=1167 poles=648 gantries=4 diaphragms=18306 abutments=57 drains=1167
+BROAD_ST_US250_BUILT ways=54 bridges=6 segs=1085 piers=7 abutments=3 lamps=280 crosswalks=37 pulse_segs=795 signals=18 blades=18 walk_sigs=36 arrows=37 stations=5 furn=20 trees=116 bollards=70
+BROAD_ST_PULSE_STATIONS [-914,49.3,-947], [-1182,53.7,-1160], [-1492,54.1,-1407], [-1803,53.5,-1658], [-2146,53.1,-1928]
+TARGET_AREA_ROADS_BUILT ways=966 segs=14718 bridges=36 piers=94
+EXPWY_CAP_BUILT { "name": "KanawhaPlazaCap", "length_m": 83.0, "min_clearance_m": 5.15, "ribs": 8, "light_strips": 40, "omni_lights": 6 }
+EXPWY_CAP_BUILT { "name": "NinthToTenthCap", "length_m": 137.1, "min_clearance_m": 5.15, "ribs": 22, "light_strips": 56, "omni_lights": 8 }
+EXPWY_CAP_STATS { "caps_built": 2, "total_length_m": 220.1, "total_omni_lights": 14, "min_clearance_m": 5.15, "caps": [{ "name": "KanawhaPlazaCap", "length_m": 83.0, "min_clearance_m": 5.15, "ribs": 8, "light_strips": 40, "omni_lights": 6 }, { "name": "NinthToTenthCap", "length_m": 137.1, "min_clearance_m": 5.15, "ribs": 22, "light_strips": 56, "omni_lights": 8 }] }
+VCU_HEALTH_CAMPUS_BUILT buildings=87 skybridges=5 helipads=0 penthouses=29 beacons=3 meshes=17
+Capitol Square replaced 223 imported triangles
+OVERPASS_BUILT osm/way/374729954/1 (South 9th Street (NB)) deck_segs=8 parapets=14
+OVERPASS_BUILT osm/way/38231001/1 (South 9th Street (SB)) deck_segs=7 parapets=12
+OVERPASS_BUILT osm/way/6038562/4 (South 10th Street) deck_segs=11 parapets=12
+OVERPASS_BUILT osm/way/266493115/2 (South Sheppard Street Approach) deck_segs=1 parapets=0
+OVERPASS_PILOT_STATS { "edges_built": 4, "deck_segments": 27, "parapet_segments": 38, "abutment_walls": 34, "min_freeway_clearance_m": 5.343, "abutments_blocked_by_metro": 8, "build_calls": 1 }
+East Franklin roof vertices 59
+Franklin trestle triangles removed 64
+CHURCH_HILL_RUNTIME road=true extension=43 cells=8
+RIVERSIDE_READY (-3621.674, 51.56148, 1131.989) grounded=true gps=bad66c4f11766ddcf5028e0ee9e1500cd973d812183f4d344d24de0d63d2894c
+ORBIT -2.57279992103577 pitch=0.41599997878075 radius=7.20036226174631
+RECENTER 0.0 pitch=0.0 speed=19.6333333333333 yaw_delta=0.0
+CAMERA_TEST true

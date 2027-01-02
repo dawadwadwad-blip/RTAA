@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Route -65000 true [-64024, -65000, 561373262]
+Route -65001 true [294874987, -65004, -65001, -64026]
+Route -65002 true [-64062, -65002, -65004, 294874987]
+Route -65003 true [294874987, -65004, -65003, -64064]
+Ramp edges 345 graph bad66c4f11766ddcf5028e0ee9e1500cd973d812183f4d344d24de0d63d2894c failures 0
