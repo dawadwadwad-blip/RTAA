@@ -55,11 +55,18 @@ func run():
 		check(float(shore.distance) <= 16.0, "island landing is within reach")
 		var water: float = r.level(float(shore.land_pos.x))
 		check(float(shore.land_pos.y) >= water + 0.20, "island landing stays above water level")
-	for spot in [Vector2(-2560,-94),Vector2(-2540,-94),Vector2(-2500,-70)]:
+	for spot in [Vector2(-2560,-94),Vector2(-2540,-94),Vector2(-2500,-70),Vector2(-2575,-90),Vector2(-2475,-88)]:
 		r.boat.position=Vector3(spot.x,r.level(spot.x),spot.y)
 		await physics_frame
 		var near_shore: Dictionary = r.landing_assessment(r, r.boat.position)
 		check(bool(near_shore.get("possible", false)), "island shoreline %s is landable" % str(spot))
+	# No streamed city terrain in this standalone host: the old channel guard stays.
+	r.approach_cache.clear()
+	var guard_far: Dictionary = r.shore_limits_at(-1000.0)
+	check(is_nan(float(guard_far.north)) and is_nan(float(guard_far.south)), "absent terrain keeps the approach guard west of the city")
+	r.approach_cache.clear()
+	var guard_isle: Dictionary = r.shore_limits_at(-2550.0)
+	check(is_nan(float(guard_isle.north)) and is_nan(float(guard_isle.south)), "island reach without streamed collision keeps the approach guard")
 	# Rocky shoreline with a runtime rock or pier footprint.
 	r.boat.position=Vector3(-2550,r.level(-2550),-94)
 	await physics_frame
@@ -80,7 +87,7 @@ func run():
 		check(not str(res.get("reason", "")).is_empty(), "blocked island shore gives a reason")
 	# Repeated embark/disembark assessment and shoreline transition.
 	r.boat.position=Vector3(-2550,r.level(-2550),-94)
-	for i in 3:
+	for i in 5:
 		await physics_frame
 		var cycle: Dictionary = r.landing_assessment(r, r.boat.position)
 		check(bool(cycle.get("possible", false)), "island landing cycle %d" % (i + 1))

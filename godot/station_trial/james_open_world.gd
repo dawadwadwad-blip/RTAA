@@ -31,6 +31,15 @@ const LAND_OFFSET_MAX := 12.0
 const LAND_MASK := 1 | 2 | 4 | 8 | 16 | 32
 const LAND_CAPSULE_RADIUS := 0.30
 const LAND_CAPSULE_HEIGHT := 1.72
+# Kayak hull footprint used to follow the real water edge and solid geometry.
+const HULL_RADIUS := 1.02
+const HULL_HEIGHT := 1.25
+const HULL_CENTER_LIFT := 0.725
+const HULL_DRAFT := 0.10
+const TERRAIN_MASK := 1
+var approach_cache := {}
+var approach_step := 0
+var _hull_shape: CylinderShape3D
 var beached := false
 var beach_pos := Vector3.INF
 var beach_yaw := 0.0
@@ -440,6 +449,97 @@ func _shore_ground_ray(space: PhysicsDirectSpaceState3D, x: float, z: float, wat
 	return space.intersect_ray(ray)
 
 
+func _hull_blocked(space: PhysicsDirectSpaceState3D, x: float, z: float, water_y: float) -> bool:
+	if _hull_shape == null:
+		_hull_shape = CylinderShape3D.new()
+		_hull_shape.radius = HULL_RADIUS
+		_hull_shape.height = HULL_HEIGHT
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _hull_shape
+	query.collision_mask = LAND_MASK
+	query.transform = Transform3D(Basis.IDENTITY, Vector3(x, water_y + HULL_CENTER_LIFT, z))
+	return not space.intersect_shape(query, 1).is_empty()
+
+
+func _terrain_blocked(space: PhysicsDirectSpaceState3D, x: float, z: float, water_y: float) -> bool:
+	var hit := _shore_ground_ray(space, x, z, water_y, TERRAIN_MASK)
+	if hit.is_empty():
+		return false
+	return hit.position.y > water_y - HULL_DRAFT
+
+
+func _approach_blocked(space: PhysicsDirectSpaceState3D, x: float, z: float, water_y: float) -> bool:
+	return _terrain_blocked(space, x, z, water_y) or _hull_blocked(space, x, z, water_y)
+
+
+func _side_approach(space: PhysicsDirectSpaceState3D, x: float, water_y: float, mid_z: float, bank_z: float, inland_sign: float) -> float:
+	var far: float = bank_z + inland_sign * 45.0
+	if not _terrain_blocked(space, x, far, water_y):
+		return NAN
+	# Start in adjacent open water and move riverward if a bar sits there.
+	var start: float = bank_z - inland_sign * 30.0
+	var toward_river: float = -inland_sign
+	var clear_start := false
+	for i in 140:
+		if not _terrain_blocked(space, x, start, water_y):
+			clear_start = true
+			break
+		start += toward_river * 2.0
+	if not clear_start:
+		return NAN
+	# Scan from open water toward the bank and stop at the first collision.
+	var max_dist := absf(far - start)
+	var prev := start
+	var dist := 1.0
+	while dist <= max_dist + 0.001:
+		var probe: float = start + inland_sign * dist
+		if _terrain_blocked(space, x, probe, water_y):
+			var lo := prev
+			var hi := probe
+			for i in 6:
+				var mid := (lo + hi) * 0.5
+				if _terrain_blocked(space, x, mid, water_y):
+					hi = mid
+				else:
+					lo = mid
+			var limit := lo - inland_sign * HULL_RADIUS
+			for i in 60:
+				if not _hull_blocked(space, x, limit, water_y):
+					break
+				limit -= inland_sign * 0.15
+			return limit
+		prev = probe
+		dist += 1.0
+	return NAN
+
+
+## Farthest collision-free hull position at this x for each bank.
+## NAN means no loaded shore collision on that side, so the caller keeps the
+## old 10 m channel guard until the streamed terrain arrives.
+func shore_limits_at(x: float) -> Dictionary:
+	var key := roundi(x * 2.0)
+	var cached: Dictionary = approach_cache.get(key, {})
+	if not cached.is_empty():
+		var ttl := 90 if bool(cached.get("terrain", false)) else 8
+		if approach_step - int(cached.get("step", -1000)) < ttl:
+			return cached
+	var result := {"north": NAN, "south": NAN, "terrain": false, "step": approach_step}
+	if is_inside_tree() and get_world_3d() != null:
+		var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+		if space != null:
+			var water_y := level(x)
+			var north_bank := bank(NORTH, x)
+			var south_bank := bank(SOUTH, x)
+			var mid_z := (north_bank + south_bank) * 0.5
+			result.north = _side_approach(space, x, water_y, mid_z, north_bank, -1.0)
+			result.south = _side_approach(space, x, water_y, mid_z, south_bank, 1.0)
+			result.terrain = not is_nan(float(result.north)) or not is_nan(float(result.south))
+	if approach_cache.size() > 4096:
+		approach_cache.clear()
+	approach_cache[key] = result
+	return result
+
+
 func _landing_obstacle_at(x: float, z: float) -> bool:
 	for bar: Vector3 in obstacles:
 		if Vector2(x - bar.x, z - bar.y).length() < bar.z + 0.65:
@@ -491,6 +591,11 @@ func landing_assessment(d: Node, pos: Vector3) -> Dictionary:
 		if db is CollisionObject3D:
 			exclude.append((db as CollisionObject3D).get_rid())
 	var candidates: Array = []
+	var boat_offsets: Array = []
+	var reach_off := 0.0
+	while reach_off <= LAND_REACH + 0.001:
+		boat_offsets.append(reach_off)
+		reach_off += LAND_STEP_SPAN
 	for xo: float in LAND_X_PROBES:
 		var cx := pos.x + xo
 		if cx < -3030.0 or cx > -540.0:
@@ -501,14 +606,22 @@ func landing_assessment(d: Node, pos: Vector3) -> Dictionary:
 			var cz: float = bz + inland * off
 			var horiz := Vector2(cx - pos.x, cz - pos.z).length()
 			if horiz <= LAND_REACH:
-				candidates.append([horiz, cx, cz])
+				candidates.append([horiz, cx, cz, mask])
 			off += LAND_STEP_SPAN
+		# Boat-relative probes reach dry ground when the collision shoreline
+		# differs from the modeled bank line, for example on wide shelves.
+		for reach: float in boat_offsets:
+			var cz2: float = pos.z + inland * reach
+			var horiz2 := Vector2(cx - pos.x, cz2 - pos.z).length()
+			if horiz2 <= LAND_REACH:
+				candidates.append([horiz2, cx, cz2, TERRAIN_MASK])
 	candidates.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var flags := {"ground": false, "dry": false, "slope": false, "height": false, "obstacle": false, "blocked": false, "approach": false}
 	for cand: Array in candidates:
 		var cx: float = cand[1]
 		var cz: float = cand[2]
-		var hit := _shore_ground_ray(space, cx, cz, water_y, mask)
+		var cand_mask: int = cand[3]
+		var hit := _shore_ground_ray(space, cx, cz, water_y, cand_mask)
 		if hit.is_empty():
 			continue
 		flags.ground = true
@@ -526,7 +639,7 @@ func landing_assessment(d: Node, pos: Vector3) -> Dictionary:
 		if _landing_obstacle_at(cx, cz):
 			flags.obstacle = true
 			continue
-		if not _landing_patch_ok(space, cx, cz, water_y, mask, p.y):
+		if not _landing_patch_ok(space, cx, cz, water_y, cand_mask, p.y):
 			flags.blocked = true
 			continue
 		var query := PhysicsShapeQueryParameters3D.new()
@@ -699,6 +812,13 @@ func travel(d: Node,dt: float) -> bool:
 					resume_beached(d)
 					return true
 				return false
+			# Away from the beached kayak: keep it marked and recoverable.
+			guiding = false
+			marker_want = true
+			marker.position = boat.position + Vector3.UP * 2.0
+			marker.pixel_size = 0.008
+			marker.text = "◆  KAYAK BEACHED  ·  %d m" % roundi(Vector2(d.walker.position.x - boat.position.x, d.walker.position.z - boat.position.z).length())
+			return false
 		var near := -1
 		for i in DOCKS.size():
 			if d.walker.position.distance_to(DOCKS[i])<4: near = i
@@ -910,8 +1030,14 @@ func advance(dt: float,thrust: float,steer: float) -> void:
 		_spawn_splash(p + bow_off, spray_vel, randf_range(0.42, 0.62), randf_range(0.32, 0.48))
 	_step_splashes(dt)
 	p.x = clampf(p.x, -3030.0, -540.0)
-	var z_min := bank(NORTH, p.x) + 10.0
-	var z_max := bank(SOUTH, p.x) - 10.0
+	approach_step += 1
+	var limits := shore_limits_at(p.x)
+	var z_min := float(limits.get("north", NAN))
+	if is_nan(z_min):
+		z_min = bank(NORTH, p.x) + 10.0
+	var z_max := float(limits.get("south", NAN))
+	if is_nan(z_max):
+		z_max = bank(SOUTH, p.x) - 10.0
 	if p.z < z_min:
 		p.z = z_min
 		boat_vel.y = maxf(boat_vel.y, 0.0)
