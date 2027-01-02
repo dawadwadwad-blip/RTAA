@@ -60,7 +60,11 @@ class SuavTransitionTest(unittest.TestCase):
     def test_harness_covers_required_cases(self):
         for token in ["road->walk->grass", "grass->walk->road", "walk->grass", "walk->road",
                       "slow gas0.3", "n22_e6_neg", "n22_e1_neg", "grace_e1",
-                      "WALKABLE_NAMES", "max_wheel_span", "contacts"]:
+                      "WALKABLE_NAMES", "max_wheel_span", "contacts",
+                      "low_curb", "tall_curb", "reverse grass->road", "building_boundary",
+                      "retaining_wall", "TunnelWallCollision", "bridge_guardrail",
+                      "slope uphill", "slope downhill", "slope stop on grade",
+                      "min_clearance", "bounce_episodes", "max_body_rise"]:
             self.assertIn(token, self.harness)
 
 

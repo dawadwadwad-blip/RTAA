@@ -835,10 +835,12 @@ func _physics_process(delta: float) -> void:
 		if vn < -0.5:
 			movement_audio.impact(-vn)
 			# Reflect velocity off the building, wall, or side rail with damping.
+			# Decompose the reflected velocity once into along-heading speed and the
+			# residual bounce impulse so oblique hits do not re-add energy every frame.
 			var restitution := 0.48
 			var reflected := vel_xz - (1.0 + restitution) * vn * best_normal
-			bounce_velocity = reflected * 0.85
 			speed = clampf(reflected.dot(forward), -8.0, TOP_SPEED)
+			bounce_velocity = reflected - forward * speed
 			add_camera_shake(clampf(absf(vn) / 18.0, 0.14, 0.55))
 			bounce_cooldown = 0.08
 		elif travelled < absf(speed) * delta * 0.3:
