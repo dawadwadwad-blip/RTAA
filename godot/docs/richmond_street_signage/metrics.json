@@ -1,0 +1,103 @@
+{
+	"captures": [
+		{
+			"camera_rig": "wilson_walking",
+			"file": "wilson_intersection_day.png",
+			"height": 720,
+			"ok": true,
+			"time_of_day": "day",
+			"width": 1280
+		},
+		{
+			"camera_rig": "wilson_walking",
+			"file": "wilson_intersection_night.png",
+			"height": 720,
+			"ok": true,
+			"time_of_day": "night",
+			"width": 1280
+		},
+		{
+			"camera_rig": "suav_driving",
+			"file": "suav_oneway_day.png",
+			"height": 720,
+			"ok": true,
+			"time_of_day": "day",
+			"width": 1280
+		},
+		{
+			"camera_rig": "suav_driving",
+			"file": "suav_oneway_night.png",
+			"height": 720,
+			"ok": true,
+			"time_of_day": "night",
+			"width": 1280
+		},
+		{
+			"camera_rig": "wilson_walking",
+			"file": "wilson_historic_wayfinding_day.png",
+			"height": 720,
+			"ok": true,
+			"time_of_day": "day",
+			"width": 1280
+		},
+		{
+			"camera_rig": "suav_driving",
+			"file": "suav_freeway_directional_day.png",
+			"height": 720,
+			"ok": true,
+			"time_of_day": "day",
+			"width": 1280
+		},
+		{
+			"camera_rig": "suav_driving",
+			"file": "suav_freeway_directional_night.png",
+			"height": 720,
+			"ok": true,
+			"time_of_day": "night",
+			"width": 1280
+		},
+		{
+			"camera_rig": "overview",
+			"file": "pilot_overview_day.png",
+			"height": 720,
+			"ok": true,
+			"time_of_day": "day",
+			"width": 1280
+		}
+	],
+	"kit_stats": {
+		"batched_draw_calls": 2,
+		"draw_call_reduction_pct": 99.0,
+		"face_triangles": 240,
+		"freeway_signs": 2,
+		"hardware_triangles": 2520,
+		"historic_signs": 5,
+		"min_road_clearance_m": 3.35,
+		"one_way_signs": 7,
+		"skipped_uncertain": 0.0,
+		"street_assemblies": 23,
+		"total_assemblies": 37,
+		"total_triangles": 2760,
+		"unbatched_draw_call_estimate": 196
+	},
+	"render_baseline": {
+		"avg_frame_ms": 16.64,
+		"draw_calls": 15,
+		"objects_in_frame": 15,
+		"primitives_in_frame": 3610
+	},
+	"render_delta": {
+		"avg_frame_ms": 0.02,
+		"draw_calls": 6,
+		"objects_in_frame": 6,
+		"primitives_in_frame": 12840
+	},
+	"render_with_signage": {
+		"avg_frame_ms": 16.66,
+		"draw_calls": 21,
+		"objects_in_frame": 21,
+		"primitives_in_frame": 16450
+	},
+	"renderer": "Intel(R) Arc(TM) 140V GPU (16GB)",
+	"schema": "rva-street-signage-metrics/1"
+}

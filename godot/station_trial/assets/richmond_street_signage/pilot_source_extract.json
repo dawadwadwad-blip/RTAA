@@ -1,0 +1,3853 @@
+﻿{
+    "schema":  "rva-signage-source-extract/1",
+    "source_gps_graph":  "rva_gps_graph.json (expanded_scene / free_drive_f79f3ddfd1a21456)",
+    "source_street_inputs":  "street_completion_inputs.json",
+    "source_freeway_route":  "i95_corridor_extended_route.json",
+    "pilot_bounds_xz":  [
+                            -660,
+                            110,
+                            -190,
+                            190
+                        ],
+    "junction_count":  23,
+    "edge_count":  180,
+    "junctions":  [
+                      {
+                          "id":  "2723864503",
+                          "xz":  [
+                                     -69.535,
+                                     53.208
+                                 ],
+                          "names":  [
+                                        "East Franklin Street",
+                                        "North 23rd Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -71.87,
+                                                 51.33
+                                             ],
+                                             [
+                                                 -67.19,
+                                                 55.07
+                                             ],
+                                             [
+                                                 -71.74,
+                                                 55.25
+                                             ],
+                                             [
+                                                 -67.33,
+                                                 51.17
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "2724379775",
+                          "xz":  [
+                                     -150.344,
+                                     -168.751
+                                 ],
+                          "names":  [
+                                        "East Grace Street",
+                                        "North 21st Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -152.23,
+                                                 -166.42
+                                             ],
+                                             [
+                                                 -148.48,
+                                                 -171.1
+                                             ],
+                                             [
+                                                 -152.68,
+                                                 -170.63
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49611311",
+                          "xz":  [
+                                     -613.468,
+                                     -79.61
+                                 ],
+                          "names":  [
+                                        "East Cary Street",
+                                        "South 18th Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -615.79,
+                                                 -81.51
+                                             ],
+                                             [
+                                                 -611.15,
+                                                 -77.71
+                                             ],
+                                             [
+                                                 -611.58,
+                                                 -81.94
+                                             ],
+                                             [
+                                                 -615.31,
+                                                 -77.24
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49611312",
+                          "xz":  [
+                                     -534.017,
+                                     -14.696
+                                 ],
+                          "names":  [
+                                        "East Cary Street",
+                                        "South 19th Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -536.34,
+                                                 -16.59
+                                             ],
+                                             [
+                                                 -531.67,
+                                                 -12.83
+                                             ],
+                                             [
+                                                 -532.16,
+                                                 -17.05
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49611313",
+                          "xz":  [
+                                     -455.816,
+                                     47.275
+                                 ],
+                          "names":  [
+                                        "East Cary Street",
+                                        "South 20th Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -458.16,
+                                                 45.4
+                                             ],
+                                             [
+                                                 -453.47,
+                                                 49.15
+                                             ],
+                                             [
+                                                 -453.94,
+                                                 44.93
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49611315",
+                          "xz":  [
+                                     -376.153,
+                                     112.981
+                                 ],
+                          "names":  [
+                                        "East Cary Street",
+                                        "South 21st Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -378.0,
+                                                 110.61
+                                             ],
+                                             [
+                                                 -374.15,
+                                                 110.75
+                                             ],
+                                             [
+                                                 -378.08,
+                                                 115.28
+                                             ],
+                                             [
+                                                 -374.33,
+                                                 115.36
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49611317",
+                          "xz":  [
+                                     -299.647,
+                                     175.984
+                                 ],
+                          "names":  [
+                                        "East Cary Street",
+                                        "South 22nd Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -297.73,
+                                                 173.68
+                                             ],
+                                             [
+                                                 -301.51,
+                                                 178.34
+                                             ],
+                                             [
+                                                 -301.97,
+                                                 174.08
+                                             ],
+                                             [
+                                                 -297.3,
+                                                 177.86
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49612635",
+                          "xz":  [
+                                     -224.13,
+                                     83.279
+                                 ],
+                          "names":  [
+                                        "East Main Street",
+                                        "North 22nd Street",
+                                        "South 22nd Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -222.22,
+                                                 80.97
+                                             ],
+                                             [
+                                                 -226.02,
+                                                 85.61
+                                             ],
+                                             [
+                                                 -221.8,
+                                                 85.16
+                                             ],
+                                             [
+                                                 -226.46,
+                                                 81.39
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49612636",
+                          "xz":  [
+                                     -148.106,
+                                     -9.957
+                                 ],
+                          "names":  [
+                                        "East Franklin Street",
+                                        "North 22nd Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -149.99,
+                                                 -7.63
+                                             ],
+                                             [
+                                                 -150.45,
+                                                 -11.83
+                                             ],
+                                             [
+                                                 -145.77,
+                                                 -8.08
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49612660",
+                          "xz":  [
+                                     -72.158,
+                                     -104.063
+                                 ],
+                          "names":  [
+                                        "East Grace Street",
+                                        "North 22nd Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -70.36,
+                                                 -106.46
+                                             ],
+                                             [
+                                                 -74.5,
+                                                 -105.94
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49613059",
+                          "xz":  [
+                                     84.321,
+                                     21.948
+                                 ],
+                          "names":  [
+                                        "East Grace Street",
+                                        "North 24th Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 81.99,
+                                                 20.07
+                                             ],
+                                             [
+                                                 86.67,
+                                                 23.82
+                                             ],
+                                             [
+                                                 82.46,
+                                                 24.3
+                                             ],
+                                             [
+                                                 86.2,
+                                                 19.61
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49613647",
+                          "xz":  [
+                                     -638.142,
+                                     -49.111
+                                 ],
+                          "names":  [
+                                        "Dock Street",
+                                        "South 18th Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -635.75,
+                                                 -47.3
+                                             ],
+                                             [
+                                                 -636.26,
+                                                 -51.44
+                                             ],
+                                             [
+                                                 -640.5,
+                                                 -50.96
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49613654",
+                          "xz":  [
+                                     -408.399,
+                                     150.426
+                                 ],
+                          "names":  [
+                                        "Dock Street",
+                                        "South 21st Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -410.66,
+                                                 148.46
+                                             ],
+                                             [
+                                                 -406.11,
+                                                 152.36
+                                             ],
+                                             [
+                                                 -406.4,
+                                                 148.19
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49614001",
+                          "xz":  [
+                                     -303.299,
+                                     20.319
+                                 ],
+                          "names":  [
+                                        "East Main Street",
+                                        "North 21st Street",
+                                        "South 21st Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -305.64,
+                                                 18.44
+                                             ],
+                                             [
+                                                 -301.41,
+                                                 17.99
+                                             ],
+                                             [
+                                                 -305.19,
+                                                 22.65
+                                             ],
+                                             [
+                                                 -300.95,
+                                                 22.18
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49615888",
+                          "xz":  [
+                                     -146.513,
+                                     146.099
+                                 ],
+                          "names":  [
+                                        "East Main Street",
+                                        "North 23rd Street",
+                                        "South 23rd Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -148.4,
+                                                 148.43
+                                             ],
+                                             [
+                                                 -148.85,
+                                                 144.22
+                                             ],
+                                             [
+                                                 -144.63,
+                                                 143.77
+                                             ],
+                                             [
+                                                 -144.17,
+                                                 147.98
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49615890",
+                          "xz":  [
+                                     -382.591,
+                                     -43.289
+                                 ],
+                          "names":  [
+                                        "East Main Street",
+                                        "North 20th Street",
+                                        "South 20th Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -380.69,
+                                                 -45.61
+                                             ],
+                                             [
+                                                 -384.93,
+                                                 -45.17
+                                             ],
+                                             [
+                                                 -380.25,
+                                                 -41.41
+                                             ],
+                                             [
+                                                 -384.48,
+                                                 -40.96
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49615892",
+                          "xz":  [
+                                     -461.513,
+                                     -106.778
+                                 ],
+                          "names":  [
+                                        "East Main Street",
+                                        "North 19th Street",
+                                        "South 19th Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -459.65,
+                                                 -109.13
+                                             ],
+                                             [
+                                                 -459.18,
+                                                 -104.9
+                                             ],
+                                             [
+                                                 -463.86,
+                                                 -108.64
+                                             ],
+                                             [
+                                                 -463.37,
+                                                 -104.42
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49615895",
+                          "xz":  [
+                                     -540.417,
+                                     -169.9
+                                 ],
+                          "names":  [
+                                        "East Main Street",
+                                        "North 18th Street",
+                                        "South 18th Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -538.53,
+                                                 -172.23
+                                             ],
+                                             [
+                                                 -538.08,
+                                                 -168.02
+                                             ],
+                                             [
+                                                 -542.3,
+                                                 -167.57
+                                             ],
+                                             [
+                                                 -542.76,
+                                                 -171.78
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49619592",
+                          "xz":  [
+                                     -305.72,
+                                     -138.113
+                                 ],
+                          "names":  [
+                                        "East Franklin Street",
+                                        "North 20th Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -307.63,
+                                                 -135.8
+                                             ],
+                                             [
+                                                 -303.83,
+                                                 -140.45
+                                             ],
+                                             [
+                                                 -308.07,
+                                                 -139.98
+                                             ],
+                                             [
+                                                 -303.44,
+                                                 -136.17
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49624346",
+                          "xz":  [
+                                     5.417,
+                                     -41.735
+                                 ],
+                          "names":  [
+                                        "East Grace Street",
+                                        "North 23rd Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 3.08,
+                                                 -43.62
+                                             ],
+                                             [
+                                                 7.31,
+                                                 -44.07
+                                             ],
+                                             [
+                                                 7.75,
+                                                 -39.85
+                                             ],
+                                             [
+                                                 3.47,
+                                                 -39.45
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "49631207",
+                          "xz":  [
+                                     82.138,
+                                     -136.41
+                                 ],
+                          "names":  [
+                                        "East Broad Street",
+                                        "North 23rd Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 80.25,
+                                                 -134.08
+                                             ],
+                                             [
+                                                 79.8,
+                                                 -138.29
+                                             ],
+                                             [
+                                                 84.02,
+                                                 -138.74
+                                             ],
+                                             [
+                                                 84.48,
+                                                 -134.53
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "569028309",
+                          "xz":  [
+                                     86.261,
+                                     178.047
+                                 ],
+                          "names":  [
+                                        "East Franklin Street",
+                                        "North 25th Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 88.15,
+                                                 175.71
+                                             ],
+                                             [
+                                                 88.61,
+                                                 179.91
+                                             ],
+                                             [
+                                                 84.38,
+                                                 180.38
+                                             ],
+                                             [
+                                                 83.92,
+                                                 176.17
+                                             ]
+                                         ]
+                      },
+                      {
+                          "id":  "569028311",
+                          "xz":  [
+                                     -227.364,
+                                     -73.541
+                                 ],
+                          "names":  [
+                                        "East Franklin Street",
+                                        "North 21st Street"
+                                    ],
+                          "approaches":  [
+                                             [
+                                                 -229.25,
+                                                 -71.21
+                                             ],
+                                             [
+                                                 -225.48,
+                                                 -75.87
+                                             ],
+                                             [
+                                                 -229.7,
+                                                 -75.42
+                                             ],
+                                             [
+                                                 -225.02,
+                                                 -71.66
+                                             ]
+                                         ]
+                      }
+                  ],
+    "edges":  [
+                  {
+                      "id":  "osm/way/6033099/0",
+                      "name":  "North 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -72.158,
+                                -104.063
+                            ],
+                      "b":  [
+                                -66.288,
+                                -111.885
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033099/1",
+                      "name":  "North 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -66.288,
+                                -111.885
+                            ],
+                      "b":  [
+                                -64.845,
+                                -113.657
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033099/2",
+                      "name":  "North 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -64.845,
+                                -113.657
+                            ],
+                      "b":  [
+                                -33.722,
+                                -151.909
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033099/3",
+                      "name":  "North 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -33.722,
+                                -151.909
+                            ],
+                      "b":  [
+                                -27.986,
+                                -159.012
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033099/4",
+                      "name":  "North 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -27.986,
+                                -159.012
+                            ],
+                      "b":  [
+                                -0.916,
+                                -192.716
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034193/5",
+                      "name":  "North 19th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -390.115,
+                                -195.101
+                            ],
+                      "b":  [
+                                -423.612,
+                                -154.714
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034193/6",
+                      "name":  "North 19th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -423.612,
+                                -154.714
+                            ],
+                      "b":  [
+                                -455.333,
+                                -114.602
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034193/7",
+                      "name":  "North 19th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -455.333,
+                                -114.602
+                            ],
+                      "b":  [
+                                -461.513,
+                                -106.778
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034843/0",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -265.171,
+                                -26.812
+                            ],
+                      "b":  [
+                                -249.268,
+                                -46.456
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034843/1",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -249.268,
+                                -46.456
+                            ],
+                      "b":  [
+                                -232.196,
+                                -67.57
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034843/2",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -232.196,
+                                -67.57
+                            ],
+                      "b":  [
+                                -227.364,
+                                -73.541
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034843/3",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -227.364,
+                                -73.541
+                            ],
+                      "b":  [
+                                -221.472,
+                                -80.818
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034843/4",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -221.472,
+                                -80.818
+                            ],
+                      "b":  [
+                                -188.899,
+                                -121.086
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034843/5",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -188.899,
+                                -121.086
+                            ],
+                      "b":  [
+                                -182.396,
+                                -129.124
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034843/6",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -182.396,
+                                -129.124
+                            ],
+                      "b":  [
+                                -176.942,
+                                -135.88
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034843/7",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -176.942,
+                                -135.88
+                            ],
+                      "b":  [
+                                -150.344,
+                                -168.751
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034843/8",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -150.344,
+                                -168.751
+                            ],
+                      "b":  [
+                                -100.494,
+                                -231.604
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037322/1",
+                      "name":  "East Grace Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -72.158,
+                                -104.063
+                            ],
+                      "b":  [
+                                -70.963,
+                                -103.099
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037322/2",
+                      "name":  "East Grace Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -70.963,
+                                -103.099
+                            ],
+                      "b":  [
+                                -0.413,
+                                -46.426
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037322/3",
+                      "name":  "East Grace Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -0.413,
+                                -46.426
+                            ],
+                      "b":  [
+                                5.417,
+                                -41.735
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037408/0",
+                      "name":  "North 18th Street",
+                      "width_m":  10.0,
+                      "a":  [
+                                -540.417,
+                                -169.9
+                            ],
+                      "b":  [
+                                -533.767,
+                                -178.123
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037408/1",
+                      "name":  "North 18th Street",
+                      "width_m":  10.0,
+                      "a":  [
+                                -533.767,
+                                -178.123
+                            ],
+                      "b":  [
+                                -515.817,
+                                -200.312
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040530/0",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                5.417,
+                                -41.735
+                            ],
+                      "b":  [
+                                10.642,
+                                -48.185
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040530/1",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                10.642,
+                                -48.185
+                            ],
+                      "b":  [
+                                45.177,
+                                -90.879
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040530/2",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                45.177,
+                                -90.879
+                            ],
+                      "b":  [
+                                55.114,
+                                -103.116
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040530/3",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                55.114,
+                                -103.116
+                            ],
+                      "b":  [
+                                76.776,
+                                -129.786
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040530/4",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                76.776,
+                                -129.786
+                            ],
+                      "b":  [
+                                82.138,
+                                -136.41
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040766/0",
+                      "name":  "North 20th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -382.591,
+                                -43.289
+                            ],
+                      "b":  [
+                                -376.218,
+                                -51.053
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040766/1",
+                      "name":  "North 20th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -376.218,
+                                -51.053
+                            ],
+                      "b":  [
+                                -349.804,
+                                -83.24
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040766/2",
+                      "name":  "North 20th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -349.804,
+                                -83.24
+                            ],
+                      "b":  [
+                                -343.476,
+                                -91.316
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040766/3",
+                      "name":  "North 20th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -343.476,
+                                -91.316
+                            ],
+                      "b":  [
+                                -310.95,
+                                -131.807
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040766/4",
+                      "name":  "North 20th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -310.95,
+                                -131.807
+                            ],
+                      "b":  [
+                                -305.72,
+                                -138.113
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040766/5",
+                      "name":  "North 20th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -305.72,
+                                -138.113
+                            ],
+                      "b":  [
+                                -300.285,
+                                -144.835
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040766/6",
+                      "name":  "North 20th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -300.285,
+                                -144.835
+                            ],
+                      "b":  [
+                                -234.362,
+                                -226.339
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47969573/9",
+                      "name":  "East Grace Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -190.786,
+                                -201.197
+                            ],
+                      "b":  [
+                                -157.197,
+                                -174.246
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47969573/10",
+                      "name":  "East Grace Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -157.197,
+                                -174.246
+                            ],
+                      "b":  [
+                                -150.344,
+                                -168.751
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/120374951/0",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -382.591,
+                                -43.289
+                            ],
+                      "b":  [
+                                -421.194,
+                                -74.345
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/120374951/1",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -421.194,
+                                -74.345
+                            ],
+                      "b":  [
+                                -447.271,
+                                -95.317
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/120374951/2",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -447.271,
+                                -95.317
+                            ],
+                      "b":  [
+                                -461.513,
+                                -106.778
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/1",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -378.213,
+                                -196.804
+                            ],
+                      "b":  [
+                                -331.481,
+                                -158.632
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/2",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -331.481,
+                                -158.632
+                            ],
+                      "b":  [
+                                -312.236,
+                                -143.3
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/3",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -312.236,
+                                -143.3
+                            ],
+                      "b":  [
+                                -305.72,
+                                -138.113
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/4",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -305.72,
+                                -138.113
+                            ],
+                      "b":  [
+                                -299.507,
+                                -132.811
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/5",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -299.507,
+                                -132.811
+                            ],
+                      "b":  [
+                                -273.126,
+                                -110.255
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/6",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -273.126,
+                                -110.255
+                            ],
+                      "b":  [
+                                -233.992,
+                                -78.864
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/7",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -233.992,
+                                -78.864
+                            ],
+                      "b":  [
+                                -227.364,
+                                -73.541
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/424824092/0",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -303.299,
+                                20.319
+                            ],
+                      "b":  [
+                                -309.987,
+                                14.95
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/424824092/1",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -309.987,
+                                14.95
+                            ],
+                      "b":  [
+                                -382.591,
+                                -43.289
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873425/0",
+                      "name":  "East Broad Street",
+                      "width_m":  12.0,
+                      "a":  [
+                                82.138,
+                                -136.41
+                            ],
+                      "b":  [
+                                75.666,
+                                -141.607
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873425/1",
+                      "name":  "East Broad Street",
+                      "width_m":  12.0,
+                      "a":  [
+                                75.666,
+                                -141.607
+                            ],
+                      "b":  [
+                                14.998,
+                                -190.507
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1453510177/0",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -461.513,
+                                -106.778
+                            ],
+                      "b":  [
+                                -466.409,
+                                -110.668
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1453510177/1",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -466.409,
+                                -110.668
+                            ],
+                      "b":  [
+                                -485.559,
+                                -125.887
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1453510177/2",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -485.559,
+                                -125.887
+                            ],
+                      "b":  [
+                                -540.417,
+                                -169.9
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1453510179/0",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -303.299,
+                                20.319
+                            ],
+                      "b":  [
+                                -297.361,
+                                12.977
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1453510179/1",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -297.361,
+                                12.977
+                            ],
+                      "b":  [
+                                -270.971,
+                                -19.644
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1453510179/2",
+                      "name":  "North 21st Street",
+                      "width_m":  9.0,
+                      "a":  [
+                                -270.971,
+                                -19.644
+                            ],
+                      "b":  [
+                                -265.171,
+                                -26.812
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/10",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -687.592,
+                                -140.179
+                            ],
+                      "b":  [
+                                -649.677,
+                                -109.195
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/11",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -649.677,
+                                -109.195
+                            ],
+                      "b":  [
+                                -618.465,
+                                -83.692
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/12",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -618.465,
+                                -83.692
+                            ],
+                      "b":  [
+                                -613.468,
+                                -79.61
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/13",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -613.468,
+                                -79.61
+                            ],
+                      "b":  [
+                                -606.904,
+                                -74.244
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/14",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -606.904,
+                                -74.244
+                            ],
+                      "b":  [
+                                -584.872,
+                                -56.241
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/15",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -584.872,
+                                -56.241
+                            ],
+                      "b":  [
+                                -534.017,
+                                -14.696
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/16",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -534.017,
+                                -14.696
+                            ],
+                      "b":  [
+                                -461.777,
+                                42.502
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/17",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -461.777,
+                                42.502
+                            ],
+                      "b":  [
+                                -455.816,
+                                47.275
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/18",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -455.816,
+                                47.275
+                            ],
+                      "b":  [
+                                -448.876,
+                                52.829
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/19",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -448.876,
+                                52.829
+                            ],
+                      "b":  [
+                                -383.071,
+                                105.529
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/20",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -383.071,
+                                105.529
+                            ],
+                      "b":  [
+                                -380.108,
+                                107.904
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6032666/21",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -380.108,
+                                107.904
+                            ],
+                      "b":  [
+                                -376.153,
+                                112.981
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033089/0",
+                      "name":  "North 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -224.13,
+                                83.279
+                            ],
+                      "b":  [
+                                -218.169,
+                                76.06
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033089/1",
+                      "name":  "North 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -218.169,
+                                76.06
+                            ],
+                      "b":  [
+                                -195.349,
+                                48.443
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033089/2",
+                      "name":  "North 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -195.349,
+                                48.443
+                            ],
+                      "b":  [
+                                -185.904,
+                                36.772
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033089/3",
+                      "name":  "North 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -185.904,
+                                36.772
+                            ],
+                      "b":  [
+                                -177.866,
+                                26.83
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033089/4",
+                      "name":  "North 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -177.866,
+                                26.83
+                            ],
+                      "b":  [
+                                -152.892,
+                                -4.04
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033089/5",
+                      "name":  "North 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -152.892,
+                                -4.04
+                            ],
+                      "b":  [
+                                -148.106,
+                                -9.957
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033370/0",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -638.142,
+                                -49.111
+                            ],
+                      "b":  [
+                                -609.779,
+                                -27.658
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033370/1",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -609.779,
+                                -27.658
+                            ],
+                      "b":  [
+                                -606.913,
+                                -25.296
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033370/2",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -606.913,
+                                -25.296
+                            ],
+                      "b":  [
+                                -588.278,
+                                -6.204
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033370/3",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -588.278,
+                                -6.204
+                            ],
+                      "b":  [
+                                -561.059,
+                                17.807
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033370/4",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -561.059,
+                                17.807
+                            ],
+                      "b":  [
+                                -552.142,
+                                25.555
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033370/5",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -552.142,
+                                25.555
+                            ],
+                      "b":  [
+                                -469.55,
+                                97.301
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033370/6",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -469.55,
+                                97.301
+                            ],
+                      "b":  [
+                                -446.586,
+                                117.249
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033370/7",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -446.586,
+                                117.249
+                            ],
+                      "b":  [
+                                -408.399,
+                                150.426
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033370/8",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -408.399,
+                                150.426
+                            ],
+                      "b":  [
+                                -403.102,
+                                154.904
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033370/9",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -403.102,
+                                154.904
+                            ],
+                      "b":  [
+                                -348.662,
+                                201.537
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033463/0",
+                      "name":  "South 21st Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -303.299,
+                                20.319
+                            ],
+                      "b":  [
+                                -307.875,
+                                25.975
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033463/1",
+                      "name":  "South 21st Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -307.875,
+                                25.975
+                            ],
+                      "b":  [
+                                -340.34,
+                                66.112
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033463/2",
+                      "name":  "South 21st Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -340.34,
+                                66.112
+                            ],
+                      "b":  [
+                                -372.302,
+                                108.706
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6033463/3",
+                      "name":  "South 21st Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -372.302,
+                                108.706
+                            ],
+                      "b":  [
+                                -376.153,
+                                112.981
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034896/4",
+                      "name":  "South 17th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -671.088,
+                                -162.149
+                            ],
+                      "b":  [
+                                -655.845,
+                                -180.911
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6034896/5",
+                      "name":  "South 17th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -655.845,
+                                -180.911
+                            ],
+                      "b":  [
+                                -645.116,
+                                -194.314
+                            ],
+                      "forward":  true,
+                      "backward":  false,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037322/0",
+                      "name":  "East Grace Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -117.61,
+                                -140.491
+                            ],
+                      "b":  [
+                                -72.158,
+                                -104.063
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037322/4",
+                      "name":  "East Grace Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                5.417,
+                                -41.735
+                            ],
+                      "b":  [
+                                12.417,
+                                -36.102
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037322/5",
+                      "name":  "East Grace Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                12.417,
+                                -36.102
+                            ],
+                      "b":  [
+                                78.031,
+                                16.878
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037322/6",
+                      "name":  "East Grace Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                78.031,
+                                16.878
+                            ],
+                      "b":  [
+                                84.321,
+                                21.948
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037322/7",
+                      "name":  "East Grace Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                84.321,
+                                21.948
+                            ],
+                      "b":  [
+                                90.82,
+                                27.124
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037322/8",
+                      "name":  "East Grace Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                90.82,
+                                27.124
+                            ],
+                      "b":  [
+                                157.076,
+                                79.943
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037529/0",
+                      "name":  "South 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -224.13,
+                                83.279
+                            ],
+                      "b":  [
+                                -229.063,
+                                89.382
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037529/1",
+                      "name":  "South 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -229.063,
+                                89.382
+                            ],
+                      "b":  [
+                                -260.268,
+                                128.708
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037529/2",
+                      "name":  "South 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -260.268,
+                                128.708
+                            ],
+                      "b":  [
+                                -283.622,
+                                156.732
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037529/3",
+                      "name":  "South 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -283.622,
+                                156.732
+                            ],
+                      "b":  [
+                                -296.736,
+                                172.484
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037529/4",
+                      "name":  "South 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -296.736,
+                                172.484
+                            ],
+                      "b":  [
+                                -299.647,
+                                175.984
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037529/5",
+                      "name":  "South 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -299.647,
+                                175.984
+                            ],
+                      "b":  [
+                                -302.719,
+                                179.858
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6037529/6",
+                      "name":  "South 22nd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -302.719,
+                                179.858
+                            ],
+                      "b":  [
+                                -325.655,
+                                208.193
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6038398/0",
+                      "name":  "South 19th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -461.513,
+                                -106.778
+                            ],
+                      "b":  [
+                                -484.792,
+                                -77.164
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6038398/1",
+                      "name":  "South 19th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -484.792,
+                                -77.164
+                            ],
+                      "b":  [
+                                -502.035,
+                                -55.312
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6038398/2",
+                      "name":  "South 19th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -502.035,
+                                -55.312
+                            ],
+                      "b":  [
+                                -529.144,
+                                -20.889
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6038398/3",
+                      "name":  "South 19th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -529.144,
+                                -20.889
+                            ],
+                      "b":  [
+                                -534.017,
+                                -14.696
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6039254/0",
+                      "name":  "South 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -146.513,
+                                146.099
+                            ],
+                      "b":  [
+                                -151.538,
+                                152.321
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6039254/1",
+                      "name":  "South 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -151.538,
+                                152.321
+                            ],
+                      "b":  [
+                                -175.307,
+                                181.756
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6039254/2",
+                      "name":  "South 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -175.307,
+                                181.756
+                            ],
+                      "b":  [
+                                -177.087,
+                                183.898
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6039254/3",
+                      "name":  "South 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -177.087,
+                                183.898
+                            ],
+                      "b":  [
+                                -218.841,
+                                235.511
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6039408/11",
+                      "name":  "North 25th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                117.436,
+                                139.507
+                            ],
+                      "b":  [
+                                91.294,
+                                171.825
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6039408/12",
+                      "name":  "North 25th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                91.294,
+                                171.825
+                            ],
+                      "b":  [
+                                86.261,
+                                178.047
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6039507/0",
+                      "name":  "South 20th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -382.591,
+                                -43.289
+                            ],
+                      "b":  [
+                                -387.505,
+                                -37.209
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6039507/1",
+                      "name":  "South 20th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -387.505,
+                                -37.209
+                            ],
+                      "b":  [
+                                -419.632,
+                                2.504
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6039507/2",
+                      "name":  "South 20th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -419.632,
+                                2.504
+                            ],
+                      "b":  [
+                                -452.554,
+                                43.206
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6039507/3",
+                      "name":  "South 20th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -452.554,
+                                43.206
+                            ],
+                      "b":  [
+                                -455.816,
+                                47.275
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040530/5",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                82.138,
+                                -136.41
+                            ],
+                      "b":  [
+                                87.253,
+                                -142.741
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040530/6",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                87.253,
+                                -142.741
+                            ],
+                      "b":  [
+                                119.381,
+                                -182.611
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040922/0",
+                      "name":  "South 18th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -540.417,
+                                -169.9
+                            ],
+                      "b":  [
+                                -558.166,
+                                -147.961
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040922/1",
+                      "name":  "South 18th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -558.166,
+                                -147.961
+                            ],
+                      "b":  [
+                                -582.766,
+                                -117.549
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040922/2",
+                      "name":  "South 18th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -582.766,
+                                -117.549
+                            ],
+                      "b":  [
+                                -609.357,
+                                -84.69
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040922/3",
+                      "name":  "South 18th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -609.357,
+                                -84.69
+                            ],
+                      "b":  [
+                                -613.468,
+                                -79.61
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040922/4",
+                      "name":  "South 18th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -613.468,
+                                -79.61
+                            ],
+                      "b":  [
+                                -615.535,
+                                -76.954
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040922/5",
+                      "name":  "South 18th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -615.535,
+                                -76.954
+                            ],
+                      "b":  [
+                                -634.844,
+                                -53.19
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/6040922/6",
+                      "name":  "South 18th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -634.844,
+                                -53.19
+                            ],
+                      "b":  [
+                                -638.142,
+                                -49.111
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47968408/0",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -146.513,
+                                146.099
+                            ],
+                      "b":  [
+                                -161.71,
+                                133.903
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47968408/1",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -161.71,
+                                133.903
+                            ],
+                      "b":  [
+                                -192.328,
+                                108.951
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47968408/2",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -192.328,
+                                108.951
+                            ],
+                      "b":  [
+                                -218.517,
+                                87.81
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47968408/3",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -218.517,
+                                87.81
+                            ],
+                      "b":  [
+                                -224.13,
+                                83.279
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47968408/4",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -224.13,
+                                83.279
+                            ],
+                      "b":  [
+                                -230.921,
+                                77.752
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47968408/5",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -230.921,
+                                77.752
+                            ],
+                      "b":  [
+                                -243.639,
+                                67.519
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47968408/6",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -243.639,
+                                67.519
+                            ],
+                      "b":  [
+                                -297.18,
+                                25.163
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47968408/7",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -297.18,
+                                25.163
+                            ],
+                      "b":  [
+                                -303.299,
+                                20.319
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47969575/0",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -540.417,
+                                -169.9
+                            ],
+                      "b":  [
+                                -545.667,
+                                -174.111
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47969575/1",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -545.667,
+                                -174.111
+                            ],
+                      "b":  [
+                                -609.468,
+                                -225.529
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47969578/4",
+                      "name":  "East Broad Street",
+                      "width_m":  12.0,
+                      "a":  [
+                                154.131,
+                                -78.446
+                            ],
+                      "b":  [
+                                95.298,
+                                -125.833
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47969578/5",
+                      "name":  "East Broad Street",
+                      "width_m":  12.0,
+                      "a":  [
+                                95.298,
+                                -125.833
+                            ],
+                      "b":  [
+                                88.982,
+                                -130.904
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/47969578/6",
+                      "name":  "East Broad Street",
+                      "width_m":  12.0,
+                      "a":  [
+                                88.982,
+                                -130.904
+                            ],
+                      "b":  [
+                                82.138,
+                                -136.41
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/8",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -227.364,
+                                -73.541
+                            ],
+                      "b":  [
+                                -220.58,
+                                -68.103
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/9",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -220.58,
+                                -68.103
+                            ],
+                      "b":  [
+                                -181.012,
+                                -36.357
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/10",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -181.012,
+                                -36.357
+                            ],
+                      "b":  [
+                                -148.106,
+                                -9.957
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/11",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -148.106,
+                                -9.957
+                            ],
+                      "b":  [
+                                -142.942,
+                                -5.805
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/207703618/12",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -142.942,
+                                -5.805
+                            ],
+                      "b":  [
+                                -69.535,
+                                53.208
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/266956503/0",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                86.261,
+                                178.047
+                            ],
+                      "b":  [
+                                93.68,
+                                183.945
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/266956503/1",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                93.68,
+                                183.945
+                            ],
+                      "b":  [
+                                159.767,
+                                236.46
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/266956504/0",
+                      "name":  "North 24th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                38.483,
+                                79.398
+                            ],
+                      "b":  [
+                                46.754,
+                                69.351
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/266956504/1",
+                      "name":  "North 24th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                46.754,
+                                69.351
+                            ],
+                      "b":  [
+                                79.266,
+                                28.326
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/266956504/2",
+                      "name":  "North 24th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                79.266,
+                                28.326
+                            ],
+                      "b":  [
+                                84.321,
+                                21.948
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/266956504/3",
+                      "name":  "North 24th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                84.321,
+                                21.948
+                            ],
+                      "b":  [
+                                89.272,
+                                15.813
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/266956504/4",
+                      "name":  "North 24th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                89.272,
+                                15.813
+                            ],
+                      "b":  [
+                                124.14,
+                                -27.439
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/424824129/0",
+                      "name":  "South 21st Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -376.153,
+                                112.981
+                            ],
+                      "b":  [
+                                -395.695,
+                                136.207
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/424824129/1",
+                      "name":  "South 21st Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -395.695,
+                                136.207
+                            ],
+                      "b":  [
+                                -408.399,
+                                150.426
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873474/0",
+                      "name":  "North 25th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                86.261,
+                                178.047
+                            ],
+                      "b":  [
+                                80.817,
+                                184.78
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873474/1",
+                      "name":  "North 25th Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                80.817,
+                                184.78
+                            ],
+                      "b":  [
+                                52.903,
+                                221.005
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873475/0",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -69.535,
+                                53.208
+                            ],
+                      "b":  [
+                                -63.651,
+                                57.879
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873475/1",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -63.651,
+                                57.879
+                            ],
+                      "b":  [
+                                -54.044,
+                                65.655
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873475/2",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -54.044,
+                                65.655
+                            ],
+                      "b":  [
+                                9.2,
+                                116.243
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873475/3",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                9.2,
+                                116.243
+                            ],
+                      "b":  [
+                                40.392,
+                                141.243
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873475/4",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                40.392,
+                                141.243
+                            ],
+                      "b":  [
+                                80.82,
+                                173.676
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873475/5",
+                      "name":  "East Franklin Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                80.82,
+                                173.676
+                            ],
+                      "b":  [
+                                86.261,
+                                178.047
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873476/0",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -146.513,
+                                146.099
+                            ],
+                      "b":  [
+                                -140.85,
+                                139.094
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873476/1",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -140.85,
+                                139.094
+                            ],
+                      "b":  [
+                                -116.571,
+                                109.083
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873476/2",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -116.571,
+                                109.083
+                            ],
+                      "b":  [
+                                -108.514,
+                                99.13
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873476/3",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -108.514,
+                                99.13
+                            ],
+                      "b":  [
+                                -75.287,
+                                58.534
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873476/4",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -75.287,
+                                58.534
+                            ],
+                      "b":  [
+                                -69.535,
+                                53.208
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/692873477/6",
+                      "name":  "East Main Street",
+                      "width_m":  14.7,
+                      "a":  [
+                                -71.524,
+                                206.262
+                            ],
+                      "b":  [
+                                -146.513,
+                                146.099
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1044801547/0",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -69.535,
+                                53.208
+                            ],
+                      "b":  [
+                                -63.075,
+                                47.222
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1044801547/1",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -63.075,
+                                47.222
+                            ],
+                      "b":  [
+                                -61.512,
+                                45.586
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1044801547/2",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -61.512,
+                                45.586
+                            ],
+                      "b":  [
+                                -3.419,
+                                -31.38
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1044801547/3",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -3.419,
+                                -31.38
+                            ],
+                      "b":  [
+                                0.493,
+                                -35.976
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1044801547/4",
+                      "name":  "North 23rd Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                0.493,
+                                -35.976
+                            ],
+                      "b":  [
+                                5.417,
+                                -41.735
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1303399648/0",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -376.153,
+                                112.981
+                            ],
+                      "b":  [
+                                -372.859,
+                                117.286
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1303399648/1",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -372.859,
+                                117.286
+                            ],
+                      "b":  [
+                                -315.789,
+                                162.72
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1303399648/2",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -315.789,
+                                162.72
+                            ],
+                      "b":  [
+                                -304.254,
+                                172.201
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1303399648/3",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -304.254,
+                                172.201
+                            ],
+                      "b":  [
+                                -299.647,
+                                175.984
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1303399648/4",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -299.647,
+                                175.984
+                            ],
+                      "b":  [
+                                -295.202,
+                                179.53
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1303399648/5",
+                      "name":  "East Cary Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -295.202,
+                                179.53
+                            ],
+                      "b":  [
+                                -265.646,
+                                203.134
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1499087647/20",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -661.328,
+                                -64.868
+                            ],
+                      "b":  [
+                                -649.878,
+                                -58.32
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  },
+                  {
+                      "id":  "osm/way/1499087647/21",
+                      "name":  "Dock Street",
+                      "width_m":  8.0,
+                      "a":  [
+                                -649.878,
+                                -58.32
+                            ],
+                      "b":  [
+                                -638.142,
+                                -49.111
+                            ],
+                      "forward":  true,
+                      "backward":  true,
+                      "bridge":  false
+                  }
+              ],
+    "freeway_ways":  [
+                         {
+                             "osm_id":  38232901,
+                             "highway":  "motorway_link",
+                             "ref":  "",
+                             "name":  "",
+                             "bridge":  true,
+                             "layer":  3,
+                             "lanes":  1,
+                             "min_ground_y":  4.61,
+                             "max_ground_y":  7.299,
+                             "points_xyz":  [
+                                                [
+                                                    -729.434,
+                                                    7.299,
+                                                    135.071
+                                                ],
+                                                [
+                                                    -717.106,
+                                                    7.144,
+                                                    89.584
+                                                ],
+                                                [
+                                                    -712.138,
+                                                    6.872,
+                                                    74.589
+                                                ],
+                                                [
+                                                    -705.31,
+                                                    6.446,
+                                                    57.776
+                                                ],
+                                                [
+                                                    -681.456,
+                                                    4.61,
+                                                    6.668
+                                                ],
+                                                [
+                                                    -678.178,
+                                                    4.61,
+                                                    -1.753
+                                                ],
+                                                [
+                                                    -676.212,
+                                                    4.998,
+                                                    -12.14
+                                                ],
+                                                [
+                                                    -676.224,
+                                                    6.273,
+                                                    -22.29
+                                                ],
+                                                [
+                                                    -677.367,
+                                                    6.446,
+                                                    -31.792
+                                                ],
+                                                [
+                                                    -680.007,
+                                                    6.724,
+                                                    -39.799
+                                                ]
+                                            ]
+                         },
+                         {
+                             "osm_id":  38232909,
+                             "highway":  "motorway_link",
+                             "ref":  "",
+                             "name":  "",
+                             "bridge":  true,
+                             "layer":  2,
+                             "lanes":  1,
+                             "min_ground_y":  4.532,
+                             "max_ground_y":  7.062,
+                             "points_xyz":  [
+                                                [
+                                                    -680.007,
+                                                    6.724,
+                                                    -39.799
+                                                ],
+                                                [
+                                                    -684.988,
+                                                    6.933,
+                                                    -50.333
+                                                ],
+                                                [
+                                                    -690.338,
+                                                    6.918,
+                                                    -57.533
+                                                ],
+                                                [
+                                                    -694.783,
+                                                    7.062,
+                                                    -62.09
+                                                ],
+                                                [
+                                                    -699.753,
+                                                    6.899,
+                                                    -66.527
+                                                ],
+                                                [
+                                                    -710.242,
+                                                    6.891,
+                                                    -73.705
+                                                ],
+                                                [
+                                                    -720.527,
+                                                    6.705,
+                                                    -78.446
+                                                ],
+                                                [
+                                                    -726.583,
+                                                    6.467,
+                                                    -80.246
+                                                ],
+                                                [
+                                                    -732.512,
+                                                    6.244,
+                                                    -81.099
+                                                ],
+                                                [
+                                                    -771.487,
+                                                    5.833,
+                                                    -79.963
+                                                ],
+                                                [
+                                                    -790.921,
+                                                    4.532,
+                                                    -79.755
+                                                ],
+                                                [
+                                                    -804.46,
+                                                    5.386,
+                                                    -80.416
+                                                ],
+                                                [
+                                                    -817.997,
+                                                    5.779,
+                                                    -83.254
+                                                ],
+                                                [
+                                                    -830.84,
+                                                    6.529,
+                                                    -87.928
+                                                ],
+                                                [
+                                                    -842.409,
+                                                    6.842,
+                                                    -94.356
+                                                ],
+                                                [
+                                                    -951.12,
+                                                    6.765,
+                                                    -179.696
+                                                ]
+                                            ]
+                         },
+                         {
+                             "osm_id":  38232910,
+                             "highway":  "motorway",
+                             "ref":  "I 95",
+                             "name":  "Richmond-Petersburg Turnpike",
+                             "bridge":  true,
+                             "layer":  3,
+                             "lanes":  3,
+                             "min_ground_y":  5.514,
+                             "max_ground_y":  6.349,
+                             "points_xyz":  [
+                                                [
+                                                    -744.432,
+                                                    6.225,
+                                                    -288.747
+                                                ],
+                                                [
+                                                    -749.889,
+                                                    5.672,
+                                                    -213.468
+                                                ],
+                                                [
+                                                    -753.691,
+                                                    5.514,
+                                                    -126.952
+                                                ],
+                                                [
+                                                    -754.824,
+                                                    6.021,
+                                                    -66.374
+                                                ],
+                                                [
+                                                    -754.279,
+                                                    5.629,
+                                                    -22.475
+                                                ],
+                                                [
+                                                    -752.113,
+                                                    5.925,
+                                                    34.357
+                                                ],
+                                                [
+                                                    -749.63,
+                                                    6.349,
+                                                    58.384
+                                                ]
+                                            ]
+                         },
+                         {
+                             "osm_id":  45088311,
+                             "highway":  "motorway",
+                             "ref":  "I 95",
+                             "name":  "Richmond-Petersburg Turnpike",
+                             "bridge":  true,
+                             "layer":  3,
+                             "lanes":  3,
+                             "min_ground_y":  4.878,
+                             "max_ground_y":  16.629,
+                             "points_xyz":  [
+                                                [
+                                                    -729.434,
+                                                    7.299,
+                                                    135.071
+                                                ],
+                                                [
+                                                    -731.746,
+                                                    6.801,
+                                                    104.097
+                                                ],
+                                                [
+                                                    -734.734,
+                                                    6.623,
+                                                    75.992
+                                                ],
+                                                [
+                                                    -737.236,
+                                                    6.411,
+                                                    48.633
+                                                ],
+                                                [
+                                                    -738.77,
+                                                    5.504,
+                                                    20.722
+                                                ],
+                                                [
+                                                    -740.192,
+                                                    4.878,
+                                                    -11.151
+                                                ],
+                                                [
+                                                    -740.756,
+                                                    6.47,
+                                                    -48.188
+                                                ],
+                                                [
+                                                    -740.739,
+                                                    5.935,
+                                                    -88.174
+                                                ],
+                                                [
+                                                    -739.32,
+                                                    5.667,
+                                                    -138.629
+                                                ],
+                                                [
+                                                    -736.733,
+                                                    5.468,
+                                                    -190.797
+                                                ],
+                                                [
+                                                    -730.983,
+                                                    6.259,
+                                                    -290.754
+                                                ],
+                                                [
+                                                    -726.789,
+                                                    8.501,
+                                                    -367.82
+                                                ],
+                                                [
+                                                    -724.993,
+                                                    9.009,
+                                                    -388.361
+                                                ],
+                                                [
+                                                    -722.385,
+                                                    9.6,
+                                                    -408.859
+                                                ],
+                                                [
+                                                    -718.93,
+                                                    10.228,
+                                                    -427.236
+                                                ],
+                                                [
+                                                    -714.055,
+                                                    10.873,
+                                                    -447.886
+                                                ],
+                                                [
+                                                    -707.797,
+                                                    11.233,
+                                                    -470
+                                                ],
+                                                [
+                                                    -703.351,
+                                                    14.021,
+                                                    -483.277
+                                                ],
+                                                [
+                                                    -699.78,
+                                                    16.629,
+                                                    -493.112
+                                                ]
+                                            ]
+                         }
+                     ]
+}
