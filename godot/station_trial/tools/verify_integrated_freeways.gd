@@ -183,6 +183,9 @@ func run() -> void:
 
 	# Wait for scene auto-builds (OverpassStructurePilot._auto_build_deferred waits 6 physics frames)
 	await ticks(18)
+	# The startup placement owns the vehicle until the production readiness signal.
+	if not driver.deferred_ready:
+		await driver.session_ready
 
 	# 1. Verify BOTH nodes came directly from the cooked scene & auto-built without fixtures!
 	var pilot := world.get_node_or_null("OverpassStructurePilot")
