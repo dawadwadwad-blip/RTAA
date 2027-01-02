@@ -1,0 +1,109 @@
+{
+	"bounds_xz": [
+		134.194,
+		-182.609,
+		386.194,
+		69.391
+	],
+	"chunk": [
+		6,
+		3
+	],
+	"freeway_signs": [],
+	"historic_signs": [],
+	"one_way_signs": [],
+	"schema": "rva-street-signage-expansion-chunk/1",
+	"street_assemblies": [
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						-0.7781,
+						-0.6281
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_24TH_ST",
+					"dir_xz": [
+						0.6246,
+						-0.7809
+					],
+					"name": "North 24th Street"
+				}
+			],
+			"chunk": [
+				6,
+				3
+			],
+			"ground_y": 48.782,
+			"junction_distance_m": 9.78,
+			"junction_id": "9785880011",
+			"junction_xz": [
+				160.724,
+				-73.124
+			],
+			"move_m": 7.11,
+			"moved_from_xz": [
+				167.502,
+				-67.145
+			],
+			"pos_xz": [
+				161.474,
+				-63.374
+			],
+			"road_clearance_m": 1.5,
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						0.7744,
+						0.6326
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_25TH_ST",
+					"dir_xz": [
+						-0.6338,
+						0.7735
+					],
+					"name": "North 25th Street"
+				}
+			],
+			"chunk": [
+				6,
+				3
+			],
+			"ground_y": 48.724,
+			"junction_distance_m": 9.78,
+			"junction_id": "49628898",
+			"junction_xz": [
+				239.216,
+				-9.92
+			],
+			"move_m": 6.92,
+			"moved_from_xz": [
+				232.585,
+				-16.028
+			],
+			"pos_xz": [
+				238.466,
+				-19.67
+			],
+			"road_clearance_m": 1.5,
+			"style": "historic_cast_iron"
+		}
+	],
+	"summary": {
+		"freeway_signs": 0,
+		"historic_signs": 0,
+		"one_way_signs": 0,
+		"street_assemblies": 2,
+		"total_assemblies": 2
+	}
+}

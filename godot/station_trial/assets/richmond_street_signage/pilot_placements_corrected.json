@@ -1,0 +1,1429 @@
+{
+	"bounds_xz": [
+		-690.0,
+		-180.0,
+		100.0,
+		190.0
+	],
+	"freeway_signs": [
+		{
+			"atlas_key": "FW_I95_BROAD_EXIT",
+			"clearance_height_m": 5.8,
+			"ground_kind": "freeway_deck",
+			"ground_y": 26.574,
+			"id": "fw_i95_broad_exit_74c",
+			"move_m": 287.31,
+			"moved_from_xz": [
+				-654.0,
+				-14.0
+			],
+			"name": "Richmond-Petersburg Turnpike",
+			"note": "Mounted on the I-95 northbound deck (way 45088311); verified flat deck top and legs on deck.",
+			"osm_id": 45088311,
+			"pos_xz": [
+				-731.0,
+				-290.8
+			],
+			"ref": "I 95",
+			"span_m": 11.0,
+			"type": "overhead_gantry",
+			"verified_heading_xz": [
+				0.0499,
+				-0.9988
+			],
+			"verified_leg_y": [
+				26.575,
+				26.574
+			],
+			"verified_overhead_clearance_m": 5.4,
+			"yaw_deg": -2.86
+		},
+		{
+			"atlas_key": "FW_VA195_DOWNTOWN",
+			"clearance_height_m": 5.8,
+			"ground_kind": "freeway_deck",
+			"ground_y": 28.593,
+			"id": "fw_va195_shockoe_approach",
+			"move_m": 344.84,
+			"moved_from_xz": [
+				-648.0,
+				-64.0
+			],
+			"name": "Downtown Expressway",
+			"note": "Mounted on the VA 195 eastbound deck (way 175298361) approaching I-95; roadside type was not viable on the 21 m elevated deck.",
+			"osm_id": 175298361,
+			"pos_xz": [
+				-968.0,
+				-192.5
+			],
+			"ref": "VA 195",
+			"span_m": 8.0,
+			"type": "overhead_gantry",
+			"verified_heading_xz": [
+				0.8412,
+				0.5408
+			],
+			"verified_leg_y": [
+				28.593,
+				28.593
+			],
+			"verified_overhead_clearance_m": 5.4,
+			"yaw_deg": -122.74
+		}
+	],
+	"historic_signs": [
+		{
+			"atlas_key": "HIST_TOTEM_CHURCH_HILL",
+			"district": "Church Hill",
+			"ground_y": 23.623,
+			"id": "totem_church_hill_franklin_22",
+			"junction_distance_m": 5.3,
+			"junction_id": "49612636",
+			"move_m": 5.3,
+			"moved_from_xz": [
+				-140.31,
+				-17.76
+			],
+			"pos_xz": [
+				-144.06,
+				-14.01
+			],
+			"road_clearance_m": 2.12,
+			"type": "totem",
+			"yaw_deg": -38.0
+		},
+		{
+			"atlas_key": "HIST_CHURCH_HILL",
+			"district": "Church Hill",
+			"ground_y": 46.515,
+			"id": "blade_church_hill_grace_23",
+			"junction_distance_m": 4.04,
+			"junction_id": "49624346",
+			"move_m": 4.04,
+			"moved_from_xz": [
+				13.62,
+				-34.14
+			],
+			"pos_xz": [
+				12.12,
+				-30.39
+			],
+			"road_clearance_m": 1.06,
+			"type": "hanging_blade",
+			"yaw_deg": -38.0
+		},
+		{
+			"atlas_key": "HIST_CHURCH_HILL",
+			"district": "Church Hill",
+			"ground_y": 44.846,
+			"id": "blade_church_hill_broad_23",
+			"junction_distance_m": 5.86,
+			"junction_id": "49631207",
+			"move_m": 5.86,
+			"moved_from_xz": [
+				73.94,
+				-144.21
+			],
+			"pos_xz": [
+				77.69,
+				-148.71
+			],
+			"road_clearance_m": 1.06,
+			"type": "hanging_blade",
+			"yaw_deg": -38.0
+		},
+		{
+			"atlas_key": "HIST_TOTEM_SHOCKOE",
+			"district": "Shockoe Bottom",
+			"ground_y": 14.317,
+			"id": "totem_shockoe_main_20",
+			"junction_distance_m": 10.61,
+			"junction_id": "49615890",
+			"live_refined_m": 3.5,
+			"move_m": 10.61,
+			"moved_from_xz": [
+				-374.59,
+				-35.49
+			],
+			"pos_xz": [
+				-370.993,
+				-48.792
+			],
+			"road_clearance_m": 1.06,
+			"type": "totem",
+			"yaw_deg": -38.0
+		},
+		{
+			"atlas_key": "HIST_SHOCKOE_BOTTOM",
+			"district": "Shockoe Bottom",
+			"ground_y": 11.938,
+			"id": "blade_shockoe_main_19",
+			"junction_distance_m": 9.49,
+			"junction_id": "49615892",
+			"move_m": 9.49,
+			"moved_from_xz": [
+				-469.51,
+				-114.38
+			],
+			"pos_xz": [
+				-460.51,
+				-117.38
+			],
+			"road_clearance_m": 1.06,
+			"type": "hanging_blade",
+			"yaw_deg": -38.0
+		}
+	],
+	"id": "pilot_corridor",
+	"one_way_signs": [
+		{
+			"atlas_key": "ONE_WAY_RIGHT",
+			"edge_id": "osm/way/6032666/10",
+			"ground_y": 5.581,
+			"junction_distance_m": 3.18,
+			"move_m": 3.18,
+			"moved_from_xz": [
+				-680.3,
+				-127.44
+			],
+			"pos_xz": [
+				-678.05,
+				-125.19
+			],
+			"road_clearance_m": 1.68,
+			"street_name": "East Cary Street",
+			"traffic_dir_xz": [
+				0.7743,
+				0.6328
+			],
+			"verified_one_way": true
+		},
+		{
+			"atlas_key": "ONE_WAY_RIGHT",
+			"edge_id": "osm/way/6032666/11",
+			"ground_y": 6.052,
+			"junction_distance_m": 3.75,
+			"move_m": 3.75,
+			"moved_from_xz": [
+				-644.26,
+				-97.99
+			],
+			"pos_xz": [
+				-647.26,
+				-100.24
+			],
+			"road_clearance_m": 1.68,
+			"street_name": "East Cary Street",
+			"traffic_dir_xz": [
+				0.7744,
+				0.6327
+			],
+			"verified_one_way": true
+		},
+		{
+			"atlas_key": "ONE_WAY_RIGHT",
+			"edge_id": "osm/way/6032666/15",
+			"ground_y": 7.493,
+			"junction_distance_m": 3.18,
+			"move_m": 3.18,
+			"moved_from_xz": [
+				-573.95,
+				-40.54
+			],
+			"pos_xz": [
+				-571.7,
+				-38.29
+			],
+			"road_clearance_m": 1.68,
+			"street_name": "East Cary Street",
+			"traffic_dir_xz": [
+				0.7744,
+				0.6327
+			],
+			"verified_one_way": true
+		},
+		{
+			"atlas_key": "ONE_WAY_RIGHT",
+			"edge_id": "osm/way/6032666/17",
+			"ground_y": 8.843,
+			"junction_distance_m": 3.18,
+			"move_m": 3.18,
+			"moved_from_xz": [
+				-463.39,
+				47.94
+			],
+			"pos_xz": [
+				-461.14,
+				50.19
+			],
+			"road_clearance_m": 1.68,
+			"street_name": "East Cary Street",
+			"traffic_dir_xz": [
+				0.7806,
+				0.625
+			],
+			"verified_one_way": true
+		},
+		{
+			"atlas_key": "ONE_WAY_RIGHT",
+			"edge_id": "osm/way/6032666/19",
+			"ground_y": 9.142,
+			"junction_distance_m": 3.18,
+			"move_m": 3.18,
+			"moved_from_xz": [
+				-433.73,
+				71.68
+			],
+			"pos_xz": [
+				-431.48,
+				73.93
+			],
+			"road_clearance_m": 1.68,
+			"street_name": "East Cary Street",
+			"traffic_dir_xz": [
+				0.7805,
+				0.6251
+			],
+			"verified_one_way": true
+		},
+		{
+			"atlas_key": "ONE_WAY_RIGHT",
+			"edge_id": "osm/way/6032666/21",
+			"ground_y": 9.427,
+			"junction_distance_m": 3.18,
+			"move_m": 3.18,
+			"moved_from_xz": [
+				-383.14,
+				112.55
+			],
+			"pos_xz": [
+				-385.39,
+				110.3
+			],
+			"road_clearance_m": 1.68,
+			"street_name": "East Cary Street",
+			"traffic_dir_xz": [
+				0.6145,
+				0.7889
+			],
+			"verified_one_way": true
+		},
+		{
+			"atlas_key": "ONE_WAY_RIGHT",
+			"edge_id": "osm/way/6034896/4",
+			"ground_y": 5.779,
+			"junction_distance_m": 3.18,
+			"move_m": 3.18,
+			"moved_from_xz": [
+				-662.75,
+				-164.09
+			],
+			"pos_xz": [
+				-660.5,
+				-166.34
+			],
+			"road_clearance_m": 1.68,
+			"street_name": "South 17th Street",
+			"traffic_dir_xz": [
+				0.6306,
+				-0.7761
+			],
+			"verified_one_way": true
+		}
+	],
+	"schema": "rva-street-signage-placements/2",
+	"street_assemblies": [
+		{
+			"blades": [
+				{
+					"atlas_key": "E_FRANKLIN_ST",
+					"dir_xz": [
+						0.7794,
+						0.6266
+					],
+					"name": "East Franklin Street"
+				},
+				{
+					"atlas_key": "N_23RD_ST",
+					"dir_xz": [
+						0.7335,
+						-0.6797
+					],
+					"name": "North 23rd Street"
+				}
+			],
+			"ground_y": 27.378,
+			"junction_distance_m": 8.55,
+			"junction_id": "2723864503",
+			"junction_xz": [
+				-69.535,
+				53.208
+			],
+			"move_m": 4.27,
+			"moved_from_xz": [
+				-63.98,
+				58.76
+			],
+			"pos_xz": [
+				-67.29,
+				61.46
+			],
+			"road_clearance_m": 1.5,
+			"source_placements": [
+				{
+					"name": "East Franklin Street",
+					"pos_xz": [
+						-63.98,
+						58.76
+					]
+				},
+				{
+					"name": "North 23rd Street",
+					"pos_xz": [
+						-63.98,
+						58.76
+					]
+				}
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7802,
+						0.6256
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_21ST_ST",
+					"dir_xz": [
+						0.6214,
+						-0.7835
+					],
+					"name": "North 21st Street"
+				}
+			],
+			"ground_y": 25.121,
+			"junction_distance_m": 6.37,
+			"junction_id": "2724379775",
+			"junction_xz": [
+				-150.344,
+				-168.751
+			],
+			"live_refined_m": 0.25,
+			"move_m": 1.48,
+			"moved_from_xz": [
+				-144.79,
+				-163.2
+			],
+			"pos_xz": [
+				-145.965,
+				-164.467
+			],
+			"road_clearance_m": 2.12,
+			"source_placements": [
+				{
+					"name": "East Grace Street",
+					"pos_xz": [
+						-144.79,
+						-163.2
+					]
+				},
+				{
+					"name": "North 21st Street",
+					"pos_xz": [
+						-144.79,
+						-163.2
+					]
+				}
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_CARY_ST",
+					"dir_xz": [
+						0.7742,
+						0.6329
+					],
+					"name": "East Cary Street"
+				},
+				{
+					"atlas_key": "S_18TH_ST",
+					"dir_xz": [
+						-0.6291,
+						0.7773
+					],
+					"name": "South 18th Street"
+				}
+			],
+			"ground_y": 6.111,
+			"junction_distance_m": 8.55,
+			"junction_id": "49611311",
+			"junction_xz": [
+				-613.468,
+				-79.61
+			],
+			"move_m": 4.26,
+			"moved_from_xz": [
+				-619.02,
+				-74.06
+			],
+			"pos_xz": [
+				-621.72,
+				-77.36
+			],
+			"road_clearance_m": 1.5,
+			"source_placements": [
+				{
+					"name": "East Cary Street",
+					"pos_xz": [
+						-619.02,
+						-74.06
+					]
+				},
+				{
+					"name": "South 18th Street",
+					"pos_xz": [
+						-619.02,
+						-74.06
+					]
+				}
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_CARY_ST",
+					"dir_xz": [
+						0.784,
+						0.6208
+					],
+					"name": "East Cary Street"
+				},
+				{
+					"atlas_key": "S_19TH_ST",
+					"dir_xz": [
+						-0.6184,
+						0.7859
+					],
+					"name": "South 19th Street"
+				}
+			],
+			"ground_y": 8.144,
+			"junction_distance_m": 5.86,
+			"junction_id": "49611312",
+			"junction_xz": [
+				-534.017,
+				-14.696
+			],
+			"live_refined_m": 0.25,
+			"move_m": 2.09,
+			"moved_from_xz": [
+				-539.57,
+				-9.14
+			],
+			"pos_xz": [
+				-537.645,
+				-10.417
+			],
+			"road_clearance_m": 2.12,
+			"source_placements": [
+				{
+					"name": "East Cary Street",
+					"pos_xz": [
+						-539.57,
+						-9.14
+					]
+				},
+				{
+					"name": "South 19th Street",
+					"pos_xz": [
+						-539.57,
+						-9.14
+					]
+				}
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_CARY_ST",
+					"dir_xz": [
+						0.7808,
+						0.6248
+					],
+					"name": "East Cary Street"
+				},
+				{
+					"atlas_key": "S_20TH_ST",
+					"dir_xz": [
+						-0.6255,
+						0.7802
+					],
+					"name": "South 20th Street"
+				}
+			],
+			"ground_y": 8.826,
+			"junction_distance_m": 8.39,
+			"junction_id": "49611313",
+			"junction_xz": [
+				-455.816,
+				47.275
+			],
+			"move_m": 4.88,
+			"moved_from_xz": [
+				-450.26,
+				52.83
+			],
+			"pos_xz": [
+				-454.32,
+				55.53
+			],
+			"road_clearance_m": 1.68,
+			"source_placements": [
+				{
+					"name": "East Cary Street",
+					"pos_xz": [
+						-450.26,
+						52.83
+					]
+				},
+				{
+					"name": "South 20th Street",
+					"pos_xz": [
+						-450.26,
+						52.83
+					]
+				}
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_CARY_ST",
+					"dir_xz": [
+						0.6145,
+						0.7889
+					],
+					"name": "East Cary Street"
+				},
+				{
+					"atlas_key": "S_21ST_ST",
+					"dir_xz": [
+						-0.6438,
+						0.7652
+					],
+					"name": "South 21st Street"
+				}
+			],
+			"ground_y": 9.898,
+			"junction_distance_m": 8.39,
+			"junction_id": "49611315",
+			"junction_xz": [
+				-376.153,
+				112.981
+			],
+			"move_m": 4.87,
+			"moved_from_xz": [
+				-370.6,
+				118.53
+			],
+			"pos_xz": [
+				-367.9,
+				114.48
+			],
+			"road_clearance_m": 1.68,
+			"source_placements": [
+				{
+					"name": "East Cary Street",
+					"pos_xz": [
+						-370.6,
+						118.53
+					]
+				},
+				{
+					"name": "South 21st Street",
+					"pos_xz": [
+						-370.6,
+						118.53
+					]
+				}
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_CARY_ST",
+					"dir_xz": [
+						0.7728,
+						0.6346
+					],
+					"name": "East Cary Street"
+				},
+				{
+					"atlas_key": "S_22ND_ST",
+					"dir_xz": [
+						-0.6213,
+						0.7835
+					],
+					"name": "South 22nd Street"
+				}
+			],
+			"ground_y": 9.618,
+			"junction_distance_m": 8.38,
+			"junction_id": "49611317",
+			"junction_xz": [
+				-299.647,
+				175.984
+			],
+			"move_m": 4.87,
+			"moved_from_xz": [
+				-294.09,
+				181.54
+			],
+			"pos_xz": [
+				-298.15,
+				184.23
+			],
+			"road_clearance_m": 1.68,
+			"source_placements": [
+				{
+					"name": "East Cary Street",
+					"pos_xz": [
+						-294.09,
+						181.54
+					]
+				},
+				{
+					"name": "South 22nd Street",
+					"pos_xz": [
+						-294.09,
+						181.54
+					]
+				}
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_MAIN_ST",
+					"dir_xz": [
+						-0.7756,
+						-0.6312
+					],
+					"name": "East Main Street"
+				},
+				{
+					"atlas_key": "N_22ND_ST",
+					"dir_xz": [
+						0.6367,
+						-0.7711
+					],
+					"name": "North 22nd Street"
+				}
+			],
+			"ground_y": 19.224,
+			"junction_distance_m": 10.53,
+			"junction_id": "49612635",
+			"junction_xz": [
+				-224.13,
+				83.279
+			],
+			"move_m": 8.01,
+			"moved_from_xz": [
+				-218.58,
+				88.83
+			],
+			"pos_xz": [
+				-224.88,
+				93.78
+			],
+			"road_clearance_m": 1.68,
+			"source_placements": [
+				{
+					"name": "East Main Street",
+					"pos_xz": [
+						-218.58,
+						88.83
+					]
+				},
+				{
+					"name": "North 22nd Street",
+					"pos_xz": [
+						-218.58,
+						88.83
+					]
+				}
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_FRANKLIN_ST",
+					"dir_xz": [
+						0.78,
+						0.6258
+					],
+					"name": "East Franklin Street"
+				},
+				{
+					"atlas_key": "N_22ND_ST",
+					"dir_xz": [
+						0.6289,
+						-0.7775
+					],
+					"name": "North 22nd Street"
+				}
+			],
+			"ground_y": 23.668,
+			"junction_distance_m": 8.38,
+			"junction_id": "49612636",
+			"junction_xz": [
+				-148.106,
+				-9.957
+			],
+			"move_m": 4.87,
+			"moved_from_xz": [
+				-142.55,
+				-4.4
+			],
+			"pos_xz": [
+				-146.61,
+				-1.71
+			],
+			"road_clearance_m": 1.68,
+			"source_placements": [
+				{
+					"name": "East Franklin Street",
+					"pos_xz": [
+						-142.55,
+						-4.4
+					]
+				},
+				{
+					"name": "North 22nd Street",
+					"pos_xz": [
+						-142.55,
+						-4.4
+					]
+				}
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7803,
+						0.6254
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_22ND_ST",
+					"dir_xz": [
+						0.6002,
+						-0.7998
+					],
+					"name": "North 22nd Street"
+				}
+			],
+			"ground_y": 45.423,
+			"junction_distance_m": 5.86,
+			"junction_id": "49612660",
+			"junction_xz": [
+				-72.158,
+				-104.063
+			],
+			"live_refined_m": 0.25,
+			"move_m": 2.08,
+			"moved_from_xz": [
+				-77.71,
+				-98.51
+			],
+			"pos_xz": [
+				-75.785,
+				-99.777
+			],
+			"road_clearance_m": 2.12,
+			"source_placements": [
+				{
+					"name": "East Grace Street",
+					"pos_xz": [
+						-77.71,
+						-98.51
+					]
+				},
+				{
+					"name": "North 22nd Street",
+					"pos_xz": [
+						-77.71,
+						-98.51
+					]
+				}
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7822,
+						0.623
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_24TH_ST",
+					"dir_xz": [
+						0.6211,
+						-0.7837
+					],
+					"name": "North 24th Street"
+				}
+			],
+			"ground_y": 47.732,
+			"junction_distance_m": 8.55,
+			"junction_id": "49613059",
+			"junction_xz": [
+				84.321,
+				21.948
+			],
+			"move_m": 4.26,
+			"moved_from_xz": [
+				78.77,
+				27.5
+			],
+			"pos_xz": [
+				76.07,
+				24.2
+			],
+			"road_clearance_m": 1.5,
+			"source_placements": [
+				{
+					"name": "East Grace Street",
+					"pos_xz": [
+						78.77,
+						27.5
+					]
+				},
+				{
+					"name": "North 24th Street",
+					"pos_xz": [
+						78.77,
+						27.5
+					]
+				}
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "DOCK_ST",
+					"dir_xz": [
+						0.7976,
+						0.6032
+					],
+					"name": "Dock Street"
+				},
+				{
+					"atlas_key": "S_18TH_ST",
+					"dir_xz": [
+						-0.6287,
+						0.7776
+					],
+					"name": "South 18th Street"
+				}
+			],
+			"ground_y": 5.966,
+			"junction_distance_m": 8.55,
+			"junction_id": "49613647",
+			"junction_xz": [
+				-638.142,
+				-49.111
+			],
+			"move_m": 4.26,
+			"moved_from_xz": [
+				-632.59,
+				-43.56
+			],
+			"pos_xz": [
+				-635.89,
+				-40.86
+			],
+			"road_clearance_m": 1.68,
+			"source_placements": [
+				{
+					"name": "Dock Street",
+					"pos_xz": [
+						-632.59,
+						-43.56
+					]
+				},
+				{
+					"name": "South 18th Street",
+					"pos_xz": [
+						-632.59,
+						-43.56
+					]
+				}
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "DOCK_ST",
+					"dir_xz": [
+						0.7549,
+						0.6559
+					],
+					"name": "Dock Street"
+				},
+				{
+					"atlas_key": "S_21ST_ST",
+					"dir_xz": [
+						-0.6663,
+						0.7457
+					],
+					"name": "South 21st Street"
+				}
+			],
+			"ground_y": 6.0,
+			"junction_distance_m": 8.38,
+			"junction_id": "49613654",
+			"junction_xz": [
+				-408.399,
+				150.426
+			],
+			"move_m": 4.86,
+			"moved_from_xz": [
+				-413.95,
+				144.87
+			],
+			"pos_xz": [
+				-409.9,
+				142.18
+			],
+			"road_clearance_m": 1.68,
+			"source_placements": [
+				{
+					"name": "Dock Street",
+					"pos_xz": [
+						-413.95,
+						144.87
+					]
+				},
+				{
+					"name": "South 21st Street",
+					"pos_xz": [
+						-413.95,
+						144.87
+					]
+				}
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_MAIN_ST",
+					"dir_xz": [
+						-0.78,
+						-0.6258
+					],
+					"name": "East Main Street"
+				},
+				{
+					"atlas_key": "N_23RD_ST",
+					"dir_xz": [
+						0.6287,
+						-0.7777
+					],
+					"name": "North 23rd Street"
+				}
+			],
+			"ground_y": 20.544,
+			"junction_distance_m": 10.53,
+			"junction_id": "49615888",
+			"junction_xz": [
+				-146.513,
+				146.099
+			],
+			"move_m": 8.01,
+			"moved_from_xz": [
+				-140.96,
+				151.65
+			],
+			"pos_xz": [
+				-147.26,
+				156.6
+			],
+			"road_clearance_m": 1.68,
+			"source_placements": [
+				{
+					"name": "East Main Street",
+					"pos_xz": [
+						-140.96,
+						151.65
+					]
+				},
+				{
+					"name": "North 23rd Street",
+					"pos_xz": [
+						-140.96,
+						151.65
+					]
+				}
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_MAIN_ST",
+					"dir_xz": [
+						-0.7801,
+						-0.6257
+					],
+					"name": "East Main Street"
+				},
+				{
+					"atlas_key": "N_20TH_ST",
+					"dir_xz": [
+						0.6345,
+						-0.7729
+					],
+					"name": "North 20th Street"
+				}
+			],
+			"ground_y": 14.247,
+			"junction_distance_m": 10.53,
+			"junction_id": "49615890",
+			"junction_xz": [
+				-382.591,
+				-43.289
+			],
+			"live_refined_m": 0.25,
+			"move_m": 8.01,
+			"moved_from_xz": [
+				-377.04,
+				-37.74
+			],
+			"pos_xz": [
+				-383.59,
+				-32.79
+			],
+			"road_clearance_m": 1.5,
+			"source_placements": [
+				{
+					"name": "East Main Street",
+					"pos_xz": [
+						-377.04,
+						-37.74
+					]
+				},
+				{
+					"name": "North 20th Street",
+					"pos_xz": [
+						-377.04,
+						-37.74
+					]
+				}
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_FRANKLIN_ST",
+					"dir_xz": [
+						0.7824,
+						0.6228
+					],
+					"name": "East Franklin Street"
+				},
+				{
+					"atlas_key": "N_20TH_ST",
+					"dir_xz": [
+						0.6287,
+						-0.7776
+					],
+					"name": "North 20th Street"
+				}
+			],
+			"ground_y": 14.89,
+			"junction_distance_m": 8.39,
+			"junction_id": "49619592",
+			"junction_xz": [
+				-305.72,
+				-138.113
+			],
+			"move_m": 4.87,
+			"moved_from_xz": [
+				-311.27,
+				-132.56
+			],
+			"pos_xz": [
+				-313.97,
+				-136.61
+			],
+			"road_clearance_m": 1.68,
+			"source_placements": [
+				{
+					"name": "East Franklin Street",
+					"pos_xz": [
+						-311.27,
+						-132.56
+					]
+				},
+				{
+					"name": "North 20th Street",
+					"pos_xz": [
+						-311.27,
+						-132.56
+					]
+				}
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7791,
+						0.6269
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_23RD_ST",
+					"dir_xz": [
+						0.6295,
+						-0.777
+					],
+					"name": "North 23rd Street"
+				}
+			],
+			"ground_y": 46.392,
+			"junction_distance_m": 8.38,
+			"junction_id": "49624346",
+			"junction_xz": [
+				5.417,
+				-41.735
+			],
+			"move_m": 4.86,
+			"moved_from_xz": [
+				10.97,
+				-36.18
+			],
+			"pos_xz": [
+				6.92,
+				-33.49
+			],
+			"road_clearance_m": 1.68,
+			"source_placements": [
+				{
+					"name": "East Grace Street",
+					"pos_xz": [
+						10.97,
+						-36.18
+					]
+				},
+				{
+					"name": "North 23rd Street",
+					"pos_xz": [
+						10.97,
+						-36.18
+					]
+				}
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						-0.7792,
+						-0.6268
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_23RD_ST",
+					"dir_xz": [
+						0.6292,
+						-0.7773
+					],
+					"name": "North 23rd Street"
+				}
+			],
+			"ground_y": 45.702,
+			"junction_distance_m": 9.78,
+			"junction_id": "49631207",
+			"junction_xz": [
+				82.138,
+				-136.41
+			],
+			"move_m": 6.38,
+			"moved_from_xz": [
+				87.69,
+				-130.86
+			],
+			"pos_xz": [
+				82.89,
+				-126.66
+			],
+			"road_clearance_m": 1.5,
+			"source_placements": [
+				{
+					"name": "East Broad Street",
+					"pos_xz": [
+						87.69,
+						-130.86
+					]
+				},
+				{
+					"name": "North 23rd Street",
+					"pos_xz": [
+						87.69,
+						-130.86
+					]
+				}
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_FRANKLIN_ST",
+					"dir_xz": [
+						0.7828,
+						0.6223
+					],
+					"name": "East Franklin Street"
+				},
+				{
+					"atlas_key": "N_25TH_ST",
+					"dir_xz": [
+						-0.6287,
+						0.7776
+					],
+					"name": "North 25th Street"
+				}
+			],
+			"ground_y": 32.446,
+			"junction_distance_m": 8.55,
+			"junction_id": "569028309",
+			"junction_xz": [
+				86.261,
+				178.047
+			],
+			"move_m": 4.26,
+			"moved_from_xz": [
+				91.81,
+				183.6
+			],
+			"pos_xz": [
+				88.51,
+				186.3
+			],
+			"road_clearance_m": 1.5,
+			"source_placements": [
+				{
+					"name": "East Franklin Street",
+					"pos_xz": [
+						91.81,
+						183.6
+					]
+				},
+				{
+					"name": "North 25th Street",
+					"pos_xz": [
+						91.81,
+						183.6
+					]
+				}
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_FRANKLIN_ST",
+					"dir_xz": [
+						0.7803,
+						0.6255
+					],
+					"name": "East Franklin Street"
+				},
+				{
+					"atlas_key": "N_21ST_ST",
+					"dir_xz": [
+						0.6293,
+						-0.7772
+					],
+					"name": "North 21st Street"
+				}
+			],
+			"ground_y": 18.086,
+			"junction_distance_m": 8.39,
+			"junction_id": "569028311",
+			"junction_xz": [
+				-227.364,
+				-73.541
+			],
+			"move_m": 4.87,
+			"moved_from_xz": [
+				-221.81,
+				-67.99
+			],
+			"pos_xz": [
+				-225.86,
+				-65.29
+			],
+			"road_clearance_m": 1.68,
+			"source_placements": [
+				{
+					"name": "East Franklin Street",
+					"pos_xz": [
+						-221.81,
+						-67.99
+					]
+				},
+				{
+					"name": "North 21st Street",
+					"pos_xz": [
+						-221.81,
+						-67.99
+					]
+				}
+			],
+			"style": "historic_cast_iron"
+		}
+	],
+	"summary": {
+		"freeway_signs": 2,
+		"historic_signs": 5,
+		"one_way_signs": 7,
+		"placed_total": 34,
+		"rejected_total": 3,
+		"street_assemblies": 20
+	}
+}

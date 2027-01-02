@@ -1,0 +1,109 @@
+{
+	"bounds_xz": [
+		-369.806,
+		-434.609,
+		-117.806,
+		-182.609
+	],
+	"chunk": [
+		4,
+		2
+	],
+	"freeway_signs": [],
+	"historic_signs": [],
+	"one_way_signs": [],
+	"schema": "rva-street-signage-expansion-chunk/1",
+	"street_assemblies": [
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7779,
+						0.6284
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_19TH_ST",
+					"dir_xz": [
+						0.6273,
+						-0.7788
+					],
+					"name": "North 19th Street"
+				}
+			],
+			"chunk": [
+				4,
+				2
+			],
+			"ground_y": 14.547,
+			"junction_distance_m": 7.54,
+			"junction_id": "49616201",
+			"junction_xz": [
+				-309.014,
+				-296.612
+			],
+			"move_m": 5.06,
+			"moved_from_xz": [
+				-303.708,
+				-291.313
+			],
+			"pos_xz": [
+				-308.264,
+				-289.112
+			],
+			"road_clearance_m": 1.68,
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7777,
+						0.6287
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_20TH_ST",
+					"dir_xz": [
+						0.6268,
+						-0.7792
+					],
+					"name": "North 20th Street"
+				}
+			],
+			"chunk": [
+				4,
+				2
+			],
+			"ground_y": 19.125,
+			"junction_distance_m": 7.54,
+			"junction_id": "49624344",
+			"junction_xz": [
+				-229.635,
+				-232.358
+			],
+			"move_m": 5.06,
+			"moved_from_xz": [
+				-224.324,
+				-227.059
+			],
+			"pos_xz": [
+				-228.885,
+				-224.858
+			],
+			"road_clearance_m": 1.68,
+			"style": "historic_cast_iron"
+		}
+	],
+	"summary": {
+		"freeway_signs": 0,
+		"historic_signs": 0,
+		"one_way_signs": 0,
+		"street_assemblies": 2,
+		"total_assemblies": 2
+	}
+}

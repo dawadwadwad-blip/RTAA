@@ -1,0 +1,934 @@
+{
+	"decisions": [
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 27.378,
+			"group": "street_assemblies",
+			"id": "2723864503",
+			"live_ground_y": 27.378,
+			"live_verified": true,
+			"move_m": 4.27,
+			"moved_m": 4.27,
+			"names": [
+				"East Franklin Street",
+				"North 23rd Street"
+			],
+			"pos_xz": [
+				-67.29,
+				61.46
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.5,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 25.121,
+			"group": "street_assemblies",
+			"id": "2724379775",
+			"live_ground_y": 25.121,
+			"live_verified": true,
+			"move_m": 1.73,
+			"moved_m": 1.48,
+			"names": [
+				"East Grace Street",
+				"North 21st Street"
+			],
+			"pos_xz": [
+				-145.965,
+				-164.467
+			],
+			"refined_after_live_footprint_check": true,
+			"road_clearance_m": 2.12,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 6.111,
+			"group": "street_assemblies",
+			"id": "49611311",
+			"live_ground_y": 6.111,
+			"live_verified": true,
+			"move_m": 4.26,
+			"moved_m": 4.26,
+			"names": [
+				"East Cary Street",
+				"South 18th Street"
+			],
+			"pos_xz": [
+				-621.72,
+				-77.36
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.5,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 8.144,
+			"group": "street_assemblies",
+			"id": "49611312",
+			"live_ground_y": 8.144,
+			"live_verified": true,
+			"move_m": 2.31,
+			"moved_m": 2.09,
+			"names": [
+				"East Cary Street",
+				"South 19th Street"
+			],
+			"pos_xz": [
+				-537.645,
+				-10.417
+			],
+			"refined_after_live_footprint_check": true,
+			"road_clearance_m": 2.12,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 8.826,
+			"group": "street_assemblies",
+			"id": "49611313",
+			"live_ground_y": 8.826,
+			"live_verified": true,
+			"move_m": 4.88,
+			"moved_m": 4.88,
+			"names": [
+				"East Cary Street",
+				"South 20th Street"
+			],
+			"pos_xz": [
+				-454.32,
+				55.53
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 9.898,
+			"group": "street_assemblies",
+			"id": "49611315",
+			"live_ground_y": 9.898,
+			"live_verified": true,
+			"move_m": 4.87,
+			"moved_m": 4.87,
+			"names": [
+				"East Cary Street",
+				"South 21st Street"
+			],
+			"pos_xz": [
+				-367.9,
+				114.48
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 9.618,
+			"group": "street_assemblies",
+			"id": "49611317",
+			"live_ground_y": 9.618,
+			"live_verified": true,
+			"move_m": 4.87,
+			"moved_m": 4.87,
+			"names": [
+				"East Cary Street",
+				"South 22nd Street"
+			],
+			"pos_xz": [
+				-298.15,
+				184.23
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 19.224,
+			"group": "street_assemblies",
+			"id": "49612635",
+			"live_ground_y": 19.224,
+			"live_verified": true,
+			"move_m": 8.01,
+			"moved_m": 8.01,
+			"names": [
+				"East Main Street",
+				"North 22nd Street"
+			],
+			"pos_xz": [
+				-224.88,
+				93.78
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 23.668,
+			"group": "street_assemblies",
+			"id": "49612636",
+			"live_ground_y": 23.668,
+			"live_verified": true,
+			"move_m": 4.87,
+			"moved_m": 4.87,
+			"names": [
+				"East Franklin Street",
+				"North 22nd Street"
+			],
+			"pos_xz": [
+				-146.61,
+				-1.71
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 45.423,
+			"group": "street_assemblies",
+			"id": "49612660",
+			"live_ground_y": 45.423,
+			"live_verified": true,
+			"move_m": 2.3,
+			"moved_m": 2.08,
+			"names": [
+				"East Grace Street",
+				"North 22nd Street"
+			],
+			"pos_xz": [
+				-75.785,
+				-99.777
+			],
+			"refined_after_live_footprint_check": true,
+			"road_clearance_m": 2.12,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 47.732,
+			"group": "street_assemblies",
+			"id": "49613059",
+			"live_ground_y": 47.732,
+			"live_verified": true,
+			"move_m": 4.26,
+			"moved_m": 4.26,
+			"names": [
+				"East Grace Street",
+				"North 24th Street"
+			],
+			"pos_xz": [
+				76.07,
+				24.2
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.5,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 5.966,
+			"group": "street_assemblies",
+			"id": "49613647",
+			"live_ground_y": 5.966,
+			"live_verified": true,
+			"move_m": 4.26,
+			"moved_m": 4.26,
+			"names": [
+				"Dock Street",
+				"South 18th Street"
+			],
+			"pos_xz": [
+				-635.89,
+				-40.86
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 6.0,
+			"group": "street_assemblies",
+			"id": "49613654",
+			"live_ground_y": 6.0,
+			"live_verified": true,
+			"move_m": 4.86,
+			"moved_m": 4.86,
+			"names": [
+				"Dock Street",
+				"South 21st Street"
+			],
+			"pos_xz": [
+				-409.9,
+				142.18
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed"
+		},
+		{
+			"existing_sign": "Corridor sign 21st ST",
+			"existing_xz": [
+				-296.16,
+				17.98
+			],
+			"group": "street_assemblies",
+			"id": "49614001",
+			"reason": "duplicate_existing_signage",
+			"status": "rejected"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 20.544,
+			"group": "street_assemblies",
+			"id": "49615888",
+			"live_ground_y": 20.544,
+			"live_verified": true,
+			"move_m": 8.01,
+			"moved_m": 8.01,
+			"names": [
+				"East Main Street",
+				"North 23rd Street"
+			],
+			"pos_xz": [
+				-147.26,
+				156.6
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 14.247,
+			"group": "street_assemblies",
+			"id": "49615890",
+			"live_ground_y": 14.247,
+			"live_verified": true,
+			"move_m": 8.21,
+			"moved_m": 8.01,
+			"names": [
+				"East Main Street",
+				"North 20th Street"
+			],
+			"pos_xz": [
+				-383.59,
+				-32.79
+			],
+			"refined_after_live_footprint_check": true,
+			"road_clearance_m": 1.5,
+			"status": "placed"
+		},
+		{
+			"existing_sign": "Corridor sign 19th ST",
+			"existing_xz": [
+				-454.38,
+				-109.12
+			],
+			"group": "street_assemblies",
+			"id": "49615892",
+			"reason": "duplicate_existing_signage",
+			"status": "rejected"
+		},
+		{
+			"existing_sign": "Corridor sign 18th ST",
+			"existing_xz": [
+				-533.28,
+				-172.24
+			],
+			"group": "street_assemblies",
+			"id": "49615895",
+			"reason": "duplicate_existing_signage",
+			"status": "rejected"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 14.89,
+			"group": "street_assemblies",
+			"id": "49619592",
+			"live_ground_y": 14.89,
+			"live_verified": true,
+			"move_m": 4.87,
+			"moved_m": 4.87,
+			"names": [
+				"East Franklin Street",
+				"North 20th Street"
+			],
+			"pos_xz": [
+				-313.97,
+				-136.61
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 46.392,
+			"group": "street_assemblies",
+			"id": "49624346",
+			"live_ground_y": 46.392,
+			"live_verified": true,
+			"move_m": 4.86,
+			"moved_m": 4.86,
+			"names": [
+				"East Grace Street",
+				"North 23rd Street"
+			],
+			"pos_xz": [
+				6.92,
+				-33.49
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 45.702,
+			"group": "street_assemblies",
+			"id": "49631207",
+			"live_ground_y": 45.702,
+			"live_verified": true,
+			"move_m": 6.38,
+			"moved_m": 6.38,
+			"names": [
+				"East Broad Street",
+				"North 23rd Street"
+			],
+			"pos_xz": [
+				82.89,
+				-126.66
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.5,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 32.446,
+			"group": "street_assemblies",
+			"id": "569028309",
+			"live_ground_y": 32.446,
+			"live_verified": true,
+			"move_m": 4.26,
+			"moved_m": 4.26,
+			"names": [
+				"East Franklin Street",
+				"North 25th Street"
+			],
+			"pos_xz": [
+				88.51,
+				186.3
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.5,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"blades_match": true,
+				"building_clear": true,
+				"on_sidewalk": true,
+				"street_names_match": true
+			},
+			"ground_y": 18.086,
+			"group": "street_assemblies",
+			"id": "569028311",
+			"live_ground_y": 18.086,
+			"live_verified": true,
+			"move_m": 4.87,
+			"moved_m": 4.87,
+			"names": [
+				"East Franklin Street",
+				"North 21st Street"
+			],
+			"pos_xz": [
+				-225.86,
+				-65.29
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"arrow_matches_verified_one_way": true,
+				"building_clear": true,
+				"on_sidewalk": true
+			},
+			"ground_y": 5.581,
+			"group": "one_way_signs",
+			"id": "osm/way/6032666/10",
+			"live_ground_y": 5.581,
+			"live_verified": true,
+			"move_m": 3.18,
+			"moved_m": 3.18,
+			"pos_xz": [
+				-678.05,
+				-125.19
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed",
+			"street_name": "East Cary Street"
+		},
+		{
+			"checks": {
+				"arrow_matches_verified_one_way": true,
+				"building_clear": true,
+				"on_sidewalk": true
+			},
+			"ground_y": 6.052,
+			"group": "one_way_signs",
+			"id": "osm/way/6032666/11",
+			"live_ground_y": 6.052,
+			"live_verified": true,
+			"move_m": 3.75,
+			"moved_m": 3.75,
+			"pos_xz": [
+				-647.26,
+				-100.24
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed",
+			"street_name": "East Cary Street"
+		},
+		{
+			"checks": {
+				"arrow_matches_verified_one_way": true,
+				"building_clear": true,
+				"on_sidewalk": true
+			},
+			"ground_y": 7.493,
+			"group": "one_way_signs",
+			"id": "osm/way/6032666/15",
+			"live_ground_y": 7.493,
+			"live_verified": true,
+			"move_m": 3.18,
+			"moved_m": 3.18,
+			"pos_xz": [
+				-571.7,
+				-38.29
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed",
+			"street_name": "East Cary Street"
+		},
+		{
+			"checks": {
+				"arrow_matches_verified_one_way": true,
+				"building_clear": true,
+				"on_sidewalk": true
+			},
+			"ground_y": 8.843,
+			"group": "one_way_signs",
+			"id": "osm/way/6032666/17",
+			"live_ground_y": 8.843,
+			"live_verified": true,
+			"move_m": 3.18,
+			"moved_m": 3.18,
+			"pos_xz": [
+				-461.14,
+				50.19
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed",
+			"street_name": "East Cary Street"
+		},
+		{
+			"checks": {
+				"arrow_matches_verified_one_way": true,
+				"building_clear": true,
+				"on_sidewalk": true
+			},
+			"ground_y": 9.142,
+			"group": "one_way_signs",
+			"id": "osm/way/6032666/19",
+			"live_ground_y": 9.142,
+			"live_verified": true,
+			"move_m": 3.18,
+			"moved_m": 3.18,
+			"pos_xz": [
+				-431.48,
+				73.93
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed",
+			"street_name": "East Cary Street"
+		},
+		{
+			"checks": {
+				"arrow_matches_verified_one_way": true,
+				"building_clear": true,
+				"on_sidewalk": true
+			},
+			"ground_y": 9.427,
+			"group": "one_way_signs",
+			"id": "osm/way/6032666/21",
+			"live_ground_y": 9.427,
+			"live_verified": true,
+			"move_m": 3.18,
+			"moved_m": 3.18,
+			"pos_xz": [
+				-385.39,
+				110.3
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed",
+			"street_name": "East Cary Street"
+		},
+		{
+			"checks": {
+				"arrow_matches_verified_one_way": true,
+				"building_clear": true,
+				"on_sidewalk": true
+			},
+			"ground_y": 5.779,
+			"group": "one_way_signs",
+			"id": "osm/way/6034896/4",
+			"live_ground_y": 5.779,
+			"live_verified": true,
+			"move_m": 3.18,
+			"moved_m": 3.18,
+			"pos_xz": [
+				-660.5,
+				-166.34
+			],
+			"refined_after_live_footprint_check": false,
+			"road_clearance_m": 1.68,
+			"status": "placed",
+			"street_name": "South 17th Street"
+		},
+		{
+			"checks": {
+				"building_clear": true,
+				"junction_verified": true,
+				"on_sidewalk": true
+			},
+			"group": "historic_signs",
+			"id": "totem_church_hill_franklin_22",
+			"moved_m": 5.3,
+			"pos_xz": [
+				-144.06,
+				-14.01
+			],
+			"road_clearance_m": 2.12,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"building_clear": true,
+				"junction_verified": true,
+				"on_sidewalk": true
+			},
+			"group": "historic_signs",
+			"id": "blade_church_hill_grace_23",
+			"moved_m": 4.04,
+			"pos_xz": [
+				12.12,
+				-30.39
+			],
+			"road_clearance_m": 1.06,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"building_clear": true,
+				"junction_verified": true,
+				"on_sidewalk": true
+			},
+			"group": "historic_signs",
+			"id": "blade_church_hill_broad_23",
+			"moved_m": 5.86,
+			"pos_xz": [
+				77.69,
+				-148.71
+			],
+			"road_clearance_m": 1.06,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"building_clear": true,
+				"junction_verified": true,
+				"on_sidewalk": true
+			},
+			"group": "historic_signs",
+			"id": "totem_shockoe_main_20",
+			"moved_m": 10.61,
+			"pos_xz": [
+				-373.09,
+				-45.99
+			],
+			"road_clearance_m": 1.06,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"building_clear": true,
+				"junction_verified": true,
+				"on_sidewalk": true
+			},
+			"group": "historic_signs",
+			"id": "blade_shockoe_main_19",
+			"moved_m": 9.49,
+			"pos_xz": [
+				-460.51,
+				-117.38
+			],
+			"road_clearance_m": 1.06,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"facing_verified_traffic": true,
+				"legs_on_same_deck": true,
+				"overhead_clearance_above_deck_m": 5.4,
+				"ref_name_match_current_route": true
+			},
+			"ground_y": 26.574,
+			"group": "freeway_signs",
+			"id": "fw_i95_broad_exit_74c",
+			"live_ground_y": 26.574,
+			"live_verified": true,
+			"move_m": 287.31,
+			"moved_m": 287.31,
+			"pos_xz": [
+				-731.0,
+				-290.8
+			],
+			"refined_after_live_footprint_check": false,
+			"status": "placed"
+		},
+		{
+			"checks": {
+				"facing_verified_traffic": true,
+				"legs_on_same_deck": true,
+				"overhead_clearance_above_deck_m": 5.4,
+				"ref_name_match_current_route": true
+			},
+			"ground_y": 28.593,
+			"group": "freeway_signs",
+			"id": "fw_va195_shockoe_approach",
+			"live_ground_y": 28.593,
+			"live_verified": true,
+			"move_m": 344.84,
+			"moved_m": 344.84,
+			"pos_xz": [
+				-968.0,
+				-192.5
+			],
+			"refined_after_live_footprint_check": false,
+			"status": "placed"
+		}
+	],
+	"footprint_refinement": {
+		"fixes": [
+			{
+				"file": "assets/richmond_street_signage/pilot_placements_corrected.json",
+				"ground_y": 25.121,
+				"group": "street_assemblies",
+				"index": 1.0,
+				"key": "2724379775",
+				"move_m": 0.25,
+				"old_xz": [
+					-145.84,
+					-164.25
+				],
+				"pos_xz": [
+					-145.965,
+					-164.467
+				]
+			},
+			{
+				"file": "assets/richmond_street_signage/pilot_placements_corrected.json",
+				"ground_y": 8.144,
+				"group": "street_assemblies",
+				"index": 3.0,
+				"key": "49611312",
+				"move_m": 0.25,
+				"old_xz": [
+					-537.77,
+					-10.2
+				],
+				"pos_xz": [
+					-537.645,
+					-10.417
+				]
+			},
+			{
+				"file": "assets/richmond_street_signage/pilot_placements_corrected.json",
+				"ground_y": 45.423,
+				"group": "street_assemblies",
+				"index": 9.0,
+				"key": "49612660",
+				"move_m": 0.25,
+				"old_xz": [
+					-75.91,
+					-99.56
+				],
+				"pos_xz": [
+					-75.785,
+					-99.777
+				]
+			},
+			{
+				"file": "assets/richmond_street_signage/pilot_placements_corrected.json",
+				"ground_y": 14.247,
+				"group": "street_assemblies",
+				"index": 14.0,
+				"key": "49615890",
+				"move_m": 0.25,
+				"old_xz": [
+					-383.34,
+					-32.79
+				],
+				"pos_xz": [
+					-383.59,
+					-32.79
+				]
+			},
+			{
+				"file": "assets/richmond_street_signage/pilot_placements_corrected.json",
+				"ground_y": 14.317,
+				"group": "historic_signs",
+				"index": 3.0,
+				"key": "49615890",
+				"move_m": 3.5,
+				"old_xz": [
+					-373.09,
+					-45.99
+				],
+				"pos_xz": [
+					-370.993,
+					-48.792
+				]
+			}
+		],
+		"note": "Live local search moved 5 pilot posts by 0.25-3.50 m so the exact base footprint rests fully on sidewalk."
+	},
+	"live_validation": {
+		"failed": 0,
+		"note": "All mounted pilot and expansion signs verified against live collision in the cooked city.",
+		"passed": 47,
+		"total": 47
+	},
+	"schema": "rva-street-signage-placement-report/1",
+	"source": "approved art/richmond-street-signage pilot_placements.json (2abbc23)",
+	"summary": {
+		"freeway_signs": 2,
+		"historic_signs": 5,
+		"one_way_signs": 7,
+		"placed_total": 34,
+		"rejected_total": 3,
+		"street_assemblies": 20
+	}
+}

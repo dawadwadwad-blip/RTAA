@@ -1,0 +1,369 @@
+{
+	"gpu": "Intel(R) Arc(TM) 140V GPU (16GB)",
+	"renderer": "gl_compatibility",
+	"resolution": [
+		1280,
+		720
+	],
+	"schema": "rva-signage-captures/1",
+	"views": [
+		{
+			"aim": [
+				-383.589996337891,
+				16.5970001220703,
+				-32.7900009155273
+			],
+			"camera": [
+				-382.97,
+				15.84,
+				-39.26
+			],
+			"distance_m": 6.69,
+			"id": "pilot_main_n20",
+			"kind": "street",
+			"shots": {
+				"day": {
+					"draw_calls": 578,
+					"hour": 13.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"chunk_5_2",
+						"pilot_corridor"
+					],
+					"night_factor": 0.0,
+					"primitives": 4431090,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_main_n20_day.png"
+				},
+				"night": {
+					"draw_calls": 631,
+					"hour": 22.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"chunk_5_2",
+						"pilot_corridor"
+					],
+					"night_factor": 1.0,
+					"primitives": 4491722,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_main_n20_night.png"
+				}
+			},
+			"subject": "E Main St / N 20th St",
+			"subject_height_m": 0.23,
+			"subject_px_at_720p": 19.0
+		},
+		{
+			"aim": [
+				-144.059997558594,
+				25.1229991912842,
+				-14.0100002288818
+			],
+			"camera": [
+				-140.67,
+				26.4,
+				-18.34
+			],
+			"distance_m": 6.16,
+			"id": "pilot_church_hill_totem",
+			"kind": "historic",
+			"shots": {
+				"day": {
+					"draw_calls": 530,
+					"hour": 13.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"chunk_5_2",
+						"chunk_6_3",
+						"chunk_6_4",
+						"pilot_corridor"
+					],
+					"night_factor": 0.0,
+					"primitives": 4857979,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_church_hill_totem_day.png"
+				},
+				"night": {
+					"draw_calls": 564,
+					"hour": 22.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"chunk_5_2",
+						"chunk_6_3",
+						"chunk_6_4",
+						"pilot_corridor"
+					],
+					"night_factor": 1.0,
+					"primitives": 4798804,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_church_hill_totem_night.png"
+				}
+			},
+			"subject": "Historic Church Hill totem",
+			"subject_height_m": 0.62,
+			"subject_px_at_720p": 55.0
+		},
+		{
+			"aim": [
+				-571.700012207031,
+				9.77299976348877,
+				-38.2900009155273
+			],
+			"camera": [
+				-574.86,
+				8.73,
+				-34.42
+			],
+			"distance_m": 5.15,
+			"id": "pilot_oneway_cary",
+			"kind": "one_way",
+			"shots": {
+				"day": {
+					"draw_calls": 1048,
+					"hour": 13.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"chunk_5_2",
+						"pilot_corridor"
+					],
+					"night_factor": 0.0,
+					"primitives": 5629346,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_oneway_cary_day.png"
+				},
+				"night": {
+					"draw_calls": 1096,
+					"hour": 22.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"chunk_5_2",
+						"pilot_corridor"
+					],
+					"night_factor": 1.0,
+					"primitives": 5727964,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_oneway_cary_night.png"
+				}
+			},
+			"subject": "ONE WAY (E Cary St)",
+			"subject_height_m": 0.32,
+			"subject_px_at_720p": 34.0
+		},
+		{
+			"aim": [
+				-460.510009765625,
+				14.5979995727539,
+				-117.379997253418
+			],
+			"camera": [
+				-463.9,
+				13.5,
+				-113.05
+			],
+			"distance_m": 5.72,
+			"id": "pilot_shockoe_blade",
+			"kind": "historic",
+			"shots": {
+				"day": {
+					"draw_calls": 1092,
+					"hour": 13.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"chunk_5_2",
+						"pilot_corridor"
+					],
+					"night_factor": 0.0,
+					"primitives": 5641289,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_shockoe_blade_day.png"
+				},
+				"night": {
+					"draw_calls": 1101,
+					"hour": 22.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"chunk_5_2",
+						"pilot_corridor"
+					],
+					"night_factor": 1.0,
+					"primitives": 5731581,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_shockoe_blade_night.png"
+				}
+			},
+			"subject": "Historic Shockoe Bottom blade",
+			"subject_height_m": 0.34,
+			"subject_px_at_720p": 32.0
+		},
+		{
+			"aim": [
+				-385.217987060547,
+				13.9709997177124,
+				-350.726989746094
+			],
+			"camera": [
+				-386.93,
+				13.14,
+				-357.0
+			],
+			"distance_m": 6.67,
+			"id": "expansion_grace_n18",
+			"kind": "street",
+			"shots": {
+				"day": {
+					"draw_calls": 985,
+					"hour": 13.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"chunk_5_2",
+						"pilot_corridor"
+					],
+					"night_factor": 0.0,
+					"primitives": 5797617,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/expansion_grace_n18_day.png"
+				},
+				"night": {
+					"draw_calls": 993,
+					"hour": 22.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"chunk_5_2",
+						"pilot_corridor"
+					],
+					"night_factor": 1.0,
+					"primitives": 5785236,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/expansion_grace_n18_night.png"
+				}
+			},
+			"subject": "Expansion: E Grace St / N 18th St",
+			"subject_height_m": 0.23,
+			"subject_px_at_720p": 19.0
+		},
+		{
+			"aim": [
+				-731.0,
+				33.4739990234375,
+				-290.799987792969
+			],
+			"camera": [
+				-732.1,
+				28.64,
+				-268.83
+			],
+			"distance_m": 22.1,
+			"id": "pilot_i95_broad_exit_74c",
+			"kind": "freeway",
+			"shots": {
+				"day": {
+					"draw_calls": 891,
+					"hour": 13.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"pilot_corridor"
+					],
+					"night_factor": 0.0,
+					"primitives": 5753431,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_i95_broad_exit_74c_day.png"
+				},
+				"night": {
+					"draw_calls": 938,
+					"hour": 22.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"chunk_4_1",
+						"chunk_4_2",
+						"chunk_4_4",
+						"pilot_corridor"
+					],
+					"night_factor": 1.0,
+					"primitives": 5890645,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_i95_broad_exit_74c_night.png"
+				}
+			},
+			"subject": "I 95 / Richmond-Petersburg Turnpike",
+			"subject_height_m": 2.88,
+			"subject_px_at_720p": 71.0
+		},
+		{
+			"aim": [
+				-968.0,
+				35.4930000305176,
+				-192.5
+			],
+			"camera": [
+				-983.14,
+				30.5,
+				-202.23
+			],
+			"distance_m": 18.1,
+			"id": "pilot_va195_shockoe_approach",
+			"kind": "freeway",
+			"shots": {
+				"day": {
+					"draw_calls": 718,
+					"hour": 13.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"pilot_corridor"
+					],
+					"night_factor": 0.0,
+					"primitives": 5295697,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_va195_shockoe_approach_day.png"
+				},
+				"night": {
+					"draw_calls": 714,
+					"hour": 22.5,
+					"loaded_chunks": [
+						"chunk_3_2",
+						"pilot_corridor"
+					],
+					"night_factor": 1.0,
+					"primitives": 5287617,
+					"save_err": 0,
+					"screenshot": "C:/Users/dan-w/OneDrive/Documents/ChatGPT/Game/RVA-StreetSignage-Validation/reports/signage_pilot/captures/pilot_va195_shockoe_approach_night.png"
+				}
+			},
+			"subject": "VA 195 / Downtown Expressway",
+			"subject_height_m": 2.88,
+			"subject_px_at_720p": 87.0
+		}
+	]
+}

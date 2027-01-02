@@ -1,0 +1,137 @@
+{
+	"atlas_street_name_keys": 20,
+	"expansion": {
+		"accepted_street_assemblies": 13,
+		"chunk_size_m": 252.0,
+		"chunks": 7,
+		"chunks_detail": [
+			{
+				"bounds_xz": [
+					-621.806,
+					-434.609,
+					-369.806,
+					-182.609
+				],
+				"chunk": [
+					3,
+					2
+				],
+				"file": "chunk_3_2.json",
+				"total_assemblies": 3
+			},
+			{
+				"bounds_xz": [
+					-369.806,
+					-686.609,
+					-117.806,
+					-434.609
+				],
+				"chunk": [
+					4,
+					1
+				],
+				"file": "chunk_4_1.json",
+				"total_assemblies": 1
+			},
+			{
+				"bounds_xz": [
+					-369.806,
+					-434.609,
+					-117.806,
+					-182.609
+				],
+				"chunk": [
+					4,
+					2
+				],
+				"file": "chunk_4_2.json",
+				"total_assemblies": 2
+			},
+			{
+				"bounds_xz": [
+					-369.806,
+					69.391,
+					-117.806,
+					321.391
+				],
+				"chunk": [
+					4,
+					4
+				],
+				"file": "chunk_4_4.json",
+				"total_assemblies": 2
+			},
+			{
+				"bounds_xz": [
+					-117.806,
+					-434.609,
+					134.194,
+					-182.609
+				],
+				"chunk": [
+					5,
+					2
+				],
+				"file": "chunk_5_2.json",
+				"total_assemblies": 2
+			},
+			{
+				"bounds_xz": [
+					134.194,
+					-182.609,
+					386.194,
+					69.391
+				],
+				"chunk": [
+					6,
+					3
+				],
+				"file": "chunk_6_3.json",
+				"total_assemblies": 2
+			},
+			{
+				"bounds_xz": [
+					134.194,
+					69.391,
+					386.194,
+					321.391
+				],
+				"chunk": [
+					6,
+					4
+				],
+				"file": "chunk_6_4.json",
+				"total_assemblies": 1
+			}
+		],
+		"rejected_static_and_live": 287,
+		"rejection_reason_counts": {
+			"ambiguous_junction_street_count": 41,
+			"ambiguous_north_south_street_prefix": 21,
+			"duplicate_street_pair_within_18m": 1,
+			"street_name_not_in_approved_atlas": 224
+		},
+		"specialized_signs": "None added by expansion; historic/freeway signs stay on the 5+2 individually verified pilot locations."
+	},
+	"live_validation": {
+		"failed": 0,
+		"passed": 47,
+		"total": 47
+	},
+	"pilot": {
+		"approved_assemblies": 37,
+		"freeway_signs": 2,
+		"historic_signs": 5,
+		"mounted": 34,
+		"one_way_signs": 7,
+		"pilot_corridor_bounds_xz": [
+			-690.0,
+			-180.0,
+			100.0,
+			190.0
+		],
+		"rejected_duplicate_existing_signage": 3,
+		"street_assemblies": 20
+	},
+	"schema": "rva-street-signage-coverage/1"
+}

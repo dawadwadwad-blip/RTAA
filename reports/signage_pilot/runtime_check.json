@@ -1,0 +1,557 @@
+{
+	"all_chunks": {
+		"builds": [
+			{
+				"assemblies": 34,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "pilot_corridor",
+				"triangles": 2532
+			},
+			{
+				"assemblies": 3,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_3_2",
+				"triangles": 276
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_4_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_4_4",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_5_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 34,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "pilot_corridor",
+				"triangles": 2532
+			},
+			{
+				"assemblies": 3,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_3_2",
+				"triangles": 276
+			},
+			{
+				"assemblies": 1,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_1",
+				"triangles": 92
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_4",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_5_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_6_3",
+				"triangles": 184
+			},
+			{
+				"assemblies": 1,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_6_4",
+				"triangles": 92
+			}
+		],
+		"enabled": true,
+		"expected_draw_calls": 16,
+		"loaded_assemblies": 47,
+		"loaded_chunk_count": 8,
+		"loaded_chunks": [
+			"chunk_3_2",
+			"chunk_4_1",
+			"chunk_4_2",
+			"chunk_4_4",
+			"chunk_5_2",
+			"chunk_6_3",
+			"chunk_6_4",
+			"pilot_corridor"
+		],
+		"loaded_triangles": 3728,
+		"night_factor": 0.0,
+		"unload_events": [
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "pilot_corridor"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_3_2"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_2"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_4"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_5_2"
+			}
+		]
+	},
+	"all_chunks_assemblies": 47,
+	"all_chunks_have_two_meshes": true,
+	"day_emission_energy": 0.0500000007450581,
+	"day_factor_after_set": 0.0,
+	"expansion_focus_state": {
+		"builds": [
+			{
+				"assemblies": 34,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "pilot_corridor",
+				"triangles": 2532
+			},
+			{
+				"assemblies": 3,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_3_2",
+				"triangles": 276
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_4_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_4_4",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_5_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 34,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "pilot_corridor",
+				"triangles": 2532
+			},
+			{
+				"assemblies": 3,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_3_2",
+				"triangles": 276
+			},
+			{
+				"assemblies": 1,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_1",
+				"triangles": 92
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_4",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_5_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_6_3",
+				"triangles": 184
+			},
+			{
+				"assemblies": 1,
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_6_4",
+				"triangles": 92
+			}
+		],
+		"enabled": true,
+		"expected_draw_calls": 12,
+		"loaded_assemblies": 44,
+		"loaded_chunk_count": 6,
+		"loaded_chunks": [
+			"chunk_3_2",
+			"chunk_4_1",
+			"chunk_4_2",
+			"chunk_4_4",
+			"chunk_5_2",
+			"pilot_corridor"
+		],
+		"loaded_triangles": 3452,
+		"night_factor": 0.0,
+		"unload_events": [
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "pilot_corridor"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_3_2"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_2"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_4"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_5_2"
+			},
+			{
+				"focus": [
+					-495.8,
+					-308.6
+				],
+				"id": "chunk_6_3"
+			},
+			{
+				"focus": [
+					-495.8,
+					-308.6
+				],
+				"id": "chunk_6_4"
+			}
+		]
+	},
+	"expansion_focus_xz": [
+		-495.805999755859,
+		-308.609008789063
+	],
+	"far_state": {
+		"builds": [
+			{
+				"assemblies": 34,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "pilot_corridor",
+				"triangles": 2532
+			},
+			{
+				"assemblies": 3,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_3_2",
+				"triangles": 276
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_4_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_4_4",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_5_2",
+				"triangles": 184
+			}
+		],
+		"enabled": true,
+		"expected_draw_calls": 0,
+		"loaded_assemblies": 0,
+		"loaded_chunk_count": 0,
+		"loaded_chunks": [],
+		"loaded_triangles": 0,
+		"night_factor": 0.0,
+		"unload_events": [
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "pilot_corridor"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_3_2"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_2"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_4_4"
+			},
+			{
+				"focus": [
+					2000.0,
+					-4000.0
+				],
+				"id": "chunk_5_2"
+			}
+		]
+	},
+	"night_emission_energy": 1.14999997615814,
+	"night_factor_after_set": 1.0,
+	"pilot": {
+		"materials_shared": false,
+		"mesh_children": 2,
+		"mesh_names": [
+			"RichmondSignageHardwareBatch",
+			"RichmondSignageFacesBatch"
+		],
+		"name": "Signage_pilot_corridor",
+		"stats": {
+			"batched_draw_calls": 2,
+			"draw_call_reduction_pct": 98.9,
+			"face_triangles": 216,
+			"freeway_signs": 2,
+			"hardware_triangles": 2316,
+			"historic_signs": 5,
+			"min_road_clearance_m": 0.0,
+			"one_way_signs": 7,
+			"skipped_uncertain": 0,
+			"street_assemblies": 20,
+			"total_assemblies": 34,
+			"total_triangles": 2532,
+			"unbatched_draw_call_estimate": 178
+		},
+		"triangles_per_mesh": [
+			2316,
+			216
+		]
+	},
+	"schema": "rva-signage-runtime-check/1",
+	"spawn_state": {
+		"builds": [
+			{
+				"assemblies": 34,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "pilot_corridor",
+				"triangles": 2532
+			},
+			{
+				"assemblies": 3,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_3_2",
+				"triangles": 276
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_4_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_4_4",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_5_2",
+				"triangles": 184
+			}
+		],
+		"enabled": true,
+		"expected_draw_calls": 10,
+		"loaded_assemblies": 43,
+		"loaded_chunk_count": 5,
+		"loaded_chunks": [
+			"chunk_3_2",
+			"chunk_4_2",
+			"chunk_4_4",
+			"chunk_5_2",
+			"pilot_corridor"
+		],
+		"loaded_triangles": 3360,
+		"night_factor": 0.0,
+		"unload_events": []
+	}
+}

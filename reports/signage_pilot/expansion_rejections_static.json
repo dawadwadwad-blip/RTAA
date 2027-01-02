@@ -1,0 +1,3469 @@
+{
+	"count": 286,
+	"rejected": [
+		{
+			"junction_id": "214963545",
+			"names": [
+				"Cool Lane",
+				"North 20th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1228.519,
+				-2330.3
+			]
+		},
+		{
+			"junction_id": "215198050",
+			"names": [
+				"Cool Lane",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1376.773,
+				-2281.862
+			]
+		},
+		{
+			"junction_id": "214963536",
+			"names": [
+				"Carroll Street",
+				"North 20th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1180.225,
+				-2237.607
+			]
+		},
+		{
+			"junction_id": "215175268",
+			"names": [
+				"Cool Lane",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1532.065,
+				-2232.025
+			]
+		},
+		{
+			"junction_id": "5515506376",
+			"names": [
+				"North 19th Street",
+				"Phaup Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1046.582,
+				-2204.302
+			]
+		},
+		{
+			"junction_id": "215110849",
+			"names": [
+				"Carroll Street",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1328.763,
+				-2188.484
+			]
+		},
+		{
+			"junction_id": "49609174",
+			"names": [
+				"North 20th Street",
+				"Phaup Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1142.08,
+				-2168.085
+			]
+		},
+		{
+			"junction_id": "214982225",
+			"names": [
+				"Cool Lane",
+				"North 25th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1714.394,
+				-2123.092
+			]
+		},
+		{
+			"junction_id": "49609176",
+			"names": [
+				"North 21st Street",
+				"Phaup Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1294.186,
+				-2122.212
+			]
+		},
+		{
+			"junction_id": "49627304",
+			"names": [
+				"North 20th Street",
+				"Selden Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1096.173,
+				-2083.06
+			]
+		},
+		{
+			"junction_id": "49609178",
+			"names": [
+				"North 23rd Street",
+				"Phaup Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1447.736,
+				-2071.541
+			]
+		},
+		{
+			"junction_id": "49617949",
+			"names": [
+				"North 21st Street",
+				"Selden Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1246.171,
+				-2031.833
+			]
+		},
+		{
+			"junction_id": "49609180",
+			"names": [
+				"North 25th Street",
+				"Phaup Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1658.898,
+				-2002.355
+			]
+		},
+		{
+			"junction_id": "49616213",
+			"names": [
+				"Carver Street",
+				"North 19th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				935.625,
+				-1989.507
+			]
+		},
+		{
+			"junction_id": "49627306",
+			"names": [
+				"North 23rd Street",
+				"Selden Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1406.835,
+				-1978.914
+			]
+		},
+		{
+			"junction_id": "49630568",
+			"names": [
+				"Carver Street",
+				"North 20th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1037.534,
+				-1963.573
+			]
+		},
+		{
+			"junction_id": "49617946",
+			"names": [
+				"Newbourne Street",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1202.542,
+				-1952.168
+			]
+		},
+		{
+			"junction_id": "49630565",
+			"names": [
+				"Carver Street",
+				"North 20th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1028.072,
+				-1943.884
+			]
+		},
+		{
+			"junction_id": "49627307",
+			"names": [
+				"North 25th Street",
+				"Selden Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1640.014,
+				-1931.194
+			]
+		},
+		{
+			"junction_id": "49619726",
+			"names": [
+				"Newbourne Street",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1395.495,
+				-1907.938
+			]
+		},
+		{
+			"junction_id": "49617944",
+			"names": [
+				"Carver Street",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1177.366,
+				-1903.011
+			]
+		},
+		{
+			"junction_id": "5515506378",
+			"names": [
+				"Fairfield Way",
+				"North 19th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				877.711,
+				-1879.762
+			]
+		},
+		{
+			"junction_id": "49630630",
+			"names": [
+				"North 23rd Street",
+				"Rosetta Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1393.637,
+				-1871.275
+			]
+		},
+		{
+			"junction_id": "49628912",
+			"names": [
+				"North 25th Street",
+				"Rosetta Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1636.281,
+				-1859.89
+			]
+		},
+		{
+			"junction_id": "5515506377",
+			"names": [
+				"Fairfield Way",
+				"North 19th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				866.268,
+				-1858.647
+			]
+		},
+		{
+			"junction_id": "2145865262",
+			"names": [
+				"Fairfield Avenue",
+				"Fairfield Way",
+				"North 20th Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				981.699,
+				-1852.831
+			]
+		},
+		{
+			"junction_id": "2145865246",
+			"names": [
+				"Fairfield Avenue",
+				"Fairfield Way",
+				"North 20th Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				972.89,
+				-1833.058
+			]
+		},
+		{
+			"junction_id": "7090910530",
+			"names": [
+				"North 23rd Street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				1392.364,
+				-1827.424
+			]
+		},
+		{
+			"junction_id": "49617191",
+			"names": [
+				"Fairfield Avenue",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1137.447,
+				-1811.226
+			]
+		},
+		{
+			"junction_id": "7090910522",
+			"names": [
+				"Fairfield Avenue",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1385.574,
+				-1808.798
+			]
+		},
+		{
+			"junction_id": "7090910525",
+			"names": [
+				"Fairfield Avenue",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1397.92,
+				-1808.238
+			]
+		},
+		{
+			"junction_id": "49612657",
+			"names": [
+				"Fairfield Avenue",
+				"North 22nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1286.301,
+				-1805.179
+			]
+		},
+		{
+			"junction_id": "7090910510",
+			"names": [
+				"Fairfield Avenue",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1386.247,
+				-1791.225
+			]
+		},
+		{
+			"junction_id": "7090910508",
+			"names": [
+				"Fairfield Avenue",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1395.071,
+				-1790.566
+			]
+		},
+		{
+			"junction_id": "49617197",
+			"names": [
+				"Fairfield Avenue",
+				"North 25th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1632.2,
+				-1789.205
+			]
+		},
+		{
+			"junction_id": "49612744",
+			"names": [
+				"North 20th Street",
+				"X Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				943.332,
+				-1777.185
+			]
+		},
+		{
+			"junction_id": "8258944717",
+			"names": [
+				"North 21st Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				1138.254,
+				-1773.04
+			]
+		},
+		{
+			"junction_id": "2145854287",
+			"names": [
+				"North 23rd Street",
+				"Peter Paul Boulevard"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1388.57,
+				-1766.981
+			]
+		},
+		{
+			"junction_id": "49624387",
+			"names": [
+				"North 23rd Street",
+				"Peter Paul Boulevard"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1382.004,
+				-1758.466
+			]
+		},
+		{
+			"junction_id": "49612655",
+			"names": [
+				"North 22nd Street",
+				"Y Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1214.53,
+				-1713.809
+			]
+		},
+		{
+			"junction_id": "2145865204",
+			"names": [
+				"North 24th Street",
+				"Peter Paul Boulevard"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1467.852,
+				-1703.545
+			]
+		},
+		{
+			"junction_id": "49613089",
+			"names": [
+				"North 24th Street",
+				"Peter Paul Boulevard"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1460.25,
+				-1694.29
+			]
+		},
+		{
+			"junction_id": "49612745",
+			"names": [
+				"North 21st Street",
+				"X Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1061.757,
+				-1680.216
+			]
+		},
+		{
+			"junction_id": "49618898",
+			"names": [
+				"North 23rd Street",
+				"Y Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1294.734,
+				-1648.771
+			]
+		},
+		{
+			"junction_id": "49616210",
+			"names": [
+				"Brauers Lane",
+				"North 19th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				755.93,
+				-1646.947
+			]
+		},
+		{
+			"junction_id": "2145865202",
+			"names": [
+				"North 25th Street",
+				"Peter Paul Boulevard"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1545.879,
+				-1642.174
+			]
+		},
+		{
+			"junction_id": "49624385",
+			"names": [
+				"North 25th Street",
+				"Peter Paul Boulevard"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1538.753,
+				-1633.895
+			]
+		},
+		{
+			"junction_id": "49630958",
+			"names": [
+				"Brauers Lane",
+				"North 20th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				864.402,
+				-1625.84
+			]
+		},
+		{
+			"junction_id": "49612653",
+			"names": [
+				"North 22nd Street",
+				"X Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1139.58,
+				-1618.902
+			]
+		},
+		{
+			"junction_id": "49617972",
+			"names": [
+				"Brauers Lane",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				992.583,
+				-1593.735
+			]
+		},
+		{
+			"junction_id": "49612497",
+			"names": [
+				"North 21st Street",
+				"W Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				986.531,
+				-1586.328
+			]
+		},
+		{
+			"junction_id": "49613088",
+			"names": [
+				"North 24th Street",
+				"Y Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1372.461,
+				-1583.986
+			]
+		},
+		{
+			"junction_id": "49624514",
+			"names": [
+				"North 18th Street",
+				"Oliver Hill Way"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-154.948,
+				-1559.283
+			]
+		},
+		{
+			"junction_id": "49612746",
+			"names": [
+				"North 23rd Street",
+				"X Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1219.554,
+				-1553.48
+			]
+		},
+		{
+			"junction_id": "49616208",
+			"names": [
+				"North 19th Street",
+				"U Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				677.434,
+				-1524.03
+			]
+		},
+		{
+			"junction_id": "49612498",
+			"names": [
+				"North 22nd Street",
+				"W Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1063.63,
+				-1522.589
+			]
+		},
+		{
+			"junction_id": "49618900",
+			"names": [
+				"North 25th Street",
+				"Y Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1449.907,
+				-1521.996
+			]
+		},
+		{
+			"junction_id": "49620916",
+			"names": [
+				"East Grace Street",
+				"North Foushee Street",
+				"West Grace Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				-1839.167,
+				-1521.934
+			]
+		},
+		{
+			"junction_id": "49617971",
+			"names": [
+				"North 21st Street",
+				"V Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				910.734,
+				-1492.977
+			]
+		},
+		{
+			"junction_id": "49612747",
+			"names": [
+				"North 24th Street",
+				"X Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1296.138,
+				-1490.656
+			]
+		},
+		{
+			"junction_id": "49618778",
+			"names": [
+				"East Grace Street",
+				"North 1st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1762.682,
+				-1460.47
+			]
+		},
+		{
+			"junction_id": "49626066",
+			"names": [
+				"North 20th Street",
+				"U Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				756.829,
+				-1460.251
+			]
+		},
+		{
+			"junction_id": "49612500",
+			"names": [
+				"North 23rd Street",
+				"W Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1142.321,
+				-1459.209
+			]
+		},
+		{
+			"junction_id": "49612650",
+			"names": [
+				"North 22nd Street",
+				"V Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				990.227,
+				-1428.487
+			]
+		},
+		{
+			"junction_id": "49619609",
+			"names": [
+				"East Franklin Street",
+				"North Foushee Street",
+				"West Franklin Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				-1915.263,
+				-1428.303
+			]
+		},
+		{
+			"junction_id": "49612748",
+			"names": [
+				"North 25th Street",
+				"X Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1372.462,
+				-1427.984
+			]
+		},
+		{
+			"junction_id": "49616205",
+			"names": [
+				"North 19th Street",
+				"T Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				602.116,
+				-1427.471
+			]
+		},
+		{
+			"junction_id": "49613388",
+			"names": [
+				"East Grace Street",
+				"North 2nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1683.92,
+				-1398.149
+			]
+		},
+		{
+			"junction_id": "49612502",
+			"names": [
+				"North 24th Street",
+				"W Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1220.261,
+				-1396.138
+			]
+		},
+		{
+			"junction_id": "49617970",
+			"names": [
+				"North 21st Street",
+				"U Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				833.968,
+				-1396.053
+			]
+		},
+		{
+			"junction_id": "49613457",
+			"names": [
+				"North 23rd Street",
+				"V Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1066.379,
+				-1368.836
+			]
+		},
+		{
+			"junction_id": "49618777",
+			"names": [
+				"East Franklin Street",
+				"North 1st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1836.913,
+				-1367.123
+			]
+		},
+		{
+			"junction_id": "49631585",
+			"names": [
+				"North 20th Street",
+				"T Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				679.311,
+				-1365.469
+			]
+		},
+		{
+			"junction_id": "49624512",
+			"names": [
+				"Coalter Street",
+				"North 18th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-106.251,
+				-1354.119
+			]
+		},
+		{
+			"junction_id": "2145854272",
+			"names": [
+				"County Road",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1053.494,
+				-1351.455
+			]
+		},
+		{
+			"junction_id": "49624359",
+			"names": [
+				"East Grace Street",
+				"North 3rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1607.296,
+				-1337.55
+			]
+		},
+		{
+			"junction_id": "49612648",
+			"names": [
+				"North 22nd Street",
+				"U Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				915.883,
+				-1335.664
+			]
+		},
+		{
+			"junction_id": "49613442",
+			"names": [
+				"East Main Street",
+				"North Foushee Street",
+				"South Foushee Street",
+				"West Main Street"
+			],
+			"reason": "ambiguous_north_south_Foushee Street",
+			"xz": [
+				-1989.564,
+				-1335.037
+			]
+		},
+		{
+			"junction_id": "49616204",
+			"names": [
+				"Fairmount Avenue",
+				"North 19th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				524.566,
+				-1334.279
+			]
+		},
+		{
+			"junction_id": "49612504",
+			"names": [
+				"North 25th Street",
+				"W Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1296.914,
+				-1334.245
+			]
+		},
+		{
+			"junction_id": "49613386",
+			"names": [
+				"East Franklin Street",
+				"North 2nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1759.036,
+				-1303.736
+			]
+		},
+		{
+			"junction_id": "49613086",
+			"names": [
+				"North 24th Street",
+				"V Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1144.503,
+				-1301.862
+			]
+		},
+		{
+			"junction_id": "49617969",
+			"names": [
+				"North 21st Street",
+				"T Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				758.327,
+				-1300.322
+			]
+		},
+		{
+			"junction_id": "49614107",
+			"names": [
+				"East Grace Street",
+				"North 4th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1530.193,
+				-1275.24
+			]
+		},
+		{
+			"junction_id": "49615916",
+			"names": [
+				"East Main Street",
+				"North 1st Street",
+				"South 1st Street"
+			],
+			"reason": "ambiguous_north_south_1st Street",
+			"xz": [
+				-1911.493,
+				-1273.342
+			]
+		},
+		{
+			"junction_id": "49626068",
+			"names": [
+				"North 23rd Street",
+				"U Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				991.163,
+				-1271.982
+			]
+		},
+		{
+			"junction_id": "49619951",
+			"names": [
+				"Fairmount Avenue",
+				"North 20th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				602.385,
+				-1270.394
+			]
+		},
+		{
+			"junction_id": "49619612",
+			"names": [
+				"East Franklin Street",
+				"North 3rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1682.559,
+				-1242.896
+			]
+		},
+		{
+			"junction_id": "49611327",
+			"names": [
+				"East Cary Street",
+				"South Foushee Street",
+				"West Cary Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				-2064.76,
+				-1241.805
+			]
+		},
+		{
+			"junction_id": "49628893",
+			"names": [
+				"North 25th Street",
+				"V Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1224.565,
+				-1240.469
+			]
+		},
+		{
+			"junction_id": "49616203",
+			"names": [
+				"North 19th Street",
+				"R Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				449.46,
+				-1240.269
+			]
+		},
+		{
+			"junction_id": "49613085",
+			"names": [
+				"County Road",
+				"North 24th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1096.062,
+				-1239.233
+			]
+		},
+		{
+			"junction_id": "49612647",
+			"names": [
+				"North 22nd Street",
+				"T Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				835.797,
+				-1237.249
+			]
+		},
+		{
+			"junction_id": "49624360",
+			"names": [
+				"East Grace Street",
+				"North 5th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1450.79,
+				-1213.626
+			]
+		},
+		{
+			"junction_id": "49613384",
+			"names": [
+				"East Main Street",
+				"North 2nd Street",
+				"South 2nd Street"
+			],
+			"reason": "ambiguous_north_south_2nd Street",
+			"xz": [
+				-1832.295,
+				-1210.764
+			]
+		},
+		{
+			"junction_id": "49617968",
+			"names": [
+				"Fairmount Avenue",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				684.358,
+				-1204.694
+			]
+		},
+		{
+			"junction_id": "49614105",
+			"names": [
+				"East Franklin Street",
+				"North 4th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1604.463,
+				-1180.693
+			]
+		},
+		{
+			"junction_id": "49611328",
+			"names": [
+				"East Cary Street",
+				"South 1st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1986.276,
+				-1179.3
+			]
+		},
+		{
+			"junction_id": "49627851",
+			"names": [
+				"North 20th Street",
+				"R Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				527.497,
+				-1176.945
+			]
+		},
+		{
+			"junction_id": "49631211",
+			"names": [
+				"North 23rd Street",
+				"T Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				915.022,
+				-1176.341
+			]
+		},
+		{
+			"junction_id": "49624361",
+			"names": [
+				"East Grace Street",
+				"North 6th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1373.264,
+				-1151.529
+			]
+		},
+		{
+			"junction_id": "49614165",
+			"names": [
+				"East Main Street",
+				"North 3rd Street",
+				"South 3rd Street"
+			],
+			"reason": "ambiguous_north_south_3rd Street",
+			"xz": [
+				-1755.725,
+				-1150.075
+			]
+		},
+		{
+			"junction_id": "49612645",
+			"names": [
+				"Fairmount Avenue",
+				"North 22nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				761.974,
+				-1143.826
+			]
+		},
+		{
+			"junction_id": "49613458",
+			"names": [
+				"County Road",
+				"North 25th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1136.503,
+				-1132.584
+			]
+		},
+		{
+			"junction_id": "49619614",
+			"names": [
+				"East Franklin Street",
+				"North 5th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1526.015,
+				-1119.403
+			]
+		},
+		{
+			"junction_id": "49611329",
+			"names": [
+				"East Cary Street",
+				"South 2nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1908.095,
+				-1117.047
+			]
+		},
+		{
+			"junction_id": "49617966",
+			"names": [
+				"North 21st Street",
+				"R Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				606.092,
+				-1113.951
+			]
+		},
+		{
+			"junction_id": "49613083",
+			"names": [
+				"North 24th Street",
+				"T Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				994.091,
+				-1113.117
+			]
+		},
+		{
+			"junction_id": "49616157",
+			"names": [
+				"East Grace Street",
+				"North 7th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1294.575,
+				-1091.301
+			]
+		},
+		{
+			"junction_id": "49614104",
+			"names": [
+				"East Main Street",
+				"North 4th Street",
+				"South 4th Street"
+			],
+			"reason": "ambiguous_north_south_4th Street",
+			"xz": [
+				-1676.789,
+				-1087.506
+			]
+		},
+		{
+			"junction_id": "49624294",
+			"names": [
+				"North 20th Street",
+				"Q Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				451.04,
+				-1083.048
+			]
+		},
+		{
+			"junction_id": "49619956",
+			"names": [
+				"Fairmount Avenue",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				840.383,
+				-1081.461
+			]
+		},
+		{
+			"junction_id": "49619616",
+			"names": [
+				"East Franklin Street",
+				"North 6th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1448.424,
+				-1057.77
+			]
+		},
+		{
+			"junction_id": "49611330",
+			"names": [
+				"East Cary Street",
+				"South 3rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1831.177,
+				-1055.794
+			]
+		},
+		{
+			"junction_id": "49628907",
+			"names": [
+				"North 25th Street",
+				"T Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				1071.851,
+				-1053.292
+			]
+		},
+		{
+			"junction_id": "49612643",
+			"names": [
+				"North 22nd Street",
+				"R Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				684.726,
+				-1050.369
+			]
+		},
+		{
+			"junction_id": "49624363",
+			"names": [
+				"East Grace Street",
+				"North 8th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1217.072,
+				-1029.606
+			]
+		},
+		{
+			"junction_id": "9658749501",
+			"names": [
+				"North 25th Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				1053.334,
+				-1028.039
+			]
+		},
+		{
+			"junction_id": "49615913",
+			"names": [
+				"East Main Street",
+				"North 5th Street",
+				"South 5th Street"
+			],
+			"reason": "ambiguous_north_south_5th Street",
+			"xz": [
+				-1599.87,
+				-1026.555
+			]
+		},
+		{
+			"junction_id": "49617965",
+			"names": [
+				"North 21st Street",
+				"Q Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				530.888,
+				-1019.933
+			]
+		},
+		{
+			"junction_id": "49613082",
+			"names": [
+				"Fairmount Avenue",
+				"North 24th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				918.733,
+				-1019.488
+			]
+		},
+		{
+			"junction_id": "49616156",
+			"names": [
+				"East Franklin Street",
+				"North 7th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1371.447,
+				-995.231
+			]
+		},
+		{
+			"junction_id": "49611332",
+			"names": [
+				"East Cary Street",
+				"South 4th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1752.629,
+				-993.245
+			]
+		},
+		{
+			"junction_id": "5519317082",
+			"names": [
+				"North 25th Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				1004.559,
+				-989.326
+			]
+		},
+		{
+			"junction_id": "49617771",
+			"names": [
+				"North 20th Street",
+				"P Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				375.522,
+				-988.561
+			]
+		},
+		{
+			"junction_id": "49627853",
+			"names": [
+				"North 23rd Street",
+				"R Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				764.626,
+				-987.477
+			]
+		},
+		{
+			"junction_id": "5863401138",
+			"names": [
+				"North 25th Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				991.548,
+				-968.128
+			]
+		},
+		{
+			"junction_id": "49619656",
+			"names": [
+				"East Grace Street",
+				"North 9th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1140.914,
+				-967.48
+			]
+		},
+		{
+			"junction_id": "5519317064",
+			"names": [
+				"North 25th Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				1005.82,
+				-965.775
+			]
+		},
+		{
+			"junction_id": "49612513",
+			"names": [
+				"East Main Street",
+				"North 6th Street",
+				"South 6th Street"
+			],
+			"reason": "ambiguous_north_south_6th Street",
+			"xz": [
+				-1522.379,
+				-965.146
+			]
+		},
+		{
+			"junction_id": "49612641",
+			"names": [
+				"North 22nd Street",
+				"Q Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				608.91,
+				-955.566
+			]
+		},
+		{
+			"junction_id": "49628024",
+			"names": [
+				"North 25th Street",
+				"S Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				986.5,
+				-937.855
+			]
+		},
+		{
+			"junction_id": "49619618",
+			"names": [
+				"East Franklin Street",
+				"North 8th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1294.132,
+				-934.462
+			]
+		},
+		{
+			"junction_id": "49611334",
+			"names": [
+				"East Cary Street",
+				"South 5th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1675.405,
+				-931.752
+			]
+		},
+		{
+			"junction_id": "5863401141",
+			"names": [
+				"North 25th Street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				971.486,
+				-924.404
+			]
+		},
+		{
+			"junction_id": "2145854257",
+			"names": [
+				"North 21st Street",
+				"P Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				453.193,
+				-924.002
+			]
+		},
+		{
+			"junction_id": "49613080",
+			"names": [
+				"North 24th Street",
+				"R Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				843.229,
+				-922.62
+			]
+		},
+		{
+			"junction_id": "2145854256",
+			"names": [
+				"Jessamine Street",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				442.582,
+				-908.54
+			]
+		},
+		{
+			"junction_id": "49615910",
+			"names": [
+				"East Main Street",
+				"North 7th Street",
+				"South 7th Street"
+			],
+			"reason": "ambiguous_north_south_7th Street",
+			"xz": [
+				-1444.236,
+				-903.232
+			]
+		},
+		{
+			"junction_id": "49624297",
+			"names": [
+				"North 23rd Street",
+				"Q Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				687.242,
+				-892.558
+			]
+		},
+		{
+			"junction_id": "49626503",
+			"names": [
+				"North 20th Street",
+				"O Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				292.187,
+				-883.538
+			]
+		},
+		{
+			"junction_id": "49619620",
+			"names": [
+				"East Franklin Street",
+				"North 9th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1214.568,
+				-873.724
+			]
+		},
+		{
+			"junction_id": "49611336",
+			"names": [
+				"East Cary Street",
+				"South 6th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1598.902,
+				-871.434
+			]
+		},
+		{
+			"junction_id": "49617961",
+			"names": [
+				"Carrington Street",
+				"North 20th Street",
+				"North 21st Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				281.614,
+				-866.432
+			]
+		},
+		{
+			"junction_id": "11397180761",
+			"names": [
+				"Carrington Street",
+				"North 22nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				341.945,
+				-865.057
+			]
+		},
+		{
+			"junction_id": "49617964",
+			"names": [
+				"Carrington Street",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				408.129,
+				-864.365
+			]
+		},
+		{
+			"junction_id": "49612640",
+			"names": [
+				"Carrington Street",
+				"North 22nd Street",
+				"Tulip Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				541.816,
+				-862.682
+			]
+		},
+		{
+			"junction_id": "49613078",
+			"names": [
+				"Carrington Street",
+				"North 24th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				803.822,
+				-862.426
+			]
+		},
+		{
+			"junction_id": "49629649",
+			"names": [
+				"Carrington Street",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				663.485,
+				-861.666
+			]
+		},
+		{
+			"junction_id": "49627854",
+			"names": [
+				"North 25th Street",
+				"R Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				920.169,
+				-860.394
+			]
+		},
+		{
+			"junction_id": "49627834",
+			"names": [
+				"North 25th Street",
+				"R Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				909.007,
+				-846.501
+			]
+		},
+		{
+			"junction_id": "49615908",
+			"names": [
+				"East Main Street",
+				"North 8th Street",
+				"South 8th Street"
+			],
+			"reason": "ambiguous_north_south_8th Street",
+			"xz": [
+				-1367.47,
+				-842.398
+			]
+		},
+		{
+			"junction_id": "49628904",
+			"names": [
+				"Carrington Street",
+				"North 25th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				884.501,
+				-816.005
+			]
+		},
+		{
+			"junction_id": "49611338",
+			"names": [
+				"East Cary Street",
+				"South 7th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1519.27,
+				-808.637
+			]
+		},
+		{
+			"junction_id": "49614301",
+			"names": [
+				"East Main Street",
+				"North 9th Street",
+				"South 9th Street"
+			],
+			"reason": "ambiguous_north_south_9th Street",
+			"xz": [
+				-1289.258,
+				-779.674
+			]
+		},
+		{
+			"junction_id": "49620888",
+			"names": [
+				"North 18th Street",
+				"Venable Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-100.163,
+				-758.994
+			]
+		},
+		{
+			"junction_id": "49617960",
+			"names": [
+				"North 21st Street",
+				"Venable Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				229.956,
+				-750.268
+			]
+		},
+		{
+			"junction_id": "49611340",
+			"names": [
+				"East Cary Street",
+				"South 8th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1442.288,
+				-747.93
+			]
+		},
+		{
+			"junction_id": "49612672",
+			"names": [
+				"North 22nd Street",
+				"Venable Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				340.231,
+				-747.918
+			]
+		},
+		{
+			"junction_id": "3696238363",
+			"names": [
+				"North 25th Street",
+				"Q Street",
+				"Venable Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				829.556,
+				-746.792
+			]
+		},
+		{
+			"junction_id": "49624365",
+			"names": [
+				"East Grace Street",
+				"Governor Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-916.025,
+				-720.892
+			]
+		},
+		{
+			"junction_id": "49615906",
+			"names": [
+				"East Main Street",
+				"North 10th Street",
+				"South 10th Street"
+			],
+			"reason": "ambiguous_north_south_10th Street",
+			"xz": [
+				-1211.967,
+				-718.173
+			]
+		},
+		{
+			"junction_id": "5512520248",
+			"names": [
+				"North 23rd Street",
+				"O Street",
+				"Tulip Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				535.977,
+				-701.221
+			]
+		},
+		{
+			"junction_id": "49617958",
+			"names": [
+				"Burton Street",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				211.439,
+				-698.721
+			]
+		},
+		{
+			"junction_id": "2840016382",
+			"names": [
+				"Burton Street",
+				"North 22nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				338.266,
+				-696.312
+			]
+		},
+		{
+			"junction_id": "49613075",
+			"names": [
+				"Burton Street",
+				"North 24th Street",
+				"Pink Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				637.778,
+				-694.985
+			]
+		},
+		{
+			"junction_id": "49628903",
+			"names": [
+				"Burton Street",
+				"North 25th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				786.67,
+				-694.082
+			]
+		},
+		{
+			"junction_id": "5512520250",
+			"names": [
+				"Burton Street",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				530.708,
+				-694.072
+			]
+		},
+		{
+			"junction_id": "49612670",
+			"names": [
+				"Burton Street",
+				"North 22nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				326.986,
+				-693.992
+			]
+		},
+		{
+			"junction_id": "49611342",
+			"names": [
+				"East Cary Street",
+				"South 9th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1363.58,
+				-685.881
+			]
+		},
+		{
+			"junction_id": "5504375099",
+			"names": [
+				"East Grace Street",
+				"North Old 14th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-790.084,
+				-673.239
+			]
+		},
+		{
+			"junction_id": "49617775",
+			"names": [
+				"North 25th Street",
+				"P Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				769.082,
+				-671.681
+			]
+		},
+		{
+			"junction_id": "1966232561",
+			"names": [
+				"East Cary Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				-1343.194,
+				-669.65
+			]
+		},
+		{
+			"junction_id": "49617956",
+			"names": [
+				"Cedar Street",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				192.504,
+				-646.696
+			]
+		},
+		{
+			"junction_id": "49624172",
+			"names": [
+				"East Clay Street",
+				"North 18th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-158.333,
+				-642.222
+			]
+		},
+		{
+			"junction_id": "49612669",
+			"names": [
+				"Cedar Street",
+				"North 22nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				308.479,
+				-640.746
+			]
+		},
+		{
+			"junction_id": "5512505919",
+			"names": [
+				"Cedar Street",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				190.222,
+				-639.815
+			]
+		},
+		{
+			"junction_id": "49613073",
+			"names": [
+				"North 24th Street",
+				"O Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				614.791,
+				-638.334
+			]
+		},
+		{
+			"junction_id": "2145854217",
+			"names": [
+				"Cedar Street",
+				"North 22nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				305.613,
+				-633.147
+			]
+		},
+		{
+			"junction_id": "49611343",
+			"names": [
+				"East Cary Street",
+				"South 10th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1285.961,
+				-624.071
+			]
+		},
+		{
+			"junction_id": "49612006",
+			"names": [
+				"East Main Street",
+				"North 12th Street",
+				"South 12th Street"
+			],
+			"reason": "ambiguous_north_south_12th Street",
+			"xz": [
+				-1073.871,
+				-608.293
+			]
+		},
+		{
+			"junction_id": "49627638",
+			"names": [
+				"Cedar Street",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				462.181,
+				-606.434
+			]
+		},
+		{
+			"junction_id": "49626509",
+			"names": [
+				"North 25th Street",
+				"O Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				693.563,
+				-577.513
+			]
+		},
+		{
+			"junction_id": "49615903",
+			"names": [
+				"East Main Street",
+				"Governor Street",
+				"South 13th Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				-1004.01,
+				-554.472
+			]
+		},
+		{
+			"junction_id": "49614981",
+			"names": [
+				"East Marshall Street",
+				"North 18th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-234.637,
+				-548.215
+			]
+		},
+		{
+			"junction_id": "49615478",
+			"names": [
+				"M Street",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				159.893,
+				-547.475
+			]
+		},
+		{
+			"junction_id": "49613071",
+			"names": [
+				"Cedar Street",
+				"North 24th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				539.099,
+				-544.738
+			]
+		},
+		{
+			"junction_id": "49609118",
+			"names": [
+				"Bank Street",
+				"East Franklin Street",
+				"North 14th Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				-846.217,
+				-541.971
+			]
+		},
+		{
+			"junction_id": "49612668",
+			"names": [
+				"M Street",
+				"North 22nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				275.504,
+				-541.057
+			]
+		},
+		{
+			"junction_id": "3696238369",
+			"names": [
+				"Jessamine Street",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				407.849,
+				-539.262
+			]
+		},
+		{
+			"junction_id": "49611345",
+			"names": [
+				"East Cary Street",
+				"South 12th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1149.213,
+				-515.047
+			]
+		},
+		{
+			"junction_id": "3696238366",
+			"names": [
+				"M Street",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				387.431,
+				-514.137
+			]
+		},
+		{
+			"junction_id": "49609120",
+			"names": [
+				"East Franklin Street",
+				"North 15th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-750.15,
+				-486.574
+			]
+		},
+		{
+			"junction_id": "49617955",
+			"names": [
+				"East Leigh Street",
+				"North 21st Street",
+				"Princess Anne Avenue"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				134.435,
+				-484.603
+			]
+		},
+		{
+			"junction_id": "49627639",
+			"names": [
+				"Cedar Street",
+				"North 25th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				617.386,
+				-481.886
+			]
+		},
+		{
+			"junction_id": "5504113128",
+			"names": [
+				"East Main Street",
+				"North 14th Street",
+				"South 14th Street"
+			],
+			"reason": "ambiguous_north_south_14th Street",
+			"xz": [
+				-911.466,
+				-475.057
+			]
+		},
+		{
+			"junction_id": "49612667",
+			"names": [
+				"East Leigh Street",
+				"North 22nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				246.294,
+				-471.186
+			]
+		},
+		{
+			"junction_id": "49616122",
+			"names": [
+				"Ambler Street",
+				"East Grace Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-525.737,
+				-470.17
+			]
+		},
+		{
+			"junction_id": "49611346",
+			"names": [
+				"East Cary Street",
+				"Shockoe Slip",
+				"South 13th Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				-1073.581,
+				-452.88
+			]
+		},
+		{
+			"junction_id": "49613069",
+			"names": [
+				"M Street",
+				"North 24th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				464.776,
+				-450.086
+			]
+		},
+		{
+			"junction_id": "49623736",
+			"names": [
+				"Crane Street",
+				"East Grace Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-498.29,
+				-447.886
+			]
+		},
+		{
+			"junction_id": "3696237590",
+			"names": [
+				"East Clay Street",
+				"North 21st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				115.297,
+				-423.045
+			]
+		},
+		{
+			"junction_id": "49624341",
+			"names": [
+				"East Grace Street",
+				"North 17th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-464.486,
+				-420.762
+			]
+		},
+		{
+			"junction_id": "49614984",
+			"names": [
+				"East Marshall Street",
+				"North 20th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-77.572,
+				-420.319
+			]
+		},
+		{
+			"junction_id": "49620297",
+			"names": [
+				"East Leigh Street",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				309.171,
+				-418.466
+			]
+		},
+		{
+			"junction_id": "5863408029",
+			"names": [
+				"North 25th Street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				564.009,
+				-415.011
+			]
+		},
+		{
+			"junction_id": "49611347",
+			"names": [
+				"East Cary Street",
+				"Virginia Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-1002.861,
+				-396.993
+			]
+		},
+		{
+			"junction_id": "5863408027",
+			"names": [
+				"North 25th Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				540.58,
+				-393.849
+			]
+		},
+		{
+			"junction_id": "569028313",
+			"names": [
+				"Cedar Street",
+				"North 19th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-233.376,
+				-391.068
+			]
+		},
+		{
+			"junction_id": "5515362659",
+			"names": [
+				"North 25th Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				546.851,
+				-389.08
+			]
+		},
+		{
+			"junction_id": "1659101488",
+			"names": [
+				"North 25th Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				526.127,
+				-380.274
+			]
+		},
+		{
+			"junction_id": "49613067",
+			"names": [
+				"Jefferson Avenue",
+				"North 24th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				407.671,
+				-380.01
+			]
+		},
+		{
+			"junction_id": "5515350482",
+			"names": [
+				"North 22nd Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				164.733,
+				-378.954
+			]
+		},
+		{
+			"junction_id": "1659101484",
+			"names": [
+				"North 25th Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				537.482,
+				-377.916
+			]
+		},
+		{
+			"junction_id": "49616120",
+			"names": [
+				"Ambler Street",
+				"East Franklin Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-601.255,
+				-375.702
+			]
+		},
+		{
+			"junction_id": "49627489",
+			"names": [
+				"Jefferson Avenue",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				271.813,
+				-372.512
+			]
+		},
+		{
+			"junction_id": "5515350461",
+			"names": [
+				"Jefferson Avenue",
+				"North 22nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				143.96,
+				-364.465
+			]
+		},
+		{
+			"junction_id": "49611348",
+			"names": [
+				"East Cary Street",
+				"South 14th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-958.064,
+				-361.399
+			]
+		},
+		{
+			"junction_id": "49615901",
+			"names": [
+				"East Main Street",
+				"North 15th Street",
+				"South 15th Street"
+			],
+			"reason": "ambiguous_north_south_15th Street",
+			"xz": [
+				-775.446,
+				-358.462
+			]
+		},
+		{
+			"junction_id": "2723892534",
+			"names": [
+				"East Marshall Street",
+				"Jefferson Avenue",
+				"North 21st Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				1.373,
+				-356.034
+			]
+		},
+		{
+			"junction_id": "49613066",
+			"names": [
+				"East Leigh Street",
+				"North 24th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				387.846,
+				-354.902
+			]
+		},
+		{
+			"junction_id": "5863408037",
+			"names": [
+				"North 25th Street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				513.04,
+				-352.416
+			]
+		},
+		{
+			"junction_id": "49619588",
+			"names": [
+				"East Franklin Street",
+				"North 17th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-540.009,
+				-327.115
+			]
+		},
+		{
+			"junction_id": "49624187",
+			"names": [
+				"East Clay Street",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				233.128,
+				-324.182
+			]
+		},
+		{
+			"junction_id": "49620301",
+			"names": [
+				"East Leigh Street",
+				"North 25th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				466.507,
+				-292.473
+			]
+		},
+		{
+			"junction_id": "49612663",
+			"names": [
+				"East Marshall Street",
+				"North 22nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				84.656,
+				-289.451
+			]
+		},
+		{
+			"junction_id": "49611349",
+			"names": [
+				"East Cary Street",
+				"South 15th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-847.354,
+				-270.71
+			]
+		},
+		{
+			"junction_id": "49613064",
+			"names": [
+				"East Clay Street",
+				"North 24th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				311.909,
+				-260.926
+			]
+		},
+		{
+			"junction_id": "49615897",
+			"names": [
+				"East Main Street",
+				"South 17th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-615.863,
+				-230.613
+			]
+		},
+		{
+			"junction_id": "445817287",
+			"names": [
+				"Dock Street",
+				"South 14th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-988.37,
+				-230.186
+			]
+		},
+		{
+			"junction_id": "49614989",
+			"names": [
+				"East Marshall Street",
+				"North 23rd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				157.699,
+				-230.083
+			]
+		},
+		{
+			"junction_id": "49624191",
+			"names": [
+				"East Clay Street",
+				"North 25th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				390.459,
+				-198.654
+			]
+		},
+		{
+			"junction_id": "3430502835",
+			"names": [
+				"Dock Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				-939.656,
+				-190.77
+			]
+		},
+		{
+			"junction_id": "49613631",
+			"names": [
+				"Dock Street",
+				"South 15th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-923.809,
+				-179.489
+			]
+		},
+		{
+			"junction_id": "49615895",
+			"names": [
+				"East Main Street",
+				"North 18th Street",
+				"South 18th Street"
+			],
+			"reason": "ambiguous_north_south_18th Street",
+			"xz": [
+				-540.417,
+				-169.9
+			]
+		},
+		{
+			"junction_id": "49613063",
+			"names": [
+				"East Marshall Street",
+				"North 24th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				236.257,
+				-167.088
+			]
+		},
+		{
+			"junction_id": "49610298",
+			"names": [
+				"East Cary Street",
+				"South 17th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-687.592,
+				-140.179
+			]
+		},
+		{
+			"junction_id": "49615892",
+			"names": [
+				"East Main Street",
+				"North 19th Street",
+				"South 19th Street"
+			],
+			"reason": "ambiguous_north_south_19th Street",
+			"xz": [
+				-461.513,
+				-106.778
+			]
+		},
+		{
+			"junction_id": "1859088389",
+			"names": [
+				"Dock Street",
+				"South 17th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-717.773,
+				-104.592
+			]
+		},
+		{
+			"junction_id": "49614990",
+			"names": [
+				"East Marshall Street",
+				"North 25th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				314.334,
+				-103.939
+			]
+		},
+		{
+			"junction_id": "49615890",
+			"names": [
+				"East Main Street",
+				"North 20th Street",
+				"South 20th Street"
+			],
+			"reason": "ambiguous_north_south_20th Street",
+			"xz": [
+				-382.591,
+				-43.289
+			]
+		},
+		{
+			"junction_id": "49614001",
+			"names": [
+				"East Main Street",
+				"North 21st Street",
+				"South 21st Street"
+			],
+			"reason": "ambiguous_north_south_21st Street",
+			"xz": [
+				-303.299,
+				20.319
+			]
+		},
+		{
+			"junction_id": "49623948",
+			"names": [
+				"East Broad Street",
+				"North 26th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				317.436,
+				53.588
+			]
+		},
+		{
+			"junction_id": "49612635",
+			"names": [
+				"East Main Street",
+				"North 22nd Street",
+				"South 22nd Street"
+			],
+			"reason": "ambiguous_north_south_22nd Street",
+			"xz": [
+				-224.13,
+				83.279
+			]
+		},
+		{
+			"junction_id": "49631252",
+			"names": [
+				"East Broad Street",
+				"North 27th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				395.033,
+				116.302
+			]
+		},
+		{
+			"junction_id": "49615888",
+			"names": [
+				"East Main Street",
+				"North 23rd Street",
+				"South 23rd Street"
+			],
+			"reason": "ambiguous_north_south_23rd Street",
+			"xz": [
+				-146.513,
+				146.099
+			]
+		},
+		{
+			"junction_id": "49623946",
+			"names": [
+				"East Grace Street",
+				"North 26th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				241.28,
+				147.347
+			]
+		},
+		{
+			"junction_id": "49626352",
+			"names": [
+				"East Broad Street",
+				"North 28th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				473.692,
+				180.352
+			]
+		},
+		{
+			"junction_id": "49613057",
+			"names": [
+				"East Main Street",
+				"South 24th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-67.114,
+				209.796
+			]
+		},
+		{
+			"junction_id": "49624350",
+			"names": [
+				"East Grace Street",
+				"North 27th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				319.001,
+				210.376
+			]
+		},
+		{
+			"junction_id": "49619598",
+			"names": [
+				"East Franklin Street",
+				"North 26th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				165.244,
+				240.809
+			]
+		},
+		{
+			"junction_id": "49619016",
+			"names": [
+				"East Broad Street",
+				"North 29th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				551.716,
+				243.053
+			]
+		},
+		{
+			"junction_id": "49624351",
+			"names": [
+				"East Grace Street",
+				"North 28th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				397.944,
+				273.068
+			]
+		},
+		{
+			"junction_id": "49615885",
+			"names": [
+				"East Main Street",
+				"North 25th Street",
+				"South 25th Street"
+			],
+			"reason": "ambiguous_north_south_25th Street",
+			"xz": [
+				12.066,
+				273.109
+			]
+		},
+		{
+			"junction_id": "49611319",
+			"names": [
+				"East Cary Street",
+				"South 24th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-141.793,
+				302.269
+			]
+		},
+		{
+			"junction_id": "49619600",
+			"names": [
+				"East Franklin Street",
+				"North 27th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				243.832,
+				304.916
+			]
+		},
+		{
+			"junction_id": "49612295",
+			"names": [
+				"East Broad Street",
+				"North 30th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				630.649,
+				306.864
+			]
+		},
+		{
+			"junction_id": "49619015",
+			"names": [
+				"East Grace Street",
+				"North 29th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				476.307,
+				335.967
+			]
+		},
+		{
+			"junction_id": "610156507",
+			"names": [
+				"East Main Street",
+				"South 26th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				90.14,
+				337.548
+			]
+		},
+		{
+			"junction_id": "49611321",
+			"names": [
+				"East Cary Street",
+				"South 25th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				-63.005,
+				365.384
+			]
+		},
+		{
+			"junction_id": "9785880015",
+			"names": [
+				"East Franklin Street",
+				"North 28th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				322.122,
+				367.203
+			]
+		},
+		{
+			"junction_id": "49620839",
+			"names": [
+				"East Broad Street",
+				"North 31st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				706.982,
+				369.709
+			]
+		},
+		{
+			"junction_id": "49611322",
+			"names": [
+				"East Cary Street",
+				"South 26th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				16.759,
+				429.445
+			]
+		},
+		{
+			"junction_id": "9785880016",
+			"names": [
+				"East Franklin Street",
+				"North 29th Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				400.313,
+				429.943
+			]
+		},
+		{
+			"junction_id": "569028285",
+			"names": [
+				"East Broad Street",
+				"North 32nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				786.618,
+				433.092
+			]
+		},
+		{
+			"junction_id": "2723892538",
+			"names": [
+				"East Grace Street",
+				"North 31st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				636.587,
+				464.741
+			]
+		},
+		{
+			"junction_id": "9785935408",
+			"names": [
+				"East Main Street",
+				"Pear Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				218.787,
+				473.666
+			]
+		},
+		{
+			"junction_id": "49611323",
+			"names": [
+				"East Cary Street",
+				"Pear Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				142.312,
+				530.151
+			]
+		},
+		{
+			"junction_id": "6804422359",
+			"names": [
+				"East Grace Street",
+				"North 32nd Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				715.818,
+				530.158
+			]
+		},
+		{
+			"junction_id": "49619605",
+			"names": [
+				"East Franklin Street",
+				"North 31st Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				545.61,
+				550.227
+			]
+		},
+		{
+			"junction_id": "1654881799",
+			"names": [
+				"Dock Street",
+				"Pear Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				79.506,
+				574.006
+			]
+		},
+		{
+			"junction_id": "9785935365",
+			"names": [
+				"East Main Street",
+				"Williamsburg Avenue"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				250.673,
+				653.265
+			]
+		},
+		{
+			"junction_id": "7062335757",
+			"names": [
+				"Dock Street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				155.561,
+				693.98
+			]
+		},
+		{
+			"junction_id": "49615874",
+			"names": [
+				"East Main Street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				239.713,
+				753.72
+			]
+		},
+		{
+			"junction_id": "3902600411",
+			"names": [
+				"East Main Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				257.172,
+				783.962
+			]
+		},
+		{
+			"junction_id": "7062296602",
+			"names": [
+				"East Main Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				239.405,
+				787.369
+			]
+		},
+		{
+			"junction_id": "10725796925",
+			"names": [
+				"Dock Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				238.416,
+				788.321
+			]
+		},
+		{
+			"junction_id": "6501384229",
+			"names": [
+				"Dock Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				232.009,
+				804.291
+			]
+		},
+		{
+			"junction_id": "6501384237",
+			"names": [
+				"East Main Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				265.586,
+				816.481
+			]
+		},
+		{
+			"junction_id": "7062378007",
+			"names": [
+				"East Main Street",
+				"Unnamed public street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				245.298,
+				821.267
+			]
+		},
+		{
+			"junction_id": "7062378059",
+			"names": [
+				"East Main Street",
+				"Nicholson Street",
+				"Wharf Street"
+			],
+			"reason": "expected_two_streets_found_3",
+			"xz": [
+				466.044,
+				1247.081
+			]
+		},
+		{
+			"junction_id": "49612799",
+			"names": [
+				"East Main Street",
+				"Nicholson Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				474.08,
+				1247.232
+			]
+		},
+		{
+			"junction_id": "7062367780",
+			"names": [
+				"East Main Street"
+			],
+			"reason": "expected_two_streets_found_1",
+			"xz": [
+				477.655,
+				1362.452
+			]
+		},
+		{
+			"junction_id": "49615870",
+			"names": [
+				"East Main Street",
+				"Old Main Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				491.719,
+				1387.198
+			]
+		},
+		{
+			"junction_id": "1654881672",
+			"names": [
+				"East Main Street",
+				"Orleans Street"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				613.075,
+				1543.631
+			]
+		},
+		{
+			"junction_id": "215198996",
+			"names": [
+				"East Main Street",
+				"Old Osborne Turnpike"
+			],
+			"reason": "street_name_not_in_approved_atlas",
+			"xz": [
+				621.302,
+				1594.233
+			]
+		}
+	],
+	"schema": "rva-street-signage-expansion-rejections/1"
+}

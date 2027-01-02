@@ -1,0 +1,121 @@
+{
+	"fps": 30,
+	"frame_ticks": 2,
+	"frames_dir": "C:/Users/dan-w/AppData/Local/Temp/rva_signage_clip_frames",
+	"gpu": "Intel(R) Arc(TM) 140V GPU (16GB)",
+	"renderer": "gl_compatibility",
+	"resolution": [
+		1280,
+		720
+	],
+	"schema": "rva-signage-clip-manifest/1",
+	"segments": [
+		{
+			"chunks": [
+				"chunk_3_2",
+				"chunk_4_1",
+				"chunk_4_2",
+				"chunk_4_4",
+				"chunk_5_2",
+				"chunk_6_3",
+				"chunk_6_4",
+				"pilot_corridor"
+			],
+			"distance_m": 395.0,
+			"end_xz": [
+				-176.0,
+				122.0
+			],
+			"frames": 240,
+			"hour": 13.5,
+			"label": "drive_day",
+			"mode": "drive",
+			"night_factor": 0.0,
+			"start_offset_m": 72.0,
+			"start_xz": [
+				-484.0,
+				-125.0
+			]
+		},
+		{
+			"chunks": [
+				"chunk_3_2",
+				"chunk_4_1",
+				"chunk_4_2",
+				"chunk_4_4",
+				"chunk_5_2",
+				"chunk_6_3",
+				"chunk_6_4",
+				"pilot_corridor"
+			],
+			"distance_m": 76.0,
+			"end_xz": [
+				-92.0,
+				42.0
+			],
+			"frames": 150,
+			"hour": 13.5,
+			"label": "walk_day",
+			"mode": "walk",
+			"night_factor": 0.0,
+			"start_xz": [
+				-151.0,
+				-6.0
+			]
+		},
+		{
+			"chunks": [
+				"chunk_3_2",
+				"chunk_4_1",
+				"chunk_4_2",
+				"chunk_4_4",
+				"chunk_5_2",
+				"chunk_6_3",
+				"chunk_6_4",
+				"pilot_corridor"
+			],
+			"distance_m": 395.0,
+			"end_xz": [
+				-176.0,
+				122.0
+			],
+			"frames": 240,
+			"hour": 22.5,
+			"label": "drive_night",
+			"mode": "drive",
+			"night_factor": 1.0,
+			"start_offset_m": 72.0,
+			"start_xz": [
+				-484.0,
+				-125.0
+			]
+		},
+		{
+			"chunks": [
+				"chunk_3_2",
+				"chunk_4_1",
+				"chunk_4_2",
+				"chunk_4_4",
+				"chunk_5_2",
+				"chunk_6_3",
+				"chunk_6_4",
+				"pilot_corridor"
+			],
+			"distance_m": 76.0,
+			"end_xz": [
+				-92.0,
+				42.0
+			],
+			"frames": 150,
+			"hour": 22.5,
+			"label": "walk_night",
+			"mode": "walk",
+			"night_factor": 1.0,
+			"start_xz": [
+				-151.0,
+				-6.0
+			]
+		}
+	],
+	"total_frames": 780
+}

@@ -1,0 +1,188 @@
+{
+	"disabled_runtime_separate_process": {
+		"draw_calls_p50": 561,
+		"fps_mean": 106.0,
+		"frame_ms_mean": 9.44,
+		"frame_ms_p50": 6.6,
+		"frame_ms_p95": 26.74,
+		"frame_ms_p99": 33.14,
+		"frames": 600,
+		"primitives_p50": 4401258,
+		"static_mb_max": 1021.04,
+		"texture_mb_max": 638.21,
+		"video_mb_max": 1088.05,
+		"warmup_frames": 90
+	},
+	"disabled_toggle_same_process": {
+		"draw_calls_p50": 561,
+		"fps_mean": 96.0,
+		"frame_ms_mean": 10.45,
+		"frame_ms_p50": 7.13,
+		"frame_ms_p95": 31.32,
+		"frame_ms_p99": 33.47,
+		"frames": 600,
+		"primitives_p50": 4401258,
+		"static_mb_max": 1023.61,
+		"texture_mb_max": 684.0,
+		"video_mb_max": 1134.13,
+		"warmup_frames": 90
+	},
+	"enabled": {
+		"draw_calls_p50": 569,
+		"fps_mean": 95.0,
+		"frame_ms_mean": 10.58,
+		"frame_ms_p50": 7.38,
+		"frame_ms_p95": 31.79,
+		"frame_ms_p99": 33.72,
+		"frames": 600,
+		"primitives_p50": 4413238,
+		"static_mb_max": 1023.59,
+		"texture_mb_max": 684.0,
+		"video_mb_max": 1134.13,
+		"warmup_frames": 90
+	},
+	"enabled_minus_disabled_same_process": {
+		"draw_calls_p50": 8,
+		"draw_calls_p50_repeat": 8,
+		"fps_mean": -1.0,
+		"fps_mean_repeat": -1.0,
+		"frame_ms_mean": 0.13,
+		"frame_ms_mean_repeat": 0.09,
+		"frame_ms_p50": 0.25,
+		"frame_ms_p50_repeat": 0.12,
+		"frame_ms_p95": 0.47,
+		"frame_ms_p95_repeat": -0.31,
+		"frame_ms_p99": 0.25,
+		"frame_ms_p99_repeat": 0.48,
+		"primitives_p50": 11980,
+		"primitives_p50_repeat": 11980,
+		"static_mb": -0.02,
+		"texture_mb": 0.0,
+		"video_mb": 0.0
+	},
+	"enabled_minus_disabled_separate_process": {
+		"draw_calls_p50": 8,
+		"fps_mean": -11.0,
+		"frame_ms_mean": 1.14,
+		"frame_ms_p50": 0.78,
+		"frame_ms_p95": 5.05,
+		"frame_ms_p99": 0.58,
+		"primitives_p50": 11980,
+		"static_mb": 2.55,
+		"texture_mb": 45.79,
+		"video_mb": 46.08
+	},
+	"enabled_repeat": {
+		"draw_calls_p50": 569,
+		"fps_mean": 95.0,
+		"frame_ms_mean": 10.54,
+		"frame_ms_p50": 7.25,
+		"frame_ms_p95": 31.01,
+		"frame_ms_p99": 33.95,
+		"frames": 600,
+		"primitives_p50": 4413238,
+		"static_mb_max": 1023.63,
+		"texture_mb_max": 684.0,
+		"video_mb_max": 1134.13,
+		"warmup_frames": 90
+	},
+	"environment": {
+		"engine_max_fps": 0,
+		"gpu": "Intel(R) Arc(TM) 140V GPU (16GB)",
+		"hud_hidden_both_conditions": true,
+		"renderer": "gl_compatibility",
+		"settle_loop_frames": 89,
+		"stream_pending": 0,
+		"stream_resident": 164,
+		"viewport_px": [
+			1280.0,
+			720.0
+		],
+		"vsync_disabled": true,
+		"vsync_mode": 0,
+		"window_px": [
+			1280,
+			720
+		]
+	},
+	"notes": [
+		"Same-process toggle is the primary frame-time comparison; separate process runs include run-to-run machine load variation.",
+		"At the fixed benchmark camera 6 chunks (44 assemblies: 34 pilot + 10 expansion) are resident; 4 chunk sign-mesh pairs are in the camera frustum, so rendered draw calls rise by 8 (2 per visible chunk). All 6 resident chunks build 12 sign draw calls (2 each), preserving the two-mesh batching approach.",
+		"Memory deltas are measured between the separate enabled and disabled_runtime processes; toggling visibility in-process keeps textures and meshes allocated.",
+		"Frame-time p95/p99 include periodic ~31 ms frames in both enabled and disabled runs (test machine background load / compositor pacing); medians and means distinguish the signage cost."
+	],
+	"schema": "rva-street-signage-benchmark-summary/1",
+	"signage_state": {
+		"builds": [
+			{
+				"assemblies": 34,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "pilot_corridor",
+				"triangles": 2532
+			},
+			{
+				"assemblies": 3,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_3_2",
+				"triangles": 276
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_4_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_4_4",
+				"triangles": 184
+			},
+			{
+				"assemblies": 2,
+				"focus": [
+					-310.9,
+					10.6
+				],
+				"id": "chunk_5_2",
+				"triangles": 184
+			},
+			{
+				"assemblies": 1,
+				"focus": [
+					-382.8,
+					-41.3
+				],
+				"id": "chunk_4_1",
+				"triangles": 92
+			}
+		],
+		"enabled": true,
+		"expected_draw_calls": 12,
+		"loaded_assemblies": 44,
+		"loaded_chunk_count": 6,
+		"loaded_chunks": [
+			"chunk_3_2",
+			"chunk_4_1",
+			"chunk_4_2",
+			"chunk_4_4",
+			"chunk_5_2",
+			"pilot_corridor"
+		],
+		"loaded_triangles": 3452,
+		"night_factor": 0.0,
+		"unload_events": []
+	}
+}

@@ -1,0 +1,67 @@
+{
+	"bounds_xz": [
+		-369.806,
+		-686.609,
+		-117.806,
+		-434.609
+	],
+	"chunk": [
+		4,
+		1
+	],
+	"freeway_signs": [],
+	"historic_signs": [],
+	"one_way_signs": [],
+	"schema": "rva-street-signage-expansion-chunk/1",
+	"street_assemblies": [
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						-0.7801,
+						-0.6257
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_18TH_ST",
+					"dir_xz": [
+						0.6289,
+						-0.7775
+					],
+					"name": "North 18th Street"
+				}
+			],
+			"chunk": [
+				4,
+				1
+			],
+			"ground_y": 13.181,
+			"junction_distance_m": 10.53,
+			"junction_id": "49624498",
+			"junction_xz": [
+				-310.549,
+				-454.055
+			],
+			"move_m": 7.13,
+			"moved_from_xz": [
+				-302.869,
+				-448.258
+			],
+			"pos_xz": [
+				-300.049,
+				-454.805
+			],
+			"road_clearance_m": 1.5,
+			"style": "municipal_galvanized"
+		}
+	],
+	"summary": {
+		"freeway_signs": 0,
+		"historic_signs": 0,
+		"one_way_signs": 0,
+		"street_assemblies": 1,
+		"total_assemblies": 1
+	}
+}

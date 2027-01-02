@@ -1,0 +1,67 @@
+{
+	"bounds_xz": [
+		134.194,
+		69.391,
+		386.194,
+		321.391
+	],
+	"chunk": [
+		6,
+		4
+	],
+	"freeway_signs": [],
+	"historic_signs": [],
+	"one_way_signs": [],
+	"schema": "rva-street-signage-expansion-chunk/1",
+	"street_assemblies": [
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7808,
+						0.6248
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_25TH_ST",
+					"dir_xz": [
+						-0.6268,
+						0.7792
+					],
+					"name": "North 25th Street"
+				}
+			],
+			"chunk": [
+				6,
+				4
+			],
+			"ground_y": 43.36,
+			"junction_distance_m": 8.25,
+			"junction_id": "49624348",
+			"junction_xz": [
+				162.266,
+				84.074
+			],
+			"move_m": 4.47,
+			"moved_from_xz": [
+				155.958,
+				80.047
+			],
+			"pos_xz": [
+				154.016,
+				84.074
+			],
+			"road_clearance_m": 1.5,
+			"style": "historic_cast_iron"
+		}
+	],
+	"summary": {
+		"freeway_signs": 0,
+		"historic_signs": 0,
+		"one_way_signs": 0,
+		"street_assemblies": 1,
+		"total_assemblies": 1
+	}
+}

@@ -1,0 +1,85 @@
+{
+	"fixes": [
+		{
+			"file": "assets/richmond_street_signage/pilot_placements_corrected.json",
+			"ground_y": 25.121,
+			"group": "street_assemblies",
+			"index": 1.0,
+			"key": "2724379775",
+			"move_m": 0.25,
+			"old_xz": [
+				-145.84,
+				-164.25
+			],
+			"pos_xz": [
+				-145.965,
+				-164.467
+			]
+		},
+		{
+			"file": "assets/richmond_street_signage/pilot_placements_corrected.json",
+			"ground_y": 8.144,
+			"group": "street_assemblies",
+			"index": 3.0,
+			"key": "49611312",
+			"move_m": 0.25,
+			"old_xz": [
+				-537.77,
+				-10.2
+			],
+			"pos_xz": [
+				-537.645,
+				-10.417
+			]
+		},
+		{
+			"file": "assets/richmond_street_signage/pilot_placements_corrected.json",
+			"ground_y": 45.423,
+			"group": "street_assemblies",
+			"index": 9.0,
+			"key": "49612660",
+			"move_m": 0.25,
+			"old_xz": [
+				-75.91,
+				-99.56
+			],
+			"pos_xz": [
+				-75.785,
+				-99.777
+			]
+		},
+		{
+			"file": "assets/richmond_street_signage/pilot_placements_corrected.json",
+			"ground_y": 14.247,
+			"group": "street_assemblies",
+			"index": 14.0,
+			"key": "49615890",
+			"move_m": 0.25,
+			"old_xz": [
+				-383.34,
+				-32.79
+			],
+			"pos_xz": [
+				-383.59,
+				-32.79
+			]
+		},
+		{
+			"file": "assets/richmond_street_signage/pilot_placements_corrected.json",
+			"ground_y": 14.317,
+			"group": "historic_signs",
+			"index": 3.0,
+			"key": "49615890",
+			"move_m": 3.5,
+			"old_xz": [
+				-373.09,
+				-45.99
+			],
+			"pos_xz": [
+				-370.993,
+				-48.792
+			]
+		}
+	],
+	"schema": "rva-signage-footprint-refinement/1"
+}

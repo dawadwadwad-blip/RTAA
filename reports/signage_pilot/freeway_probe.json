@@ -1,0 +1,557 @@
+{
+	"candidates": [
+		{
+			"blocked_dirs": [],
+			"center": {
+				"collider": "I95DeckCollision",
+				"hit": true,
+				"layer": 16,
+				"ny": 0.998,
+				"y": 27.71
+			},
+			"heading": [
+				0.0299865081906319,
+				-0.99955028295517
+			],
+			"id": "i95_a",
+			"legs": [
+				{
+					"all": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.999,
+						"y": 5.681
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.999,
+						"y": 5.681
+					},
+					"xz": [
+						-748.2,
+						-88.42
+					]
+				},
+				{
+					"all": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.998,
+						"y": 6.242
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.998,
+						"y": 6.242
+					},
+					"xz": [
+						-733.2,
+						-87.98
+					]
+				}
+			],
+			"xz": [
+				-740.7,
+				-88.2
+			]
+		},
+		{
+			"blocked_dirs": [],
+			"center": {
+				"collider": "I95DeckCollision",
+				"hit": true,
+				"layer": 16,
+				"ny": 1.0,
+				"y": 26.905
+			},
+			"heading": [
+				0.0598922893404961,
+				-0.998204827308655
+			],
+			"id": "i95_b",
+			"legs": [
+				{
+					"all": {
+						"collider": "EastMainRoad",
+						"hit": true,
+						"layer": 2,
+						"ny": 1.0,
+						"y": 5.508
+					},
+					"road": {
+						"collider": "EastMainRoad",
+						"hit": true,
+						"layer": 2,
+						"ny": 1.0,
+						"y": 5.508
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 1.0,
+						"y": 5.383
+					},
+					"xz": [
+						-744.19,
+						-191.25
+					]
+				},
+				{
+					"all": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 1.0,
+						"y": 5.409
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 1.0,
+						"y": 5.409
+					},
+					"xz": [
+						-729.21,
+						-190.35
+					]
+				}
+			],
+			"xz": [
+				-736.7,
+				-190.8
+			]
+		},
+		{
+			"blocked_dirs": [],
+			"center": {
+				"collider": "I95DeckCollision",
+				"hit": true,
+				"layer": 16,
+				"ny": 1.0,
+				"y": 26.574
+			},
+			"heading": [
+				0.0499376207590103,
+				-0.998752355575562
+			],
+			"id": "i95_c",
+			"legs": [
+				{
+					"all": {
+						"collider": "I95DeckCollision",
+						"hit": true,
+						"layer": 16,
+						"ny": 1.0,
+						"y": 26.643
+					},
+					"road": {
+						"collider": "I95DeckCollision",
+						"hit": true,
+						"layer": 16,
+						"ny": 1.0,
+						"y": 26.643
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 1.0,
+						"y": 6.228
+					},
+					"xz": [
+						-738.49,
+						-291.17
+					]
+				},
+				{
+					"all": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 1.0,
+						"y": 6.194
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 1.0,
+						"y": 6.194
+					},
+					"xz": [
+						-723.51,
+						-290.43
+					]
+				}
+			],
+			"xz": [
+				-731.0,
+				-290.8
+			]
+		},
+		{
+			"blocked_dirs": [],
+			"center": {
+				"collider": "I95DeckCollision",
+				"hit": true,
+				"layer": 16,
+				"ny": 1.0,
+				"y": 26.735
+			},
+			"heading": [
+				-0.0199960023164749,
+				-0.999800145626068
+			],
+			"id": "i95_d",
+			"legs": [
+				{
+					"all": {
+						"collider": "@StaticBody3D@14972",
+						"hit": true,
+						"layer": 32,
+						"ny": 1.0,
+						"y": 28.134
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.999,
+						"y": 5.045
+					},
+					"xz": [
+						-747.7,
+						-11.05
+					]
+				},
+				{
+					"all": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 1.0,
+						"y": 4.769
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 1.0,
+						"y": 4.769
+					},
+					"xz": [
+						-732.7,
+						-11.35
+					]
+				}
+			],
+			"xz": [
+				-740.2,
+				-11.2
+			]
+		},
+		{
+			"blocked_dirs": [],
+			"center": {
+				"collider": "I95DeckCollision",
+				"hit": true,
+				"layer": 16,
+				"ny": 1.0,
+				"y": 28.582
+			},
+			"heading": [
+				-0.628337144851685,
+				-0.777941167354584
+			],
+			"id": "va195_a",
+			"legs": [
+				{
+					"all": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.991,
+						"y": 5.748
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.991,
+						"y": 5.748
+					},
+					"xz": [
+						-956.93,
+						-174.99
+					]
+				},
+				{
+					"all": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 1.0,
+						"y": 6.635
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 1.0,
+						"y": 6.635
+					},
+					"xz": [
+						-945.27,
+						-184.41
+					]
+				}
+			],
+			"xz": [
+				-951.1,
+				-179.7
+			]
+		},
+		{
+			"blocked_dirs": [],
+			"center": {
+				"collider": "I95DeckCollision",
+				"hit": true,
+				"layer": 16,
+				"ny": 1.0,
+				"y": 28.593
+			},
+			"heading": [
+				-0.639201521873474,
+				-0.769039273262024
+			],
+			"id": "va195_b",
+			"legs": [
+				{
+					"all": {
+						"collider": "PedestrianPavement",
+						"hit": true,
+						"layer": 8,
+						"ny": 0.919,
+						"y": 6.522
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.977,
+						"y": 5.876
+					},
+					"xz": [
+						-973.77,
+						-187.71
+					]
+				},
+				{
+					"all": {
+						"collider": "EastMainRoad",
+						"hit": true,
+						"layer": 2,
+						"ny": 0.995,
+						"y": 7.48
+					},
+					"road": {
+						"collider": "EastMainRoad",
+						"hit": true,
+						"layer": 2,
+						"ny": 0.995,
+						"y": 7.48
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.995,
+						"y": 7.355
+					},
+					"xz": [
+						-962.23,
+						-197.29
+					]
+				}
+			],
+			"xz": [
+				-968.0,
+				-192.5
+			]
+		},
+		{
+			"blocked_dirs": [],
+			"center": {
+				"collider": "I95DeckCollision",
+				"hit": true,
+				"layer": 16,
+				"ny": 1.0,
+				"y": 28.488
+			},
+			"heading": [
+				-0.721988260746002,
+				-0.691905379295349
+			],
+			"id": "va195_c",
+			"legs": [
+				{
+					"all": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.996,
+						"y": 5.719
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.996,
+						"y": 5.719
+					},
+					"xz": [
+						-918.89,
+						-145.09
+					]
+				},
+				{
+					"all": {
+						"collider": "I95DeckCollision",
+						"hit": true,
+						"layer": 16,
+						"ny": 0.999,
+						"y": 21.819
+					},
+					"road": {
+						"collider": "I95DeckCollision",
+						"hit": true,
+						"layer": 16,
+						"ny": 0.999,
+						"y": 21.819
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.999,
+						"y": 6.671
+					},
+					"xz": [
+						-908.51,
+						-155.91
+					]
+				}
+			],
+			"xz": [
+				-913.7,
+				-150.5
+			]
+		},
+		{
+			"blocked_dirs": [],
+			"center": {
+				"collider": "I95DeckCollision",
+				"hit": true,
+				"layer": 16,
+				"ny": 1.0,
+				"y": 28.594
+			},
+			"heading": [
+				-0.62224417924881,
+				-0.782823264598846
+			],
+			"id": "va195_d",
+			"legs": [
+				{
+					"all": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.995,
+						"y": 5.306
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.995,
+						"y": 5.306
+					},
+					"xz": [
+						-1036.77,
+						-235.23
+					]
+				},
+				{
+					"all": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.999,
+						"y": 5.364
+					},
+					"road": {
+						"hit": false
+					},
+					"terrain": {
+						"collider": "TerrainCollision",
+						"hit": true,
+						"layer": 1,
+						"ny": 0.999,
+						"y": 5.364
+					},
+					"xz": [
+						-1025.03,
+						-244.57
+					]
+				}
+			],
+			"xz": [
+				-1030.9,
+				-239.9
+			]
+		}
+	],
+	"schema": "rva-signage-freeway-probe/1"
+}

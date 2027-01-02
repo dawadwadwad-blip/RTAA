@@ -1,0 +1,109 @@
+{
+	"bounds_xz": [
+		-369.806,
+		69.391,
+		-117.806,
+		321.391
+	],
+	"chunk": [
+		4,
+		4
+	],
+	"freeway_signs": [],
+	"historic_signs": [],
+	"one_way_signs": [],
+	"schema": "rva-street-signage-expansion-chunk/1",
+	"street_assemblies": [
+		{
+			"blades": [
+				{
+					"atlas_key": "DOCK_ST",
+					"dir_xz": [
+						0.7548,
+						0.6559
+					],
+					"name": "Dock Street"
+				},
+				{
+					"atlas_key": "S_22ND_ST",
+					"dir_xz": [
+						-0.5949,
+						0.8038
+					],
+					"name": "South 22nd Street"
+				}
+			],
+			"chunk": [
+				4,
+				4
+			],
+			"ground_y": 6.425,
+			"junction_distance_m": 8.25,
+			"junction_id": "49613656",
+			"junction_xz": [
+				-331.63,
+				216.267
+			],
+			"move_m": 4.23,
+			"moved_from_xz": [
+				-338.426,
+				212.292
+			],
+			"pos_xz": [
+				-339.88,
+				216.267
+			],
+			"road_clearance_m": 1.68,
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_CARY_ST",
+					"dir_xz": [
+						0.7841,
+						0.6206
+					],
+					"name": "East Cary Street"
+				},
+				{
+					"atlas_key": "S_23RD_ST",
+					"dir_xz": [
+						-0.6292,
+						0.7772
+					],
+					"name": "South 23rd Street"
+				}
+			],
+			"chunk": [
+				4,
+				4
+			],
+			"ground_y": 11.67,
+			"junction_distance_m": 8.25,
+			"junction_id": "49611318",
+			"junction_xz": [
+				-221.298,
+				238.546
+			],
+			"move_m": 4.48,
+			"moved_from_xz": [
+				-227.566,
+				234.528
+			],
+			"pos_xz": [
+				-229.548,
+				238.546
+			],
+			"road_clearance_m": 1.5,
+			"style": "historic_cast_iron"
+		}
+	],
+	"summary": {
+		"freeway_signs": 0,
+		"historic_signs": 0,
+		"one_way_signs": 0,
+		"street_assemblies": 2,
+		"total_assemblies": 2
+	}
+}

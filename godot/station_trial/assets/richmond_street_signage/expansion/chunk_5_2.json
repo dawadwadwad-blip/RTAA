@@ -1,0 +1,109 @@
+{
+	"bounds_xz": [
+		-117.806,
+		-434.609,
+		134.194,
+		-182.609
+	],
+	"chunk": [
+		5,
+		2
+	],
+	"freeway_signs": [],
+	"historic_signs": [],
+	"one_way_signs": [],
+	"schema": "rva-street-signage-expansion-chunk/1",
+	"street_assemblies": [
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						-0.7761,
+						-0.6306
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_21ST_ST",
+					"dir_xz": [
+						0.6223,
+						-0.7828
+					],
+					"name": "North 21st Street"
+				}
+			],
+			"chunk": [
+				5,
+				2
+			],
+			"ground_y": 29.937,
+			"junction_distance_m": 9.78,
+			"junction_id": "569028312",
+			"junction_xz": [
+				-74.952,
+				-263.626
+			],
+			"move_m": 7.62,
+			"moved_from_xz": [
+				-67.642,
+				-257.761
+			],
+			"pos_xz": [
+				-74.202,
+				-253.876
+			],
+			"road_clearance_m": 1.5,
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						-0.771,
+						-0.6369
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_22ND_ST",
+					"dir_xz": [
+						0.6249,
+						-0.7807
+					],
+					"name": "North 22nd Street"
+				}
+			],
+			"chunk": [
+				5,
+				2
+			],
+			"ground_y": 40.137,
+			"junction_distance_m": 9.0,
+			"junction_id": "5515350462",
+			"junction_xz": [
+				4.292,
+				-199.222
+			],
+			"move_m": 7.4,
+			"moved_from_xz": [
+				11.074,
+				-193.184
+			],
+			"pos_xz": [
+				4.292,
+				-190.222
+			],
+			"road_clearance_m": 1.5,
+			"style": "historic_cast_iron"
+		}
+	],
+	"summary": {
+		"freeway_signs": 0,
+		"historic_signs": 0,
+		"one_way_signs": 0,
+		"street_assemblies": 2,
+		"total_assemblies": 2
+	}
+}

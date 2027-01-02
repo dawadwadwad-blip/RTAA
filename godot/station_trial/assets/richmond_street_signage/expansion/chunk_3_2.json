@@ -1,0 +1,151 @@
+{
+	"bounds_xz": [
+		-621.806,
+		-434.609,
+		-369.806,
+		-182.609
+	],
+	"chunk": [
+		3,
+		2
+	],
+	"freeway_signs": [],
+	"historic_signs": [],
+	"one_way_signs": [],
+	"schema": "rva-street-signage-expansion-chunk/1",
+	"street_assemblies": [
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7776,
+						0.6288
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_18TH_ST",
+					"dir_xz": [
+						0.629,
+						-0.7774
+					],
+					"name": "North 18th Street"
+				}
+			],
+			"chunk": [
+				3,
+				2
+			],
+			"ground_y": 11.621,
+			"junction_distance_m": 8.55,
+			"junction_id": "49624343",
+			"junction_xz": [
+				-387.468,
+				-358.977
+			],
+			"move_m": 3.62,
+			"moved_from_xz": [
+				-382.169,
+				-352.677
+			],
+			"pos_xz": [
+				-385.218,
+				-350.727
+			],
+			"road_clearance_m": 1.5,
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_FRANKLIN_ST",
+					"dir_xz": [
+						0.7745,
+						0.6325
+					],
+					"name": "East Franklin Street"
+				},
+				{
+					"atlas_key": "N_18TH_ST",
+					"dir_xz": [
+						0.6465,
+						-0.7629
+					],
+					"name": "North 18th Street"
+				}
+			],
+			"chunk": [
+				3,
+				2
+			],
+			"ground_y": 9.472,
+			"junction_distance_m": 8.39,
+			"junction_id": "49619589",
+			"junction_xz": [
+				-462.479,
+				-265.605
+			],
+			"move_m": 4.18,
+			"moved_from_xz": [
+				-457.272,
+				-259.288
+			],
+			"pos_xz": [
+				-460.979,
+				-257.355
+			],
+			"road_clearance_m": 1.68,
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_FRANKLIN_ST",
+					"dir_xz": [
+						0.7745,
+						0.6326
+					],
+					"name": "East Franklin Street"
+				},
+				{
+					"atlas_key": "N_19TH_ST",
+					"dir_xz": [
+						-0.6168,
+						0.7871
+					],
+					"name": "North 19th Street"
+				}
+			],
+			"chunk": [
+				3,
+				2
+			],
+			"ground_y": 13.237,
+			"junction_distance_m": 8.25,
+			"junction_id": "49616199",
+			"junction_xz": [
+				-384.656,
+				-202.067
+			],
+			"move_m": 4.38,
+			"moved_from_xz": [
+				-391.108,
+				-206.062
+			],
+			"pos_xz": [
+				-392.906,
+				-202.067
+			],
+			"road_clearance_m": 1.68,
+			"style": "municipal_galvanized"
+		}
+	],
+	"summary": {
+		"freeway_signs": 0,
+		"historic_signs": 0,
+		"one_way_signs": 0,
+		"street_assemblies": 3,
+		"total_assemblies": 3
+	}
+}

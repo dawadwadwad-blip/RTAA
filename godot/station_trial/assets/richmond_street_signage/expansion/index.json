@@ -1,0 +1,109 @@
+{
+	"chunk_size_m": 252.0,
+	"chunks": [
+		{
+			"bounds_xz": [
+				-621.806,
+				-434.609,
+				-369.806,
+				-182.609
+			],
+			"chunk": [
+				3,
+				2
+			],
+			"file": "chunk_3_2.json",
+			"total_assemblies": 3
+		},
+		{
+			"bounds_xz": [
+				-369.806,
+				-686.609,
+				-117.806,
+				-434.609
+			],
+			"chunk": [
+				4,
+				1
+			],
+			"file": "chunk_4_1.json",
+			"total_assemblies": 1
+		},
+		{
+			"bounds_xz": [
+				-369.806,
+				-434.609,
+				-117.806,
+				-182.609
+			],
+			"chunk": [
+				4,
+				2
+			],
+			"file": "chunk_4_2.json",
+			"total_assemblies": 2
+		},
+		{
+			"bounds_xz": [
+				-369.806,
+				69.391,
+				-117.806,
+				321.391
+			],
+			"chunk": [
+				4,
+				4
+			],
+			"file": "chunk_4_4.json",
+			"total_assemblies": 2
+		},
+		{
+			"bounds_xz": [
+				-117.806,
+				-434.609,
+				134.194,
+				-182.609
+			],
+			"chunk": [
+				5,
+				2
+			],
+			"file": "chunk_5_2.json",
+			"total_assemblies": 2
+		},
+		{
+			"bounds_xz": [
+				134.194,
+				-182.609,
+				386.194,
+				69.391
+			],
+			"chunk": [
+				6,
+				3
+			],
+			"file": "chunk_6_3.json",
+			"total_assemblies": 2
+		},
+		{
+			"bounds_xz": [
+				134.194,
+				69.391,
+				386.194,
+				321.391
+			],
+			"chunk": [
+				6,
+				4
+			],
+			"file": "chunk_6_4.json",
+			"total_assemblies": 1
+		}
+	],
+	"origin_xz": [
+		-1377.8059389999835,
+		-938.6092550000176
+	],
+	"schema": "rva-street-signage-expansion-chunk/1-index/1",
+	"total_assemblies": 13
+}

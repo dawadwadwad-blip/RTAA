@@ -1,0 +1,425 @@
+{
+	"schema": "rva-street-signage-expansion-candidates/1",
+	"street_assemblies": [
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						-0.7801,
+						-0.6257
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_18TH_ST",
+					"dir_xz": [
+						0.6289,
+						-0.7775
+					],
+					"name": "North 18th Street"
+				}
+			],
+			"junction_id": "49624498",
+			"junction_xz": [
+				-310.549,
+				-454.055
+			],
+			"pos_xz": [
+				-302.869,
+				-448.258
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7776,
+						0.6288
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_18TH_ST",
+					"dir_xz": [
+						0.629,
+						-0.7774
+					],
+					"name": "North 18th Street"
+				}
+			],
+			"junction_id": "49624343",
+			"junction_xz": [
+				-387.468,
+				-358.977
+			],
+			"pos_xz": [
+				-382.169,
+				-352.677
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7779,
+						0.6284
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_19TH_ST",
+					"dir_xz": [
+						0.6273,
+						-0.7788
+					],
+					"name": "North 19th Street"
+				}
+			],
+			"junction_id": "49616201",
+			"junction_xz": [
+				-309.014,
+				-296.612
+			],
+			"pos_xz": [
+				-303.708,
+				-291.313
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_FRANKLIN_ST",
+					"dir_xz": [
+						0.7745,
+						0.6325
+					],
+					"name": "East Franklin Street"
+				},
+				{
+					"atlas_key": "N_18TH_ST",
+					"dir_xz": [
+						0.6465,
+						-0.7629
+					],
+					"name": "North 18th Street"
+				}
+			],
+			"junction_id": "49619589",
+			"junction_xz": [
+				-462.479,
+				-265.605
+			],
+			"pos_xz": [
+				-457.272,
+				-259.288
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						-0.7761,
+						-0.6306
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_21ST_ST",
+					"dir_xz": [
+						0.6223,
+						-0.7828
+					],
+					"name": "North 21st Street"
+				}
+			],
+			"junction_id": "569028312",
+			"junction_xz": [
+				-74.952,
+				-263.626
+			],
+			"pos_xz": [
+				-67.642,
+				-257.761
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7777,
+						0.6287
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_20TH_ST",
+					"dir_xz": [
+						0.6268,
+						-0.7792
+					],
+					"name": "North 20th Street"
+				}
+			],
+			"junction_id": "49624344",
+			"junction_xz": [
+				-229.635,
+				-232.358
+			],
+			"pos_xz": [
+				-224.324,
+				-227.059
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_FRANKLIN_ST",
+					"dir_xz": [
+						0.7745,
+						0.6326
+					],
+					"name": "East Franklin Street"
+				},
+				{
+					"atlas_key": "N_19TH_ST",
+					"dir_xz": [
+						-0.6168,
+						0.7871
+					],
+					"name": "North 19th Street"
+				}
+			],
+			"junction_id": "49616199",
+			"junction_xz": [
+				-384.656,
+				-202.067
+			],
+			"pos_xz": [
+				-391.108,
+				-206.062
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						-0.771,
+						-0.6369
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_22ND_ST",
+					"dir_xz": [
+						0.6249,
+						-0.7807
+					],
+					"name": "North 22nd Street"
+				}
+			],
+			"junction_id": "5515350462",
+			"junction_xz": [
+				4.292,
+				-199.222
+			],
+			"pos_xz": [
+				11.074,
+				-193.184
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						-0.7841,
+						-0.6207
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_22ND_ST",
+					"dir_xz": [
+						0.6325,
+						-0.7746
+					],
+					"name": "North 22nd Street"
+				}
+			],
+			"junction_id": "49612661",
+			"junction_xz": [
+				9.163,
+				-195.366
+			],
+			"pos_xz": [
+				15.805,
+				-189.346
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						-0.7781,
+						-0.6281
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_24TH_ST",
+					"dir_xz": [
+						0.6246,
+						-0.7809
+					],
+					"name": "North 24th Street"
+				}
+			],
+			"junction_id": "9785880011",
+			"junction_xz": [
+				160.724,
+				-73.124
+			],
+			"pos_xz": [
+				167.502,
+				-67.145
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_BROAD_ST",
+					"dir_xz": [
+						0.7744,
+						0.6326
+					],
+					"name": "East Broad Street"
+				},
+				{
+					"atlas_key": "N_25TH_ST",
+					"dir_xz": [
+						-0.6338,
+						0.7735
+					],
+					"name": "North 25th Street"
+				}
+			],
+			"junction_id": "49628898",
+			"junction_xz": [
+				239.216,
+				-9.92
+			],
+			"pos_xz": [
+				232.585,
+				-16.028
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_GRACE_ST",
+					"dir_xz": [
+						0.7808,
+						0.6248
+					],
+					"name": "East Grace Street"
+				},
+				{
+					"atlas_key": "N_25TH_ST",
+					"dir_xz": [
+						-0.6268,
+						0.7792
+					],
+					"name": "North 25th Street"
+				}
+			],
+			"junction_id": "49624348",
+			"junction_xz": [
+				162.266,
+				84.074
+			],
+			"pos_xz": [
+				155.958,
+				80.047
+			],
+			"style": "historic_cast_iron"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "DOCK_ST",
+					"dir_xz": [
+						0.7548,
+						0.6559
+					],
+					"name": "Dock Street"
+				},
+				{
+					"atlas_key": "S_22ND_ST",
+					"dir_xz": [
+						-0.5949,
+						0.8038
+					],
+					"name": "South 22nd Street"
+				}
+			],
+			"junction_id": "49613656",
+			"junction_xz": [
+				-331.63,
+				216.267
+			],
+			"pos_xz": [
+				-338.426,
+				212.292
+			],
+			"style": "municipal_galvanized"
+		},
+		{
+			"blades": [
+				{
+					"atlas_key": "E_CARY_ST",
+					"dir_xz": [
+						0.7841,
+						0.6206
+					],
+					"name": "East Cary Street"
+				},
+				{
+					"atlas_key": "S_23RD_ST",
+					"dir_xz": [
+						-0.6292,
+						0.7772
+					],
+					"name": "South 23rd Street"
+				}
+			],
+			"junction_id": "49611318",
+			"junction_xz": [
+				-221.298,
+				238.546
+			],
+			"pos_xz": [
+				-227.566,
+				234.528
+			],
+			"style": "historic_cast_iron"
+		}
+	]
+}

@@ -115,6 +115,7 @@ var river := preload("res://james_open_world.gd").new()
 var world_interactions: Node
 var daylight: Environment
 var day_night: Node
+var signage_runtime: Node
 var walk_yaw := 0.0
 var interaction_message := ""
 var interaction_time := 0.0
@@ -399,6 +400,9 @@ func _ready() -> void:
 	day_night = DAY_NIGHT.new()
 	add_child(day_night)
 	day_night.setup(self, daylight, sun, survey_stream, gladys)
+	signage_runtime = preload("res://tools/richmond_signage_runtime.gd").new()
+	add_child(signage_runtime)
+	signage_runtime.setup(self, survey_stream, day_night)
 	var startup_ok := false
 	if initialized:
 		startup_ok = await _await_startup_readiness()
