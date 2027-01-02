@@ -1,5 +1,6 @@
 extends Node
 ## The normal game and comparison launcher share a single reconstruction layer.
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const OUT := "res://assets/ch_photo/"
 var manifest := {}
 var pending := {}
@@ -83,6 +84,7 @@ func request(path:String,_layer:Node):
 	pending[path]={"sources":sources,"start":Time.get_ticks_usec(),"stages":[]}
 
 func update():
+	var _probe_t:=Time.get_ticks_usec() if HitchProbe.enabled else 0
 	frames+=1
 	for path in pending.keys():
 		var queue:Dictionary=pending[path]
@@ -110,9 +112,14 @@ func update():
 		if index<queue.pack.size():
 			group.add_child(queue.pack[index].instantiate())
 			queue.stages.append((Time.get_ticks_usec()-begin)*0.001)
+			if HitchProbe.enabled:
+				HitchProbe.note("photo.chunk_instantiate",Time.get_ticks_usec()-begin)
 			break
 		pending.erase(path)
+		var swap_begin:=Time.get_ticks_usec()
 		var cut:Node3D=queue.pack[0].instantiate()
+		if HitchProbe.enabled:
+			HitchProbe.note("photo.cut_instantiate",Time.get_ticks_usec()-swap_begin)
 		var carrier:=cut.get_node("Cut")
 		var node=layer.get_node_or_null(carrier.get_meta("target"))
 		var collider=layer.get_node_or_null(carrier.get_meta("collider"))
@@ -140,11 +147,20 @@ func update():
 				,CONNECT_ONE_SHOT)
 		active[path]=group
 		timings.append({"path":path,"chunks":group.get_child_count(),"async_wait_ms":(queue.loaded-queue.start)*0.001,"prepare_frames_ms":queue.stages,"attach_ms":(Time.get_ticks_usec()-begin)*0.001,"total_ms":(Time.get_ticks_usec()-queue.start)*0.001})
+		if HitchProbe.enabled:
+			HitchProbe.note("photo.swap_attach",Time.get_ticks_usec()-swap_begin)
+			HitchProbe.event("photo_active",{"path":path,"chunks":group.get_child_count(),"swap_ms":snappedf((Time.get_ticks_usec()-swap_begin)*0.001,0.01)})
 		print("CH_PHOTO_ACTIVE ",path," ",group.get_child_count()," chunks")
 		break
-	if not is_instance_valid(driver):return
+	if not is_instance_valid(driver):
+		if HitchProbe.enabled:
+			HitchProbe.note("photo.update",Time.get_ticks_usec()-_probe_t)
+		return
 	var camera:=get_viewport().get_camera_3d()
-	if not camera:return
+	if not camera:
+		if HitchProbe.enabled:
+			HitchProbe.note("photo.update",Time.get_ticks_usec()-_probe_t)
+		return
 	for path in active.keys():
 		var group=active[path]
 		if not is_instance_valid(group) or not group.is_inside_tree():
@@ -157,5 +173,7 @@ func update():
 			if old==lod:continue
 			for i in 3:chunk.get_node("LOD%d"%i).visible=i==lod
 			chunk.set_meta("lod",lod)
+	if HitchProbe.enabled:
+		HitchProbe.note("photo.update",Time.get_ticks_usec()-_probe_t)
 
 

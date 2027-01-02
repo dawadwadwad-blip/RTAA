@@ -1,4 +1,5 @@
 extends Node
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 ## Bridges a streamed chunk loader to the interaction registry.
 ## cell_ready rescans loaded layers, and cell_removed or tree_exiting removes
 ## their entries. Installing twice replaces the previous connections.
@@ -48,7 +49,9 @@ func release() -> void:
 
 
 func _on_cell_ready(path: String, layer: Node3D) -> void:
+	var probe_started := Time.get_ticks_usec()
 	_scan_layer(path, layer)
+	HitchProbe.mark("cb.world_interaction_scan", probe_started)
 
 
 func _on_cell_removed(path: String, layer: Node3D) -> void:

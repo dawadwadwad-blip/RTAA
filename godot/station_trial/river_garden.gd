@@ -1,6 +1,7 @@
 extends Node3D
 
 const Species=preload("res://river_species.gd")
+const HitchProbe:=preload("res://tools/hitch_probe.gd")
 
 var rand=RandomNumberGenerator.new()
 var schools:Array=[]
@@ -13,6 +14,7 @@ var grass_batches:=0
 var pods:Array=[]
 
 func build(r):
+	var _probe_t:=Time.get_ticks_usec() if HitchProbe.enabled else 0
 	rand.seed=73117
 	name="JamesRiverGarden"
 	reeds=tuft()
@@ -30,6 +32,8 @@ func build(r):
 	var egret=artist.egret(false)
 	var flight=artist.egret(true)
 	for m in [silver,gold,otter,flight]:materials.append(m.surface_get_material(0))
+	if HitchProbe.enabled:
+		_probe_t=HitchProbe.mark("garden.species",_probe_t)
 	# Low banks, island tails and two sheltered coves at the landings.
 	for x in range(-1350,-571,32):
 		for side in [-1,1]:
@@ -56,7 +60,11 @@ func build(r):
 		for i in 5:
 			var bird=model(flight,285)
 			flock.append([bird,[Vector2(-994,57),Vector2(-918,133),Vector2(-1228,48)][j],i,j])
+	if HitchProbe.enabled:
+		_probe_t=HitchProbe.mark("garden.patches_shoals",_probe_t)
 	spring_beds(r)
+	if HitchProbe.enabled:
+		_probe_t=HitchProbe.mark("garden.spring_beds",_probe_t)
 	for site in [Vector2(-3112,268),Vector2(-3084,252),Vector2(-3066,243),Vector2(-3099,285),Vector2(-3130,300)]:
 		shoal(r,site,gold if schools.size()%2 else silver,9)
 		schools.back()[0].position.y=15.08
@@ -65,7 +73,11 @@ func build(r):
 		shoal(r,site+Vector2(2,-3),silver,11)
 	for i in 2:
 		swimmers.append([model(otter,85),Vector2(-2556,-96-1.5*i),i*1.33,i])
+	if HitchProbe.enabled:
+		_probe_t=HitchProbe.mark("garden.sites_tail",_probe_t)
 	animate(r,r.DOCKS[0],0.)
+	if HitchProbe.enabled:
+		HitchProbe.mark("garden.final_animate",_probe_t)
 
 func model(mesh:Mesh,limit:float):
 	var a=MeshInstance3D.new()

@@ -1,5 +1,6 @@
 extends Node3D
 ## Stream baked façade layers and preserve authored landmark replacements.
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const ASSET := "res://assets/church_hill_facades/facades.tscn"
 const STREAM := preload("res://tools/gis_pilot_stream.gd")
 const HUD_STYLE := preload("res://hud_style.gd")
@@ -27,6 +28,7 @@ static func variant_active(name: String, selected: int) -> bool:
 	return false
 
 func _ready() -> void:
+	var probe_started := Time.get_ticks_usec()
 	var landmark: Dictionary = driver.get_parent().get_meta("north22_studio", {})
 	if not landmark.is_empty():
 		site = North22Studio.new(landmark.outlines)
@@ -37,9 +39,13 @@ func _ready() -> void:
 		if layer != null:
 			_apply_shell(path, layer)
 	if not ResourceLoader.exists(ASSET):
+		HitchProbe.mark("facade.ready", probe_started)
 		return
+	var asset_started := Time.get_ticks_usec()
 	visual = (load(ASSET) as PackedScene).instantiate()
 	add_child(visual)
+	HitchProbe.mark("facade.asset_instantiate", asset_started)
+	probe_started = Time.get_ticks_usec()
 	for entry: Dictionary in visual.get_meta("short_roof_meshes",[]):
 		if not shell_meshes.has(entry.cell):
 			shell_meshes[entry.cell] = []
@@ -78,8 +84,10 @@ func _ready() -> void:
 	label.offset_bottom = -52.0
 	label.visible = false
 	set_mode(0 if requested == "procedural" else 2 if requested == "hybrid" else 3 if requested == "openfacades" else 1)
+	HitchProbe.mark("facade.ready_setup", probe_started)
 
 func set_mode(value: int, announce := false) -> void:
+	var probe_started := Time.get_ticks_usec()
 	mode = value % LABELS.size()
 	if visual == null:
 		return
@@ -92,6 +100,7 @@ func set_mode(value: int, announce := false) -> void:
 		if layer != null:
 			_apply_shell(path,layer)
 	set_focus(driver.walker.global_position if driver.on_foot else driver.body.global_position)
+	HitchProbe.mark("facade.set_mode", probe_started)
 	label.text = "F6  Façades · " + LABELS[mode] + "\nPhoto sources · HKocen / RichmondVA via Mapillary · CC BY-SA 4.0"
 	if announce and label != null:
 		label_until = Time.get_ticks_msec() + 4200
@@ -99,6 +108,7 @@ func set_mode(value: int, announce := false) -> void:
 		label.modulate.a = 1.0
 
 func _apply_shell(path: String, layer: Node) -> void:
+	var probe_started := Time.get_ticks_usec()
 	var entries: Array = shell_meshes.get(path,[])
 	if entries.is_empty():
 		var file := path.get_file()
@@ -129,6 +139,7 @@ func _apply_shell(path: String, layer: Node) -> void:
 			if shell_path.get_file() == file:
 				site.hide_source_shell(layer)
 				break
+	HitchProbe.mark("cb.facade_apply_shell", probe_started)
 
 
 func set_focus(at: Vector3) -> void:

@@ -9,6 +9,7 @@ extends Node3D
 ##   or external copyrighted audio files are used.
 
 const AUDIO_SETTINGS := preload("res://audio_settings.gd")
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const RATE := 16000
 const MAX_DELTA := 0.1
 
@@ -82,6 +83,7 @@ var _driver_ref: Node = null
 
 
 func _ready() -> void:
+	var _probe_t := Time.get_ticks_usec() if HitchProbe.enabled else 0
 	AUDIO_SETTINGS.ensure_buses()
 	_rng.seed = 20261231
 	if not _built:
@@ -96,6 +98,8 @@ func _ready() -> void:
 		night_chirp_player = _make_3d(Layer.NIGHT_CHIRP, 24.0, 180.0)
 	if settings != null:
 		_sync_from_settings()
+	if HitchProbe.enabled:
+		HitchProbe.note("audio.ambience_ready", Time.get_ticks_usec() - _probe_t)
 
 
 func _exit_tree() -> void:
@@ -173,18 +177,24 @@ func _all_players() -> Array:
 
 
 func _make_2d(layer: Layer) -> AudioStreamPlayer:
+	var _probe_t := Time.get_ticks_usec() if HitchProbe.enabled else 0
 	var p := AudioStreamPlayer.new()
 	p.bus = AUDIO_SETTINGS.BUS_AMBIENCE
 	p.stream = _synthesize(layer)
+	if HitchProbe.enabled:
+		HitchProbe.note("audio.ambience_layer_" + str(Layer.keys()[int(layer)]).to_lower(), Time.get_ticks_usec() - _probe_t)
 	p.volume_linear = 0.0
 	add_child(p)
 	return p
 
 
 func _make_3d(layer: Layer, unit_size: float, max_distance: float) -> AudioStreamPlayer3D:
+	var _probe_t := Time.get_ticks_usec() if HitchProbe.enabled else 0
 	var p := AudioStreamPlayer3D.new()
 	p.bus = AUDIO_SETTINGS.BUS_AMBIENCE
 	p.stream = _synthesize(layer)
+	if HitchProbe.enabled:
+		HitchProbe.note("audio.ambience_layer_" + str(Layer.keys()[int(layer)]).to_lower(), Time.get_ticks_usec() - _probe_t)
 	p.volume_linear = 0.0
 	p.unit_size = unit_size
 	p.max_distance = max_distance

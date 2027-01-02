@@ -1,4 +1,5 @@
 extends RefCounted
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 ## Keeps the freeway overlay corridor clear of cooked street skirts and island
 ## terrain. The overlay decks are the drivable freeway; where a cooked bridge
 ## sidewalk or the Belle Isle heightmap intrudes into the truck clearance
@@ -217,9 +218,13 @@ static func _on_cell(path: String, layer: Node3D) -> void:
 
 static func _patch_path(path: String, layer: Node3D) -> void:
 	if _street_paths.has(path):
+		var probe_started := Time.get_ticks_usec()
 		_patch_layer(layer)
+		HitchProbe.mark("cb.freeway_clearance_street", probe_started)
 	elif _terrain_paths.has(path):
+		var probe_started := Time.get_ticks_usec()
 		_patch_terrain(layer)
+		HitchProbe.mark("cb.freeway_clearance_terrain", probe_started)
 
 static func _patch_layer(layer: Node3D) -> void:
 	if layer == null or layer.has_meta("freeway_clearance_done"):
@@ -263,6 +268,7 @@ static func _patch_layer(layer: Node3D) -> void:
 static func _patch_terrain(layer: Node3D) -> void:
 	if layer == null or layer.has_meta("freeway_clearance_terrain_done") or layer.get_meta("freeway_cut_applied", false):
 		return
+	var probe_started := Time.get_ticks_usec()
 	layer.set_meta("freeway_clearance_terrain_done", true)
 	var ground := layer.get_node_or_null("Ground") as MeshInstance3D
 	if ground == null:
@@ -272,6 +278,26 @@ static func _patch_terrain(layer: Node3D) -> void:
 				ground = candidate
 				break
 	if ground == null or not (ground.mesh is ArrayMesh):
+		return
+	# Reject tiles whose ground bounds miss the corridor or contain no corridor
+	# bucket before copying and scanning every terrain vertex.
+	var tile_box: AABB = ground.global_transform * ground.mesh.get_aabb()
+	var tile_rect := Rect2(tile_box.position.x, tile_box.position.z, tile_box.size.x, tile_box.size.z)
+	if not _bounds_hits_corridor(tile_rect):
+		if HitchProbe.enabled:
+			HitchProbe.note("fc.terrain_skipped", 1)
+		return
+	var bucket_hit := false
+	for bx in range(floori(tile_rect.position.x / BUCKET), floori(tile_rect.end.x / BUCKET) + 1):
+		for bz in range(floori(tile_rect.position.y / BUCKET), floori(tile_rect.end.y / BUCKET) + 1):
+			if _buckets.has(Vector2i(bx, bz)):
+				bucket_hit = true
+				break
+		if bucket_hit:
+			break
+	if not bucket_hit:
+		if HitchProbe.enabled:
+			HitchProbe.note("fc.terrain_skipped", 1)
 		return
 	var collision: CollisionShape3D = null
 	var body := layer.get_node_or_null("TerrainCollision") as StaticBody3D
@@ -296,11 +322,13 @@ static func _patch_terrain(layer: Node3D) -> void:
 	var raised := {}
 	var moved := {}
 	var xf := ground.global_transform
+	var identity_xf := xf.is_equal_approx(Transform3D.IDENTITY)
 	var inverse := xf.affine_inverse()
+	var buckets := _buckets
 	var changed := 0
 	for i in vertices.size():
-		var p: Vector3 = xf * vertices[i]
-		if not _buckets.has(Vector2i(floori(p.x / BUCKET), floori(p.z / BUCKET))):
+		var p: Vector3 = vertices[i] if identity_xf else xf * vertices[i]
+		if not buckets.has(Vector2i(floori(p.x / BUCKET), floori(p.z / BUCKET))):
 			continue
 		var cut := terrain_height(p.x, p.z, p.y)
 		if cut < p.y - 0.001:
@@ -308,8 +336,11 @@ static func _patch_terrain(layer: Node3D) -> void:
 			if p.y - cut >= 3.5 and _protected(p):
 				raised[i] = true
 			p.y = cut
-			vertices[i] = inverse * p
+			vertices[i] = p if identity_xf else inverse * p
 			changed += 1
+	probe_started = HitchProbe.mark("fc.patch_terrain_verts", probe_started)
+	if HitchProbe.enabled:
+		HitchProbe.note("fc.terrain_changed" if changed > 0 else "fc.terrain_unchanged", 1)
 	if changed == 0:
 		return
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -344,10 +375,12 @@ static func _patch_terrain(layer: Node3D) -> void:
 			updated.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, upper)
 			updated.surface_set_material(1,mesh.surface_get_material(0))
 	ground.mesh = updated
+	probe_started = HitchProbe.mark("fc.patch_terrain_mesh", probe_started)
 	if collision != null:
 		var replacement := ConcavePolygonShape3D.new()
 		replacement.set_faces(updated.get_faces())
 		collision.shape = replacement
+	HitchProbe.mark("fc.patch_terrain_collision", probe_started)
 	layer.set_meta("freeway_clearance_terrain_vertices", changed)
 
 

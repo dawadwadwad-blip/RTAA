@@ -41,17 +41,24 @@ const CELL_NAME := "buildings_rva_church_hill_ep000_np000.scn"
 
 static func attach(stream: Node) -> void:
 	var apply := func(path: String,layer: Node3D):
+		var probe_started := Time.get_ticks_usec()
 		if path.get_file() in ["terrain_630_252.scn","terrain_756_252.scn","terrain_882_252.scn"]:
+			var yards_started := Time.get_ticks_usec()
 			_yards(layer)
+			HitchProbe.mark("cb.jefferson_avenue_yards", yards_started)
 		if path.get_file()!=CELL_NAME or layer.has_node("JeffersonAvenue"): return
 		var avenue := Node3D.new()
 		avenue.name = "JeffersonAvenue"
 		layer.add_child(avenue)
 		avenue.global_transform = Transform3D.IDENTITY
+		probe_started = HitchProbe.mark("cb.jefferson_avenue_setup", probe_started)
 		_fit_shops(layer,stream,avenue)
+		probe_started = HitchProbe.mark("cb.jefferson_avenue_fit_shops", probe_started)
 		_trees(avenue)
+		probe_started = HitchProbe.mark("cb.jefferson_avenue_trees", probe_started)
 		for span in [[0,9],[9,18],[18,27],[27,31]]:
 			avenue.add_child(new().build_block(span[0],span[1],stream),true)
+		HitchProbe.mark("cb.jefferson_avenue_blocks", probe_started)
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
 		apply.call(path,stream.resident_layer(path))

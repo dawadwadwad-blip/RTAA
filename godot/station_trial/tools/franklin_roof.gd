@@ -1,4 +1,5 @@
 extends RefCounted
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 # The cooked 1709 L-shaped shell has a three-storey tag but two visible storeys.
 # Restrict edits to its 17.495 m top and feather down to the unchanged rear.
 const TILE="rva_shockoe_bottom_em002_np000"
@@ -8,6 +9,7 @@ static func install(stream:Node):
 
 static func _fit(path:String,layer:Node3D):
 	if not path.ends_with("buildings_"+TILE+".scn"):return
+	var probe_started := Time.get_ticks_usec()
 	var node=layer.get_node_or_null(TILE+"/"+TILE) as MeshInstance3D
 	if not node or node.has_meta("shop_roof"):return
 	var outline=PackedVector2Array([Vector2(-548.8,-269.1),Vector2(-535.6,-258.6),Vector2(-509.8,-290.7),Vector2(-514.5,-294.4),Vector2(-524.3,-282.2),Vector2(-532.1,-272.7),Vector2(-540.4,-279.5)])
@@ -36,4 +38,5 @@ static func _fit(path:String,layer:Node3D):
 			var shape=mesh.create_trimesh_shape()
 			shape.backface_collision=c.shape.backface_collision
 			c.shape=shape
+	HitchProbe.mark("cb.franklin_roof_fit", probe_started)
 	print("East Franklin roof vertices ",count)

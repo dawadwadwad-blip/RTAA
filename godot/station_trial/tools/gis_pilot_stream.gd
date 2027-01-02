@@ -25,6 +25,8 @@ signal cell_attached(path: String, kind: String, elapsed_us: int)
 signal cell_requested(path: String, kind: String)
 signal cell_detached(path: String, kind: String)
 
+const HitchProbe := preload("res://tools/hitch_probe.gd")
+
 @export_range(1, 3) var async_attach_per_frame := 1
 @export var landmark_load_margin_m := 60.0
 ## Main-thread milliseconds one _process tick may spend attaching cells
@@ -45,6 +47,9 @@ signal cell_detached(path: String, kind: String)
 		_kind_of.clear()
 		for entry: Dictionary in cells:
 			_kind_of[entry.path] = entry.kind
+		_entry_by_path.clear()
+		_scan_index.clear()
+		_scan_index_reach = -1.0
 @export var preview_focus := Vector3.ZERO
 @export var load_radius_m := 385.0
 @export var unload_margin_m := 120.0
@@ -68,6 +73,11 @@ var _request_counts: Dictionary = {}
 var _pending_max := 0
 var _attach_ms_max := 0.0
 var _visual_jobs: Array[Dictionary] = []
+var _entry_by_path: Dictionary = {}
+var _scan_index: Dictionary = {}
+var _scan_index_reach := -1.0
+var _scan_stamp := 0
+const SCAN_INDEX_CELL := 256.0
 
 # Preserve original cell IDs in dependencies, editor tools and callbacks.
 # Redirect only the actual file reads for this free-drive world.
@@ -83,6 +93,9 @@ func _ready() -> void:
 		if OS.get_environment("RVA_SKIP_TERRAIN_CACHE") != "1":
 			_baked.merge(_validated_cache(TERRAIN_MANIFEST))
 	_kind_of.clear()
+	_entry_by_path.clear()
+	_scan_index.clear()
+	_scan_index_reach = -1.0
 	for entry: Dictionary in cells:
 		_kind_of[entry.path] = entry.kind
 	load_now(preview_focus)
@@ -167,7 +180,22 @@ func _run_visual_jobs(limit_ms := -1.0) -> void:
 		var owner: Variant = item["owner"]
 		if not is_instance_valid(owner) or not (owner as Node).is_inside_tree():
 			continue
+		var job_started := Time.get_ticks_usec()
 		(item["job"] as Callable).call()
+		if HitchProbe.enabled:
+			var job_usec := Time.get_ticks_usec() - job_started
+			var job_ms := float(job_usec) * 0.001
+			var owner_name := "?"
+			if is_instance_valid(owner):
+				owner_name = String((owner as Node).name)
+			HitchProbe.note("visual.job", job_usec)
+			if job_ms >= 1.0:
+				var method := ""
+				var callable: Callable = item["job"]
+				if callable.is_valid():
+					method = String(callable.get_method())
+				HitchProbe.event("visual_job", {"owner": owner_name, "method": method,
+					"ms": snappedf(job_ms, 0.01), "queued": _visual_jobs.size()})
 		if float(Time.get_ticks_usec() - started) / 1000.0 >= limit:
 			break
 
@@ -178,7 +206,7 @@ func is_streaming() -> bool:
 	if not _pending.is_empty() or not _ready_assets.is_empty() or not _visual_jobs.is_empty():
 		return true
 	var support := _support_paths()
-	for entry: Dictionary in cells:
+	for entry: Dictionary in _candidate_entries(support):
 		var path: String = entry.path
 		if _failed.has(path) or _resident.has(path):
 			continue
@@ -252,7 +280,7 @@ func _sorted_by_priority(entries: Array) -> Array:
 
 func _wanted_entries(support: Dictionary) -> Array:
 	var wanted: Array = []
-	for entry: Dictionary in cells:
+	for entry: Dictionary in _candidate_entries(support):
 		var path: String = entry.path
 		if _resident.has(path) or _pending.has(path) or _ready_assets.has(path) or _failed.has(path):
 			continue
@@ -288,7 +316,7 @@ func _sync_load_entry(entry: Dictionary) -> bool:
 ## (or filtered out when `critical_only`).
 func _sync_wanted_passes(support: Dictionary, critical_only: bool) -> Array:
 	var remaining: Array = []
-	for entry: Dictionary in cells:
+	for entry: Dictionary in _candidate_entries(support):
 		var path: String = entry.path
 		if _resident.has(path) or _failed.has(path):
 			continue
@@ -388,7 +416,10 @@ func _process(delta: float) -> void:
 			_timer = 0.12
 			load_now(_focus)
 		return
+	var probe_stamp := Time.get_ticks_usec() if HitchProbe.enabled else 0
 	_run_visual_jobs()
+	if HitchProbe.enabled:
+		HitchProbe.note("stream.visual_jobs", Time.get_ticks_usec() - probe_stamp)
 	_timer -= delta
 	var scan_due := _timer <= 0.0
 	if not scan_due and _pending.is_empty() and _ready_assets.is_empty():
@@ -399,19 +430,28 @@ func _process(delta: float) -> void:
 		_timer = 0.16
 		if _pending.is_empty() and _ready_assets.is_empty() and _settled_at == Vector2(_focus.x, _focus.z):
 			return
+		probe_stamp = Time.get_ticks_usec() if HitchProbe.enabled else 0
 		_support = _support_paths()
 		_prune_ready(_support)
+		if HitchProbe.enabled:
+			HitchProbe.note("stream.support_scan", Time.get_ticks_usec() - probe_stamp)
 	var support := _support
+	probe_stamp = Time.get_ticks_usec() if HitchProbe.enabled else 0
 	var added := _attach_ready(support)
+	if HitchProbe.enabled:
+		HitchProbe.note("stream.attach_ready", Time.get_ticks_usec() - probe_stamp)
 	if not scan_due:
 		return
 	# Avoid detaching an entire block on a frame that just attached one,
 	# but always top up threaded requests so the queue never starves.
+	probe_stamp = Time.get_ticks_usec() if HitchProbe.enabled else 0
 	var removed := false
 	if added == 0:
 		removed = _cull(support, 1, true)
 	var queue := _wanted_entries(support)
 	_request_entries(queue, MAX_PENDING)
+	if HitchProbe.enabled:
+		HitchProbe.note("stream.scan_cull_request", Time.get_ticks_usec() - probe_stamp)
 	if not removed and queue.is_empty() and _pending.is_empty() and _ready_assets.is_empty():
 		_settled_at = Vector2(_focus.x, _focus.z)
 	else:
@@ -490,9 +530,79 @@ func _margin(entry: Dictionary) -> float:
 	return 0.0
 
 
+## Spatial index over cell bounds. A scan only visits cells whose bounds can
+## be within load_radius_m + the largest per-kind margin of the focus, plus any
+## dependency cells named by the support set, instead of all ~1000 cells.
+func _ensure_scan_index() -> void:
+	var reach := load_radius_m + maxf(150.0, unload_margin_m + landmark_load_margin_m)
+	if _scan_index_reach == reach and not _scan_index.is_empty() and _entry_by_path.size() == cells.size():
+		return
+	_scan_index.clear()
+	_entry_by_path.clear()
+	_scan_index_reach = reach
+	var order := 0
+	for entry: Dictionary in cells:
+		_entry_by_path[entry.path] = entry
+		entry["_scan_index_i"] = order
+		order += 1
+		var bounds: Rect2 = entry.bounds
+		var x0 := floori(bounds.position.x / SCAN_INDEX_CELL)
+		var x1 := floori(bounds.end.x / SCAN_INDEX_CELL)
+		var z0 := floori(bounds.position.y / SCAN_INDEX_CELL)
+		var z1 := floori(bounds.end.y / SCAN_INDEX_CELL)
+		for x in range(x0, x1 + 1):
+			for z in range(z0, z1 + 1):
+				var key := Vector2i(x, z)
+				if not _scan_index.has(key):
+					_scan_index[key] = []
+				_scan_index[key].append(entry)
+
+
+func _near_entries() -> Array:
+	_ensure_scan_index()
+	_scan_stamp += 1
+	var stamp := _scan_stamp
+	var out: Array = []
+	var reach := _scan_index_reach
+	var x0 := floori((_focus.x - reach) / SCAN_INDEX_CELL)
+	var x1 := floori((_focus.x + reach) / SCAN_INDEX_CELL)
+	var z0 := floori((_focus.z - reach) / SCAN_INDEX_CELL)
+	var z1 := floori((_focus.z + reach) / SCAN_INDEX_CELL)
+	for x in range(x0, x1 + 1):
+		for z in range(z0, z1 + 1):
+			var bucket: Variant = _scan_index.get(Vector2i(x, z))
+			if bucket == null:
+				continue
+			for entry: Dictionary in bucket:
+				if int(entry.get("_scan_stamp", 0)) == stamp:
+					continue
+				entry["_scan_stamp"] = stamp
+				out.append(entry)
+	return out
+
+
+func _candidate_entries(support: Dictionary) -> Array:
+	var out := _near_entries()
+	var stamp := _scan_stamp
+	for path: String in support:
+		var found: Variant = _entry_by_path.get(path)
+		if found == null:
+			continue
+		var entry: Dictionary = found
+		if int(entry.get("_scan_stamp", 0)) == stamp:
+			continue
+		entry["_scan_stamp"] = stamp
+		out.append(entry)
+	# Keep the original cell list order so priority ties request and sync in
+	# exactly the same order as a full scan.
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("_scan_index_i", 0)) < int(b.get("_scan_index_i", 0)))
+	return out
+
+
 func _support_paths() -> Dictionary:
 	var paths := {}
-	for entry: Dictionary in cells:
+	for entry: Dictionary in _near_entries():
 		var margin := unload_margin_m if _resident.has(entry.path) else 0.0
 		if entry.kind == "landmark":
 			margin += landmark_load_margin_m
@@ -517,15 +627,20 @@ static func _dependencies(entry: Dictionary) -> Variant:
 ## `respect_min_age` is set (gradual streaming path), cells younger than
 ## `min_resident_seconds` are kept so boundary oscillation cannot thrash.
 func _cull(support: Dictionary, max_remove := -1, respect_min_age := false) -> bool:
+	_ensure_scan_index()
 	var candidates: Array = []
-	for entry: Dictionary in cells:
-		if (_resident.has(entry.path) and not _wanted(entry, support)
-				and _distance(entry) > load_radius_m + unload_margin_m):
-			if respect_min_age:
-				var since: int = _resident_since.get(entry.path, 0)
-				if since > 0 and float(Time.get_ticks_msec() - since) / 1000.0 < min_resident_seconds:
-					continue
-			candidates.append(entry)
+	for path: String in _resident.keys():
+		var found: Variant = _entry_by_path.get(path)
+		if found == null:
+			continue
+		var entry: Dictionary = found
+		if _wanted(entry, support) or _distance(entry) <= load_radius_m + unload_margin_m:
+			continue
+		if respect_min_age:
+			var since: int = _resident_since.get(path, 0)
+			if since > 0 and float(Time.get_ticks_msec() - since) / 1000.0 < min_resident_seconds:
+				continue
+		candidates.append(entry)
 	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _distance(a) > _distance(b))
 	var removed := 0
 	for entry: Dictionary in candidates:
@@ -556,7 +671,9 @@ func _add(path: String, asset: PackedScene, kind := "") -> void:
 		return
 	var start := Time.get_ticks_usec()
 	var layer := asset.instantiate()
+	var after_instantiate := Time.get_ticks_usec()
 	add_child(layer)
+	var after_add := Time.get_ticks_usec()
 	_resident[path] = layer
 	_resident_since[path] = Time.get_ticks_msec()
 	if kind.is_empty():
@@ -564,5 +681,21 @@ func _add(path: String, asset: PackedScene, kind := "") -> void:
 	_attach_counts[kind] = int(_attach_counts.get(kind, 0)) + 1
 	cell_ready.emit(path, layer)
 	var elapsed := Time.get_ticks_usec() - start
+	if HitchProbe.enabled:
+		var listeners_us := elapsed - (after_add - start)
+		var focus_dist := -1.0
+		for entry: Dictionary in cells:
+			if entry.path == path:
+				focus_dist = _distance(entry)
+				break
+		HitchProbe.note("attach.total", elapsed)
+		HitchProbe.note("attach.instantiate", after_instantiate - start)
+		HitchProbe.note("attach.add_child", after_add - after_instantiate)
+		HitchProbe.note("attach.listeners", listeners_us)
+		HitchProbe.event("attach", {"path": path, "file": path.get_file(), "kind": kind, "dist_m": snappedf(focus_dist, 0.1),
+			"instantiate_ms": snappedf(float(after_instantiate - start) * 0.001, 0.01),
+			"add_ms": snappedf(float(after_add - after_instantiate) * 0.001, 0.01),
+			"listeners_ms": snappedf(float(listeners_us) * 0.001, 0.01),
+			"total_ms": snappedf(float(elapsed) * 0.001, 0.01)})
 	_attach_ms_max = maxf(_attach_ms_max, float(elapsed) / 1000.0)
 	cell_attached.emit(path, kind, elapsed)

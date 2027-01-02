@@ -10,6 +10,7 @@ extends Node3D
 ## GPS coordinates, and full freeway clearance below. Never places piers or
 ## abutments inside the METRO_MASK (expressway) envelope.
 
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const NODE_NAME := "OverpassStructurePilot"
 const DECK_MESH_NAME := "DeckSoffitAndAbutments"
 const PARAPET_MESH_NAME := "BridgeParapets"
@@ -130,10 +131,14 @@ func _auto_build_deferred() -> void:
 			prev_focus = stream.preview_focus
 			restore_focus = prev_focus != Vector3.ZERO
 	_auto_built = true
+	var _probe_t := Time.get_ticks_usec()
 	build_all(parent_world, stream)
+	HitchProbe.mark("overpass.build_all", _probe_t)
 	# Restore the live player/startup focus, never the scene's preview point.
 	if stream != null and restore_focus:
+		_probe_t = Time.get_ticks_usec()
 		stream.load_now(prev_focus)
+		HitchProbe.mark("overpass.restore_focus_load_now", _probe_t)
 	_build_complete = true
 
 

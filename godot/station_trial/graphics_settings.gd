@@ -1,4 +1,5 @@
 extends RefCounted
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 ## Story-independent graphics settings manager for RVA: The Pilot.
 ## Exposes only settings that demonstrably work in Godot 4.7.2 GL Compatibility:
 ## - 3D render scale (Viewport.scaling_3d_scale; 2D HUD/UI stay native)
@@ -418,7 +419,9 @@ func apply_to_scene(driver: Node, viewport: Viewport = null, window: Window = nu
 
 func _on_cell_ready(_path: String, branch: Node) -> void:
 	if branch != null:
+		var probe_started := Time.get_ticks_usec()
 		apply_to_branch(branch)
+		HitchProbe.mark("cb.graphics_apply_to_branch", probe_started)
 
 
 func apply_to_branch(branch: Node) -> int:

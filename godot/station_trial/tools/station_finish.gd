@@ -1,4 +1,5 @@
 extends Node3D
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 ## Station details in the authored headhouse frame (X along Main, +Z toward street).
 ## The Franklin paving and curbs share the lifetime of this streamed instance.
 const IRON := "242e30"
@@ -35,11 +36,14 @@ static func install(stream: Node) -> void:
 		var house := layer.find_child("MSS Headhouse",true,false) as MeshInstance3D
 		if not house or house.has_node("StationFinish"):
 			return
+		var probe_started := Time.get_ticks_usec()
 		var detail := new()
 		detail.name = "StationFinish"
 		house.add_child(detail)
 		detail._franklin(layer)
+		probe_started = HitchProbe.mark("cb.station_finish_franklin", probe_started)
 		detail._surfaces(layer)
+		probe_started = HitchProbe.mark("cb.station_finish_surfaces", probe_started)
 		stream.queue_visual(detail, detail._entrance.bind())
 		stream.queue_visual(detail, detail._roof_finials.bind())
 		stream.queue_visual(detail, detail._roof_ridge.bind())

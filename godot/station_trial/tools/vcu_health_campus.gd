@@ -1,5 +1,6 @@
 extends Node3D
 
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const DATA_PATH := "res://data/vcu_health_campus_buildings.json"
 
 var _built := false
@@ -8,7 +9,9 @@ func _ready() -> void:
 	if _built:
 		return
 	_built = true
+	var probe_started := Time.get_ticks_usec()
 	_build_campus()
+	HitchProbe.mark("vcu.campus_ready", probe_started)
 
 func _build_campus() -> void:
 	var f := FileAccess.open(DATA_PATH, FileAccess.READ)

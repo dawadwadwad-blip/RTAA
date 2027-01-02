@@ -1,5 +1,6 @@
 extends "res://tools/grace_crossing.gd"
 ## Jefferson Park upper edge. Endpoints run left to right as seen from the street.
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 ## XZ, entrance grade, cooked shell top, finish. See docs/Jefferson_Crest.md.
 const BUFF := "brick:#bc9171"
 const ROSE := "brick:#aa6453"
@@ -30,11 +31,13 @@ const LOTS := {
 
 static func install(stream: Node) -> void:
 	var apply := func(path: String, layer: Node3D):
+		var probe_started := Time.get_ticks_usec()
 		var cell := path.get_file().trim_prefix("buildings_rva_church_hill_").trim_suffix(".scn")
 		if cell in LOTS and not layer.has_node("JeffersonCrest"):
 			var group := new().build_cell(cell, stream)
 			layer.add_child(group)
 			group.global_transform = Transform3D.IDENTITY
+		HitchProbe.mark("cb.jefferson_crest", probe_started)
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
 		apply.call(path,stream.resident_layer(path))

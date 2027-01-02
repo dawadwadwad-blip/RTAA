@@ -1,5 +1,6 @@
 extends "res://tools/richmond_street_details.gd"
 ## Original kit geometry only. See docs/Broad_Terrace.md and docs/Broad_East.md for reference mapping.
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const CELL := "buildings_rva_church_hill_ep000_nm001.scn"
 const PRIOR := ["facade_751156502.scn", "facade_751156426.scn",
 	"facade_751156423.scn", "facade_751156431.scn",
@@ -22,14 +23,19 @@ const SLATE := "turret_slate"
 
 static func install(stream: Node) -> void:
 	var apply := func(path: String, layer: Node3D):
+		var probe_started := Time.get_ticks_usec()
 		if path.get_file() in PRIOR:
 			layer.visible = false
 		elif path.get_file() == CELL and not layer.has_node("BroadTerrace"):
 			var row := new().build_row(stream)
 			layer.add_child(row)
 			row.global_transform = Transform3D.IDENTITY
+			probe_started = HitchProbe.mark("cb.broad_terrace_row", probe_started)
 			row.add_child(preload("res://tools/grace_crossing.gd").new().build(stream))
+			probe_started = HitchProbe.mark("cb.broad_terrace_grace_crossing", probe_started)
 			row.add_child(preload("res://tools/franklin_approach.gd").new().build(stream))
+			probe_started = HitchProbe.mark("cb.broad_terrace_franklin_approach", probe_started)
+		HitchProbe.mark("cb.broad_terrace", probe_started)
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
 		apply.call(path, stream.resident_layer(path))

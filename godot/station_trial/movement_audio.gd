@@ -1,6 +1,7 @@
 extends Node
 ## Local mono effects. Bake once at scene load and let Godot mix at device rate.
 const AUDIO_SETTINGS := preload("res://audio_settings.gd")
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const RATE := 16000
 enum Cue { MOTOR, ROAD, SKID, STEP, HIT }
 
@@ -22,6 +23,7 @@ var _voices_ready := false
 
 
 func _ready() -> void:
+	var _probe_t := Time.get_ticks_usec() if HitchProbe.enabled else 0
 	AUDIO_SETTINGS.ensure_buses()
 	if not _voices_ready:
 		_voices_ready = true
@@ -32,6 +34,8 @@ func _ready() -> void:
 		hit = _voice(Cue.HIT, AUDIO_SETTINGS.BUS_SFX)
 	if settings != null:
 		_sync_from_settings()
+	if HitchProbe.enabled:
+		HitchProbe.note("audio.movement_ready", Time.get_ticks_usec() - _probe_t)
 
 
 func _exit_tree() -> void:
@@ -70,6 +74,7 @@ func _voice(cue: Cue, bus_name: String) -> AudioStreamPlayer:
 
 
 func _sample(cue: Cue) -> AudioStreamWAV:
+	var _probe_t := Time.get_ticks_usec() if HitchProbe.enabled else 0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 804 + cue
 	var count := RATE
@@ -107,6 +112,9 @@ func _sample(cue: Cue) -> AudioStreamWAV:
 		if cue != Cue.MOTOR:
 			value *= minf(1.0, minf(i, count - 1 - i) / 32.0)
 		pcm.encode_s16(i * 2, roundi(clampf(value, -1.0, 1.0) * 32767.0))
+	if HitchProbe.enabled:
+		var cue_name: String = str(Cue.keys()[int(cue)]).to_lower()
+		HitchProbe.note("audio.movement_synth_" + cue_name, Time.get_ticks_usec() - _probe_t)
 	var sound := AudioStreamWAV.new()
 	sound.format = AudioStreamWAV.FORMAT_16_BITS
 	sound.mix_rate = RATE

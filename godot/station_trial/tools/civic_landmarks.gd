@@ -2,6 +2,7 @@ extends "res://tools/richmond_street_details.gd"
 ## Local +X follows Broad southeast. +Z faces Capitol Square.
 const Plan := preload("res://tools/capitol_plan.gd")
 const Finish := preload("res://tools/downtown_materials.gd")
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const SOFFIT := "paint:#353137"
 const CAP := "Virginia State Capitol"
 const OLD := "Old City Hall"
@@ -327,35 +328,78 @@ static func _clear_shell(path: String,layer: Node3D,outline: PackedVector2Array,
 	if not path.ends_with("buildings_"+tile+".scn"): return
 	var node := layer.get_node_or_null(tile+"/"+tile) as MeshInstance3D
 	if not node: return
+	var probe_begin := Time.get_ticks_usec()
 	var source := node.mesh
-	var mesh := ArrayMesh.new()
+	if source == null or outline.is_empty(): return
+	# Precompute the outline AABB and world vertices once. The old pass ran
+	# Geometry2D.is_point_in_polygon for every vertex of the merged building
+	# cell (each callback independently) even when nothing was inside.
+	var outline_min := outline[0]
+	var outline_max := outline[0]
+	for corner in outline:
+		outline_min.x = minf(outline_min.x, corner.x)
+		outline_min.y = minf(outline_min.y, corner.y)
+		outline_max.x = maxf(outline_max.x, corner.x)
+		outline_max.y = maxf(outline_max.y, corner.y)
+	var xf := node.global_transform
+	var identity_xf := xf.is_equal_approx(Transform3D.IDENTITY)
+	var surfaces: Array = []
 	var removed := 0
 	for i in source.get_surface_count():
 		var arrays := source.surface_get_arrays(i)
+		if arrays == null or arrays.is_empty(): return
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 		if indices.is_empty(): return
 		var inside := PackedByteArray()
-		for vertex in vertices:
-			var p: Vector3 = node.global_transform * vertex
-			inside.append(int(p.y<high and p.y>low and Geometry2D.is_point_in_polygon(Vector2(p.x,p.z),outline)))
+		inside.resize(vertices.size())
+		var any_inside := false
+		for vi in vertices.size():
+			var p: Vector3 = vertices[vi] if identity_xf else xf * vertices[vi]
+			if p.y >= high or p.y <= low:
+				continue
+			var xz := Vector2(p.x, p.z)
+			if xz.x < outline_min.x or xz.x > outline_max.x or xz.y < outline_min.y or xz.y > outline_max.y:
+				continue
+			if Geometry2D.is_point_in_polygon(xz, outline):
+				inside[vi] = 1
+				any_inside = true
+		if not any_inside:
+			surfaces.append({"arrays": null, "source": i})
+			continue
 		var keep := PackedInt32Array()
+		keep.resize(indices.size())
+		var kept_count := 0
 		for j in range(0,indices.size(),3):
 			if inside[indices[j]] and inside[indices[j+1]] and inside[indices[j+2]]:
 				removed += 1
 				continue
-			keep.append(indices[j])
-			keep.append(indices[j+1])
-			keep.append(indices[j+2])
-		if keep.is_empty(): return
-		arrays[Mesh.ARRAY_INDEX] = keep
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-		mesh.surface_set_material(i,source.surface_get_material(i))
+			keep[kept_count] = indices[j]
+			keep[kept_count + 1] = indices[j+1]
+			keep[kept_count + 2] = indices[j+2]
+			kept_count += 3
+		if kept_count == 0: return
+		keep.resize(kept_count)
+		var out_arrays := arrays.duplicate()
+		out_arrays[Mesh.ARRAY_INDEX] = keep
+		surfaces.append({"arrays": out_arrays, "source": i})
 	if not removed: return
+	var mesh := ArrayMesh.new()
+	for item: Dictionary in surfaces:
+		var s: int = item["source"]
+		if item["arrays"] == null:
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, source.surface_get_arrays(s))
+		else:
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, item["arrays"])
+		mesh.surface_set_material(s, source.surface_get_material(s))
+	HitchProbe.mark("civic.clear_shell_build_mesh", probe_begin)
 	node.mesh = mesh
+	var shape_started := Time.get_ticks_usec()
 	for collider: CollisionShape3D in node.find_children("*","CollisionShape3D",true,false):
 		if collider.shape is ConcavePolygonShape3D:
 			var shape := mesh.create_trimesh_shape()
 			shape.backface_collision = collider.shape.backface_collision
 			collider.shape = shape
+	HitchProbe.mark("civic.clear_shell_shape", shape_started)
+	HitchProbe.mark("cb.civic_clear_shell", probe_begin)
 	print(label," replaced ",removed," imported triangles")

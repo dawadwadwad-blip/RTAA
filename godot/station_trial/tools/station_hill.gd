@@ -1,5 +1,6 @@
 extends RefCounted
 ## Mapillary sightlines and placement uncertainty in docs/Station_Hill_Drive.md.
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const BANK := [
 	Vector3(-193,20.99,-99), Vector3(-184,23.66,-102), Vector3(-182,22.56,-113),
 	Vector3(-172,25.93,-117), Vector3(-171,23.73,-127), Vector3(-161,27.31,-131),
@@ -16,6 +17,7 @@ const VERGE := [
 
 static func install(stream: Node) -> void:
 	var apply := func(path: String,layer: Node3D):
+		var probe_started := Time.get_ticks_usec()
 		var file := path.get_file()
 		if file == "buildings_rva_church_hill_ep000_nm001.scn":
 			_trees(layer,VERGE,false,stream)
@@ -24,6 +26,7 @@ static func install(stream: Node) -> void:
 			_trees(layer,BANK,true,stream)
 		elif file in ["free_drive_-1_1.scn","free_drive_-2_1.scn","free_drive_2_-2.scn","free_drive_2_-3.scn"]:
 			_walks(layer)
+		HitchProbe.mark("cb.station_hill", probe_started)
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
 		apply.call(path,stream.resident_layer(path))

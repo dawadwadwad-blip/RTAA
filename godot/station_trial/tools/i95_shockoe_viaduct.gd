@@ -2,6 +2,7 @@ extends Node3D
 ## Shared I-95 and Downtown Expressway mainlines, viaducts and interchange ramps.
 ## Free Drive uses continuous freeway decks and retains the original Bellwood rail trestle.
 const NETWORK := preload("res://tools/metro_network.gd")
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 var _road_cells := {}
 var _protect_cells := {}
 
@@ -59,6 +60,8 @@ var _stat_drains := 0
 
 
 func _ready() -> void:
+	var _probe_t := Time.get_ticks_usec()
+	var _probe_begin := _probe_t
 	var path := ROUTE
 	if not FileAccess.file_exists(path):
 		push_error("I95ShockoeViaduct: missing route file: %s" % path)
@@ -87,6 +90,7 @@ func _ready() -> void:
 		if not (w is Dictionary):
 			continue
 		_build_way(w)
+	_probe_t = HitchProbe.mark("i95.build_ways", _probe_t)
 
 	# The preview contains solid end faces across both carriageways. Retire
 	# only its three highway meshes and bodies in this scene on every stream-in.
@@ -95,13 +99,18 @@ func _ready() -> void:
 		stream.cell_ready.connect(_replace_preview)
 		for layer_path in stream.loaded_paths():
 			_replace_preview(layer_path,stream.resident_layer(layer_path))
+	_probe_t = HitchProbe.mark("i95.initial_preview_replace", _probe_t)
 	_build_gantries()
+	_probe_t = HitchProbe.mark("i95.build_gantries", _probe_t)
 	for key in _tiles:
 		_select_tile(key)
 		_commit_surfaces()
 	_tiles.clear()
 	_flush_multimeshes()
+	_probe_t = HitchProbe.mark("i95.commit_surfaces", _probe_t)
 	_commit_collision()
+	HitchProbe.mark("i95.commit_collision", _probe_t)
+	HitchProbe.note("i95.ready_total", Time.get_ticks_usec() - _probe_begin)
 
 
 	print("I95_VIADUCT_BUILT ways=%d segs=%d piers=%d poles=%d gantries=%d diaphragms=%d abutments=%d drains=%d" % [
@@ -1313,6 +1322,8 @@ func index_ground_protection(segments: Array) -> void:
 
 
 func _fit_freeway_cut(layer: Node3D) -> void:
+	if layer.get_meta("freeway_cut_applied", false):
+		return
 	if _protect_cells.is_empty() and FileAccess.file_exists(GUARD_PATH):
 		var segments := []
 		for row in JSON.parse_string(FileAccess.get_file_as_string(GUARD_PATH)):
@@ -1322,13 +1333,39 @@ func _fit_freeway_cut(layer: Node3D) -> void:
 	var body := layer.get_node_or_null("TerrainCollision") as StaticBody3D
 	if ground == null or body == null or body.get_child_count() == 0:
 		return
+	var _probe_t := Time.get_ticks_usec()
+	# Most terrain tiles that touch a cut rectangle contain no indexed freeway
+	# road bucket at all. Reject them from the tile bounds and bucket coverage
+	# before scanning every vertex (the old loop cost 15-100 ms for no change).
+	var tile_box: AABB = ground.global_transform * ground.get_aabb()
+	var tile_rect := Rect2(tile_box.position.x, tile_box.position.z, tile_box.size.x, tile_box.size.z)
+	if not (tile_rect.intersects(SOUTH_CUT, true) or tile_rect.intersects(WEST_CUT, true)
+			or tile_rect.intersects(GROVE_CUT, true) or tile_rect.intersects(NORTH_CUT, true)
+			or tile_rect.intersects(EAST_CUT, true) or tile_rect.intersects(Rect2(-683, -757, 48, 46), true)
+			or tile_rect.intersects(Rect2(-730, -552, 68, 82), true)):
+		return
+	var has_road_bucket := false
+	for bx in range(floori(tile_rect.position.x / 32.0), floori(tile_rect.end.x / 32.0) + 1):
+		for bz in range(floori(tile_rect.position.y / 32.0), floori(tile_rect.end.y / 32.0) + 1):
+			if _road_cells.has(Vector2i(bx, bz)):
+				has_road_bucket = true
+				break
+		if has_road_bucket:
+			break
+	if not has_road_bucket:
+		if HitchProbe.enabled:
+			HitchProbe.note("i95.fit_unchanged", 1)
+		return
 	var shape := body.get_child(0) as CollisionShape3D
 	var mesh := ground.mesh
 	var arrays := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var xf := ground.global_transform
+	var identity_xf := xf.is_equal_approx(Transform3D.IDENTITY)
+	var inverse_xf := xf.affine_inverse()
 	var changed := 0
 	for i in vertices.size():
-		var p := ground.to_global(vertices[i])
+		var p := vertices[i] if identity_xf else xf * vertices[i]
 		var at := Vector2(p.x,p.z)
 		var broad := Rect2(-683,-757,48,46).has_point(at)
 		var south := SOUTH_CUT.has_point(at) or WEST_CUT.has_point(at) or GROVE_CUT.has_point(at) or NORTH_CUT.has_point(at) or EAST_CUT.has_point(at)
@@ -1378,8 +1415,11 @@ func _fit_freeway_cut(layer: Node3D) -> void:
 		var target := minf(ceiling,fill)
 		if absf(target-p.y) > .001:
 			p.y = target
-			vertices[i] = ground.to_local(p)
+			vertices[i] = p if identity_xf else inverse_xf * p
 			changed += 1
+	_probe_t = HitchProbe.mark("i95.fit_verts", _probe_t)
+	if HitchProbe.enabled:
+		HitchProbe.note("i95.fit_changed" if changed > 0 else "i95.fit_unchanged", 1)
 	if changed == 0:
 		return
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -1387,4 +1427,6 @@ func _fit_freeway_cut(layer: Node3D) -> void:
 	updated.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	updated.surface_set_material(0,mesh.surface_get_material(0))
 	ground.mesh = updated
+	_probe_t = HitchProbe.mark("i95.fit_mesh", _probe_t)
 	shape.shape = updated.create_trimesh_shape()
+	HitchProbe.mark("i95.fit_shape", _probe_t)

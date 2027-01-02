@@ -1,5 +1,6 @@
 extends RefCounted
 ## Follow the terrain tile triangles exactly, including on stream reload.
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const CORNER := Vector3(-1169.7,0,-774.2)
 const RIGHT := Vector3(.785,0,.62)
 const UPHILL := Vector3(.62,0,-.785)
@@ -17,6 +18,7 @@ static func install(stream:Node, site:Node3D) -> void:
 	site.add_child(preload("res://tools/richmond_street_details.gd").new().bake_franklin_trees({"trees":trees,"mapillary_images":[]}))
 
 static func _surface(_path:String,layer:Node3D) -> void:
+	var probe_started := Time.get_ticks_usec()
 	var ground := layer.get_node_or_null("Ground") as MeshInstance3D
 	if not ground or ground.has_node("CapitolLawn"): return
 	var bounds := ground.global_transform*ground.get_aabb()
@@ -46,4 +48,5 @@ static func _surface(_path:String,layer:Node3D) -> void:
 	lawn.material_override = mat
 	lawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ground.add_child(lawn)
+	HitchProbe.mark("cb.capitol_lawn_surface", probe_started)
 

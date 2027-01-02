@@ -66,6 +66,7 @@ const HILL_ARCHITECTURE := {
 	"buildings_rva_church_hill_ep000_nm001": preload("res://assets/church_hill_architecture/rva_church_hill_ep000_nm001.tscn"),
 	"buildings_rva_church_hill_ep000_np000": preload("res://assets/church_hill_architecture/rva_church_hill_ep000_np000.tscn"),
 }
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const SCHOOL_LAWN := preload("res://church_hill_lawn.gdshader")
 const FRANKLIN_BANK := preload("res://art_style/franklin_bank.gdshader")
 const SCHOOL_LAWN_BOUNDS := Rect2(-11, -44, 45, 70)
@@ -199,6 +200,8 @@ func _mount_vcu_health_campus() -> void:
 	host.add_child.call_deferred(campus)
 
 func _ready() -> void:
+	var _probe_t := Time.get_ticks_usec()
+	HitchProbe.milestone("ready.begin")
 	session_locked = true
 	deferred_ready = false
 	startup_revealed = false
@@ -225,6 +228,8 @@ func _ready() -> void:
 	add_child(environmental_ambience)
 	environmental_ambience.bind_settings(audio_settings)
 	environmental_ambience.bind_driver(self)
+	HitchProbe.mark("startup.audio", _probe_t)
+	_probe_t = Time.get_ticks_usec()
 	DisplayServer.window_set_title("RVA | The Pilot")
 	survey_stream = get_parent().get_node("GISLayers")
 	preload("res://tools/freeway_clearance.gd").install(survey_stream)
@@ -244,20 +249,34 @@ func _ready() -> void:
 	preload("res://tools/jefferson_crest.gd").install(survey_stream)
 	preload("res://tools/jefferson_avenue.gd").attach(survey_stream)
 	preload("res://tools/broad_terrace.gd").install(survey_stream)
+	HitchProbe.mark("startup.hooks_and_initial_callbacks", _probe_t)
 	if not has_meta("base_map_only"):
+		_probe_t = Time.get_ticks_usec()
 		add_child(preload("res://assets/east_scenery.scn").instantiate())
+		HitchProbe.mark("startup.east_scenery", _probe_t)
+		_probe_t = Time.get_ticks_usec()
 		preload("res://tools/monroe_tower.gd").install(survey_stream)
 		preload("res://tools/bank_street_fronts.gd").install(survey_stream)
+		HitchProbe.mark("startup.landmark_install_hooks", _probe_t)
+		_probe_t = Time.get_ticks_usec()
 		add_child(preload("res://tools/bank_street_fronts.gd").new().assemble())
+		HitchProbe.mark("startup.bank_street_fronts_assemble", _probe_t)
+		_probe_t = Time.get_ticks_usec()
 		add_child(preload("res://tools/monroe_tower.gd").new().assemble())
+		HitchProbe.mark("startup.monroe_tower_assemble", _probe_t)
+		_probe_t = Time.get_ticks_usec()
 		preload("res://tools/franklin_roof.gd").install(survey_stream)
 		add_child(preload("res://tools/franklin_station_fronts.gd").new().assemble())
+		HitchProbe.mark("startup.franklin_station_fronts_assemble", _probe_t)
+		_probe_t = Time.get_ticks_usec()
 		church_hill = preload("res://church_hill_runtime.gd").new()
 		church_hill.name = "ChurchHill"
 		add_child(church_hill)
 		church_hill.install(self)
 		_mount_vcu_health_campus()
-	INPUT_SETTINGS.apply_defaults()
+		HitchProbe.mark("startup.church_hill_install", _probe_t)
+		_probe_t = Time.get_ticks_usec()
+		INPUT_SETTINGS.apply_defaults()
 	var interactions := {&"kayak": KEY_K, &"recover": KEY_T}
 	for action: StringName in interactions:
 		if InputMap.has_action(action):
@@ -337,12 +356,18 @@ func _ready() -> void:
 	sun.light_color = Color("faf5ef")
 	if cinematic:
 		preload("res://art_style/cinematic.gd").apply(daylight, sun, get_viewport())
+	HitchProbe.mark("startup.body_walker_camera_lighting_hud", _probe_t)
+	_probe_t = Time.get_ticks_usec()
 	build_hud(network.attribution)
 	gps = GPS_NAV.new()
 	gps.name = "GPSNavigator"
 	add_child(gps)
 	gps.setup(self, hud_canvas)
+	HitchProbe.mark("startup.hud_gps", _probe_t)
+	_probe_t = Time.get_ticks_usec()
 	add_child(river)
+	HitchProbe.mark("startup.river_add", _probe_t)
+	_probe_t = Time.get_ticks_usec()
 	world_interactions = WORLD_INTERACTION.new()
 	world_interactions.name = "WorldInteractions"
 	add_child(world_interactions)
@@ -350,6 +375,8 @@ func _ready() -> void:
 	campaign.saved.connect(show_save_message.bind("Progress saved"))
 	campaign.save_failed.connect(show_save_message)
 	await reset_spawn()
+	HitchProbe.mark("startup.reset_spawn", _probe_t)
+	_probe_t = Time.get_ticks_usec()
 	if initialized:
 		_report_startup("Checking ground support",
 			"Local streets are attached. Confirming the starting position.", 0.32,
@@ -395,10 +422,16 @@ func _ready() -> void:
 			{"streets": "done", "position": "done", "support": "pending", "nearby": "active"})
 	if not campaign.error.is_empty():
 		show_save_message(campaign.error)
+	HitchProbe.mark("startup.story_facade_ambient_traffic", _probe_t)
+	_probe_t = Time.get_ticks_usec()
 	await prewarm_compatibility_shaders()
+	HitchProbe.mark("startup.prewarm_shaders", _probe_t)
+	_probe_t = Time.get_ticks_usec()
 	day_night = DAY_NIGHT.new()
 	add_child(day_night)
 	day_night.setup(self, daylight, sun, survey_stream, gladys)
+	HitchProbe.mark("startup.day_night_setup", _probe_t)
+	_probe_t = Time.get_ticks_usec()
 	var startup_ok := false
 	if initialized:
 		startup_ok = await _await_startup_readiness()
@@ -419,6 +452,8 @@ func _ready() -> void:
 	if OS.is_debug_build():
 		add_child(preload("res://dev_teleport.gd").new())
 	add_child(preload("res://dev_time_control.gd").new())
+	HitchProbe.mark("startup.await_readiness", _probe_t)
+	HitchProbe.milestone("ready.session_ready")
 	session_ready.emit()
 
 
@@ -540,6 +575,7 @@ func _close_startup_stream(focus: Vector3) -> void:
 	if _startup_stream_closed_at.distance_squared_to(xz) < 0.0004:
 		return
 	_startup_stream_closed_at = xz
+	var probe_started := Time.get_ticks_usec()
 	var previous_resident := -1
 	for _pass: int in range(12):
 		survey_stream.set_focus(focus)
@@ -548,6 +584,7 @@ func _close_startup_stream(focus: Vector3) -> void:
 		if resident == previous_resident:
 			break
 		previous_resident = resident
+	HitchProbe.mark("startup.close_stream", probe_started)
 
 
 func _step_startup_settle(_delta: float) -> void:
@@ -691,10 +728,12 @@ func _limit_distant_detail() -> void:
 
 
 func _limit_cell_detail(_path: String, branch: Node) -> void:
+	var probe_started := Time.get_ticks_usec()
 	for part in branch.find_children("StreetMaple*", "MeshInstance3D", true, false):
 		if part.visibility_range_end == 0 or part.visibility_range_end > 160:
 			part.visibility_range_end = 160.0
 			part.visibility_range_end_margin = 12.0
+	HitchProbe.mark("cb.limit_cell_detail", probe_started)
 
 
 func prewarm_compatibility_shaders() -> void:
@@ -864,8 +903,10 @@ func _is_walkable_step_collider(col: KinematicCollision3D) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	var _probe_t := Time.get_ticks_usec() if HitchProbe.enabled else 0
 	if world_interactions != null:
 		world_interactions.step(delta)
+	_probe_t = HitchProbe.mark("phys.world_interactions", _probe_t)
 	if startup_settling:
 		_step_startup_settle(delta)
 	if not initialized or session_locked or Engine.get_physics_frames() < input_resume_frame:
@@ -883,9 +924,12 @@ func _physics_process(delta: float) -> void:
 		update_hud()
 		return
 	# A fixed time preset applies once. Do not overwrite it on the next physics tick.
+	_probe_t = Time.get_ticks_usec() if HitchProbe.enabled else 0
 	if day_night == null or not day_night.enabled:
 		update_daylight(walker.position if on_foot else body.position)
+	_probe_t = HitchProbe.mark("phys.daylight", _probe_t)
 	if not on_foot:
+		_probe_t = Time.get_ticks_usec() if HitchProbe.enabled else 0
 		var near_river := river.shore_info(body.position)
 		if near_river.get("valid", false):
 			river.marker_want = true
@@ -896,8 +940,11 @@ func _physics_process(delta: float) -> void:
 			river.guide_marker(body.position)
 		else:
 			river.marker_want = false
+		_probe_t = HitchProbe.mark("phys.shore_info", _probe_t)
 	if on_foot and river.travel(self,delta):
+		HitchProbe.mark("phys.river_travel", _probe_t)
 		return
+	_probe_t = HitchProbe.mark("phys.river_travel", _probe_t)
 	if Input.is_action_just_pressed("retry"):
 		reset_spawn()
 		return
@@ -911,10 +958,12 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("quality"):
 		_toggle_quick_quality()
 	if ambient != null:
+		_probe_t = Time.get_ticks_usec() if HitchProbe.enabled else 0
 		var focus := walker.global_position if on_foot else body.global_position
 		ambient.update_population(delta, focus)
 		if traffic != null:
 			traffic.update_traffic(delta, self, focus)
+		_probe_t = HitchProbe.mark("phys.population", _probe_t)
 	interaction_time = maxf(0.0, interaction_time - delta)
 	if world_interactions != null and world_interactions.was_consumed(&"vehicle_interact"):
 		if world_interactions.action_succeeded(&"vehicle_interact"):
@@ -928,17 +977,21 @@ func _physics_process(delta: float) -> void:
 			update_hud()
 			return
 	if on_foot:
+		_probe_t = Time.get_ticks_usec() if HitchProbe.enabled else 0
 		var keep := Input.is_action_just_pressed(&"permit_keep") and not _interaction_claimed(&"permit_keep")
 		var close := Input.is_action_just_pressed(&"permit_close") and not _interaction_claimed(&"permit_close")
 		if (keep or close) and permit.choose_at(walker.global_position, STREET_MASK | TRUCK_LAYER):
 			if not permit.complete(PERMIT.Phase.KEEP if keep else PERMIT.Phase.CLOSE):
 				show_interaction("Could not save the pilot decision. Try again.")
+		_probe_t = HitchProbe.mark("phys.permit", _probe_t)
 		var ahead := Vector3(sin(walk_yaw), 0, cos(walk_yaw))
 		var previous_feet := walker.position
 		walker.walk(delta, ahead)
+		_probe_t = HitchProbe.mark("phys.walker_walk", _probe_t)
 		var displacement := walker.position - previous_feet
 		movement_audio.walk(Vector2(displacement.x, displacement.z).length(), delta,
 			walker.is_on_floor() and not walker._rolling and not walker._climbing)
+		_probe_t = HitchProbe.mark("phys.walk_audio", _probe_t)
 		_puff_timer = maxf(0.0, _puff_timer - delta)
 		if walker.roll_dip > 0.15 and _puff_timer <= 0.0:
 			_puff_timer = 0.08
@@ -946,14 +999,26 @@ func _physics_process(delta: float) -> void:
 			_spawn_puff(walker.global_position + Vector3(randf_range(-0.2, 0.2), 0.15, randf_range(-0.2, 0.2)), r_vel, Color(0.84, 0.79, 0.70, 0.45), 0.48, 0.42)
 		var passage := get_node_or_null("../VCUHealthCampus/CapitolPassage")
 		if passage: passage.cross_sill(walker)
+		_probe_t = HitchProbe.mark("phys.walk_fx", _probe_t)
 		_observe_recovery(delta)
+		_probe_t = HitchProbe.mark("phys.observe_recovery", _probe_t)
 		survey_stream.set_focus(walker.global_position)
+		_probe_t = HitchProbe.mark("phys.survey_focus", _probe_t)
 		road_poll -= delta
 		if road_poll <= 0:
 			road_poll = 0.2
+			var _street_t := Time.get_ticks_usec() if HitchProbe.enabled else 0
 			update_street(walker.global_position)
+			HitchProbe.mark("phys.street_poll", _street_t)
+		_probe_t = Time.get_ticks_usec() if HitchProbe.enabled else 0
 		update_walk_camera()
-		update_hud()
+		_probe_t = HitchProbe.mark("phys.walk_camera", _probe_t)
+		hud_poll -= delta
+		if hud_poll <= 0.0:
+			hud_poll = 0.1
+			var _hud_t := Time.get_ticks_usec() if HitchProbe.enabled else 0
+			update_hud()
+			HitchProbe.mark("phys.walk_hud", _hud_t)
 		return
 	if opening != null and opening.engine_blocked():
 		speed = 0
@@ -1090,6 +1155,7 @@ func _physics_process(delta: float) -> void:
 			body.move_and_collide(remaining)
 			body.move_and_collide(-lift * 2.0)
 			travelled = Vector2(body.position.x - before.x, body.position.z - before.z).length()
+	_probe_t = Time.get_ticks_usec() if HitchProbe.enabled else 0
 	var speed_ratio := clampf(absf(speed) / TOP_SPEED, 0.0, 1.0)
 	var target_roll := -steering * speed_ratio * (0.095 if handbrake else 0.055)
 	var target_pitch := -0.025 * gas if (gas > 0 and brake <= 0 and not handbrake) else (0.04 if (brake > 0 and speed > 1.0) else 0.0)
@@ -1124,19 +1190,28 @@ func _physics_process(delta: float) -> void:
 	if body.global_transform.basis.y.dot(Vector3.UP) < RECOVERY.OVERTURNED_UP_DOT:
 		_auto_recover(RECOVERY.REASON_OVERTURNED)
 		return
+	_probe_t = HitchProbe.mark("phys.drive_move", _probe_t)
 	_observe_recovery(delta)
+	_probe_t = HitchProbe.mark("phys.observe_recovery", _probe_t)
 	survey_stream.set_focus(body.global_position + forward * minf(absf(speed) * 3.5, 95.0))
+	_probe_t = HitchProbe.mark("phys.survey_focus", _probe_t)
 	road_poll -= delta
 	if road_poll <= 0:
 		road_poll = 0.35
+		var _street_t := Time.get_ticks_usec() if HitchProbe.enabled else 0
 		update_street(body.global_position)
 		update_checkpoints()
+		HitchProbe.mark("phys.street_poll", _street_t)
+	_probe_t = Time.get_ticks_usec() if HitchProbe.enabled else 0
 	_orbit_tick(delta)
 	update_drive_camera(1.0 - exp(-14.0 * delta))
+	_probe_t = HitchProbe.mark("phys.drive_camera", _probe_t)
 	hud_poll -= delta
 	if hud_poll <= 0.0:
 		hud_poll = 0.1
+		var _hud_t := Time.get_ticks_usec() if HitchProbe.enabled else 0
 		update_hud()
+		HitchProbe.mark("phys.drive_hud", _hud_t)
 
 
 func restore_pedestrian() -> void:
@@ -1617,14 +1692,17 @@ func door_position(side: float) -> Vector3:
 
 
 func attach_hill_architecture(path: String, layer: Node) -> void:
+	var probe_started := Time.get_ticks_usec()
 	var scene := HILL_ARCHITECTURE.get(path.get_file().get_basename()) as PackedScene
 	if scene != null and not layer.has_node("ChurchHillArchitecture"):
 		var detail := scene.instantiate() as Node3D
 		layer.add_child(detail)
 		detail.global_transform = Transform3D.IDENTITY
+	HitchProbe.mark("cb.attach_hill_architecture", probe_started)
 
 
 func dress_ground(_path: String, layer: Node) -> void:
+	var probe_started := Time.get_ticks_usec()
 	var ground := layer.get_node_or_null("Ground") as MeshInstance3D
 	if ground == null or ground.mesh == null or ground.material_override != null:
 		return
@@ -1646,6 +1724,7 @@ func dress_ground(_path: String, layer: Node) -> void:
 		material.set_shader_parameter("lawn_xz", Vector4(SCHOOL_LAWN_BOUNDS.position.x, SCHOOL_LAWN_BOUNDS.position.y,
 			SCHOOL_LAWN_BOUNDS.end.x, SCHOOL_LAWN_BOUNDS.end.y))
 	ground.material_override = material
+	HitchProbe.mark("cb.dress_ground", probe_started)
 
 
 func _sync_driver() -> void:
@@ -1717,19 +1796,79 @@ func road_supports(at: Vector3, forward: Vector3) -> bool:
 	return true
 
 
-func update_street(location: Vector3) -> void:
+var _street_buckets: Dictionary = {}
+var _street_edges: Array = []
+var _street_index_ready := false
+const STREET_INDEX_CELL := 64.0
+
+
+## Index the drive network once so the periodic HUD street lookup does not
+## rebuild a node dictionary and scan every edge (about 25-39 ms per poll).
+func _ensure_street_index() -> void:
+	if _street_index_ready:
+		return
+	_street_index_ready = true
+	_street_buckets.clear()
+	_street_edges.clear()
 	var positions := {}
-	for node: Dictionary in network.nodes:
+	for node: Dictionary in network.get("nodes", []):
 		positions[node.id] = Vector2(node.xz[0], node.xz[1])
+	for edge: Dictionary in network.get("edges", []):
+		var a: Variant = positions.get(edge.a)
+		if a == null:
+			a = positions.get(str(edge.a))
+		var b: Variant = positions.get(edge.b)
+		if b == null:
+			b = positions.get(str(edge.b))
+		if a == null or b == null:
+			continue
+		var va: Vector2 = a
+		var vb: Vector2 = b
+		var item: Array = [va, vb, String(edge.name), _street_edges.size()]
+		_street_edges.append(item)
+		var x0 := floori(minf(va.x, vb.x) / STREET_INDEX_CELL)
+		var x1 := floori(maxf(va.x, vb.x) / STREET_INDEX_CELL)
+		var z0 := floori(minf(va.y, vb.y) / STREET_INDEX_CELL)
+		var z1 := floori(maxf(va.y, vb.y) / STREET_INDEX_CELL)
+		for x in range(x0, x1 + 1):
+			for z in range(z0, z1 + 1):
+				var key := Vector2i(x, z)
+				if not _street_buckets.has(key):
+					_street_buckets[key] = []
+				_street_buckets[key].append(item)
+
+
+func update_street(location: Vector3) -> void:
+	_ensure_street_index()
 	var at := Vector2(location.x, location.z)
 	var best := INF
-	for edge: Dictionary in network.edges:
-		var a: Vector2 = positions[str(edge.a)]
-		var b: Vector2 = positions[str(edge.b)]
-		var gap := at.distance_to(Geometry2D.get_closest_point_to_segment(at, a, b))
-		if gap < best:
-			best = gap
-			last_road = edge.name
+	var best_road := last_road
+	var best_order := -1
+	var cx := floori(at.x / STREET_INDEX_CELL)
+	var cz := floori(at.y / STREET_INDEX_CELL)
+	# The 3x3 window covers every edge within one 64 m cell. Edges outside it
+	# are farther than 64 m, so fall back to the full list only when the window
+	# finds nothing that close; equal-distance ties keep network edge order.
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var bucket: Variant = _street_buckets.get(Vector2i(cx + dx, cz + dz))
+			if bucket == null:
+				continue
+			for item: Array in bucket:
+				var gap := at.distance_to(Geometry2D.get_closest_point_to_segment(at, item[0], item[1]))
+				if gap < best or (gap == best and int(item[3]) < best_order):
+					best = gap
+					best_road = item[2]
+					best_order = int(item[3])
+	if best > STREET_INDEX_CELL:
+		for item: Array in _street_edges:
+			var gap := at.distance_to(Geometry2D.get_closest_point_to_segment(at, item[0], item[1]))
+			if gap < best or (gap == best and int(item[3]) < best_order):
+				best = gap
+				best_road = item[2]
+				best_order = int(item[3])
+	if best < INF:
+		last_road = best_road
 	var metro := get_parent().get_node_or_null("TargetAreaRoads")
 	if metro != null:
 		last_road = metro.nearest_street(location, best, last_road)

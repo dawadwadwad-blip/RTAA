@@ -1,4 +1,5 @@
 extends "res://james_river.gd"
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 
 # North channel, x = -1450 to -400, at 50 m intervals.
 const NORTH = [-206,-204,-200,-246,-214,-184,-148,-108,-38,-4,16,40,82,120,158,194,230,272,302,338,374,412]
@@ -50,12 +51,21 @@ func _process(delta: float) -> void:
 	var pos := camera.global_position
 	var near := pos.x > -3250 and pos.x < -345 and absf(pos.z-clampf(pos.z,bank(NORTH,pos.x),bank(SOUTH,pos.x))) < 245.
 	if near and habitat == null:
+		var garden_start := Time.get_ticks_usec()
 		habitat = preload("res://river_garden.gd").new()
 		add_child(habitat)
 		habitat.build(self)
+		if HitchProbe.enabled:
+			HitchProbe.note("river.garden_build", Time.get_ticks_usec() - garden_start)
+			HitchProbe.event("river_garden_built", {"ms": snappedf((Time.get_ticks_usec() - garden_start) * 0.001, 0.01),
+				"camera": [snappedf(pos.x, 0.1), snappedf(pos.z, 0.1)]})
 	if habitat:
 		habitat.visible=near
-		if near:habitat.animate(self,pos,delta)
+		if near:
+			var animate_start := Time.get_ticks_usec() if HitchProbe.enabled else 0
+			habitat.animate(self,pos,delta)
+			if HitchProbe.enabled:
+				HitchProbe.note("river.garden_animate", Time.get_ticks_usec() - animate_start)
 
 var render_for_test := false
 var launch_yaw := 0.0
@@ -67,6 +77,8 @@ var _splash_mesh: SphereMesh
 var _splash_timer := 0.0
 
 func _ready() -> void:
+	var _ready_t := Time.get_ticks_usec() if HitchProbe.enabled else 0
+	var _ready_begin := _ready_t
 	set_physics_process(false)
 	set_process_unhandled_key_input(false)
 	cam.free()
@@ -77,6 +89,8 @@ func _ready() -> void:
 	boat.hide()
 	pack.reparent(get_parent().walker,false)
 	for i in DOCKS.size(): dock(i)
+	if HitchProbe.enabled:
+		_ready_t = HitchProbe.mark("river.ready_rig_docks", _ready_t)
 	bridge(Vector3(-1038,9,-35),Vector3(-1092,9,137),8,16)
 	bridge(Vector3(-1120,9,225),Vector3(-1196,10,466),11,16)
 	# Short vegetated bars and the longer split in the channel above Mayo.
@@ -96,6 +110,8 @@ func _ready() -> void:
 			var tree_z=bank(SOUTH,x)+rng.randf_range(12,37)
 			if x > -1008 or tree_z<156:tree(Vector3(x,7,tree_z))
 	horizon()
+	if HitchProbe.enabled:
+		_ready_t = HitchProbe.mark("river.ready_scenery", _ready_t)
 	crossing = preload("res://belle_isle.gd").new()
 	add_child(crossing)
 	crossing.build(self)
@@ -103,11 +119,19 @@ func _ready() -> void:
 	_rail_span(Vector3(-1107,14.5,-142),Vector3(-1405,14.5,170),19)
 	_rail_span(Vector3(-879,13.8,-86),Vector3(-895,13.8,412),23)
 	_south_bank()
+	if HitchProbe.enabled:
+		_ready_t = HitchProbe.mark("river.ready_belle_isle", _ready_t)
 	play_park=preload("res://mayo_play_park.gd").new()
 	add_child(play_park)
 	play_park.build(self)
+	if HitchProbe.enabled:
+		_ready_t = HitchProbe.mark("river.ready_mayo_park", _ready_t)
 	channel() # All piers and shoals must exist before sampling flow.
+	if HitchProbe.enabled:
+		_ready_t = HitchProbe.mark("river.ready_channel", _ready_t)
 	_batch_static_pieces()
+	if HitchProbe.enabled:
+		_ready_t = HitchProbe.mark("river.ready_batch", _ready_t)
 	marker = Label3D.new()
 	add_child(marker)
 	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -116,6 +140,8 @@ func _ready() -> void:
 	marker.modulate.a = 0.0
 	marker.outline_modulate.a = 0.0
 	marker.hide()
+	if HitchProbe.enabled:
+		HitchProbe.note("river.ready_total", Time.get_ticks_usec() - _ready_begin)
 
 func step_marker_fade(delta: float) -> void:
 	if marker == null:

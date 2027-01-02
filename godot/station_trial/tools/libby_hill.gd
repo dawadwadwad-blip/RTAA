@@ -1,5 +1,6 @@
 extends Node3D
 ## Upper Libby Hill. All coordinates refer to the existing pilot, in metres.
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 const OFFICE := AABB(Vector3(299.9,42,386), Vector3(9.9,11.45,14))
 const CREAM := "e4d6ac"
 const TRIM := "fff0ca"
@@ -18,6 +19,7 @@ static var _box_cache := {}
 
 static func install(stream: Node) -> void:
 	var apply := func(path: String, layer: Node3D):
+		var probe_started := Time.get_ticks_usec()
 		if path.get_file() == "terrain_756_630.scn":
 			var ground := layer.get_node_or_null("Ground") as MeshInstance3D
 			if ground and not ground.has_node("UpperWalk"):
@@ -27,18 +29,24 @@ static func install(stream: Node) -> void:
 			park.name = "LibbyHill"
 			layer.add_child(park)
 			park.global_transform = Transform3D.IDENTITY
-			if _clear_shell(layer):
+			var substart := Time.get_ticks_usec()
+			var cleared := _clear_shell(layer)
+			substart = HitchProbe.mark("cb.libby_clear_shell", substart)
+			if cleared:
 				# The porch and office collision blocks must exist on attach; the
 				# decorative boxes and roof panels are visual-only.
 				park._office(false,true)
+				substart = HitchProbe.mark("cb.libby_office_collision", substart)
 				stream.queue_visual(park, park._office.bind(true,false))
 			park._queue_grove(stream)
 			var vista := new()
 			vista.name = "TobaccoRow"
 			park.add_child(vista)
 			preload("res://tools/libby_vista.gd").build(vista, stream)
+			substart = HitchProbe.mark("cb.libby_vista_build", substart)
 			vista._queue_finish(stream)
 			park._queue_finish(stream)
+		HitchProbe.mark("cb.libby_hill", probe_started)
 	stream.cell_ready.connect(apply)
 	for path: String in stream.loaded_paths():
 		apply.call(path, stream.resident_layer(path))

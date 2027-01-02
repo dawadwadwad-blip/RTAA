@@ -1,4 +1,5 @@
 extends Node
+const HitchProbe := preload("res://tools/hitch_probe.gd")
 ## Optional, mission-independent day-night cycle for The Pilot.
 ## Default state leaves the authored daytime visual baseline untouched until enabled.
 
@@ -530,7 +531,9 @@ func _register_static_fixtures(root: Node) -> void:
 func _on_cell_ready(path: String, layer: Node) -> void:
 	if layer == null or not is_instance_valid(layer):
 		return
+	var probe_started := Time.get_ticks_usec()
 	register_cell(path, layer)
+	HitchProbe.mark("cb.day_night_register_cell", probe_started)
 
 
 func register_cell(path: String, layer: Node) -> int:
